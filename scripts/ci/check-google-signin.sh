@@ -5,8 +5,10 @@
 #   2. If KEYSTORE_FILE/KEY_ALIAS/KEYSTORE_PASS are set: the upload key's SHA-1 has an Android OAuth client for the
 #      file's package in google-services.json, i.e. its fingerprint is in infra/gcp/terraform.tfvars. Otherwise Google
 #      sign-in fails with "no credentials available" in every build signed with that key.
+#   3. Each file holds only its own app's client with one API key, and no two files share a key. The keys are
+#      restricted per package, and the build takes the first one: a wrong one makes every Firebase call fail with 403.
 # Usage: check-google-signin.sh [google-services.json ...]   (default: app/ and kids/)
-# Only public values are read or printed (certificate fingerprints), never the keystore or its passwords.
+# Only public values are printed (certificate fingerprints); API keys are compared, never printed, never the keystore or its passwords.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 if [ "$#" -eq 0 ]; then set -- "$root/app/google-services.json" "$root/kids/google-services.json"; fi
@@ -22,7 +24,13 @@ if [ -n "${KEYSTORE_FILE:-}" ]; then
   fi
 fi
 
+keys=""
 for cfg in "$@"; do
+  if ! jq -e '(.client | length == 1) and (.client[0].api_key | length == 1) and (.client[0].api_key[0].current_key | type == "string" and length > 0)' "$cfg" > /dev/null; then
+    echo "::error title=Firebase config::$cfg must hold exactly one client with one API key (see the google_services_json output in infra/gcp/outputs.tf). Apply infra, then re-run."
+    fail=1
+  fi
+  keys+="$(jq -r '.client[0].api_key[0].current_key' "$cfg")"$'\n'
   if ! jq -e '[.client[]?.oauth_client[]? | select(.client_type == 3)] | length > 0' "$cfg" > /dev/null; then
     echo "::error title=Google sign-in::$cfg has no web OAuth client. Set GOOGLE_OAUTH_WEB_CLIENT_ID/SECRET and re-run infra (docs/INFRASTRUCTURE.md)."
     fail=1
@@ -37,4 +45,8 @@ for cfg in "$@"; do
     fail=1
   fi
 done
+if [ -n "$(printf '%s' "$keys" | sort | uniq -d)" ]; then
+  echo "::error title=Firebase config::Two apps share one API key. Each app needs the key restricted to its own package."
+  fail=1
+fi
 exit "$fail"
