@@ -35,7 +35,8 @@ output "google_services_json" {
     for k, config in local.google_services : k => jsonencode(merge(config, {
       client = [
         for client in config.client : merge(client, {
-          api_key = [{ current_key = google_apikeys_key.android[k].key_string }]
+          # An app without SHA-1 fingerprints has no key of its own (ai.tf): leave its list as downloaded.
+          api_key = try([{ current_key = google_apikeys_key.android[k].key_string }], client.api_key)
         }) if client.client_info.android_client_info.package_name == local.apps[k].package
       ]
     }))

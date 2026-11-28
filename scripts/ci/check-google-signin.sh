@@ -26,7 +26,7 @@ fi
 
 keys=""
 for cfg in "$@"; do
-  if ! jq -e '(.client | length == 1) and (.client[0].api_key | length == 1)' "$cfg" > /dev/null; then
+  if ! jq -e '(.client | length == 1) and (.client[0].api_key | length == 1) and (.client[0].api_key[0].current_key | type == "string" and length > 0)' "$cfg" > /dev/null; then
     echo "::error title=Firebase config::$cfg must hold exactly one client with one API key (see the google_services_json output in infra/gcp/outputs.tf). Apply infra, then re-run."
     fail=1
   fi
