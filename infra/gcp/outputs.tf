@@ -22,10 +22,25 @@ output "firebase_app_ids" {
   value       = { for k, a in google_firebase_android_app.app : k => a.app_id }
 }
 
+# Firebase's download lists every app of the project in each file, and every client entry carries all the Android API
+# keys. The Google Services Gradle plugin uses the first key, so Vesper Kids was built with Vesper's key, which is
+# restricted to Vesper's package: Google refused all its calls (403). Keep only the app's own client and own key.
+locals {
+  google_services = { for k, c in data.google_firebase_android_app_config.this : k => jsondecode(base64decode(c.config_file_contents)) }
+}
+
 output "google_services_json" {
   description = "google-services.json contents per app (app, kids). Write into app/ and kids/ for Firebase-enabled builds; never commit. Read with: terraform output -json google_services_json."
-  value       = { for k, c in data.google_firebase_android_app_config.this : k => base64decode(c.config_file_contents) }
-  sensitive   = true
+  value = {
+    for k, config in local.google_services : k => jsonencode(merge(config, {
+      client = [
+        for client in config.client : merge(client, {
+          api_key = [{ current_key = google_apikeys_key.android[k].key_string }]
+        }) if client.client_info.android_client_info.package_name == local.apps[k].package
+      ]
+    }))
+  }
+  sensitive = true
 }
 
 output "enabled_apis" {
