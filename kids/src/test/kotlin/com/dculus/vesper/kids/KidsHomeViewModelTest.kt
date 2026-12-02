@@ -29,6 +29,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -85,6 +86,7 @@ class KidsHomeViewModelTest {
         assertEquals("Asha", state.parentName)
         assertEquals(72, state.todayMins)
         assertEquals(listOf(rule), state.rules)
+        assertFalse(state.rulesLoading)
         assertNull(state.outcome)
         vm.stop()
     }

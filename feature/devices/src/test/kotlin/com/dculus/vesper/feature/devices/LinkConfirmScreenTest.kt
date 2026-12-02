@@ -50,6 +50,13 @@ class LinkConfirmScreenTest {
     }
 
     @Test
+    fun claimingShowsASpinner() {
+        show(LinkConfirmState.Claiming)
+        composeRule.onNodeWithTag(LINK_CONFIRM_LOADING_TAG).assertIsDisplayed()
+        composeRule.onNodeWithTag(LINK_CONFIRM_LINK_TAG).assertDoesNotExist()
+    }
+
+    @Test
     fun tappingCodesMatchShowsWaitingForTheChild() {
         show(LinkConfirmState.Waiting("482913"))
         composeRule.onNodeWithTag(LINK_CONFIRM_LINK_TAG).performClick()

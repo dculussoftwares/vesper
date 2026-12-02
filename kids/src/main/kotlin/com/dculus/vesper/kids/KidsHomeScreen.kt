@@ -28,6 +28,7 @@ import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.sync.KidsRule
 import com.dculus.vesper.core.sync.KidsRuleType
 import com.dculus.vesper.core.ui.components.GlowCard
+import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.Numeral
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
@@ -46,6 +47,7 @@ internal const val KIDS_HOME_CONFIRM_TAG = "kids_home_unlink_confirm"
 internal const val KIDS_HOME_KEEP_TAG = "kids_home_unlink_keep"
 internal const val KIDS_HOME_ERROR_TAG = "kids_home_error"
 internal const val KIDS_HOME_TODAY_TAG = "kids_home_today"
+internal const val KIDS_HOME_RULES_LOADING_TAG = "kids_home_rules_loading"
 
 /** Kids: Home. [onDone] is called once with how the screen ended; the caller goes back to Link. */
 @Composable
@@ -98,7 +100,9 @@ internal fun KidsHomeScreen(
                 color = colors.textSecondary,
                 modifier = Modifier.padding(start = VesperTheme.spacing.gap6, top = VesperTheme.spacing.gap6),
             )
-            if (state.rules.isEmpty()) {
+            if (state.rulesLoading) {
+                LoadingSpinner(Modifier.testTag(KIDS_HOME_RULES_LOADING_TAG))
+            } else if (state.rules.isEmpty()) {
                 Text(
                     stringResource(R.string.kids_home_no_rules, parent),
                     style = type.body,

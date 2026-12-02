@@ -69,6 +69,7 @@ class BlockViewModelTest {
             val vm = viewModel()
             val s = vm.state.value
             assertEquals(BlockTarget.ThisPhone, s.selected)
+            assertFalse(s.loading)
             assertEquals(listOf("b1", "b3"), s.blocks.map { it.block.id })
             assertEquals(1, s.targets.single().activeCount)
             assertEquals(listOf("Instagram", "YouTube"), s.blocks.first().appLabels)

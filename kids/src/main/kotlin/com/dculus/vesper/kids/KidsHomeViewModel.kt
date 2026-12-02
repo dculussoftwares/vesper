@@ -36,11 +36,15 @@ enum class HomeOutcome {
     Reset,
 }
 
-/** [todayMins] is null until the first reading. [parentName] is null only when this phone is no longer linked. */
+/**
+ * [todayMins] is null until the first reading. [parentName] is null only when this phone is no longer linked.
+ * [rulesLoading] holds until the parent's rules have been read once.
+ */
 data class KidsHomeUiState(
     val parentName: String? = null,
     val todayMins: Int? = null,
     val rules: List<KidsRule> = emptyList(),
+    val rulesLoading: Boolean = false,
     val confirming: Boolean = false,
     val working: Boolean = false,
     val error: UnlinkError? = null,
@@ -69,7 +73,7 @@ class KidsHomeViewModel
             const val RETRY_MILLIS = 30_000L
         }
 
-        private val _state = MutableStateFlow(KidsHomeUiState(parentName = linkStore.parentName))
+        private val _state = MutableStateFlow(KidsHomeUiState(parentName = linkStore.parentName, rulesLoading = true))
         val state: StateFlow<KidsHomeUiState> = _state.asStateFlow()
 
         private var finished = false
@@ -94,7 +98,9 @@ class KidsHomeViewModel
         }
 
         private suspend fun watchRules(target: DeviceTarget) {
-            home.observeRules(target).collect { rules -> _state.update { it.copy(rules = rules) } }
+            home.observeRules(target).collect { rules ->
+                _state.update { it.copy(rules = rules, rulesLoading = false) }
+            }
         }
 
         /** Runs [block] again after a pause whenever it fails (a lost connection); it ends when [block] returns. */

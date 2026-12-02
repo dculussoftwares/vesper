@@ -66,6 +66,13 @@ class KidsHomeScreenTest {
     }
 
     @Test
+    fun whileTheRulesLoadItShowsASpinnerNotNoRules() {
+        show(ready.copy(rules = emptyList(), rulesLoading = true))
+        composeRule.onNodeWithTag(KIDS_HOME_RULES_LOADING_TAG).assertIsDisplayed()
+        composeRule.onNodeWithText("Asha has not set any rules yet.").assertDoesNotExist()
+    }
+
+    @Test
     fun unlinkAsksBeforeAnythingHappens() {
         var confirmed = 0
         var kept = 0
