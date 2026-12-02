@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.sync.LinkFailure
+import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.Numeral
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.RoundIconButton
@@ -43,6 +44,7 @@ internal const val LINK_CONFIRM_WAITING_TAG = "link_confirm_waiting"
 internal const val LINK_CONFIRM_RETRY_TAG = "link_confirm_retry"
 internal const val LINK_CONFIRM_ERROR_TAG = "link_confirm_error"
 internal const val LINK_CONFIRM_LINK_TAG = "link_confirm_link"
+internal const val LINK_CONFIRM_LOADING_TAG = "link_confirm_loading"
 
 /** Confirm link: the same 6 digits as on the child's phone, the phone's name, then waiting for the child's Allow. */
 @Composable
@@ -119,8 +121,9 @@ internal fun LinkConfirmScreen(
                     modifier = Modifier.padding(top = 8.dp),
                 )
                 when (state) {
+                    // Claiming the scanned code, or leaving once the child allowed it.
                     LinkConfirmState.Claiming, is LinkConfirmState.Linked -> {
-                        Unit
+                        LoadingSpinner(Modifier.testTag(LINK_CONFIRM_LOADING_TAG))
                     }
 
                     is LinkConfirmState.Waiting -> {

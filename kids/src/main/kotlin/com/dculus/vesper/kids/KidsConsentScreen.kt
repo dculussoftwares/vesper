@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.Numeral
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
@@ -124,6 +125,9 @@ internal fun KidsConsentScreen(
                     color = colors.textSecondary,
                     modifier = Modifier.padding(horizontal = 6.dp),
                 )
+            } else if (state.error == null) {
+                // Waiting for the parent's claim to bring the code to match.
+                LoadingSpinner(Modifier.testTag(KIDS_CONSENT_LOADING_TAG))
             }
             state.error?.let { error ->
                 Text(
@@ -234,6 +238,7 @@ private fun Actions(
     }
 }
 
+internal const val KIDS_CONSENT_LOADING_TAG = "kids_consent_loading"
 internal const val KIDS_CONSENT_ERROR_TAG = "kids_consent_error"
 internal const val KIDS_CONSENT_RETRY_TAG = "kids_consent_retry"
 

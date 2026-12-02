@@ -71,6 +71,8 @@ data class BlockUiState(
     /** All apps tab: launchable apps of the selected target, A to Z. */
     val apps: List<AppRowUi> = emptyList(),
     val installedPackages: Set<String> = emptySet(),
+    /** True until the blocks and apps have been read once. */
+    val loading: Boolean = false,
 ) {
     val selectedTarget: TargetUi get() = targets.first { it.target == selected }
 }
@@ -155,7 +157,7 @@ class BlockViewModel
 
         val state: StateFlow<BlockUiState> =
             combine(remote, local) { r, l -> r.toState(l) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BlockUiState())
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BlockUiState(loading = true))
 
         fun selectTarget(target: BlockTarget) = local.update { it.copy(selected = target) }
 

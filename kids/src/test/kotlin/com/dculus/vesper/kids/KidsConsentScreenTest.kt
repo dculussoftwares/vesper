@@ -68,6 +68,20 @@ class KidsConsentScreenTest {
     fun nothingCanBeAllowedBeforeTheCodeArrives() {
         show(KidsConsentUiState())
         composeRule.onNodeWithTag(KIDS_CONSENT_ALLOW_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(KIDS_CONSENT_LOADING_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun theSpinnerGoesOnceTheCodeOrAnErrorArrives() {
+        show(ready)
+        composeRule.onNodeWithTag(KIDS_CONSENT_LOADING_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun aFailedWaitShowsTheErrorInsteadOfTheSpinner() {
+        show(KidsConsentUiState(error = ConsentError.Network))
+        composeRule.onNodeWithTag(KIDS_CONSENT_LOADING_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(KIDS_CONSENT_ERROR_TAG).assertIsDisplayed()
     }
 
     @Test

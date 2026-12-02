@@ -25,12 +25,14 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
 import com.dculus.vesper.core.ui.components.PillButtonVariant
@@ -40,6 +42,8 @@ import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.ui.theme.grainOverlay
 import com.dculus.vesper.core.ui.theme.v5NavigationBarPadding
 import com.dculus.vesper.core.ui.theme.v5StatusBarPadding
+
+internal const val KIDS_LINK_LOADING_TAG = "kids_link_loading"
 
 /** Kids: show code. Shows the QR with the one-time token and moves on once the parent has scanned it. */
 @Composable
@@ -122,8 +126,12 @@ internal fun KidsLinkScreen(
                     )
                 }
 
+                // Publishing the code, or moving on to Consent once it was scanned.
                 KidsLinkState.Loading, is KidsLinkState.Claimed -> {
-                    Unit
+                    LoadingSpinner(
+                        color = colors.onGradient,
+                        modifier = Modifier.padding(top = 30.dp).testTag(KIDS_LINK_LOADING_TAG),
+                    )
                 }
             }
         }

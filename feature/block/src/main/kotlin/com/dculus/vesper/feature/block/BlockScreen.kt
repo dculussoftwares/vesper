@@ -50,6 +50,7 @@ import com.dculus.vesper.core.model.LimitPeriod
 import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.charts.TickProgress
 import com.dculus.vesper.core.ui.components.AppIconStack
+import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonVariant
@@ -81,6 +82,8 @@ data class BlockActions(
     val onTemplate: (BlockTemplate) -> Unit = {},
     val onToggleAppLock: (pkg: String) -> Unit = {},
 )
+
+internal const val BLOCK_LOADING_TAG = "block_loading"
 
 /** The Blocks tab (v5, V5_SPEC §5): title, target pill, "New block" card, count line, block cards and the FABs. */
 @Composable
@@ -134,7 +137,9 @@ fun BlockScreen(
                     size = SegmentedPillSize.Medium,
                 )
             }
-            if (state.tab == BlockTab.ALL_APPS) {
+            if (state.loading) {
+                item { LoadingSpinner(Modifier.testTag(BLOCK_LOADING_TAG)) }
+            } else if (state.tab == BlockTab.ALL_APPS) {
                 items(state.apps, key = { it.pkg }) { app -> AppRow(app) { actions.onToggleAppLock(app.pkg) } }
             } else {
                 item { CountLine(state.blocks) }
