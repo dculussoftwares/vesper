@@ -89,22 +89,22 @@ class StandardEngineSessionTest {
     fun startsOnlyInStandardMode() {
         permissions = permissions.copy(overlay = false)
         arbiter.refresh()
-        assertFalse(session.start(Any()))
+        assertFalse(session.start(session.claim()))
         assertFalse(running())
         permissions = permissions.copy(overlay = true)
         arbiter.refresh()
-        assertTrue(session.start(Any()))
+        assertTrue(session.start(session.claim()))
         assertTrue(running())
     }
 
     @Test
     fun aLateStopFromAReplacedRunLeavesTheNewRunsSession() {
         arbiter.refresh()
-        val old = Any()
-        val new = Any()
+        val old = session.claim()
         session.start(old)
+        val new = session.claim()
         // The replacement starts while the cancelled run has not reached its clean-up yet.
-        session.start(new)
+        assertTrue(session.start(new))
         session.stop(old)
         assertTrue(running())
         session.stop(new)
@@ -112,9 +112,33 @@ class StandardEngineSessionTest {
     }
 
     @Test
+    fun aReplacedRunCannotTakeTheSessionBack() {
+        arbiter.refresh()
+        val old = session.claim()
+        session.start(old)
+        val new = session.claim()
+        session.start(new)
+        // A mode change that reached the old run before it was cancelled arrives after the replacement started.
+        assertFalse(session.start(old))
+        session.stop(old)
+        assertTrue(running())
+    }
+
+    @Test
+    fun aReplacedRunCannotStartTheSessionAfterItsReplacementStopped() {
+        arbiter.refresh()
+        val old = session.claim()
+        val new = session.claim()
+        session.start(new)
+        session.stop(new)
+        assertFalse(session.start(old))
+        assertFalse(running())
+    }
+
+    @Test
     fun theOwnerStopsItsOwnSession() {
         arbiter.refresh()
-        val owner = Any()
+        val owner = session.claim()
         session.start(owner)
         session.stop(owner)
         assertEquals(emptySet(), lifecycle.owners.value)

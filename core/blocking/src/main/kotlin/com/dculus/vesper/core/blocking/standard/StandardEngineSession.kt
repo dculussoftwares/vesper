@@ -21,31 +21,41 @@ class StandardEngineSession
         private val source: UsageEventsForegroundSource,
         private val tracker: ForegroundAppTracker,
     ) {
-        /** The caller that started the running session, or null while it is stopped. */
-        private var owner: Any? = null
+        /** The newest owner handed out by [claim]: only it may start the session or take it over. */
+        private var newest = 0L
+
+        /** The owner of the running session, or null while it is stopped. */
+        private var owner: Long? = null
+
+        /** A new owner token for a run that hosts the session; every earlier token stops counting as current. */
+        @Synchronized
+        fun claim(): Long = ++newest
 
         /**
          * Starts polling if the mode is [EngineMode.STANDARD] and makes [owner] the session's owner, taking it over
-         * from an earlier caller if it already runs. Returns whether the session runs.
+         * from an earlier owner if it already runs. A token older than the newest [claim] (a replaced run) does
+         * nothing, so it can never take the session back. Returns whether the session runs for [owner].
          */
         @Synchronized
-        fun start(owner: Any): Boolean {
-            if (this.owner == null && arbiter.mode.value == EngineMode.STANDARD) {
-                // A foreground app from before the session started must not be trusted.
-                tracker.onScreenOff()
-                lifecycle.acquire(EngineLifecycle.Owner.STANDARD)
-                source.start(onAccessLost = { arbiter.refresh() })
-                this.owner = owner
-            } else if (this.owner != null) {
-                this.owner = owner
+        fun start(owner: Long): Boolean {
+            if (owner == newest) {
+                if (this.owner == null && arbiter.mode.value == EngineMode.STANDARD) {
+                    // A foreground app from before the session started must not be trusted.
+                    tracker.onScreenOff()
+                    lifecycle.acquire(EngineLifecycle.Owner.STANDARD)
+                    source.start(onAccessLost = { arbiter.refresh() })
+                    this.owner = owner
+                } else if (this.owner != null) {
+                    this.owner = owner
+                }
             }
-            return this.owner != null
+            return this.owner == owner
         }
 
-        /** Stops the session, only if [owner] still owns it: a cancelled run never stops its replacement's session. */
+        /** Stops the session, only if [owner] still owns it: a replaced run never stops its replacement's session. */
         @Synchronized
-        fun stop(owner: Any) {
-            if (this.owner !== owner) return
+        fun stop(owner: Long) {
+            if (this.owner != owner) return
             this.owner = null
             source.stop()
             lifecycle.release(EngineLifecycle.Owner.STANDARD)

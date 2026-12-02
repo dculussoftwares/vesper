@@ -37,6 +37,7 @@ class BlockingService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var running = false
+    private var owner = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -65,7 +66,8 @@ class BlockingService : Service() {
         }
         if (!running) {
             running = true
-            session.start(this)
+            owner = session.claim()
+            session.start(owner)
             scope.launch {
                 arbiter.mode.collect { mode ->
                     if (mode != EngineMode.STANDARD) stopSelf()
@@ -78,7 +80,7 @@ class BlockingService : Service() {
     override fun onDestroy() {
         if (running) {
             running = false
-            session.stop(this)
+            session.stop(owner)
         }
         scope.cancel()
         arbiter.refresh()

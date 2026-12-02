@@ -32,7 +32,7 @@ class KidsStandardEngine
          * started, so a cancelled run finishing late cannot stop the session of the run that replaced it.
          */
         suspend fun run() {
-            val owner = Any()
+            val owner = session.claim()
             try {
                 coroutineScope {
                     launch {
@@ -50,7 +50,7 @@ class KidsStandardEngine
 
         private fun follow(
             mode: EngineMode,
-            owner: Any,
+            owner: Long,
         ) {
             if (mode == EngineMode.STANDARD) session.start(owner) else session.stop(owner)
         }
