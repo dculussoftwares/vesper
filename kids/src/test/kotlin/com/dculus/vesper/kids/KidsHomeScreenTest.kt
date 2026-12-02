@@ -29,8 +29,9 @@ class KidsHomeScreenTest {
         onUnlink: () -> Unit = {},
         onConfirm: () -> Unit = {},
         onKeep: () -> Unit = {},
+        onTurnOn: () -> Unit = {},
     ) = composeRule.setContent {
-        VesperTheme { KidsHomeScreen(state, onUnlink, onConfirm, onKeep) }
+        VesperTheme { KidsHomeScreen(state, onUnlink, onConfirm, onKeep, onTurnOn) }
     }
 
     private val ready =
@@ -56,6 +57,27 @@ class KidsHomeScreenTest {
         composeRule.onNodeWithText("30 min a day").assertIsDisplayed()
         composeRule.onNodeWithText("Mon–Fri · 08:00–15:00").assertIsDisplayed()
         composeRule.onNodeWithText("Unlink from Asha").assertIsDisplayed()
+    }
+
+    @Test
+    fun blockingOffShowsTheWarningAndTurnOnOpensSetup() {
+        var turnOn = 0
+        show(ready.copy(blockingOff = true), onTurnOn = { turnOn++ })
+        composeRule.onNodeWithTag(KIDS_HOME_BLOCKING_OFF_TAG).assertIsDisplayed()
+        composeRule.onNodeWithText("Blocking is off on this phone").assertIsDisplayed()
+        composeRule
+            .onNodeWithText(
+                "Asha's rules can't work yet. Turn on Accessibility, " +
+                    "or Usage access, Display over other apps and Notifications.",
+            ).assertIsDisplayed()
+        composeRule.onNodeWithTag(KIDS_HOME_TURN_ON_TAG).performClick()
+        assertEquals(1, turnOn)
+    }
+
+    @Test
+    fun noWarningWhileThePhoneCanBlock() {
+        show(ready)
+        composeRule.onNodeWithTag(KIDS_HOME_BLOCKING_OFF_TAG).assertDoesNotExist()
     }
 
     @Test

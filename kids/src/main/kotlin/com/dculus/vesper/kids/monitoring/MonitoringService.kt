@@ -31,7 +31,8 @@ import javax.inject.Inject
 
 /**
  * Foreground service that keeps the persistent "Managed by {parent}'s phone" notification up for as long as this phone
- * is linked (Play stalkerware policy: a visible, unique-icon notification whenever monitoring runs).
+ * is linked (Play stalkerware policy: a visible, unique-icon notification whenever monitoring runs). It also hosts the
+ * standard blocking engine ([KidsStandardEngine]) for a phone without Accessibility.
  */
 @AndroidEntryPoint
 class MonitoringService : Service() {
@@ -58,6 +59,9 @@ class MonitoringService : Service() {
 
     @Inject
     internal lateinit var linkReset: LinkReset
+
+    @Inject
+    internal lateinit var standardEngine: KidsStandardEngine
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var reporting: Job? = null
@@ -119,6 +123,8 @@ class MonitoringService : Service() {
                         launch { commandListener.run(target) }
                         launch { parentRules.run(target) }
                         launch { permissionWatcher.run(target) }
+                        // Blocks without Accessibility (Usage access + Display over other apps), as the phone app does.
+                        launch { standardEngine.run() }
                     }
                 }
             }

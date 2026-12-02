@@ -2,6 +2,7 @@ package com.dculus.vesper.kids
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.sync.DeviceTarget
 import com.dculus.vesper.core.sync.DeviceUnlinkRepository
 import com.dculus.vesper.core.sync.KidsHomeRepository
@@ -38,13 +39,15 @@ enum class HomeOutcome {
 
 /**
  * [todayMins] is null until the first reading. [parentName] is null only when this phone is no longer linked.
- * [rulesLoading] holds until the parent's rules have been read once.
+ * [rulesLoading] holds until the parent's rules have been read once. [blockingOff]: no engine can block on this phone
+ * (no Accessibility, and not both Usage access and Display over other apps), so the parent's rules do nothing.
  */
 data class KidsHomeUiState(
     val parentName: String? = null,
     val todayMins: Int? = null,
     val rules: List<KidsRule> = emptyList(),
     val rulesLoading: Boolean = false,
+    val blockingOff: Boolean = false,
     val confirming: Boolean = false,
     val working: Boolean = false,
     val error: UnlinkError? = null,
@@ -67,6 +70,7 @@ class KidsHomeViewModel
         private val usage: UsageStatsDataSource,
         private val linkReset: LinkReset,
         private val clock: Clock,
+        private val permissions: PermissionsRepository,
     ) : ViewModel() {
         internal companion object {
             const val TODAY_REFRESH_MILLIS = 60_000L
@@ -94,6 +98,12 @@ class KidsHomeViewModel
                 }
                 viewModelScope.launch { retrying("rules") { watchRules(target) } }
                 viewModelScope.launch { refreshToday() }
+                // Read again each time the child comes back, for instance from the settings screen.
+                viewModelScope.launch {
+                    permissions.observe().collect { p ->
+                        _state.update { it.copy(blockingOff = !p.canBlockInEitherMode) }
+                    }
+                }
             }
         }
 

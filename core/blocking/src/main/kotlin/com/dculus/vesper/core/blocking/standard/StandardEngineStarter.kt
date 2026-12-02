@@ -9,10 +9,14 @@ import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.blocking.engine.EngineMode
 import com.dculus.vesper.core.blocking.engine.EngineModeArbiter
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Optional
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Whether this app declares [BlockingService]; the phone app does, the Kids app does not. */
+/**
+ * Whether this app can run the standard engine: it declares [BlockingService] (the phone app) or binds a
+ * [StandardEngineHost] (the Kids app).
+ */
 fun interface StandardSupport {
     fun declared(): Boolean
 }
@@ -21,8 +25,11 @@ class AndroidStandardSupport
     @Inject
     constructor(
         @ApplicationContext private val context: Context,
+        private val host: Optional<StandardEngineHost>,
     ) : StandardSupport {
-        override fun declared(): Boolean =
+        override fun declared(): Boolean = host.isPresent || serviceDeclared()
+
+        private fun serviceDeclared(): Boolean =
             try {
                 context.packageManager.getServiceInfo(ComponentName(context, BlockingService::class.java), 0)
                 true
@@ -32,10 +39,11 @@ class AndroidStandardSupport
     }
 
 /**
- * Starts [BlockingService] when the engine mode is [EngineMode.STANDARD]. Call it from the foreground (app start,
- * `MainActivity.onResume`) or from `BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`: Android 12+ refuses a foreground
- * service start from the background otherwise, and Android 15 only allows it there for an app that already shows an
- * overlay window. A refused start is logged and tried again at the next app open.
+ * Starts the standard engine's service ([BlockingService], or the app's [StandardEngineHost]) when the engine mode is
+ * [EngineMode.STANDARD]. Call it from the foreground (app start, `MainActivity.onResume`) or from `BOOT_COMPLETED` /
+ * `MY_PACKAGE_REPLACED`: Android 12+ refuses a foreground service start from the background otherwise, and Android 15
+ * only allows it there for an app that already shows an overlay window. A refused start is logged and tried again at
+ * the next app open.
  */
 @Singleton
 class StandardEngineStarter
@@ -43,9 +51,14 @@ class StandardEngineStarter
     constructor(
         @ApplicationContext private val context: Context,
         private val arbiter: EngineModeArbiter,
+        private val host: Optional<StandardEngineHost>,
     ) {
         fun sync() {
             if (arbiter.refresh() != EngineMode.STANDARD) return
+            if (host.isPresent) {
+                host.get().start()
+                return
+            }
             try {
                 ContextCompat.startForegroundService(context, Intent(context, BlockingService::class.java))
             } catch (

@@ -1,6 +1,8 @@
 package com.dculus.vesper.kids
 
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
+import com.dculus.vesper.core.model.Permissions
 import com.dculus.vesper.core.sync.DeviceLinkState
 import com.dculus.vesper.core.sync.FakeDeviceUnlinkRepository
 import com.dculus.vesper.core.sync.FakeKidsHomeRepository
@@ -17,6 +19,8 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -31,6 +35,7 @@ import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class KidsHomeViewModelTest {
@@ -55,6 +60,19 @@ class KidsHomeViewModelTest {
             DayUsageStats.empty(date).copy(totalMillis = mins * 60_000L)
     }
 
+    /** Permissions as Android reports them; [resume] stands for the child coming back to the app. */
+    private class FakePermissions : PermissionsRepository {
+        val current =
+            MutableStateFlow(Permissions(usage = true, accessibility = true, overlay = true, notifications = true))
+
+        override fun observe(): Flow<Permissions> = current
+
+        override fun current(): Permissions = current.value
+
+        override fun needsRestrictedSettingsGuidance() = false
+    }
+
+    private val permissions = FakePermissions()
     private val dispatcher = StandardTestDispatcher()
     private val store = MemoryStore()
     private val home = FakeKidsHomeRepository()
@@ -69,7 +87,16 @@ class KidsHomeViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel() =
-        KidsHomeViewModel(store, home, LinkWatcher(home), unlinker, FixedUsage(72), LinkReset(store, control) {}, clock)
+        KidsHomeViewModel(
+            store,
+            home,
+            LinkWatcher(home),
+            unlinker,
+            FixedUsage(72),
+            LinkReset(store, control) {},
+            clock,
+            permissions,
+        )
 
     /** The view model refreshes forever; every test stops it so nothing is left running. */
     private fun KidsHomeViewModel.stop() = viewModelScope.cancel()
@@ -88,6 +115,24 @@ class KidsHomeViewModelTest {
         assertEquals(listOf(rule), state.rules)
         assertFalse(state.rulesLoading)
         assertNull(state.outcome)
+        vm.stop()
+    }
+
+    @Test
+    fun saysBlockingIsOffOnlyWhenNoEngineCanBlock() {
+        val vm = viewModel()
+        run()
+        assertFalse(vm.state.value.blockingOff)
+        // Usage access + Display over other apps: the standard engine blocks without Accessibility.
+        permissions.current.value = permissions.current.value.copy(accessibility = false)
+        run()
+        assertFalse(vm.state.value.blockingOff)
+        permissions.current.value = permissions.current.value.copy(overlay = false)
+        run()
+        assertTrue(vm.state.value.blockingOff)
+        permissions.current.value = permissions.current.value.copy(accessibility = true)
+        run()
+        assertFalse(vm.state.value.blockingOff)
         vm.stop()
     }
 

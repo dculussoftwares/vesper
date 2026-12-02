@@ -15,6 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Clock
+import java.util.Optional
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
@@ -37,7 +38,7 @@ class StandardEngineStarterTest {
             health,
             { declared },
         )
-    private val starter = StandardEngineStarter(app, arbiter)
+    private val starter = StandardEngineStarter(app, arbiter, Optional.empty())
 
     @Test fun startsTheServiceWhenUsageAndOverlayAreGranted() {
         starter.sync()
@@ -63,6 +64,24 @@ class StandardEngineStarterTest {
 
     @Test fun androidSupportSeesTheDeclaredService() {
         // Robolectric merges the library manifest: BlockingService is only declared by :app, never by :core:blocking.
-        assertEquals(false, AndroidStandardSupport(app).declared())
+        assertEquals(false, AndroidStandardSupport(app, Optional.empty()).declared())
+    }
+
+    @Test fun androidSupportCountsAHost() {
+        assertEquals(true, AndroidStandardSupport(app, Optional.of(StandardEngineHost {})).declared())
+    }
+
+    @Test fun startsTheHostInsteadOfTheBlockingService() {
+        var hostStarts = 0
+        StandardEngineStarter(app, arbiter, Optional.of(StandardEngineHost { hostStarts++ })).sync()
+        assertEquals(1, hostStarts)
+        assertNull(shadowOf(app).nextStartedService)
+    }
+
+    @Test fun leavesTheHostAloneWhenTheModeIsNotStandard() {
+        permissions = permissions.copy(usage = false)
+        var hostStarts = 0
+        StandardEngineStarter(app, arbiter, Optional.of(StandardEngineHost { hostStarts++ })).sync()
+        assertEquals(0, hostStarts)
     }
 }
