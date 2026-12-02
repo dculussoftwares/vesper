@@ -65,7 +65,7 @@ class BlockingService : Service() {
         }
         if (!running) {
             running = true
-            session.start()
+            session.start(this)
             scope.launch {
                 arbiter.mode.collect { mode ->
                     if (mode != EngineMode.STANDARD) stopSelf()
@@ -78,7 +78,7 @@ class BlockingService : Service() {
     override fun onDestroy() {
         if (running) {
             running = false
-            session.stop()
+            session.stop(this)
         }
         scope.cancel()
         arbiter.refresh()

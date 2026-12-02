@@ -27,8 +27,12 @@ class KidsStandardEngine
         private val arbiter: EngineModeArbiter,
         private val session: StandardEngineSession,
     ) {
-        /** Runs until cancelled: the session follows the mode, and stops when this does. */
+        /**
+         * Runs until cancelled: the session follows the mode, and stops when this does. Each run owns the session it
+         * started, so a cancelled run finishing late cannot stop the session of the run that replaced it.
+         */
         suspend fun run() {
+            val owner = Any()
             try {
                 coroutineScope {
                     launch {
@@ -37,15 +41,18 @@ class KidsStandardEngine
                             delay(MODE_REFRESH_MILLIS)
                         }
                     }
-                    arbiter.mode.collect(::follow)
+                    arbiter.mode.collect { follow(it, owner) }
                 }
             } finally {
-                session.stop()
+                session.stop(owner)
             }
         }
 
-        private fun follow(mode: EngineMode) {
-            if (mode == EngineMode.STANDARD) session.start() else session.stop()
+        private fun follow(
+            mode: EngineMode,
+            owner: Any,
+        ) {
+            if (mode == EngineMode.STANDARD) session.start(owner) else session.stop(owner)
         }
     }
 

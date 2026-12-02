@@ -21,25 +21,32 @@ class StandardEngineSession
         private val source: UsageEventsForegroundSource,
         private val tracker: ForegroundAppTracker,
     ) {
-        private var running = false
+        /** The caller that started the running session, or null while it is stopped. */
+        private var owner: Any? = null
 
-        /** Starts polling if the mode is [EngineMode.STANDARD]; returns whether the session runs. */
+        /**
+         * Starts polling if the mode is [EngineMode.STANDARD] and makes [owner] the session's owner, taking it over
+         * from an earlier caller if it already runs. Returns whether the session runs.
+         */
         @Synchronized
-        fun start(): Boolean {
-            if (!running && arbiter.mode.value == EngineMode.STANDARD) {
-                running = true
+        fun start(owner: Any): Boolean {
+            if (this.owner == null && arbiter.mode.value == EngineMode.STANDARD) {
                 // A foreground app from before the session started must not be trusted.
                 tracker.onScreenOff()
                 lifecycle.acquire(EngineLifecycle.Owner.STANDARD)
                 source.start(onAccessLost = { arbiter.refresh() })
+                this.owner = owner
+            } else if (this.owner != null) {
+                this.owner = owner
             }
-            return running
+            return this.owner != null
         }
 
+        /** Stops the session, only if [owner] still owns it: a cancelled run never stops its replacement's session. */
         @Synchronized
-        fun stop() {
-            if (!running) return
-            running = false
+        fun stop(owner: Any) {
+            if (this.owner !== owner) return
+            this.owner = null
             source.stop()
             lifecycle.release(EngineLifecycle.Owner.STANDARD)
         }

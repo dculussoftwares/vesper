@@ -51,7 +51,7 @@
     <string name="kids_home_unlink">Unlink from %1$s</string>
     <!-- New copy: shown on Home while no engine can block (no Accessibility, and not Usage access plus overlay). -->
     <string name="kids_home_blocking_off_title">Blocking is off on this phone</string>
-    <string name="kids_home_blocking_off_body">%1$s\'s rules can\'t work yet. Turn on Accessibility, or Usage access and Display over other apps.</string>
+    <string name="kids_home_blocking_off_body">%1$s\'s rules can\'t work yet. Turn on Accessibility, or Usage access, Display over other apps and Notifications.</string>
     <string name="kids_home_blocking_off_turn_on">Turn on</string>
     <string name="kids_duration_hm">%1$dh %2$dm</string>
     <string name="kids_duration_m">%1$dm</string>
