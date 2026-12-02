@@ -42,6 +42,9 @@ data class Permissions(
      * engine uses Usage access and Display over other apps.
      */
     val canBlock: Boolean get() = usage && overlay && notifications
+
+    /** Whether some engine can block: Accessibility, or the standard engine ([canBlock]). */
+    val canBlockInEitherMode: Boolean get() = accessibility || canBlock
 }
 
 data class AppInfo(

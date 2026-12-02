@@ -13,9 +13,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.dculus.vesper.core.blocking.BlockingLog
-import com.dculus.vesper.core.blocking.ForegroundAppTracker
 import com.dculus.vesper.core.blocking.R
-import com.dculus.vesper.core.blocking.engine.EngineLifecycle
 import com.dculus.vesper.core.blocking.engine.EngineMode
 import com.dculus.vesper.core.blocking.engine.EngineModeArbiter
 import dagger.hilt.android.AndroidEntryPoint
@@ -33,13 +31,9 @@ import javax.inject.Inject
  */
 @AndroidEntryPoint
 class BlockingService : Service() {
-    @Inject internal lateinit var lifecycle: EngineLifecycle
-
     @Inject internal lateinit var arbiter: EngineModeArbiter
 
-    @Inject internal lateinit var source: UsageEventsForegroundSource
-
-    @Inject internal lateinit var tracker: ForegroundAppTracker
+    @Inject internal lateinit var session: StandardEngineSession
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var running = false
@@ -71,10 +65,7 @@ class BlockingService : Service() {
         }
         if (!running) {
             running = true
-            // A foreground app from before the service started must not be trusted.
-            tracker.onScreenOff()
-            lifecycle.acquire(EngineLifecycle.Owner.STANDARD)
-            source.start(onAccessLost = { arbiter.refresh() })
+            session.start()
             scope.launch {
                 arbiter.mode.collect { mode ->
                     if (mode != EngineMode.STANDARD) stopSelf()
@@ -87,8 +78,7 @@ class BlockingService : Service() {
     override fun onDestroy() {
         if (running) {
             running = false
-            source.stop()
-            lifecycle.release(EngineLifecycle.Owner.STANDARD)
+            session.stop()
         }
         scope.cancel()
         arbiter.refresh()

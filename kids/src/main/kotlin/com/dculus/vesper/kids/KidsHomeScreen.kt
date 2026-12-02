@@ -33,6 +33,8 @@ import com.dculus.vesper.core.ui.components.Numeral
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
 import com.dculus.vesper.core.ui.components.PillButtonVariant
+import com.dculus.vesper.core.ui.components.StatusTag
+import com.dculus.vesper.core.ui.components.StatusTagKind
 import com.dculus.vesper.core.ui.components.V5BottomSheet
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.components.daysLabel
@@ -48,12 +50,18 @@ internal const val KIDS_HOME_KEEP_TAG = "kids_home_unlink_keep"
 internal const val KIDS_HOME_ERROR_TAG = "kids_home_error"
 internal const val KIDS_HOME_TODAY_TAG = "kids_home_today"
 internal const val KIDS_HOME_RULES_LOADING_TAG = "kids_home_rules_loading"
+internal const val KIDS_HOME_BLOCKING_OFF_TAG = "kids_home_blocking_off"
+internal const val KIDS_HOME_TURN_ON_TAG = "kids_home_turn_on"
 
-/** Kids: Home. [onDone] is called once with how the screen ended; the caller goes back to Link. */
+/**
+ * Kids: Home. [onDone] is called once with how the screen ended; the caller goes back to Link. [onTurnOnBlocking]
+ * opens the permission setup, when no engine can block.
+ */
 @Composable
 fun KidsHomeRoute(
     onDone: (outcome: HomeOutcome, parentName: String) -> Unit,
     modifier: Modifier = Modifier,
+    onTurnOnBlocking: () -> Unit = {},
     viewModel: KidsHomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -67,6 +75,7 @@ fun KidsHomeRoute(
         onUnlink = viewModel::askToUnlink,
         onConfirm = viewModel::confirmUnlink,
         onKeep = viewModel::dismissConfirm,
+        onTurnOnBlocking = onTurnOnBlocking,
         modifier = modifier,
     )
 }
@@ -77,6 +86,7 @@ internal fun KidsHomeScreen(
     onUnlink: () -> Unit,
     onConfirm: () -> Unit,
     onKeep: () -> Unit,
+    onTurnOnBlocking: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     V5Screen(darkContent = false, modifier = modifier) {
@@ -92,6 +102,7 @@ internal fun KidsHomeScreen(
                 .padding(horizontal = VesperTheme.spacing.gap14),
             verticalArrangement = Arrangement.spacedBy(VesperTheme.spacing.gap14),
         ) {
+            if (state.blockingOff) BlockingOffCard(parent, onTurnOnBlocking)
             TodayHero(state.todayMins)
             NoticePreview(parent)
             Text(
@@ -206,6 +217,35 @@ private fun NoticePreview(parent: String) {
             style = type.body,
             color = colors.textSecondary,
             modifier = Modifier.padding(top = VesperTheme.spacing.gap4),
+        )
+    }
+}
+
+/** Nothing can block on this phone: the parent's rules do nothing until a permission is turned on. */
+@Composable
+private fun BlockingOffCard(
+    parent: String,
+    onTurnOn: () -> Unit,
+) {
+    V5Card(Modifier.fillMaxWidth().testTag(KIDS_HOME_BLOCKING_OFF_TAG), padding = 16.dp) {
+        StatusTag(StatusTagKind.ProtectionOff)
+        Text(
+            stringResource(R.string.kids_home_blocking_off_title),
+            style = VesperTheme.type.cardTitle,
+            color = VesperTheme.colors.ink,
+            modifier = Modifier.padding(top = VesperTheme.spacing.gap8),
+        )
+        Text(
+            stringResource(R.string.kids_home_blocking_off_body, parent),
+            style = VesperTheme.type.body,
+            color = VesperTheme.colors.textSecondary,
+            modifier = Modifier.padding(top = VesperTheme.spacing.gap4),
+        )
+        PillButton(
+            text = stringResource(R.string.kids_home_blocking_off_turn_on),
+            onClick = onTurnOn,
+            size = PillButtonSize.Medium,
+            modifier = Modifier.fillMaxWidth().padding(top = VesperTheme.spacing.gap14).testTag(KIDS_HOME_TURN_ON_TAG),
         )
     }
 }

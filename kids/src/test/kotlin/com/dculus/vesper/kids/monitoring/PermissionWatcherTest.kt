@@ -62,11 +62,42 @@ class PermissionWatcherTest {
         }
 
     @Test
-    fun aPermissionThatWasNeverGrantedIsNotLost() =
+    fun accessibilityNeverOnIsNotLostWhileTheStandardEngineBlocks() =
         runTest {
-            current = none
+            current = granted.copy(accessibility = false)
             check()
             assertEquals(emptyList(), alerts.calls)
+        }
+
+    @Test
+    fun permissionsNeverOnAreNotLostWhileAccessibilityBlocks() =
+        runTest {
+            current = Permissions(usage = false, accessibility = true, overlay = false, notifications = false)
+            check()
+            assertEquals(emptyList(), alerts.calls)
+        }
+
+    @Test
+    fun aPhoneThatCannotBlockReportsAccessibilityEvenIfItWasNeverOn() =
+        runTest {
+            current = none
+            repeat(3) { check() }
+            // Only Accessibility: it alone makes blocking work, and the parent gets one alert, not four.
+            assertEquals(listOf(AlertPermission.ACCESSIBILITY), alerts.calls)
+            assertEquals(listOf(AlertPermission.ACCESSIBILITY), alerts.open)
+        }
+
+    @Test
+    fun usageAccessAndOverlayWithoutAccessibilityStillLetThePhoneBlock() =
+        runTest {
+            current = granted.copy(accessibility = false)
+            check()
+            assertEquals(emptyList(), alerts.calls)
+            // Losing Display over other apps then stops every engine: Accessibility is what the parent hears about,
+            // along with the overlay that was on before.
+            current = current.copy(overlay = false)
+            check()
+            assertEquals(setOf(AlertPermission.ACCESSIBILITY, AlertPermission.OVERLAY), alerts.calls.toSet())
         }
 
     @Test

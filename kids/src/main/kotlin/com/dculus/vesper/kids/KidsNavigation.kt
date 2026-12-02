@@ -51,6 +51,7 @@ import com.dculus.vesper.feature.onboarding.R as OnboardingR
 
 /**
  * The Kids app UI: Permissions (first run) → Link (QR) → Consent → Home. Unlinking (or being unlinked) returns to Link.
+ * Home opens Permissions again while nothing can block, and comes back to Home after it.
  */
 internal const val KIDS_BATTERY_GUIDANCE_TAG = "kids_battery_guidance"
 
@@ -86,10 +87,15 @@ fun KidsNavigation(
                             // Setup only counts as done with all four on, so the next launch asks again otherwise.
                             // The flag is stored before leaving, so a restart right after cannot show this again.
                             if (!incomplete) onSetupComplete()
-                            navController.navigate(
-                                KidsLink,
-                                navOptions { popUpTo<KidsPermissions> { inclusive = true } },
-                            )
+                            if (navController.previousBackStackEntry != null) {
+                                // Opened from Home ("Blocking is off"): back to Home, the phone is still linked.
+                                navController.popBackStack()
+                            } else {
+                                navController.navigate(
+                                    KidsLink,
+                                    navOptions { popUpTo<KidsPermissions> { inclusive = true } },
+                                )
+                            }
                         }
                     },
                     viewModel = permissionsViewModel,
@@ -126,6 +132,7 @@ fun KidsNavigation(
                         }
                         navController.navigate(KidsLink, navOptions { popUpTo<KidsHome> { inclusive = true } })
                     },
+                    onTurnOnBlocking = { navController.navigate(KidsPermissions) { launchSingleTop = true } },
                 )
             }
         }

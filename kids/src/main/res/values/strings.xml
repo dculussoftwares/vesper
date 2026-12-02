@@ -49,6 +49,10 @@
     <string name="kids_home_rules">Rules set by %1$s</string>
     <string name="kids_home_no_rules">%1$s has not set any rules yet.</string>
     <string name="kids_home_unlink">Unlink from %1$s</string>
+    <!-- New copy: shown on Home while no engine can block (no Accessibility, and not Usage access plus overlay). -->
+    <string name="kids_home_blocking_off_title">Blocking is off on this phone</string>
+    <string name="kids_home_blocking_off_body">%1$s\'s rules can\'t work yet. Turn on Accessibility, or Usage access and Display over other apps.</string>
+    <string name="kids_home_blocking_off_turn_on">Turn on</string>
     <string name="kids_duration_hm">%1$dh %2$dm</string>
     <string name="kids_duration_m">%1$dm</string>
     <string name="kids_rule_limit_daily">%1$d min a day</string>
@@ -76,7 +80,7 @@
     <string name="kids_managed_by">Managed by %1$s\'s phone</string>
     <string name="kids_monitoring_channel">Managed by parent</string>
     <string name="kids_monitoring_channel_description">Always shown while this phone is linked to a parent.</string>
-    <string name="kids_monitoring_use_case">Shows a persistent notification and shares screen time with the parent this phone is linked to, until the child or parent unlinks it. Runs only while linked.</string>
+    <string name="kids_monitoring_use_case">Shows a persistent notification, shares screen time with the parent this phone is linked to and, without the Accessibility service, finds the app on screen so the parent\'s blocks apply, until the child or parent unlinks it. Runs only while linked.</string>
 
     <!-- Block screen: overrides of :core:blocking. On this phone every rule comes from the parent, never from "you". -->
     <string name="block_reason_manual_lock">Your parent locked this app.</string>

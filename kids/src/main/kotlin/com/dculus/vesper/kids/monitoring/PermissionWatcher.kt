@@ -77,9 +77,11 @@ internal class WatchState {
 /**
  * Tells the parent when this phone loses a permission blocking depends on. It checks on every heartbeat and straight
  * away when the accessibility service binds or unbinds. A permission that was never granted is not "lost" and raises
- * nothing. A new loss is read again after [LOSS_CONFIRM_MILLIS] and ignored if it is back. A loss that lasts is
- * announced when the watcher saw it happen; a permission only found off (after a restart) is
- * announced unless an alert for it is still open. A failed write is tried again at the next check.
+ * nothing, except Accessibility while the phone cannot block in any mode (no Accessibility, and not Usage access plus
+ * Display over other apps): then the parent must hear that their rules do nothing. A new loss is read again after
+ * [LOSS_CONFIRM_MILLIS] and ignored if it is back. A loss that lasts is announced when the watcher saw it happen; a
+ * permission only found off (after a restart) is announced unless an alert for it is still open. A failed write is
+ * tried again at the next check.
  */
 class PermissionWatcher
     @Inject
@@ -145,11 +147,18 @@ class PermissionWatcher
          * permission seen back, even during the confirm wait, counts as a new loss if it goes off again.
          */
         private fun readTampered(state: WatchState): List<String> {
-            val lost = lostPermissions(checks.read())
+            val permissions = checks.read()
+            val lost = lostPermissions(permissions)
             val granted = ALL_PERMISSIONS - lost.toSet()
             history.markGranted(granted)
             state.sawGranted += granted
-            val tampered = lost.filter { it in history.everGranted() }
+            // A phone that cannot block at all is reported even if Accessibility was never on: that one switch is
+            // enough to make the parent's rules work again.
+            val cannotBlock = !permissions.canBlockInEitherMode
+            val tampered =
+                lost.filter {
+                    it in history.everGranted() || (cannotBlock && it == AlertPermission.ACCESSIBILITY)
+                }
             state.raised.retainAll(tampered.toSet())
             return tampered
         }
