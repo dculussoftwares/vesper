@@ -3,6 +3,9 @@ package com.dculus.vesper.feature.onboarding
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsEvents
+import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.data.repository.AccountProfileRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
@@ -13,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.time.Clock
 import java.time.Instant
@@ -58,6 +62,19 @@ internal fun Permissions.grantedCount(accessibilityRequired: Boolean = true): In
 internal fun requiredCount(accessibilityRequired: Boolean = true): Int =
     PermissionRow.entries.count { it.isRequired(accessibilityRequired) }
 
+/** Analytics names of the permissions that are on in [now] but were off in [before]. */
+internal fun newlyGranted(
+    before: Permissions,
+    now: Permissions,
+): List<String> =
+    buildList {
+        if (now.usage && !before.usage) add("usage")
+        if (now.accessibility && !before.accessibility) add("accessibility")
+        if (now.overlay && !before.overlay) add("overlay")
+        if (now.notifications && !before.notifications) add("notifications")
+        if (now.batteryUnrestricted && !before.batteryUnrestricted) add("battery")
+    }
+
 /** What tapping Allow on Notifications should do. */
 internal enum class NotificationStep { RequestRuntime, OpenSettings }
 
@@ -70,6 +87,7 @@ class PermissionsViewModel
         private val settings: SettingsRepository,
         profile: AccountProfileRepository,
         private val clock: Clock,
+        private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         internal val permissions: StateFlow<Permissions> =
             repository
@@ -84,6 +102,34 @@ class PermissionsViewModel
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
         private var notificationRequests = 0
+
+        init {
+            // A permission that turns on while this screen is open (the person came back from Settings).
+            viewModelScope.launch {
+                var before: Permissions? = null
+                repository.observe().collect { now ->
+                    before?.let { newlyGranted(it, now).forEach(::trackGranted) }
+                    before = now
+                }
+            }
+        }
+
+        private fun trackGranted(permission: String) =
+            analytics.track(AnalyticsEvents.PERMISSION_GRANTED, mapOf(AnalyticsEvents.Props.PERMISSION to permission))
+
+        /** The Accessibility disclosure was answered: "Agree and open Settings" or "No thanks". */
+        internal fun trackDisclosure(agreed: Boolean) =
+            analytics.track(
+                AnalyticsEvents.A11Y_DISCLOSURE,
+                mapOf(AnalyticsEvents.Props.CHOICE to if (agreed) "agreed" else "declined"),
+            )
+
+        /** The bottom button: "Start using Stay Focused" or, with switches still off, "Continue for now". */
+        internal fun trackFinished(grantedCount: Int) =
+            analytics.track(
+                AnalyticsEvents.ONBOARDING_COMPLETED,
+                mapOf(AnalyticsEvents.Props.GRANTED_COUNT to grantedCount),
+            )
 
         /** Android 13+ sideloaded installs must allow restricted settings before Accessibility can be turned on. */
         internal fun needsRestrictedSettingsGuidance(): Boolean = repository.needsRestrictedSettingsGuidance()

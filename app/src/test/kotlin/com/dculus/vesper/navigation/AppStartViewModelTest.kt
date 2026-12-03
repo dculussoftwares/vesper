@@ -1,5 +1,6 @@
 package com.dculus.vesper.navigation
 
+import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.model.AppSettings
 import com.dculus.vesper.core.navigation.MainGraph
 import com.dculus.vesper.core.navigation.OnboardingGraph
@@ -40,18 +41,21 @@ class AppStartViewModelTest {
 
     @Test
     fun incompleteOnboardingStartsOnboarding() {
-        assertEquals(StartGraph.ONBOARDING, AppStartViewModel(settings(false)).startGraph.value)
+        assertEquals(
+            StartGraph.ONBOARDING,
+            AppStartViewModel(settings(false), NoAnalytics, NoAnalytics).startGraph.value,
+        )
     }
 
     @Test
     fun completedOnboardingStartsMain() {
-        assertEquals(StartGraph.MAIN, AppStartViewModel(settings(true)).startGraph.value)
+        assertEquals(StartGraph.MAIN, AppStartViewModel(settings(true), NoAnalytics, NoAnalytics).startGraph.value)
     }
 
     @Test
     fun completingOnboardingSavesTheFlagButKeepsTheStartGraph() {
         val repository = settings(false)
-        val viewModel = AppStartViewModel(repository)
+        val viewModel = AppStartViewModel(repository, NoAnalytics, NoAnalytics)
         viewModel.completeOnboarding()
         assertEquals(true, runBlocking { repository.settings.first().onboardingComplete })
         assertEquals(StartGraph.ONBOARDING, viewModel.startGraph.value)

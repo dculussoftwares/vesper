@@ -3,6 +3,11 @@ package com.dculus.vesper.feature.account
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsConsent
+import com.dculus.vesper.core.analytics.AnalyticsConsentController
+import com.dculus.vesper.core.analytics.AnalyticsEvents
+import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.blocking.engine.EngineHealth
 import com.dculus.vesper.core.blocking.engine.EngineHealthMonitor
 import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
@@ -40,6 +45,8 @@ internal data class AccountUiState(
     val warningGlow: Boolean = true,
     /** Whether a timer with the time left shows as a limited app opens. */
     val appTimer: Boolean = true,
+    /** Anonymous stats sharing (the consent screen's answer). */
+    val shareStats: Boolean = false,
     /** True while a sign-out is in flight, so the button shows its spinner. */
     val signingOut: Boolean = false,
 )
@@ -92,6 +99,8 @@ class AccountViewModel
         engine: EngineHealthMonitor,
         private val deletion: AccountDeletionRepository,
         private val settings: SettingsRepository,
+        private val analyticsConsent: AnalyticsConsentController = NoAnalytics,
+        private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val signingOut = MutableStateFlow(false)
         private val deleteState = MutableStateFlow(DeleteUiState())
@@ -102,9 +111,9 @@ class AccountViewModel
                 auth.currentUser,
                 permissions.observe(),
                 engine.health,
-                settings.settings,
+                combine(settings.settings, analyticsConsent.consent, ::Pair),
                 signingOut,
-            ) { user, perms, health, prefs, busy ->
+            ) { user, perms, health, (prefs, consent), busy ->
                 AccountUiState(
                     user,
                     perms,
@@ -112,6 +121,7 @@ class AccountViewModel
                     authLoaded = true,
                     warningGlow = prefs.usageWarningGlow,
                     appTimer = prefs.appStartTimer,
+                    shareStats = consent == AnalyticsConsent.GRANTED,
                     signingOut = busy,
                 )
             }.stateIn(
@@ -132,12 +142,18 @@ class AccountViewModel
             viewModelScope.launch { settings.setAppStartTimer(enabled) }
         }
 
+        /** Turns anonymous stats on or off (off sends one anonymous "turned off" count, then nothing). */
+        fun setShareStats(enabled: Boolean) {
+            viewModelScope.launch { if (enabled) analyticsConsent.grant() else analyticsConsent.decline() }
+        }
+
         /** Signs out. Blocks stay on this device; nothing else is stored per account yet (cached devices: M7). */
         fun signOut() {
             if (signingOut.value) return
             signingOut.value = true
             viewModelScope.launch {
                 try {
+                    analytics.track(AnalyticsEvents.SIGN_OUT)
                     auth.signOut()
                 } catch (e: CancellationException) {
                     throw e
@@ -210,6 +226,7 @@ class AccountViewModel
         private suspend fun runDelete() {
             when (val result = deletion.deleteAccount()) {
                 DeleteAccountResult.Success -> {
+                    analytics.track(AnalyticsEvents.ACCOUNT_DELETED)
                     deleteState.value = DeleteUiState(deleted = true)
                 }
 

@@ -11,6 +11,8 @@
     <string name="account_warning_glow_hint">Glow along the screen edges when a limit is nearly up.</string>
     <string name="account_app_timer">App timer</string>
     <string name="account_app_timer_hint">Show the time left when you open a limited app.</string>
+    <string name="account_share_stats">Share anonymous stats</string>
+    <string name="account_share_stats_hint">Features you use and your daily screen time, rounded. Never sold. We share a yearly summary of the time we all lose to our phones.</string>
     <string name="account_perm_usage">Usage access</string>
     <string name="account_perm_accessibility">Accessibility</string>
     <string name="account_perm_overlay">Display over apps</string>

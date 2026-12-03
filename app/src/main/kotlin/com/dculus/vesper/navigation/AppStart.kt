@@ -2,6 +2,10 @@ package com.dculus.vesper.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsConsent
+import com.dculus.vesper.core.analytics.AnalyticsConsentController
+import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.navigation.MainGraph
 import com.dculus.vesper.core.navigation.OnboardingGraph
@@ -34,7 +38,25 @@ class AppStartViewModel
     @Inject
     constructor(
         private val settings: SettingsRepository,
+        private val consentController: AnalyticsConsentController,
+        private val analytics: Analytics,
     ) : ViewModel() {
+        /** `null` until loaded (splash stays up); [AnalyticsConsent.UNDECIDED] shows the consent screen first. */
+        val consent: StateFlow<AnalyticsConsent?> =
+            consentController.consent.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+        init {
+            analytics.track(AnalyticsEvents.APP_OPEN) // dropped unless sharing is on
+        }
+
+        fun shareStats() {
+            viewModelScope.launch { consentController.grant() }
+        }
+
+        fun declineStats() {
+            viewModelScope.launch { consentController.decline() }
+        }
+
         val startGraph: StateFlow<StartGraph?> =
             settings.settings
                 .take(1)

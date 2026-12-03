@@ -9,10 +9,11 @@ import Base from "../layouts/Base.astro";
 >
   <section class="wrap policy-head" aria-labelledby="policy-title">
     <h1 id="policy-title">Privacy policy</h1>
-    <p class="muted">Vesper and Vesper Kids. Last updated: 27 November 2026.</p>
+    <p class="muted">Vesper and Vesper Kids. Last updated: 4 December 2026.</p>
     <ul class="short" aria-label="The short version">
-      <li>No ads, no analytics, no advertising ID.</li>
-      <li>Without an account, your blocks and screen time stay on your phone.</li>
+      <li>No ads, no advertising ID, never sold. The app shares anonymous stats only if you say yes; this website counts
+        visits without cookies.</li>
+      <li>Without an account, your blocks and screen time stay on your phone (unless you share anonymous stats).</li>
       <li>A linked child's phone shares its usage only with the parent's account.</li>
       <li>Delete your account, and everything stored with it goes.</li>
     </ul>
@@ -24,6 +25,8 @@ import Base from "../layouts/Base.astro";
           <li><a href="#who-we-are">Who we are</a></li>
           <li><a href="#without-an-account">Without an account</a></li>
           <li><a href="#what-we-collect-if-you-sign-in-or-link-a-phone">What we collect if you sign in or link a phone</a></li>
+          <li><a href="#anonymous-stats">Anonymous stats (only if you say yes)</a></li>
+          <li><a href="#this-website">This website</a></li>
           <li><a href="#permissions">Permissions</a></li>
           <li><a href="#why-we-use-it">Why we use it</a></li>
           <li><a href="#where-it-is-stored-and-who-processes-it">Where it is stored and who processes it</a></li>
@@ -39,7 +42,7 @@ import Base from "../layouts/Base.astro";
 
     <h2 id="without-an-account">Without an account</h2>
     <p>You can use the app without signing in. Your blocked apps, schedules, limits and usage statistics stay on your
-      device. We do not receive them.</p>
+      device. We do not receive them, unless you choose to share anonymous stats (below).</p>
 
     <h2 id="what-we-collect-if-you-sign-in-or-link-a-phone">What we collect if you sign in or link a phone</h2>
     <ul>
@@ -65,15 +68,46 @@ import Base from "../layouts/Base.astro";
         and do not collect advertising IDs.</li>
     </ul>
 
+    <h2 id="anonymous-stats">Anonymous stats (only if you say yes)</h2>
+    <p>When Vesper first opens, it asks whether you want to share anonymous stats. No usage stats are sent until you
+      tap "Share anonymous stats"; if you tap "No thanks", only the anonymous count described below is sent. You can turn it off at any time in Account. We use these stats to improve Vesper and,
+      once a year, to share what we learn about how much time we all lose to our phones (by email to people with an
+      account). We never sell them.</p>
+    <ul>
+      <li><strong>What is sent:</strong> which screens and features you use (for example that a time limit was
+        created, a break started or a phone was linked), the apps you put in a block, and once a day your screen time,
+        unlocks and up to five most-used and most-blocked apps of the previous day. Minutes and counts are rounded.
+        Each event also carries the app version, Android version, language, where the app was installed from, whether
+        you are signed in and roughly how many phones you manage.</li>
+      <li><strong>How it is identified:</strong> by a random ID made on your phone. It is not your account, email,
+        Firebase ID or advertising ID, and it is deleted when you turn stats off. Your IP address is used to estimate
+        your country and city; the address itself is not stored.</li>
+      <li><strong>Never sent:</strong> your name, email, what you type, messages, website addresses, or anything from
+        Vesper Kids. Vesper Kids never sends analytics.</li>
+      <li><strong>If you say no:</strong> the app sends one anonymous "said no" count with only the app version, so we
+        know how many people decline, and then nothing else.</li>
+      <li><strong>Where:</strong> on our own server running the open-source OpenPanel analytics, through
+        vesper.dculus.com. No third-party analytics company receives it. The code that sends it is public in the
+        repository.</li>
+    </ul>
+
+    <h2 id="this-website">This website</h2>
+    <p>vesper.dculus.com counts page views, which Google Play buttons and outgoing links are clicked, the referring
+      site and the country and city (estimated from the IP address, which is not stored), using the same self-hosted OpenPanel. It sets no
+      cookies and does not follow you across sites. Google Play links tell Play which button you came from, so we can
+      see which parts of the page lead to installs.</p>
+
     <h2 id="permissions">Permissions</h2>
     <p>The app uses Usage Access and an Accessibility service only to detect which app is in the foreground so it can
-      block it and measure screen time. On a phone without an account this stays on the device. On a child phone that
+      block it and measure screen time. On a phone without an account this stays on the device, apart from the rounded
+      daily totals and top apps sent if you share anonymous stats. On a child phone that
       a parent has linked, the current app and daily usage are sent to the linked parent as described above. We do not
       read the content of any app, keystrokes, messages or the screen.</p>
 
     <h2 id="why-we-use-it">Why we use it</h2>
-    <p>Only to run the features above: signing you in, linking a parent and a child phone, showing screen time,
-      enforcing blocks and delivering requests and alerts. No profiling and no ads.</p>
+    <p>Account and device data is used only to run the features above: signing you in, linking a parent and a child
+      phone, showing screen time, enforcing blocks and delivering requests and alerts. Anonymous stats, if you share
+      them, are used to improve the app and for the yearly summary. No profiling and no ads.</p>
 
     <h2 id="where-it-is-stored-and-who-processes-it">Where it is stored and who processes it</h2>
     <p>Account and device data is stored in Google Cloud Firestore and Firebase Authentication, and is encrypted in
@@ -82,7 +116,8 @@ import Base from "../layouts/Base.astro";
       do not show ads.</p>
 
     <h2 id="how-long-we-keep-it">How long we keep it</h2>
-    <p>Account and device data is kept until you delete it: unlinking a phone deletes that phone's data, and deleting
+    <p>Anonymous stats cannot be linked to you or your account, so they are not removed with an account; turning
+      stats off stops them and deletes the random ID on your phone. Account and device data is kept until you delete it: unlinking a phone deletes that phone's data, and deleting
       your account deletes everything stored with it. Link codes stop working after five minutes and are deleted automatically, which can take up to a day. Firebase
       may keep short-lived technical logs and backups for a limited period before they are overwritten.</p>
 

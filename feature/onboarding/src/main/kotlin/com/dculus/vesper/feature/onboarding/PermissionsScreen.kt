@@ -173,7 +173,9 @@ fun PermissionsRoute(
             }
         },
         onContinue = {
-            val all = permissions.grantedCount(copy.accessibilityRequired) == requiredCount(copy.accessibilityRequired)
+            val granted = permissions.grantedCount(copy.accessibilityRequired)
+            val all = granted == requiredCount(copy.accessibilityRequired)
+            viewModel.trackFinished(granted)
             onFinish(if (all) allSet else incomplete, all)
         },
     )
@@ -183,6 +185,7 @@ fun PermissionsRoute(
         onAgree = {
             // One agreement at a time; "No thanks" cancels a pending one so Settings never opens after it.
             if (agreeJob?.isActive != true) {
+                viewModel.trackDisclosure(agreed = true)
                 agreeJob =
                     scope.launch {
                         if (viewModel.recordAccessibilityConsent()) {
@@ -200,6 +203,7 @@ fun PermissionsRoute(
         },
         onDismiss = {
             agreeJob?.cancel()
+            if (disclosureVisible) viewModel.trackDisclosure(agreed = false)
             disclosureVisible = false
         },
         onPrivacyPolicy = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) },

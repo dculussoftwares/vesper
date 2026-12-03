@@ -4,6 +4,9 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsEvents
+import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.model.Block
@@ -149,6 +152,7 @@ class WizardViewModel
         private val blocks: BlockRepository,
         private val deviceBlocks: ParentDeviceBlocks,
         private val clock: Clock,
+        private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val initialTarget: BlockTarget =
             savedStateHandle.get<String>(ARG_TARGET)?.let { BlockTarget.Device(it) } ?: BlockTarget.ThisPhone
@@ -165,6 +169,15 @@ class WizardViewModel
         val events: Flow<WizardEvent> = eventChannel.receiveAsFlow()
 
         init {
+            if (editId == null) {
+                analytics.track(
+                    AnalyticsEvents.WIZARD_OPENED,
+                    mapOf(
+                        AnalyticsEvents.Props.TARGET to initialTarget.analyticsName(),
+                        AnalyticsEvents.Props.TEMPLATE to template?.id,
+                    ),
+                )
+            }
             viewModelScope.launch {
                 // The first app list decides which template/default apps exist on this target.
                 val first = targetApps.apps(initialTarget).first()
@@ -273,10 +286,27 @@ class WizardViewModel
         fun next() {
             val s = mutableState.value
             when {
-                !s.ready || s.saving -> Unit
-                s.step >= WIZARD_STEP_APPS && s.draft.apps.isEmpty() -> emit(WizardEvent.PickAtLeastOneApp)
-                s.step < WIZARD_STEP_RULES -> mutableState.update { it.copy(step = it.step + 1) }
-                else -> save(s)
+                !s.ready || s.saving -> {
+                    Unit
+                }
+
+                s.step >= WIZARD_STEP_APPS && s.draft.apps.isEmpty() -> {
+                    emit(WizardEvent.PickAtLeastOneApp)
+                }
+
+                s.step < WIZARD_STEP_RULES -> {
+                    mutableState.update { it.copy(step = it.step + 1) }
+                    if (!s.editing) {
+                        analytics.track(
+                            AnalyticsEvents.WIZARD_STEP,
+                            mapOf(AnalyticsEvents.Props.STEP to s.step + 1),
+                        )
+                    }
+                }
+
+                else -> {
+                    save(s)
+                }
             }
         }
 
@@ -328,6 +358,10 @@ class WizardViewModel
                     emit(if (old != null) WizardEvent.UpdateFailed else WizardEvent.SaveFailed)
                     return@launch
                 }
+                analytics.track(
+                    if (old != null) AnalyticsEvents.BLOCK_EDITED else AnalyticsEvents.BLOCK_CREATED,
+                    blockProperties(block) + (AnalyticsEvents.Props.TEMPLATE to template?.id),
+                )
                 eventChannel.send(
                     WizardEvent.Saved(
                         deviceId,
@@ -381,6 +415,7 @@ class WizardViewModel
                     emit(WizardEvent.DeleteFailed)
                     return@launch
                 }
+                analytics.track(AnalyticsEvents.BLOCK_DELETED, blockProperties(old))
                 eventChannel.send(WizardEvent.Deleted((old.target as? BlockTarget.Device)?.deviceId))
             }
         }

@@ -9,6 +9,20 @@ android {
 
     defaultConfig {
         applicationId = "com.dculus.vesper"
+        // Anonymous analytics upload (only after the person opts in). Debug builds log events instead of sending
+        // them, unless built with -Pvesper.analytics.debugUpload=true.
+        buildConfigField("boolean", "ANALYTICS_UPLOAD", "true")
+    }
+
+    buildTypes {
+        getByName("debug") {
+            val debugUpload = providers.gradleProperty("vesper.analytics.debugUpload").orNull == "true"
+            buildConfigField("boolean", "ANALYTICS_UPLOAD", debugUpload.toString())
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     testOptions {
@@ -18,6 +32,7 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
+    implementation(project(":core:analytics"))
     implementation(project(":core:ui"))
     implementation(project(":core:data"))
     implementation(project(":core:usage"))
@@ -41,6 +56,8 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.timber)
 
     testImplementation(project(":core:testing"))
@@ -48,5 +65,6 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.work.testing)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }

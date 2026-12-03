@@ -3,6 +3,7 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer, { type Credit } from "../components/Footer.astro";
+import { OPENPANEL_API_URL, OPENPANEL_CLIENT_ID, OPENPANEL_SCRIPT_URL } from "../lib/site";
 
 interface Props {
   title: string;
@@ -49,6 +50,18 @@ const image = new URL("/og.png", Astro.site);
     <meta name="twitter:card" content="summary_large_image" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <script is:inline>document.documentElement.classList.add("js");</script>
+    {/* Page views, outgoing links and [data-track] clicks (Play buttons), through vesper.dculus.com/_e. */}
+    <script is:inline define:vars={{ opApiUrl: OPENPANEL_API_URL, opClientId: OPENPANEL_CLIENT_ID }}>
+      window.op=window.op||function(){var n=[];return new Proxy(function(){arguments.length&&n.push([].slice.call(arguments))},{get:function(t,r){return"q"===r?n:function(){n.push([r].concat([].slice.call(arguments)))}},has:function(t,r){return"q"===r}})}();
+      window.op("init", {
+        apiUrl: opApiUrl,
+        clientId: opClientId,
+        trackScreenViews: true,
+        trackOutgoingLinks: true,
+        trackAttributes: true,
+      });
+    </script>
+    <script is:inline src={OPENPANEL_SCRIPT_URL} defer async></script>
   </head>
   <body>
     <Header current={current} />

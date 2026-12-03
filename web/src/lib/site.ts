@@ -1,6 +1,16 @@
 // Links and facts used across the site. Keep store ids in sync with applicationId in app/ and kids/build.gradle.kts.
 export const PLAY_VESPER = "https://play.google.com/store/apps/details?id=com.dculus.vesper";
 export const PLAY_KIDS = "https://play.google.com/store/apps/details?id=com.dculus.vesper.kids";
+/**
+ * A Play link that tells Play where the install came from. Play Console > Acquisition reports utm_source and
+ * utm_campaign, so the button's position goes in utm_campaign (and utm_content); its clicks (OpenPanel
+ * `play_cta_clicked`) can then be compared with the installs it brought.
+ */
+export function playLink(store: string, position: string): string {
+  const referrer = `utm_source=vesper.dculus.com&utm_medium=website&utm_campaign=${position}&utm_content=${position}`;
+  return `${store}&referrer=${encodeURIComponent(referrer)}`;
+}
+
 export const SOURCE = "https://github.com/dculussoftwares/vesper";
 export const ISSUES = "https://github.com/dculussoftwares/vesper/issues";
 // minSdk 26 (build-logic ProjectExtensions.kt).
@@ -10,3 +20,12 @@ export interface Faq {
   q: string;
   a: string;
 }
+
+/**
+ * Self-hosted OpenPanel (project `vesper`, client `Website`). The script and API are served first-party from
+ * vesper.dculus.com/_e by a Cloudflare Worker (dculus-infra), which strips cookies. OpenPanel's web script sets no
+ * cookies, so there is no banner. The client id is public: it ships to every browser and can only write events.
+ */
+export const OPENPANEL_API_URL = "/_e";
+export const OPENPANEL_SCRIPT_URL = `${OPENPANEL_API_URL}/op1.js`;
+export const OPENPANEL_CLIENT_ID = "05c9ec45-24d9-437d-8234-b96290b4da32";

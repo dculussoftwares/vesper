@@ -7,6 +7,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.dculus.vesper.analytics.ConsentScreen
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsConsent
+import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.navigation.AppStartViewModel
@@ -20,18 +24,40 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var standardEngine: StandardEngineStarter
 
+    @Inject lateinit var analytics: Analytics
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen().setKeepOnScreenCondition { appStart.startGraph.value == null }
+        installSplashScreen().setKeepOnScreenCondition {
+            appStart.startGraph.value == null || appStart.consent.value == null
+        }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
             VesperTheme {
-                appStart.startGraph
-                    .collectAsState()
-                    .value
-                    ?.let {
-                        VesperNavigation(startGraph = it, onFinishOnboarding = appStart::completeOnboarding)
+                val consent = appStart.consent.collectAsState().value
+                val startGraph = appStart.startGraph.collectAsState().value
+                when {
+                    consent == null || startGraph == null -> {
+                        Unit
                     }
+
+                    consent == AnalyticsConsent.UNDECIDED -> {
+                        ConsentScreen(onShare = appStart::shareStats, onDecline = appStart::declineStats)
+                    }
+
+                    else -> {
+                        VesperNavigation(
+                            startGraph = startGraph,
+                            onFinishOnboarding = appStart::completeOnboarding,
+                            onScreen = {
+                                analytics.track(
+                                    AnalyticsEvents.SCREEN_VIEW,
+                                    mapOf(AnalyticsEvents.Props.SCREEN to it),
+                                )
+                            },
+                        )
+                    }
+                }
             }
         }
     }

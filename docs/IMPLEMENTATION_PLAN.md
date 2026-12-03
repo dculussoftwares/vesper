@@ -39,6 +39,7 @@ reviewed by CodeRabbit**. This document is the shared contract all changes refer
 :app                       Vesper (self + parent)                → feature:*, core:*
 :kids                      Vesper Kids (child companion)         → core:blocking, core:usage, core:data, core:sync, core:ui
 :core:model                Pure Kotlin domain models (Block, Rule, Break, Device, AppInfo, ...)    → (nothing)
+:core:analytics            Analytics interface, consent states, event names (no network code)    → (nothing)
 :core:ui                   Theme, type, tokens, components (dial, gauge, LED bars, toggle, sheet)  → core:model
 :core:data                 Room DB, DAOs, DataStore, repositories                                   → core:model
 :core:usage                UsageStatsManager queries, installed-apps catalog, aggregation           → core:model, core:data

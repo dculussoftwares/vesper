@@ -3,6 +3,9 @@ package com.dculus.vesper.feature.devices
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsEvents
+import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.sync.ClaimOutcome
 import com.dculus.vesper.core.sync.ClaimedLink
 import com.dculus.vesper.core.sync.LinkAnswer
@@ -67,6 +70,7 @@ class LinkConfirmViewModel
         savedState: SavedStateHandle,
         private val handshake: LinkHandshakeRepository,
         private val clock: Clock,
+        private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val token: String = savedState.get<String>("token").orEmpty()
         private val mutableState = MutableStateFlow<LinkConfirmState>(LinkConfirmState.Claiming)
@@ -128,6 +132,7 @@ class LinkConfirmViewModel
                             when {
                                 link.alreadyLinked -> {
                                     mutableState.value = LinkConfirmState.Linked(link.deviceId)
+                                    trackEnding(mutableState.value)
                                 }
 
                                 left -> {
@@ -148,15 +153,37 @@ class LinkConfirmViewModel
                                         owned = false
                                     }
                                     mutableState.value = ending
+                                    trackEnding(ending)
                                 }
                             }
                         }
 
                         is ClaimOutcome.Failed -> {
                             mutableState.value = LinkConfirmState.Failed(outcome.reason)
+                            trackEnding(mutableState.value)
                         }
                     }
                 }
+        }
+
+        private fun trackEnding(ending: LinkConfirmState) {
+            when (ending) {
+                is LinkConfirmState.Linked -> {
+                    analytics.track(AnalyticsEvents.LINK_COMPLETED)
+                }
+
+                LinkConfirmState.Declined -> {
+                    analytics.track(AnalyticsEvents.LINK_FAILED, mapOf(AnalyticsEvents.Props.REASON to "declined"))
+                }
+
+                is LinkConfirmState.Failed -> {
+                    analytics.track(AnalyticsEvents.LINK_FAILED, mapOf(AnalyticsEvents.Props.REASON to ending.reason))
+                }
+
+                else -> {
+                    Unit
+                }
+            }
         }
 
         /** Runs until the child answers, the token runs out or the token can no longer be watched. */

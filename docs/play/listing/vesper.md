@@ -30,8 +30,8 @@ Permissions, and why:
 - Display over other apps: to show the block screen.
 - Notifications: for reminders and break timers.
 
-Privacy: no ads, no analytics, no advertising ID. You can use the app without an account, and then nothing leaves your
-phone. Signing in is only needed to link a child's phone. You can delete
+Privacy: no ads, no advertising ID, and your data is never sold. Anonymous stats are off until you say yes on the first
+screen, and you can turn them off anytime. You can use the app without an account. Signing in is only needed to link a child's phone. You can delete
 your account and data in the app. Privacy policy and source code are linked from this page.
 
 Vesper is licensed under GPL-3.0.

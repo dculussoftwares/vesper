@@ -12,14 +12,16 @@ Common to both apps
 - Users can request deletion: **Yes**, in the app (Profile, Delete account and all data) and at the web deletion page
   (https://vesper.dculus.com/delete-account).
 - Data shared with third parties: **No**. Firebase/Google acts as a processor, which Play does not count as sharing.
-- Ads / ad SDKs: **None**. No Analytics, no Crashlytics, no advertising ID.
+- Ads / ad SDKs: **None**. No Firebase Analytics, no Crashlytics, no advertising ID.
 - Data is not used for ads, marketing or profiling. Purposes: **App functionality**, plus **Account management** for
-  sign-in data.
+  sign-in data, plus **Analytics** for Vesper's opt-in anonymous stats (`docs/ANALYTICS.md`). Vesper Kids sends no
+  analytics.
 - Independent security review: No.
 
 ## Vesper (parent / main app)
 
-Collection is optional: with no account nothing leaves the device.
+Collection is optional: with no account and stats off, nothing leaves the device (except one anonymous "said no"
+count when the person declines stats).
 
 | Play category | Data type | Collected | Shared | Optional | Purpose |
 |---|---|---|---|---|---|
@@ -28,9 +30,14 @@ Collection is optional: with no account nothing leaves the device.
 | Personal info | User IDs (Firebase uid) | Yes | No | Yes | Account management, App functionality |
 | Device or other IDs | FCM token, Firebase installation ID | Yes | No | Yes | App functionality |
 | App activity | Other actions (blocks, limits, schedules set while signed in and linked) | Yes | No | Yes | App functionality |
+| App activity | App interactions (opt-in stats: screens and features used, daily screen time and unlocks, rounded) | Yes | No | Yes (asked on first start) | Analytics |
+| App activity | Installed apps (opt-in stats: packages of apps put in a block, top 5 used / blocked apps per day) | Yes | No | Yes | Analytics |
+| Device or other IDs | Random install ID for opt-in stats (not the account, Firebase or advertising ID) | Yes | No | Yes | Analytics |
+| Location | Approximate location (country and city estimated from the IP address by our self-hosted OpenPanel; the IP is not stored) | Yes | No | Yes | Analytics |
 
-Not collected: location, contacts, messages, photos/videos, audio, files, calendar, health, financial info, web
-browsing history, crash logs or diagnostics, installed apps of the parent phone.
+Not collected: precise location, contacts, messages, photos/videos, audio, files, calendar, health, financial info, web
+browsing history, crash logs or diagnostics, the full list of apps installed on the parent phone (only the packages
+named above).
 
 ## Vesper Kids (child app)
 

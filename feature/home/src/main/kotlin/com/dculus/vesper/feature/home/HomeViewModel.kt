@@ -3,6 +3,10 @@ package com.dculus.vesper.feature.home
 import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsBuckets
+import com.dculus.vesper.core.analytics.AnalyticsEvents
+import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.data.repository.AccountProfileRepository
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.BreakRepository
@@ -72,6 +76,7 @@ class HomeViewModel
         linkedDevices: LinkedDevicesRepository,
         profile: AccountProfileRepository,
         settings: SettingsRepository,
+        private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val accessGranted = MutableStateFlow(usageAccess.isGranted())
 
@@ -216,7 +221,13 @@ class HomeViewModel
             enabled: Boolean,
         ) {
             viewModelScope.launch {
-                runStored(null, HomeEvent.BlockToggleFailed) { blocks.setEnabled(id, enabled) }
+                runStored(null, HomeEvent.BlockToggleFailed) {
+                    blocks.setEnabled(id, enabled)
+                    analytics.track(
+                        AnalyticsEvents.BLOCK_TOGGLED,
+                        mapOf(AnalyticsEvents.Props.ENABLED to enabled, AnalyticsEvents.Props.SCREEN to "home"),
+                    )
+                }
             }
         }
 
@@ -260,11 +271,19 @@ class HomeViewModel
         /** Starts a break and reports [HomeEvent.BreakStarted] only once it is stored. */
         fun startBreak(mins: Int) {
             viewModelScope.launch {
-                runStored(HomeEvent.BreakStarted(mins), HomeEvent.BreakFailed) { breaks.start(mins) }
+                runStored(HomeEvent.BreakStarted(mins), HomeEvent.BreakFailed) {
+                    breaks.start(mins)
+                    analytics.track(
+                        AnalyticsEvents.BREAK_STARTED,
+                        mapOf(AnalyticsEvents.Props.MINUTES to AnalyticsBuckets.nearest5(mins.toLong())),
+                    )
+                }
             }
         }
 
         fun endBreak() {
+            // Tapped "Tap to end early" (a break that runs out ends by itself and sends nothing).
+            analytics.track(AnalyticsEvents.BREAK_ENDED, mapOf(AnalyticsEvents.Props.EARLY to true))
             viewModelScope.launch { runStored(HomeEvent.BreakEnded, HomeEvent.BreakFailed) { breaks.end() } }
         }
 

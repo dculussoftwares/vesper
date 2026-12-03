@@ -352,7 +352,7 @@ export default function DeleteAccount() {
               . This cannot be undone.
             </p>
             <div className="del-actions">
-              <button type="button" className="button danger" onClick={deleteEverything}>
+              <button type="button" className="button danger" onClick={deleteEverything} data-track="delete_account_requested">
                 Yes, delete everything
               </button>
               <button type="button" className="button quiet" ref={keepButton} onClick={() => dialog.current?.close()}>

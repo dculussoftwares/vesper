@@ -4,7 +4,7 @@ import Screen from "../components/Screen.astro";
 import RestDemo from "../components/RestDemo.astro";
 import FaqIndex from "../components/FaqIndex.astro";
 import PlayIcon from "../components/PlayIcon.astro";
-import { MIN_ANDROID, PLAY_KIDS, PLAY_VESPER, SOURCE, type Faq } from "../lib/site";
+import { MIN_ANDROID, PLAY_KIDS, PLAY_VESPER, SOURCE, type Faq, playLink } from "../lib/site";
 
 const bands = [
   {
@@ -29,7 +29,7 @@ const bands = [
   },
 ];
 
-const without = ["Ads", "Analytics", "An advertising ID", "A subscription", "A sign-up wall"];
+const without = ["Ads", "An advertising ID", "Selling your data", "A subscription", "A sign-up wall"];
 
 const kidsSteps = [
   { text: "Install Vesper Kids on their phone. It shows a code for five minutes.", name: "kids-code" as const, alt: "Vesper Kids showing a QR code to scan.", phone: "Their phone" },
@@ -64,7 +64,7 @@ const jsonLd = {
 
 <Base
   title="Vesper: free, open-source app blocker for Android"
-  description="Block the apps that eat your day. Time limits, use-then-lock, schedules and breaks. No ads, no analytics, no account needed. Free and open source."
+  description="Block the apps that eat your day. Time limits, use-then-lock, schedules and breaks. No ads, no account needed, your data never sold. Free and open source."
   current="home"
   jsonLd={jsonLd}
   appIcons
@@ -74,10 +74,10 @@ const jsonLd = {
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <h1 id="hero-title">Take back your time.</h1>
-      <p class="hero-lede">Vesper is a free, open-source app blocker for Android. No ads, no analytics, no account needed.</p>
+      <p class="hero-lede">Vesper is a free, open-source app blocker for Android. No ads, no account needed, your data never sold.</p>
 
       <div class="actions hero-actions">
-        <a class="button white" href={PLAY_VESPER}><PlayIcon />Get it on Google Play</a>
+        <a class="button white" href={playLink(PLAY_VESPER, "hero")} data-track="play_cta_clicked" data-app="vesper" data-position="hero"><PlayIcon />Get it on Google Play</a>
         <a class="on-green" href="/kids">Setting up a child's phone?</a>
       </div>
     </div>
@@ -222,7 +222,7 @@ const jsonLd = {
             A companion app that works in the open. Your child sees it, agrees to it and can unlink it.
           </p>
           <div class="actions" data-rise style="--i:2">
-            <a class="button white" href={PLAY_KIDS}><PlayIcon />Get Vesper Kids</a>
+            <a class="button white" href={playLink(PLAY_KIDS, "kids-section")} data-track="play_cta_clicked" data-app="kids" data-position="kids-section"><PlayIcon />Get Vesper Kids</a>
             <a class="on-dark" href="/kids">How Vesper Kids works</a>
           </div>
         </div>
@@ -263,8 +263,8 @@ const jsonLd = {
     <div class="close-copy">
       <h2 id="close-title">Give <span class="blank" data-app-blank>Instagram</span> a rest.</h2>
       <div class="actions">
-        <a class="button" href={PLAY_VESPER}><PlayIcon />Get Vesper on Google Play</a>
-        <a class="button quiet" href={PLAY_KIDS}>Vesper Kids for a child's phone</a>
+        <a class="button" href={playLink(PLAY_VESPER, "closing")} data-track="play_cta_clicked" data-app="vesper" data-position="closing"><PlayIcon />Get Vesper on Google Play</a>
+        <a class="button quiet" href={playLink(PLAY_KIDS, "closing")} data-track="play_cta_clicked" data-app="kids" data-position="closing">Vesper Kids for a child's phone</a>
       </div>
       <p class="note">Free. {MIN_ANDROID} or newer. No account needed.</p>
     </div>
