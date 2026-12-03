@@ -2,6 +2,9 @@ package com.dculus.vesper.feature.insights
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsEvents
+import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.usage.DayUsageStats
 import com.dculus.vesper.core.usage.InstalledAppsRepository
 import com.dculus.vesper.core.usage.UsageRepository
@@ -60,6 +63,7 @@ internal class InsightsViewModel
         private val usage: UsageRepository,
         installedApps: InstalledAppsRepository,
         private val clock: Clock,
+        private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val range = MutableStateFlow(InsightsRange.Day)
         private val dayOffset = MutableStateFlow(0)
@@ -152,6 +156,11 @@ internal class InsightsViewModel
         private fun now() = clock.instant().atZone(ZoneId.systemDefault())
 
         fun selectRange(value: InsightsRange) {
+            if (range.value !=
+                value
+            ) {
+                analytics.track(AnalyticsEvents.INSIGHTS_RANGE, mapOf(AnalyticsEvents.Props.RANGE to value))
+            }
             range.value = value
         }
 

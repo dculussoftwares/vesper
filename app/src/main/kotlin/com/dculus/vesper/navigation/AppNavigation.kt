@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -69,6 +71,8 @@ import com.dculus.vesper.feature.onboarding.PermissionsViewModel
 import com.dculus.vesper.feature.onboarding.SignInViewModel
 import com.dculus.vesper.feature.onboarding.navigateToSignIn
 import com.dculus.vesper.feature.onboarding.onboardingGraph
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /** The whole app UI: the nav host plus the floating tab bar on the destinations that show it. */
 @Composable
@@ -88,8 +92,16 @@ fun VesperNavigation(
     linkConfirmViewModel: (@Composable () -> LinkConfirmViewModel)? = null,
     devicesViewModel: (@Composable () -> DevicesViewModel)? = null,
     remoteDeviceViewModel: (@Composable () -> RemoteDeviceViewModel)? = null,
+    onScreen: (String) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
+    val currentOnScreen by rememberUpdatedState(onScreen)
+    LaunchedEffect(navController) {
+        navController.currentBackStackEntryFlow
+            .map { screenName(it.destination.route) }
+            .distinctUntilChanged()
+            .collect { name -> name?.let { currentOnScreen(it) } }
+    }
     val toast = remember(scope) { ToastController(scope) }
     val destination = navController.currentBackStackEntryAsState().value?.destination
     val tabs = MainTab.entries.map { tab -> PillTab(tab.name, stringResource(tab.label)) }
@@ -143,6 +155,14 @@ fun VesperNavigation(
         }
     }
 }
+
+/** "com.dculus.vesper.core.navigation.RemoteDevice/{deviceId}" → "RemoteDevice": the screen, never its arguments. */
+internal fun screenName(route: String?): String? =
+    route
+        ?.substringBefore('/')
+        ?.substringBefore('?')
+        ?.substringAfterLast('.')
+        ?.takeIf { it.isNotBlank() }
 
 private val TOAST_ABOVE_TAB_BAR = 96.dp
 private val TOAST_ABOVE_NAV_BAR = 24.dp

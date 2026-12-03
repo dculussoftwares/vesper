@@ -47,7 +47,10 @@ class AndroidLibraryComposeConventionPlugin : Plugin<Project> {
         }
 }
 
-/** Feature modules: Compose + Hilt + `:core:ui`, `:core:model`, `:core:data`. Never another feature. */
+/**
+ * Feature modules: Compose + Hilt + `:core:ui`, `:core:model`, `:core:data`, `:core:navigation`, `:core:analytics`.
+ * Never another feature.
+ */
 class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) =
         with(target) {
@@ -58,6 +61,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 add("implementation", project(":core:model"))
                 add("implementation", project(":core:data"))
                 add("implementation", project(":core:navigation"))
+                add("implementation", project(":core:analytics"))
                 add("implementation", libs.library("androidx-navigation-compose"))
                 add("implementation", libs.library("androidx-hilt-navigation-compose"))
             }

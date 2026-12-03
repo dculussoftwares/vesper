@@ -3,6 +3,9 @@ package com.dculus.vesper.feature.devices
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsEvents
+import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.TamperAlert
@@ -227,6 +230,7 @@ class RemoteDeviceViewModel
         private val decisions: RequestDecisionRepository,
         private val auth: AuthRepository,
         private val clock: Clock,
+        private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val deviceId: String = savedState.get<String>("deviceId").orEmpty()
         private val unlinking = MutableStateFlow(false)
@@ -380,6 +384,14 @@ class RemoteDeviceViewModel
             locked: Boolean,
         ) {
             val name = deviceName()
+            analytics.track(
+                AnalyticsEvents.QUICK_LOCK,
+                mapOf(
+                    AnalyticsEvents.Props.ENABLED to locked,
+                    AnalyticsEvents.Props.PACKAGE to pkg,
+                    AnalyticsEvents.Props.TARGET to "child",
+                ),
+            )
             send(if (locked) RemoteCommand.BlockApp(pkg) else RemoteCommand.UnblockApp(pkg)) {
                 events.trySend(if (locked) RemoteEvent.AppLocked(app, name) else RemoteEvent.AppUnlocked(app, name))
             }
@@ -387,6 +399,7 @@ class RemoteDeviceViewModel
 
         fun startFocus(mins: Int) {
             val name = deviceName()
+            analytics.track(AnalyticsEvents.FOCUS_STARTED, mapOf(AnalyticsEvents.Props.MINUTES to mins))
             send(RemoteCommand.StartFocus(mins)) { events.trySend(RemoteEvent.FocusStarted(name)) }
         }
 
@@ -398,13 +411,18 @@ class RemoteDeviceViewModel
         /** Locks every app on the phone except the always-allowed ones, with no end. Delivery as for any command. */
         fun lockAll() {
             val name = deviceName()
+            analytics.track(AnalyticsEvents.REMOTE_LOCK, mapOf(AnalyticsEvents.Props.ENABLED to true))
             send(RemoteCommand.LockAll) { events.trySend(RemoteEvent.AllLocked(name)) }
         }
 
-        fun unlockAll() = send(RemoteCommand.UnlockAll) { events.trySend(RemoteEvent.AllUnlocked) }
+        fun unlockAll() {
+            analytics.track(AnalyticsEvents.REMOTE_LOCK, mapOf(AnalyticsEvents.Props.ENABLED to false))
+            send(RemoteCommand.UnlockAll) { events.trySend(RemoteEvent.AllUnlocked) }
+        }
 
         internal fun remind(alert: RemoteAlertCard) {
             val name = deviceName()
+            analytics.track(AnalyticsEvents.REMINDER_SENT)
             send(RemoteCommand.RemindPermission(alert.permission?.takeIf { it.isNotBlank() } ?: DEFAULT_PERMISSION)) {
                 events.trySend(RemoteEvent.Reminded(name))
             }
@@ -436,6 +454,20 @@ class RemoteDeviceViewModel
                 )
                 try {
                     decisions.decide(target, request.id, mins)
+                    analytics.track(
+                        AnalyticsEvents.REQUEST_ANSWERED,
+                        mapOf(
+                            AnalyticsEvents.Props.DECISION to
+                                if (mins >
+                                    0
+                                ) {
+                                    "granted"
+                                } else {
+                                    "declined"
+                                },
+                            AnalyticsEvents.Props.MINUTES to mins,
+                        ),
+                    )
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -458,7 +490,16 @@ class RemoteDeviceViewModel
         fun setBlockEnabled(
             blockId: String,
             enabled: Boolean,
-        ) = write { remote.setBlockEnabled(it, blockId, enabled) }
+        ) {
+            analytics.track(
+                AnalyticsEvents.BLOCK_TOGGLED,
+                mapOf(
+                    AnalyticsEvents.Props.ENABLED to enabled,
+                    AnalyticsEvents.Props.TARGET to "child",
+                ),
+            )
+            write { remote.setBlockEnabled(it, blockId, enabled) }
+        }
 
         @Suppress("TooGenericExceptionCaught")
         private fun write(action: suspend (DeviceTarget) -> Unit) {
@@ -483,6 +524,7 @@ class RemoteDeviceViewModel
             viewModelScope.launch {
                 val result = unlinker.unlink(deviceId)
                 unlinking.value = false
+                if (result == UnlinkResult.Unlinked) analytics.track(AnalyticsEvents.PHONE_UNLINKED)
                 events.trySend(
                     if (result == UnlinkResult.Unlinked) RemoteEvent.Unlinked(name) else RemoteEvent.UnlinkFailed(name),
                 )

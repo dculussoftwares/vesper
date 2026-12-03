@@ -1,0 +1,157 @@
+package com.dculus.vesper.analytics
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.dculus.vesper.core.analytics.AnalyticsConsent
+import com.dculus.vesper.core.analytics.AnalyticsEvents
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class OpenPanelAnalyticsTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val storeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val trackJob = SupervisorJob()
+    private val trackScope = CoroutineScope(trackJob + Dispatchers.IO)
+    private val clock = Clock.fixed(Instant.parse("2026-12-03T10:00:00Z"), ZoneOffset.UTC)
+    private var uploads = 0
+
+    private val store by lazy {
+        AnalyticsStore(
+            PreferenceDataStoreFactory.create(scope = storeScope) { File(folder.root, "analytics.preferences_pb") },
+            newId = { "install-1" },
+        )
+    }
+    private val queue by lazy { EventQueue(File(folder.root, "queue.jsonl")) }
+    private val analytics by lazy {
+        OpenPanelAnalytics(
+            store = store,
+            queue = queue,
+            scope = trackScope,
+            clock = clock,
+            osVersion = "15",
+            superProperties = { mapOf(AnalyticsEvents.Props.APP_VERSION to "1.0", "signed_in" to true) },
+            scheduleUpload = { uploads++ },
+        )
+    }
+
+    @After
+    fun tearDown() {
+        trackScope.cancel()
+        storeScope.cancel()
+    }
+
+    /** Waits for every launched track() to finish. */
+    private suspend fun settle() = trackJob.children.toList().joinAll()
+
+    private fun bodies(): List<JsonObject> =
+        runBlocking { queue.peek(100) }.map { Json.parseToJsonElement(it).jsonObject["payload"]!!.jsonObject }
+
+    private fun JsonObject.name() = this["name"]!!.jsonPrimitive.content
+
+    private fun JsonObject.props() = this["properties"]!!.jsonObject
+
+    @Test
+    fun `nothing is queued before the person answers`() =
+        runBlocking {
+            assertEquals(AnalyticsConsent.UNDECIDED, analytics.consent.first())
+            analytics.track("screen_view", mapOf("screen" to "Home"))
+            settle()
+            assertEquals(0, queue.size())
+            assertEquals(0, uploads)
+        }
+
+    @Test
+    fun `after yes events carry the install id and the shared properties`() =
+        runBlocking {
+            analytics.grant()
+            analytics.track("block_created", mapOf("type" to "limit", "minutes" to 45, "dropped" to null))
+            settle()
+            val events = bodies()
+            assertEquals(listOf(AnalyticsEvents.CONSENT_ACCEPTED, "block_created"), events.map { it.name() })
+            val created = events[1]
+            assertEquals("install-1", created["profileId"]!!.jsonPrimitive.content)
+            val props = created.props()
+            assertEquals("install-1", props["__deviceId"]!!.jsonPrimitive.content)
+            assertEquals("limit", props["type"]!!.jsonPrimitive.content)
+            assertEquals("45", props["minutes"]!!.jsonPrimitive.content)
+            assertEquals("1.0", props["app_version"]!!.jsonPrimitive.content)
+            assertEquals("Android", props["__os"]!!.jsonPrimitive.content)
+            assertEquals("2026-12-03T10:00:00Z", props["__timestamp"]!!.jsonPrimitive.content)
+            assertFalse("dropped" in props)
+            assertTrue(uploads > 0)
+        }
+
+    @Test
+    fun `no thanks sends one anonymous count and nothing after`() =
+        runBlocking {
+            analytics.decline()
+            analytics.track("screen_view")
+            settle()
+            val events = bodies()
+            assertEquals(listOf(AnalyticsEvents.CONSENT_DECLINED), events.map { it.name() })
+            assertNull(events[0]["profileId"])
+            assertFalse("__deviceId" in events[0].props())
+            assertEquals(setOf("app_version", "__timestamp", "__os", "__osVersion"), events[0].props().keys)
+            assertEquals(AnalyticsConsent.DECLINED, analytics.consent.first())
+        }
+
+    @Test
+    fun `turning it off drops what was not sent and forgets the id`() =
+        runBlocking {
+            analytics.grant()
+            analytics.track("screen_view")
+            settle()
+            analytics.decline()
+            val events = bodies()
+            assertEquals(listOf(AnalyticsEvents.ANALYTICS_TURNED_OFF), events.map { it.name() })
+            assertNull(events[0]["profileId"])
+            // Saying yes again later counts as someone new.
+            var next = 0
+            val again =
+                AnalyticsStore(
+                    PreferenceDataStoreFactory.create(scope = storeScope) { File(folder.root, "other.preferences_pb") },
+                    newId = { "id-${next++}" },
+                )
+            assertEquals("id-0", again.installId())
+            assertEquals("id-0", again.installId())
+            again.forgetInstallId()
+            assertEquals("id-1", again.installId())
+        }
+
+    @Test
+    fun `answering twice changes nothing`() =
+        runBlocking {
+            analytics.decline()
+            analytics.decline()
+            assertEquals(1, queue.size())
+            analytics.grant()
+            analytics.grant()
+            settle()
+            assertEquals(
+                listOf(AnalyticsEvents.CONSENT_DECLINED, AnalyticsEvents.CONSENT_ACCEPTED),
+                bodies().map { it.name() },
+            )
+        }
+}

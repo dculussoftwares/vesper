@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsEvents
+import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.sync.AuthFailure
 import com.dculus.vesper.core.sync.AuthRepository
@@ -60,7 +63,11 @@ internal sealed interface SignInEvent {
 private val EMAIL_PATTERN = Regex("""\S+@\S+\.\S+""")
 internal const val MIN_PASSWORD_LENGTH = 6
 internal const val CREATE_ACCOUNT_ARG = "createAccount"
+private const val METHOD_EMAIL = "email"
+private const val METHOD_EMAIL_NEW = "email_new"
+private const val METHOD_GOOGLE = "google"
 
+@Suppress("TooManyFunctions") // one per form action, plus the auth and analytics helpers
 @HiltViewModel
 class SignInViewModel
     @Inject
@@ -69,6 +76,7 @@ class SignInViewModel
         private val settings: SettingsRepository,
         // Holds the SignIn route arguments: `createAccount` picks the starting mode, also after process death.
         savedState: SavedStateHandle = SavedStateHandle(),
+        private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val mutableState =
             MutableStateFlow(
@@ -111,7 +119,8 @@ class SignInViewModel
                 mutableState.update { it.copy(error = error) }
                 return
             }
-            launchAuth {
+            val method = if (current.mode == AuthMode.CreateAccount) METHOD_EMAIL_NEW else METHOD_EMAIL
+            launchAuth(method) {
                 when (current.mode) {
                     AuthMode.SignIn -> auth.signInWithEmail(current.email, current.password)
                     AuthMode.CreateAccount -> auth.createAccount(current.email, current.password)
@@ -122,7 +131,7 @@ class SignInViewModel
         /** [activityContext] is only used while the account picker is open; it is not kept. */
         internal fun continueWithGoogle(activityContext: Context) {
             if (mutableState.value.busy) return
-            launchAuth { auth.signInWithGoogle(activityContext) }
+            launchAuth(METHOD_GOOGLE) { auth.signInWithGoogle(activityContext) }
         }
 
         internal fun forgotPassword() {
@@ -146,6 +155,7 @@ class SignInViewModel
             viewModelScope.launch {
                 mutableState.update { it.copy(busy = true, error = null) }
                 if (storeSkipped(true)) {
+                    analytics.track(AnalyticsEvents.ACCOUNT_SKIPPED)
                     eventChannel.send(SignInEvent.Done)
                 } else {
                     mutableState.update { it.copy(error = AuthError.Other) }
@@ -154,7 +164,11 @@ class SignInViewModel
             }
         }
 
-        private fun launchAuth(call: suspend () -> AuthResult) {
+        /** [method] is only for analytics: [METHOD_EMAIL], [METHOD_EMAIL_NEW] or [METHOD_GOOGLE]. */
+        private fun launchAuth(
+            method: String,
+            call: suspend () -> AuthResult,
+        ) {
             viewModelScope.launch {
                 mutableState.update { it.copy(busy = true, error = null) }
                 val result = attempt(call)
@@ -169,8 +183,33 @@ class SignInViewModel
                         !storeSkipped(false) -> AuthError.Other
                         else -> null
                     }
+                trackAuth(method, result, error)
                 if (error == null) eventChannel.send(SignInEvent.Done)
                 mutableState.update { it.copy(busy = false, error = error) }
+            }
+        }
+
+        private fun trackAuth(
+            method: String,
+            result: AuthResult,
+            error: AuthError?,
+        ) {
+            val props = mapOf(AnalyticsEvents.Props.METHOD to method)
+            when {
+                error != null -> {
+                    analytics.track(
+                        AnalyticsEvents.AUTH_FAILED,
+                        props + (AnalyticsEvents.Props.REASON to ((result as? AuthResult.Failure)?.reason ?: error)),
+                    )
+                }
+
+                method == METHOD_EMAIL_NEW -> {
+                    analytics.track(AnalyticsEvents.SIGNUP_COMPLETED, props)
+                }
+
+                else -> {
+                    analytics.track(AnalyticsEvents.SIGNIN_COMPLETED, props)
+                }
             }
         }
 

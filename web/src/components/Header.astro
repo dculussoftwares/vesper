@@ -1,5 +1,5 @@
 ---
-import { PLAY_VESPER, SOURCE } from "../lib/site";
+import { PLAY_VESPER, SOURCE, playLink } from "../lib/site";
 import PlayIcon from "./PlayIcon.astro";
 
 interface Props {
@@ -20,6 +20,6 @@ const here = (id: string) => (current === id ? "page" : undefined);
     <a class="link-kids" href="/kids" aria-current={here("kids")}>Vesper Kids</a>
     <a class="optional" href="/privacy" aria-current={here("privacy")}>Privacy</a>
     <a class="optional" href={SOURCE}>Source code</a>
-    <a class="button small" href={PLAY_VESPER}><PlayIcon />Get the app</a>
+    <a class="button small" href={playLink(PLAY_VESPER, "header")} data-track="play_cta_clicked" data-app="vesper" data-position="header"><PlayIcon />Get the app</a>
   </nav>
 </header>

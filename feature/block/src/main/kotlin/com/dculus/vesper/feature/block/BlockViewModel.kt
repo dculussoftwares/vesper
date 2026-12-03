@@ -3,6 +3,9 @@ package com.dculus.vesper.feature.block
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsEvents
+import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.data.repository.LockedAppsRepository
@@ -117,6 +120,7 @@ class BlockViewModel
         private val lockedApps: LockedAppsRepository,
         usage: UsageRepository,
         private val deviceBlocks: ParentDeviceBlocks,
+        private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val local = MutableStateFlow(LocalState())
         private val lockMutex = Mutex()
@@ -183,6 +187,13 @@ class BlockViewModel
                     }
                 }
                 blocks.setEnabled(id, enabled)
+                analytics.track(
+                    AnalyticsEvents.BLOCK_TOGGLED,
+                    mapOf(
+                        AnalyticsEvents.Props.ENABLED to enabled,
+                        AnalyticsEvents.Props.TARGET to if (device != null) "child" else "self",
+                    ),
+                )
             }
         }
 
@@ -196,6 +207,14 @@ class BlockViewModel
                 lockMutex.withLock {
                     val locked = lockedApps.observeByTarget(target).first().any { it.pkg == pkg }
                     if (locked) lockedApps.unlock(pkg, target) else lockedApps.lock(pkg, target)
+                    analytics.track(
+                        AnalyticsEvents.QUICK_LOCK,
+                        mapOf(
+                            AnalyticsEvents.Props.ENABLED to !locked,
+                            AnalyticsEvents.Props.PACKAGE to pkg,
+                            AnalyticsEvents.Props.TARGET to target.analyticsName(),
+                        ),
+                    )
                 }
             }
         }

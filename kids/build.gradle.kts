@@ -14,6 +14,8 @@ android {
 
 dependencies {
     implementation(project(":core:model"))
+    // The analytics interface only, bound to NoAnalytics (NoAnalyticsModule). Never depend on :app's client.
+    implementation(project(":core:analytics"))
     implementation(project(":core:navigation"))
     implementation(project(":core:ui"))
     implementation(project(":feature:onboarding"))

@@ -1,0 +1,87 @@
+# Analytics (opt-in, anonymous)
+
+Vesper (the parent/self app) can send anonymous usage stats to our **self-hosted OpenPanel**
+(`analytics.dculus.com`, project `vesper`). Vesper Kids never sends any. The website sends cookieless page views and
+clicks to the same project.
+
+## Promise (shown on the consent screen; keep the code true to it)
+
+- Nothing is sent until the person taps **Share anonymous stats**. Undecided and "No thanks" drop every event on the
+  phone before it is written anywhere.
+- "No thanks" sends one anonymous `consent_declined` event (app version only, no id), so we can count how many decline.
+  Turning stats off later in Account sends one anonymous `analytics_turned_off`, clears the queue and forgets the id.
+- Never sent: names, emails, typed text, uids, link codes, phone names, website addresses. Durations and counts are
+  rounded (`AnalyticsBuckets`). App package names only for apps in a block and the daily top 5.
+- Never sold. Once a year we share what we learn about the time we all lose to our phones (email to account holders).
+- The privacy policy (`web/src/pages/privacy.astro`) and Play Data safety (`docs/play/DATA_SAFETY.md`) describe this.
+  Change all three together.
+
+## How it works
+
+| Piece | Where |
+|---|---|
+| Interface, consent states, event names | `:core:analytics` (`Analytics`, `AnalyticsConsentController`, `AnalyticsEvents`, `NoAnalytics`) |
+| Client: consent store, on-disk queue, sender, workers | `:app` `com.dculus.vesper.analytics` |
+| Consent screen (before anything else, once) | `ConsentScreen.kt`, gated in `MainActivity` |
+| Turn off / on later | Account → Preferences → Share anonymous stats |
+| Kids | binds `NoAnalytics` (`kids/.../NoAnalyticsModule.kt`); never depends on `:app` |
+| Transport | `POST https://vesper.dculus.com/_e/track` → Cloudflare Worker (`dculus-infra`, `analytics-ingest.js`) → OpenPanel |
+
+The app authenticates like the website: OpenPanel accepts the public `Android app` client id when the `Origin` is
+`https://vesper.dculus.com` (the project's allowed domain). There is no secret in the APK. The user agent
+`Vesper/<version> (Linux; Android <n>)` is not a browser's, so OpenPanel does not mark the events as bots.
+
+Debug builds log events instead of sending them; build with `-Pvesper.analytics.debugUpload=true` to send.
+
+## Events
+
+Every app event carries: `app_version`, `version_code`, `android_api`, `language`, `install_source`
+(play/other/unknown), `days_since_install` (bucket), `signed_in`, `linked_phones` (bucket).
+
+| Event | Properties | When |
+|---|---|---|
+| `consent_accepted` | | "Share anonymous stats" (first event of an install id) |
+| `consent_declined` | `app_version` only, anonymous | "No thanks" on the consent screen |
+| `analytics_turned_off` | `app_version` only, anonymous | Switch turned off in Account |
+| `app_open` | | Each app start (while sharing) |
+| `screen_view` | `screen` (route name, no arguments) | Every navigation |
+| `daily_summary` | `screen_time_minutes`, `unlocks`, `blocks_fired`, `active_blocks`, `goal_met` | Once a day, previous day |
+| `app_usage_daily` | `package`, `minutes`, `rank` | Once a day, top 5 apps of the previous day |
+| `blocked_app_daily` | `package`, `count` | Once a day, top 5 blocked apps of the previous day |
+| `signup_completed` / `signin_completed` | `method` (email_new/email/google) | Auth succeeded |
+| `auth_failed` | `method`, `reason` | Auth failed |
+| `account_skipped` | | "Continue without an account" |
+| `permission_granted` | `permission` (usage/accessibility/overlay/notifications/battery) | Turned on while onboarding |
+| `a11y_disclosure` | `choice` (agreed/declined) | Accessibility disclosure answered |
+| `onboarding_completed` | `granted_count` | Bottom button on the permissions screen |
+| `wizard_opened` | `target` (self/child), `template` | New block wizard opened |
+| `wizard_step` | `step` (2, 3) | Wizard advanced |
+| `block_created` / `block_edited` / `block_deleted` | `type`, `target`, `app_count`, `apps`, `minutes`, `template` | Saved / deleted |
+| `block_toggled` | `enabled`, `target` or `screen` | Block switch |
+| `quick_lock` | `enabled`, `package`, `target` | All apps tab lock / child app lock |
+| `break_started` | `minutes` | Take a break |
+| `break_ended` | `early` | Ended early |
+| `link_completed` / `link_failed` | `reason` | Linking a child's phone |
+| `request_answered` | `decision` (granted/declined), `minutes` | More-time request |
+| `remote_lock` | `enabled` | Lock / unlock all apps on a child phone |
+| `focus_started` | `minutes` | Focus on a child phone |
+| `reminder_sent` | | Permission reminder to a child phone |
+| `phone_unlinked` | | Child phone unlinked |
+| `insights_range` | `range` | Day / Week |
+| `sign_out` / `account_deleted` | | Account |
+
+Website (`web/`, client `Website`): `screen_view` (automatic), outgoing links (GitHub etc., automatic),
+`play_cta_clicked` (`app`, `position`: header/hero/kids-section/closing/kids-hero/kids-closing),
+`delete_account_requested`. Play links carry `referrer=utm_source=vesper.dculus.com&utm_medium=website&utm_content=<position>`
+so Play Console → Acquisition shows installs per button.
+
+## Dashboards (OpenPanel → project `vesper` → Dashboards)
+
+| Dashboard | Charts |
+|---|---|
+| Overview | Active users (DAU/WAU/MAU of `app_open`), new opt-ins (`consent_accepted`), opt-in rate (`consent_accepted` vs `consent_declined`), app versions, countries, Android versions, install source |
+| Onboarding | Funnel: `consent_accepted` → `screen_view` SignIn → `signup/signin_completed` or `account_skipped` → `onboarding_completed`; `permission_granted` by permission; `a11y_disclosure` by choice; `auth_failed` by reason |
+| Blocks | Funnel `wizard_opened` → `wizard_step` 2 → 3 → `block_created`; `block_created` by type and by template; most blocked apps (`apps`); `break_started` and early ends; retention of `app_open` |
+| Time we lose | Average `daily_summary.screen_time_minutes`, unlocks, goal met %, `app_usage_daily` minutes by package, `blocked_app_daily` by package (feeds the yearly email) |
+| Family | Funnel `screen_view` LinkScan → `link_completed`; `link_failed` by reason; `request_answered` by decision; remote locks and focus |
+| Website | Visitors, referrers and UTM, `play_cta_clicked` by position, pages, countries |

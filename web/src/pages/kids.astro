@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import Screen from "../components/Screen.astro";
 import FaqIndex from "../components/FaqIndex.astro";
 import PlayIcon from "../components/PlayIcon.astro";
-import { MIN_ANDROID, PLAY_KIDS, PLAY_VESPER, type Faq } from "../lib/site";
+import { MIN_ANDROID, PLAY_KIDS, PLAY_VESPER, type Faq, playLink } from "../lib/site";
 
 const parentCan = [
   { title: "Block apps and set time limits", body: "Daily limits, use-then-lock, school and bedtime hours. The same four kinds of block you use on your own phone." },
@@ -79,11 +79,11 @@ const jsonLd = {
       </p>
       <div class="kh-get">
         <div>
-          <a class="button" href={PLAY_KIDS}><PlayIcon />Get Vesper Kids</a>
+          <a class="button" href={playLink(PLAY_KIDS, "kids-hero")} data-track="play_cta_clicked" data-app="kids" data-position="kids-hero"><PlayIcon />Get Vesper Kids</a>
           <p class="muted">For your child's phone</p>
         </div>
         <div>
-          <a class="button quiet" href={PLAY_VESPER}><PlayIcon />Get Vesper</a>
+          <a class="button quiet" href={playLink(PLAY_VESPER, "kids-hero")} data-track="play_cta_clicked" data-app="vesper" data-position="kids-hero"><PlayIcon />Get Vesper</a>
           <p class="muted">For your phone</p>
         </div>
       </div>
@@ -173,8 +173,8 @@ const jsonLd = {
     <div>
       <h2 id="kids-close">One app on each phone.</h2>
       <div class="actions">
-        <a class="button" href={PLAY_KIDS}><PlayIcon />Vesper Kids, for their phone</a>
-        <a class="button quiet" href={PLAY_VESPER}><PlayIcon />Vesper, for yours</a>
+        <a class="button" href={playLink(PLAY_KIDS, "kids-closing")} data-track="play_cta_clicked" data-app="kids" data-position="kids-closing"><PlayIcon />Vesper Kids, for their phone</a>
+        <a class="button quiet" href={playLink(PLAY_VESPER, "kids-closing")} data-track="play_cta_clicked" data-app="vesper" data-position="kids-closing"><PlayIcon />Vesper, for yours</a>
       </div>
       <p class="note">Both free. {MIN_ANDROID} or newer.</p>
     </div>

@@ -3,6 +3,7 @@ package com.dculus.vesper
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.dculus.vesper.analytics.AnalyticsScheduler
 import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
 import com.dculus.vesper.core.sync.AppCheckInstaller
@@ -40,6 +41,9 @@ class VesperApp :
     @Inject
     lateinit var standardEngine: StandardEngineStarter
 
+    @Inject
+    lateinit var analyticsScheduler: AnalyticsScheduler
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -48,6 +52,8 @@ class VesperApp :
         BlockingLog.init(this) // TEMPORARY: debug-only diagnostics; in release it deletes a leftover log
         appCheckInstaller.install()
         usageCacheScheduler.schedule()
+        analyticsScheduler.scheduleDailySummary() // sends nothing unless sharing is on
+        analyticsScheduler.scheduleUpload() // anything left from the last run
         standardEngine.sync()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { pushTokenSync.run() }
     }
