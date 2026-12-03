@@ -5,6 +5,8 @@ tags:
 ---
 - launchApp:
     clearState: true
+# First start asks about anonymous stats; answer it so the flow reaches onboarding.
+- tapOn: "No thanks"
 - tapOn: "Get started"
 - tapOn: "Continue without an account"
 - tapOn: "Start using Vesper"

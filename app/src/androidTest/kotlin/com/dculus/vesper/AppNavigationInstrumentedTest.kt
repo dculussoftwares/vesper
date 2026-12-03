@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
+import com.dculus.vesper.core.analytics.AnalyticsConsentController
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.testing.ScenarioCleanupRule
 import com.dculus.vesper.core.testing.ScreenshotOnFailureRule
@@ -45,6 +46,9 @@ class AppNavigationInstrumentedTest {
     @Inject
     lateinit var settings: SettingsRepository
 
+    @Inject
+    lateinit var consent: AnalyticsConsentController
+
     private var scenario: ActivityScenario<MainActivity>? = null
 
     @Before
@@ -52,7 +56,11 @@ class AppNavigationInstrumentedTest {
 
     private fun launch(onboardingComplete: Boolean) {
         // The DataStore file outlives a test, so seed the flag before the activity reads it.
-        runBlocking { settings.setOnboardingComplete(onboardingComplete) }
+        // Answer the first-start stats question too, so the app goes straight to onboarding or Home.
+        runBlocking {
+            settings.setOnboardingComplete(onboardingComplete)
+            consent.decline()
+        }
         scenario = scenarios.launch(MainActivity::class.java)
     }
 

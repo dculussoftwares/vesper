@@ -77,6 +77,9 @@ so Play Console → Acquisition shows installs per button.
 
 ## Dashboards (OpenPanel → project `vesper` → Dashboards)
 
+Built on 2026-12-03 (ids `overview`, `onboarding`, `blocks`, `time-we-lose`, `family`, `website`). Website charts
+filter on `app_version` being empty, since only app events carry it.
+
 | Dashboard | Charts |
 |---|---|
 | Overview | Active users (DAU/WAU/MAU of `app_open`), new opt-ins (`consent_accepted`), opt-in rate (`consent_accepted` vs `consent_declined`), app versions, countries, Android versions, install source |

@@ -5,6 +5,8 @@ tags:
 ---
 - launchApp:
     clearState: true
+# First start asks about anonymous stats; answer it so the flow reaches onboarding.
+- tapOn: "No thanks"
 - assertVisible: "Take back your time."
 - assertVisible: "This is my child's phone"
 - tapOn: "Get started"
