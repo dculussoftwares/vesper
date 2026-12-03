@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsBuckets
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
@@ -399,7 +400,10 @@ class RemoteDeviceViewModel
 
         fun startFocus(mins: Int) {
             val name = deviceName()
-            analytics.track(AnalyticsEvents.FOCUS_STARTED, mapOf(AnalyticsEvents.Props.MINUTES to mins))
+            analytics.track(
+                AnalyticsEvents.FOCUS_STARTED,
+                mapOf(AnalyticsEvents.Props.MINUTES to AnalyticsBuckets.nearest5(mins.toLong())),
+            )
             send(RemoteCommand.StartFocus(mins)) { events.trySend(RemoteEvent.FocusStarted(name)) }
         }
 
@@ -465,7 +469,7 @@ class RemoteDeviceViewModel
                                 } else {
                                     "declined"
                                 },
-                            AnalyticsEvents.Props.MINUTES to mins,
+                            AnalyticsEvents.Props.MINUTES to AnalyticsBuckets.nearest5(mins.toLong()),
                         ),
                     )
                 } catch (e: CancellationException) {
@@ -491,14 +495,16 @@ class RemoteDeviceViewModel
             blockId: String,
             enabled: Boolean,
         ) {
-            analytics.track(
-                AnalyticsEvents.BLOCK_TOGGLED,
-                mapOf(
-                    AnalyticsEvents.Props.ENABLED to enabled,
-                    AnalyticsEvents.Props.TARGET to "child",
-                ),
-            )
-            write { remote.setBlockEnabled(it, blockId, enabled) }
+            write {
+                remote.setBlockEnabled(it, blockId, enabled)
+                analytics.track(
+                    AnalyticsEvents.BLOCK_TOGGLED,
+                    mapOf(
+                        AnalyticsEvents.Props.ENABLED to enabled,
+                        AnalyticsEvents.Props.TARGET to "child",
+                    ),
+                )
+            }
         }
 
         @Suppress("TooGenericExceptionCaught")

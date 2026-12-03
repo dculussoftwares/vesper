@@ -63,7 +63,13 @@ class OpenPanelSender(
         @Suppress("MagicNumber")
         fun resultFor(code: Int): SendResult =
             when (code) {
-                in 200..499 -> if (code == 408 || code == 429) SendResult.RETRY else SendResult.DONE
+                in 200..299 -> SendResult.DONE
+
+                // A redirect that was not followed means the event did not arrive.
+                in 300..399, 408, 429 -> SendResult.RETRY
+
+                in 400..499 -> SendResult.DONE
+
                 else -> SendResult.RETRY
             }
     }

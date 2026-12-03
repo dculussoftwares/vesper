@@ -9,10 +9,11 @@ import Base from "../layouts/Base.astro";
 >
   <section class="wrap policy-head" aria-labelledby="policy-title">
     <h1 id="policy-title">Privacy policy</h1>
-    <p class="muted">Vesper and Vesper Kids. Last updated: 3 December 2026.</p>
+    <p class="muted">Vesper and Vesper Kids. Last updated: 4 December 2026.</p>
     <ul class="short" aria-label="The short version">
-      <li>No ads, no advertising ID, never sold. Anonymous stats only if you say yes.</li>
-      <li>Without an account, your blocks and screen time stay on your phone.</li>
+      <li>No ads, no advertising ID, never sold. The app shares anonymous stats only if you say yes; this website counts
+        visits without cookies.</li>
+      <li>Without an account, your blocks and screen time stay on your phone (unless you share anonymous stats).</li>
       <li>A linked child's phone shares its usage only with the parent's account.</li>
       <li>Delete your account, and everything stored with it goes.</li>
     </ul>
@@ -68,8 +69,8 @@ import Base from "../layouts/Base.astro";
     </ul>
 
     <h2 id="anonymous-stats">Anonymous stats (only if you say yes)</h2>
-    <p>When Vesper first opens, it asks whether you want to share anonymous stats. Nothing is sent until you tap
-      "Share anonymous stats". You can turn it off at any time in Account. We use these stats to improve Vesper and,
+    <p>When Vesper first opens, it asks whether you want to share anonymous stats. No usage stats are sent until you
+      tap "Share anonymous stats"; if you tap "No thanks", only the anonymous count described below is sent. You can turn it off at any time in Account. We use these stats to improve Vesper and,
       once a year, to share what we learn about how much time we all lose to our phones (by email to people with an
       account). We never sell them.</p>
     <ul>
@@ -98,7 +99,8 @@ import Base from "../layouts/Base.astro";
 
     <h2 id="permissions">Permissions</h2>
     <p>The app uses Usage Access and an Accessibility service only to detect which app is in the foreground so it can
-      block it and measure screen time. On a phone without an account this stays on the device. On a child phone that
+      block it and measure screen time. On a phone without an account this stays on the device, apart from the rounded
+      daily totals and top apps sent if you share anonymous stats. On a child phone that
       a parent has linked, the current app and daily usage are sent to the linked parent as described above. We do not
       read the content of any app, keystrokes, messages or the screen.</p>
 

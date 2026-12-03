@@ -113,7 +113,7 @@ class OpenPanelAnalyticsTest {
             assertEquals(listOf(AnalyticsEvents.CONSENT_DECLINED), events.map { it.name() })
             assertNull(events[0]["profileId"])
             assertFalse("__deviceId" in events[0].props())
-            assertEquals(setOf("app_version", "__timestamp", "__os", "__osVersion"), events[0].props().keys)
+            assertEquals(setOf("app_version", "__timestamp"), events[0].props().keys)
             assertEquals(AnalyticsConsent.DECLINED, analytics.consent.first())
         }
 
@@ -153,5 +153,46 @@ class OpenPanelAnalyticsTest {
                 listOf(AnalyticsEvents.CONSENT_DECLINED, AnalyticsEvents.CONSENT_ACCEPTED),
                 bodies().map { it.name() },
             )
+        }
+
+    @Test
+    fun `after no an event already picked up for upload is not sent, the count is`() =
+        runBlocking {
+            analytics.grant()
+            analytics.track("screen_view")
+            settle()
+            val captured = queue.peek(10)
+            analytics.decline()
+            val sent = mutableListOf<String>()
+            val sender =
+                EventSender { body ->
+                    sent += body
+                    SendResult.DONE
+                }
+            captured.forEach { assertEquals(SendResult.DONE, analytics.sendIfAllowed(it, sender)) }
+            assertTrue(sent.isEmpty())
+            queue.peek(10).forEach { analytics.sendIfAllowed(it, sender) }
+            assertEquals(
+                listOf(AnalyticsEvents.ANALYTICS_TURNED_OFF),
+                sent.map {
+                    Json
+                        .parseToJsonElement(it)
+                        .jsonObject["payload"]!!
+                        .jsonObject
+                        .name()
+                },
+            )
+        }
+
+    @Test
+    fun `a no the process did not finish is finished before the next upload`() =
+        runBlocking {
+            analytics.grant()
+            analytics.track("screen_view")
+            settle()
+            // The app died right after saving the answer.
+            store.setConsent(AnalyticsConsent.DECLINED)
+            analytics.finishRevocation()
+            assertEquals(0, queue.size())
         }
 }

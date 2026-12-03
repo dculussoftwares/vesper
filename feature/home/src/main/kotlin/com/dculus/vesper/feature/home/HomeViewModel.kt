@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsBuckets
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.data.repository.AccountProfileRepository
@@ -220,11 +221,13 @@ class HomeViewModel
             enabled: Boolean,
         ) {
             viewModelScope.launch {
-                runStored(null, HomeEvent.BlockToggleFailed) { blocks.setEnabled(id, enabled) }
-                analytics.track(
-                    AnalyticsEvents.BLOCK_TOGGLED,
-                    mapOf(AnalyticsEvents.Props.ENABLED to enabled, AnalyticsEvents.Props.SCREEN to "home"),
-                )
+                runStored(null, HomeEvent.BlockToggleFailed) {
+                    blocks.setEnabled(id, enabled)
+                    analytics.track(
+                        AnalyticsEvents.BLOCK_TOGGLED,
+                        mapOf(AnalyticsEvents.Props.ENABLED to enabled, AnalyticsEvents.Props.SCREEN to "home"),
+                    )
+                }
             }
         }
 
@@ -268,8 +271,13 @@ class HomeViewModel
         /** Starts a break and reports [HomeEvent.BreakStarted] only once it is stored. */
         fun startBreak(mins: Int) {
             viewModelScope.launch {
-                runStored(HomeEvent.BreakStarted(mins), HomeEvent.BreakFailed) { breaks.start(mins) }
-                analytics.track(AnalyticsEvents.BREAK_STARTED, mapOf(AnalyticsEvents.Props.MINUTES to mins))
+                runStored(HomeEvent.BreakStarted(mins), HomeEvent.BreakFailed) {
+                    breaks.start(mins)
+                    analytics.track(
+                        AnalyticsEvents.BREAK_STARTED,
+                        mapOf(AnalyticsEvents.Props.MINUTES to AnalyticsBuckets.nearest5(mins.toLong())),
+                    )
+                }
             }
         }
 

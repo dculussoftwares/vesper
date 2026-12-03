@@ -23,7 +23,7 @@ class ConsentScreenTest {
     fun `both answers are one tap and the promise is on screen`() {
         val answers = mutableListOf<String>()
         composeRule.setContent { ConsentScreen(onShare = { answers += "share" }, onDecline = { answers += "decline" }) }
-        composeRule.onNodeWithText("We never sell your data. Nothing is sent until you say yes.").assertExists()
+        composeRule.onNodeWithText("We never sell your data. No usage stats are sent until you say yes.").assertExists()
         composeRule.onNodeWithTag(CONSENT_SHARE_TAG).performScrollTo().performClick()
         composeRule.onNodeWithTag(CONSENT_DECLINE_TAG).performScrollTo().performClick()
         assertEquals(listOf("share", "decline"), answers)

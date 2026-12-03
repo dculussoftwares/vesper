@@ -58,6 +58,7 @@ class AnalyticsUploadTest {
     fun `http codes decide drop or retry`() {
         assertEquals(SendResult.DONE, OpenPanelSender.resultFor(200))
         assertEquals(SendResult.DONE, OpenPanelSender.resultFor(202))
+        assertEquals(SendResult.RETRY, OpenPanelSender.resultFor(302))
         assertEquals(SendResult.DONE, OpenPanelSender.resultFor(400))
         assertEquals(SendResult.DONE, OpenPanelSender.resultFor(401))
         assertEquals(SendResult.RETRY, OpenPanelSender.resultFor(408))
@@ -72,8 +73,8 @@ class AnalyticsUploadTest {
             mapOf(
                 Props.SCREEN_TIME_MINUTES to 185L,
                 Props.UNLOCKS to 40L,
-                Props.BLOCKS_FIRED to 7,
-                Props.ACTIVE_BLOCKS to 2,
+                Props.BLOCKS_FIRED to "6-10",
+                Props.ACTIVE_BLOCKS to "2",
                 Props.GOAL_MET to false,
             ),
             dailySummary(183, 41, 7, 2, 180),

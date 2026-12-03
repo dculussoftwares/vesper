@@ -1,8 +1,10 @@
 package com.dculus.vesper.analytics
 
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import java.time.Instant
 
@@ -10,7 +12,7 @@ import java.time.Instant
 object OpenPanelPayload {
     /**
      * [installId] null = an anonymous event (only `consent_declined` / `analytics_turned_off`): no profile and no
-     * device id, so OpenPanel cannot connect it to anything else.
+     * device id and no Android version, so OpenPanel cannot connect it to anything else.
      */
     fun track(
         event: String,
@@ -23,9 +25,11 @@ object OpenPanelPayload {
             buildJsonObject {
                 properties.forEach { (key, value) -> value.toJson()?.let { put(key, it) } }
                 put("__timestamp", at.toString())
-                put("__os", "Android")
-                put("__osVersion", osVersion)
-                if (installId != null) put("__deviceId", installId)
+                if (installId != null) {
+                    put("__os", "Android")
+                    put("__osVersion", osVersion)
+                    put("__deviceId", installId)
+                }
             }
         val payload =
             buildJsonObject {
@@ -35,6 +39,16 @@ object OpenPanelPayload {
             }
         return JsonObject(mapOf("type" to JsonPrimitive("track"), "payload" to payload)).toString()
     }
+
+    /** True for the anonymous "said no" counts: the only events that may be sent while sharing is off. */
+    fun isAnonymous(body: String): Boolean =
+        runCatching {
+            Json
+                .parseToJsonElement(body)
+                .jsonObject["payload"]
+                ?.jsonObject
+                ?.containsKey("profileId") == false
+        }.getOrDefault(false)
 
     private fun Any?.toJson(): JsonPrimitive? =
         when (this) {

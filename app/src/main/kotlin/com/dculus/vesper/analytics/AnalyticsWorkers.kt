@@ -26,6 +26,7 @@ import dagger.Lazy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.first
+import java.io.IOException
 import java.time.Clock
 import java.time.Duration
 import java.time.LocalDate
@@ -43,9 +44,19 @@ class AnalyticsUploadWorker
         @Assisted params: WorkerParameters,
         private val queue: EventQueue,
         private val sender: EventSender,
+        private val analytics: OpenPanelAnalytics,
     ) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result =
-            if (AnalyticsUploader.flush(queue, sender)) Result.success() else Result.retry()
+            try {
+                analytics.finishRevocation()
+                val done = AnalyticsUploader.flush(queue) { body -> analytics.sendIfAllowed(body, sender) }
+                if (done) Result.success() else Result.retry()
+            } catch (
+                @Suppress("SwallowedException") e: IOException,
+            ) {
+                // The queue file could not be changed: try again later rather than send the same batch twice.
+                Result.retry()
+            }
     }
 
 /**
@@ -73,8 +84,9 @@ class DailySummaryWorker
                 store.consent.first() == AnalyticsConsent.GRANTED &&
                     (store.lastSummaryDay() ?: Long.MIN_VALUE) < yesterday.toEpochDay()
             if (due) {
-                store.setLastSummaryDay(yesterday.toEpochDay())
+                // Marked only once the day was read, so a failed read is tried again on the next run.
                 summarise(yesterday, zone)
+                store.setLastSummaryDay(yesterday.toEpochDay())
             }
             return Result.success()
         }
@@ -113,7 +125,7 @@ class DailySummaryWorker
                 .forEach { (pkg, count) ->
                     analytics.track(
                         AnalyticsEvents.BLOCKED_APP_DAILY,
-                        mapOf(Props.PACKAGE to pkg, Props.COUNT to count),
+                        mapOf(Props.PACKAGE to pkg, Props.COUNT to AnalyticsBuckets.count(count)),
                     )
                 }
         }
@@ -134,8 +146,8 @@ internal fun dailySummary(
     mapOf(
         Props.SCREEN_TIME_MINUTES to screenTimeMins?.let { AnalyticsBuckets.nearest5(it.toLong()) },
         Props.UNLOCKS to unlocks?.let { AnalyticsBuckets.nearest5(it.toLong()) },
-        Props.BLOCKS_FIRED to blocksFired,
-        Props.ACTIVE_BLOCKS to activeBlocks,
+        Props.BLOCKS_FIRED to AnalyticsBuckets.count(blocksFired),
+        Props.ACTIVE_BLOCKS to AnalyticsBuckets.count(activeBlocks),
         Props.GOAL_MET to screenTimeMins?.let { it <= goalMins },
     )
 

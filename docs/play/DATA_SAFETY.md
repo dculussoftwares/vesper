@@ -36,7 +36,8 @@ count when the person declines stats).
 | Location | Approximate location (country and city estimated from the IP address by our self-hosted OpenPanel; the IP is not stored) | Yes | No | Yes | Analytics |
 
 Not collected: precise location, contacts, messages, photos/videos, audio, files, calendar, health, financial info, web
-browsing history, crash logs or diagnostics, installed apps of the parent phone.
+browsing history, crash logs or diagnostics, the full list of apps installed on the parent phone (only the packages
+named above).
 
 ## Vesper Kids (child app)
 

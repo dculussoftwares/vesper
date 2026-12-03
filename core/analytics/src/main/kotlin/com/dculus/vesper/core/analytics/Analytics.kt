@@ -4,8 +4,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
 /**
- * Anonymous product analytics. Nothing is sent until the person taps "Share anonymous stats" on the consent screen;
- * until then (and after "No thanks") every [track] call is dropped on the device.
+ * Anonymous product analytics. No usage event is sent until the person taps "Share anonymous stats" on the
+ * consent screen; until then (and after "No thanks") every [track] call is dropped on the device.
  *
  * Rules for callers (the consent screen promises them):
  * - Never pass names, emails, typed text, uids, link codes or anything that identifies a person.
@@ -28,7 +28,7 @@ enum class AnalyticsConsent {
     /** "Share anonymous stats". */
     GRANTED,
 
-    /** "No thanks", or turned off later in Account. Nothing is sent. */
+    /** "No thanks", or turned off later in Account. Only the one anonymous "said no" count is sent. */
     DECLINED,
 }
 

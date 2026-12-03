@@ -132,6 +132,7 @@ class LinkConfirmViewModel
                             when {
                                 link.alreadyLinked -> {
                                     mutableState.value = LinkConfirmState.Linked(link.deviceId)
+                                    trackEnding(mutableState.value)
                                 }
 
                                 left -> {

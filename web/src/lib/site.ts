@@ -2,11 +2,12 @@
 export const PLAY_VESPER = "https://play.google.com/store/apps/details?id=com.dculus.vesper";
 export const PLAY_KIDS = "https://play.google.com/store/apps/details?id=com.dculus.vesper.kids";
 /**
- * A Play link that tells Play where the install came from (Play Console > Acquisition shows utm_content), so a
- * button's clicks (OpenPanel `play_cta_clicked`) can be compared with the installs it brought.
+ * A Play link that tells Play where the install came from. Play Console > Acquisition reports utm_source and
+ * utm_campaign, so the button's position goes in utm_campaign (and utm_content); its clicks (OpenPanel
+ * `play_cta_clicked`) can then be compared with the installs it brought.
  */
 export function playLink(store: string, position: string): string {
-  const referrer = `utm_source=vesper.dculus.com&utm_medium=website&utm_content=${position}`;
+  const referrer = `utm_source=vesper.dculus.com&utm_medium=website&utm_campaign=${position}&utm_content=${position}`;
   return `${store}&referrer=${encodeURIComponent(referrer)}`;
 }
 

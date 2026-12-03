@@ -6,12 +6,14 @@ clicks to the same project.
 
 ## Promise (shown on the consent screen; keep the code true to it)
 
-- Nothing is sent until the person taps **Share anonymous stats**. Undecided and "No thanks" drop every event on the
-  phone before it is written anywhere.
-- "No thanks" sends one anonymous `consent_declined` event (app version only, no id), so we can count how many decline.
+- No usage stats are sent until the person taps **Share anonymous stats**. Undecided and "No thanks" drop every event
+  on the phone before it is written anywhere. One lock orders consent, queue and sends: after "No thanks" no earlier
+  event goes out, even one mid-upload, and an interrupted "no" is finished before the next upload.
+- "No thanks" sends one anonymous `consent_declined` event (app version only: no id, no Android version), so we can
+  count how many decline.
   Turning stats off later in Account sends one anonymous `analytics_turned_off`, clears the queue and forgets the id.
 - Never sent: names, emails, typed text, uids, link codes, phone names, website addresses. Durations and counts are
-  rounded (`AnalyticsBuckets`). App package names only for apps in a block and the daily top 5.
+  rounded or bucketed (`AnalyticsBuckets`). App package names only for apps in a block and the daily top 5.
 - Never sold. Once a year we share what we learn about the time we all lose to our phones (email to account holders).
 - The privacy policy (`web/src/pages/privacy.astro`) and Play Data safety (`docs/play/DATA_SAFETY.md`) describe this.
   Change all three together.
@@ -72,7 +74,7 @@ Every app event carries: `app_version`, `version_code`, `android_api`, `language
 
 Website (`web/`, client `Website`): `screen_view` (automatic), outgoing links (GitHub etc., automatic),
 `play_cta_clicked` (`app`, `position`: header/hero/kids-section/closing/kids-hero/kids-closing),
-`delete_account_requested`. Play links carry `referrer=utm_source=vesper.dculus.com&utm_medium=website&utm_content=<position>`
+`delete_account_requested`. Play links carry `referrer=utm_source=vesper.dculus.com&utm_medium=website&utm_campaign=<position>&utm_content=<position>`
 so Play Console → Acquisition shows installs per button.
 
 ## Dashboards (OpenPanel → project `vesper` → Dashboards)
