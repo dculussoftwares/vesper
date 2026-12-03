@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -182,13 +183,13 @@ internal fun AccountRoute(
         onLicences = { licencesVisible = true },
         onSignOut = viewModel::signOut,
         onDeleteAccount = viewModel::startDelete,
-        // TEMPORARY, debug builds only: remove with BlockingLog
+        // Shown wherever the app keeps the log (every build of the phone app): the person shares it with us.
         onShareLog =
             if (BlockingLog.isEnabled(context)) {
                 {
                     scope.launch {
                         val log = withContext(Dispatchers.IO) { BlockingLog.tail() }
-                        context.shareBlockingLog(log ?: logEmpty)
+                        context.shareBlockingLog(logHeader(version, state) + (log ?: logEmpty))
                     }
                 }
             } else {
@@ -250,7 +251,19 @@ internal fun AccountRoute(
 private fun Context.versionName(): String =
     runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
 
-/** TEMPORARY: shares the newest blocking-debug log lines as text (no file provider needed). */
+/** What the log alone does not say: app and Android version, phone model, and the permission state right now. */
+private fun logHeader(
+    version: String,
+    state: AccountUiState,
+): String {
+    val p = state.permissions
+    return "Vesper $version, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), " +
+        "${Build.MANUFACTURER} ${Build.MODEL}\n" +
+        "Engine ${state.engine.mode}; usage=${p.usage} overlay=${p.overlay} accessibility=${p.accessibility} " +
+        "notifications=${p.notifications} battery-unrestricted=${p.batteryUnrestricted}\n\n"
+}
+
+/** Shares the newest blocking log lines as text (no file provider needed). */
 private fun Context.shareBlockingLog(log: String) {
     val send =
         Intent(Intent.ACTION_SEND)

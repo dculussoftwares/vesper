@@ -76,6 +76,7 @@ class UsageEventsForegroundSource
             combine(screen.interactive(), rules.hasActiveRules) { on, ruled -> on to ruled }
                 .distinctUntilChanged()
                 .collectLatest { (on, ruled) ->
+                    BlockingLog.log("UsageSource", if (on && ruled) "polling" else "asleep (screen=$on rules=$ruled)")
                     if (!on) tracker.onScreenOff()
                     if (on && ruled) {
                         try {

@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.blocking.engine
 
+import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.blocking.standard.StandardSupport
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,7 +54,14 @@ class EngineModeArbiter
 
         fun refresh(): EngineMode {
             val p = permissions.current()
-            val next = resolveEngineMode(health.health.value.serviceBound, p.usage, p.overlay, support.declared())
+            val bound = health.health.value.serviceBound
+            val next = resolveEngineMode(bound, p.usage, p.overlay, support.declared())
+            if (next != _mode.value) {
+                BlockingLog.log(
+                    "Mode",
+                    "${_mode.value} -> $next (accessibility=$bound usage=${p.usage} overlay=${p.overlay})",
+                )
+            }
             _mode.value = next
             health.onModeChanged(next)
             return next

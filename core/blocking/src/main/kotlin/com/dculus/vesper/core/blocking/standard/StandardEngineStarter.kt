@@ -54,7 +54,9 @@ class StandardEngineStarter
         private val host: Optional<StandardEngineHost>,
     ) {
         fun sync() {
-            if (arbiter.refresh() != EngineMode.STANDARD) return
+            val mode = arbiter.refresh()
+            BlockingLog.log("Starter", "sync: mode $mode")
+            if (mode != EngineMode.STANDARD) return
             if (host.isPresent) {
                 host.get().start()
                 return

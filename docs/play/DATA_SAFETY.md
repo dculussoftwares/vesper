@@ -39,6 +39,12 @@ Not collected: precise location, contacts, messages, photos/videos, audio, files
 browsing history, crash logs or diagnostics, the full list of apps installed on the parent phone (only the packages
 named above).
 
+Blocking log: the app keeps a local diagnostics log (foreground apps and block decisions, capped at about 1 MB) in
+every build. The app never transmits it; the person can only send it themselves through the Android share sheet
+(Profile, Share blocking log). Data that stays on the device, or that the user sends through a user-initiated share
+they choose, is not "collected" in Play's sense, so it is not declared. Revisit this if the log is ever uploaded by
+the app.
+
 ## Vesper Kids (child app)
 
 The child app only works linked to a parent. The data below goes to the linked parent's account.

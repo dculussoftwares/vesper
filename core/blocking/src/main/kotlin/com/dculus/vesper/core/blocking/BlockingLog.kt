@@ -10,28 +10,41 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * TEMPORARY diagnostics for "the blocked app sometimes opens anyway". Appends one line per event to
- * `<external files dir>/logs/blocking.log` (on a phone: `Android/data/<applicationId>/files/logs/blocking.log`),
- * falling back to the app's private files dir.
+ * Blocking diagnostics. Appends one line per event to `<external files dir>/logs/blocking.log` (on a phone:
+ * `Android/data/<applicationId>/files/logs/blocking.log`), falling back to the app's private files dir.
  *
- * It records which apps were opened, so it only runs in debuggable builds ([isEnabled]); a release build never
- * writes it and deletes a leftover file. [init] runs at app start (and again from the accessibility service);
- * nothing is written before it, so JVM tests are unaffected. All file
- * access happens on a background thread (or the caller's, for [tail]). Remove together with the share button once
- * the bug is understood.
+ * It records which apps were opened, so it stays on the phone: nothing is ever sent. The phone app keeps it in every
+ * build, and the person can share it themselves from Profile (Share blocking log), so a failure on a release build can
+ * be diagnosed. Other apps (Vesper Kids) only keep it in debuggable builds. [init] runs at app start (and again from
+ * the services, a no-op then); nothing is written before it, so JVM tests are unaffected. All file access happens on a
+ * background thread (or the caller's, for [tail]).
  */
 object BlockingLog {
     private const val MAX_BYTES = 1_000_000L
+
+    /** About 150 KB: well within what a share intent can carry. */
+    private const val SHARE_LINES = 2_000
     private val writer = Executors.newSingleThreadExecutor { r -> Thread(r, "blocking-log").apply { isDaemon = true } }
 
     @Volatile private var appContext: Context? = null
     private var logFile: File? = null
 
-    /** Whether diagnostics are collected: only in a debuggable build. */
-    fun isEnabled(context: Context): Boolean = context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+    @Volatile private var inRelease = false
 
-    fun init(context: Context) {
+    /** Whether diagnostics are collected: in a debuggable build, or in any build of an app that asked for it. */
+    fun isEnabled(context: Context): Boolean =
+        inRelease || context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
+
+    /**
+     * Starts the log. [inRelease] keeps it in release builds too; pass it from `Application.onCreate`, which runs
+     * before any service of the app calls this without it.
+     */
+    fun init(
+        context: Context,
+        inRelease: Boolean = false,
+    ) {
         if (appContext != null) return
+        if (inRelease) this.inRelease = true
         val app = context.applicationContext
         appContext = app.takeIf(::isEnabled)
         if (appContext == null) {
@@ -42,7 +55,7 @@ object BlockingLog {
     }
 
     /** The newest [lines] lines (small enough to travel in a share intent); null when there is nothing to share. */
-    fun tail(lines: Int = 600): String? {
+    fun tail(lines: Int = SHARE_LINES): String? {
         val app = appContext ?: return null
         return try {
             resolve(app)
@@ -65,12 +78,18 @@ object BlockingLog {
         writer.execute {
             try {
                 val target = resolve(app)
-                if (target.length() > MAX_BYTES) target.writeText("") // keep the newest ~1 MB, simply
+                if (target.length() > MAX_BYTES) trim(target)
                 target.appendText(line)
             } catch (_: java.io.IOException) {
                 // Diagnostics must never break blocking.
             }
         }
+    }
+
+    /** Keeps the newer half of the file, so the lines just before a reported failure are never all lost. */
+    private fun trim(target: File) {
+        val lines = target.readLines()
+        target.writeText(lines.drop(lines.size / 2).joinToString("\n", postfix = "\n"))
     }
 
     @Synchronized

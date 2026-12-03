@@ -49,7 +49,9 @@ class VesperApp :
 
     override fun onCreate() {
         super.onCreate()
-        BlockingLog.init(this) // TEMPORARY: debug-only diagnostics; in release it deletes a leftover log
+        // Kept in release builds too: the person can share it from Profile when blocking misbehaves.
+        // It never leaves the phone on its own.
+        BlockingLog.init(this, inRelease = true)
         appCheckInstaller.install()
         usageCacheScheduler.schedule()
         analyticsScheduler.scheduleDailySummary() // sends nothing unless sharing is on
