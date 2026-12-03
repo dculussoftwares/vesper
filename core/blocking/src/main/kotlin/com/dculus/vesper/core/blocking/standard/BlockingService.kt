@@ -59,7 +59,9 @@ class BlockingService : Service() {
                 0
             },
         )
-        if (arbiter.refresh() != EngineMode.STANDARD) {
+        val mode = arbiter.refresh()
+        BlockingLog.log("Service", "start command: mode $mode, running=$running")
+        if (mode != EngineMode.STANDARD) {
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
@@ -78,6 +80,7 @@ class BlockingService : Service() {
     }
 
     override fun onDestroy() {
+        BlockingLog.log("Service", "destroyed")
         if (running) {
             running = false
             session.stop(owner)

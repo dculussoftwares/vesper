@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.blocking.standard
 
+import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.blocking.ForegroundAppTracker
 import com.dculus.vesper.core.blocking.engine.EngineLifecycle
 import com.dculus.vesper.core.blocking.engine.EngineMode
@@ -45,6 +46,7 @@ class StandardEngineSession
                     lifecycle.acquire(EngineLifecycle.Owner.STANDARD)
                     source.start(onAccessLost = { arbiter.refresh() })
                     this.owner = owner
+                    BlockingLog.log("Session", "started")
                 } else if (this.owner != null) {
                     this.owner = owner
                 }
@@ -57,6 +59,7 @@ class StandardEngineSession
         fun stop(owner: Long) {
             if (this.owner != owner) return
             this.owner = null
+            BlockingLog.log("Session", "stopped")
             source.stop()
             lifecycle.release(EngineLifecycle.Owner.STANDARD)
         }
