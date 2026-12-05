@@ -1,0 +1,68 @@
+# Reliability: keeping blocking alive
+
+Blocking has two foreground-app sources (`ForegroundAppService`, the "standard" usage poller) and one engine
+(`BlockingEngine`). `EngineModeArbiter` picks exactly one source at a time (`resolveEngineMode`), so time is never booked
+twice. This page covers what keeps a source alive and what happens when it dies.
+
+## Why it needs this
+
+- AOSP does not rebind an accessibility service whose process was killed (low memory, OEM task killers). It goes into the
+  "crashed" set and stays in `Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES`, so Settings shows it on while it is dead,
+  until the user toggles it.
+- The accessibility binding gives the process foreground-grade priority only while the screen is awake. An app's own
+  foreground service is what keeps the process alive overnight.
+- Android 12+ refuses to start a foreground service from the background (`ForegroundServiceStartNotAllowedException`, an
+  `IllegalStateException`), also from `startForeground()` inside `onStartCommand`. Exempt: the user turned battery
+  optimisation off for the app.
+- "Restricted" battery use (`ActivityManager.isBackgroundRestricted`, API 28+) stops everything in the background.
+
+## Standby service
+
+`BlockingService` (phone app) runs whenever `standbyPossible` holds (Usage access + Display over other apps), also while
+Accessibility is the source. With Accessibility working it only keeps the process alive: the usage poller and the
+`STANDARD` owner of `EngineLifecycle` stay off. The service follows the arbiter's mode: `STANDARD` starts the
+`StandardEngineSession`, anything else stops it. It stops itself only when the engine becomes impossible. After a
+`START_STICKY` restart nothing is bound, so the arbiter picks `STANDARD` immediately; if Accessibility reconnects, it takes
+over. Its notification says which source blocks ("Blocking with Accessibility", "Blocking with usage access", "Standing
+by") and is updated on mode changes with `setOnlyAlertOnce`. Kids: `MonitoringService` is already always on and hosts the
+same arbiter-driven engine through `KidsStandardEngine`.
+
+`startForeground` goes through `promoteToForeground` / `guardedStartForeground`: a refusal is logged, the service calls
+`stopSelf()` and returns `START_NOT_STICKY` instead of crashing the process.
+
+## Liveness
+
+`AccessibilityStatus.isEnabled` reads the setting only. `AccessibilityStatus.isRunning` asks `AccessibilityManager` for the
+bound services (`FEEDBACK_ALL_MASK`); if that fails it answers "running" so a failed read never raises a false alarm.
+`Permissions.accessibilityRunning` / `accessibilityStuck` carry it: the permission screens, Profile and Kids Home say "Turn
+Vesper off and on again in Accessibility settings", and Kids `PermissionWatcher` treats it as lost Accessibility (same
+`accessibility` alert value, same 10 s confirm).
+
+## Stale detection
+
+`AccessibilityStaleMonitor` runs inside the standby service (and Kids' `KidsStandardEngine`). Every 10 s, while the mode is
+`ACCESSIBILITY`, the screen is on and rules are active, it reads the newest Usage Stats resume event. If it is more than 15 s
+newer than `accessibilitySeenAt` (the service's last event or connect time, but not earlier than the screen coming on)
+`isAccessibilityStale` is true: the monitor sets `accessibilityStale` and the arbiter resolves to `STANDARD`. The next
+accessibility event clears it and the mode goes back. It also refreshes the arbiter on every tick, since Android has no
+callback for permission changes.
+
+## Watchdog
+
+`EngineWatchdogWorker` (WorkManager, unique, 15 minutes, `ExistingPeriodicWorkPolicy.KEEP`, enqueued from both
+applications) refreshes the arbiter, restarts through the app's `WatchdogHost` (phone: `StandardEngineStarter.sync()`; Kids:
+`MonitoringLauncher.sync()`) and, in the phone app only, calls `watchdogProblem`: with active rules and mode `OFF`, or
+"Restricted" background use, it posts one low-importance notice ("Blocking problems" channel, at most once per 6 hours,
+removed when healthy) that opens Profile. Kids only restarts: the parent is alerted by `PermissionWatcher`.
+
+## OEM autostart
+
+`OemAutostart` lists the known autostart / protected-app screens for Xiaomi, Oppo/Realme, Vivo, Huawei/Honor, Samsung,
+OnePlus and Asus. Without `QUERY_ALL_PACKAGES` the app cannot resolve them, so it just tries `startActivity` per component
+and catches `ActivityNotFoundException` / `SecurityException`, falling back to App info.
+
+## Foreground seed
+
+When Accessibility connects and Usage access is granted and the screen is on, `ForegroundSeeder` feeds the newest resume
+event of the last 10 minutes to the tracker (unless a real window event got there first), so an already open blocked app is
+blocked at once.
