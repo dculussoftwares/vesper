@@ -1,5 +1,9 @@
 package com.dculus.vesper.kids
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,15 +19,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.sync.KidsRule
 import com.dculus.vesper.core.sync.KidsRuleType
@@ -43,6 +50,10 @@ import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.ui.theme.v5NavigationBarPadding
 import com.dculus.vesper.core.ui.theme.v5StatusBarPadding
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 internal const val KIDS_HOME_UNLINK_TAG = "kids_home_unlink"
 internal const val KIDS_HOME_CONFIRM_TAG = "kids_home_unlink_confirm"
@@ -52,6 +63,7 @@ internal const val KIDS_HOME_TODAY_TAG = "kids_home_today"
 internal const val KIDS_HOME_RULES_LOADING_TAG = "kids_home_rules_loading"
 internal const val KIDS_HOME_BLOCKING_OFF_TAG = "kids_home_blocking_off"
 internal const val KIDS_HOME_TURN_ON_TAG = "kids_home_turn_on"
+internal const val KIDS_HOME_SHARE_LOG_TAG = "kids_home_share_log"
 
 /**
  * Kids: Home. [onDone] is called once with how the screen ended; the caller goes back to Link. [onTurnOnBlocking]
@@ -70,6 +82,9 @@ fun KidsHomeRoute(
     LaunchedEffect(state.outcome) {
         state.outcome?.let { currentOnDone(it, state.parentName ?: fallback) }
     }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val logEmpty = stringResource(R.string.kids_share_log_empty)
     KidsHomeScreen(
         state = state,
         onUnlink = viewModel::askToUnlink,
@@ -77,7 +92,51 @@ fun KidsHomeRoute(
         onKeep = viewModel::dismissConfirm,
         onTurnOnBlocking = onTurnOnBlocking,
         modifier = modifier,
+        // Shown wherever the app keeps the log (every build): the family shares it with us.
+        onShareLog =
+            if (BlockingLog.isEnabled(context)) {
+                {
+                    scope.launch {
+                        val log = withContext(Dispatchers.IO) { BlockingLog.tail() }
+                        val header = logHeader(context.versionName(), viewModel.permissionsLine())
+                        context.shareBlockingLog(header + (log ?: logEmpty))
+                    }
+                }
+            } else {
+                null
+            },
     )
+}
+
+private fun Context.versionName(): String =
+    runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
+
+/** What the log alone does not say: app and Android version, phone model, and the permission state right now. */
+private fun logHeader(
+    version: String,
+    permissions: String,
+): String =
+    "Vesper Kids $version, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), " +
+        "${Build.MANUFACTURER} ${Build.MODEL}\n$permissions\n\n"
+
+/** Shares the newest blocking log lines as text (no file provider needed). */
+private fun Context.shareBlockingLog(log: String) {
+    val send =
+        Intent(Intent.ACTION_SEND)
+            .setType("text/plain")
+            .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.kids_share_log_subject))
+            .putExtra(Intent.EXTRA_TEXT, log)
+    try {
+        startActivity(
+            Intent
+                .createChooser(
+                    send,
+                    getString(R.string.kids_share_log_chooser),
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    } catch (e: ActivityNotFoundException) {
+        Timber.w(e, "No activity to share the blocking log")
+    }
 }
 
 @Composable
@@ -86,8 +145,9 @@ internal fun KidsHomeScreen(
     onUnlink: () -> Unit,
     onConfirm: () -> Unit,
     onKeep: () -> Unit,
-    onTurnOnBlocking: () -> Unit = {},
     modifier: Modifier = Modifier,
+    onTurnOnBlocking: () -> Unit = {},
+    onShareLog: (() -> Unit)? = null,
 ) {
     V5Screen(darkContent = false, modifier = modifier) {
         val colors = VesperTheme.colors
@@ -141,6 +201,15 @@ internal fun KidsHomeScreen(
                 loading = state.working,
                 modifier = Modifier.fillMaxWidth().testTag(KIDS_HOME_UNLINK_TAG),
             )
+            onShareLog?.let { share ->
+                PillButton(
+                    text = stringResource(R.string.kids_share_log),
+                    onClick = share,
+                    variant = PillButtonVariant.Text,
+                    size = PillButtonSize.Medium,
+                    modifier = Modifier.fillMaxWidth().testTag(KIDS_HOME_SHARE_LOG_TAG),
+                )
+            }
         }
         V5BottomSheet(visible = state.confirming, onDismiss = onKeep) {
             Text(stringResource(R.string.kids_unlink_title, parent), style = type.heading, color = colors.ink)

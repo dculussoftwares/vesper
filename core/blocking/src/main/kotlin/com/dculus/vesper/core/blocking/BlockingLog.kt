@@ -13,11 +13,11 @@ import java.util.concurrent.Executors
  * Blocking diagnostics. Appends one line per event to `<external files dir>/logs/blocking.log` (on a phone:
  * `Android/data/<applicationId>/files/logs/blocking.log`), falling back to the app's private files dir.
  *
- * It records which apps were opened, so it stays on the phone: nothing is ever sent. The phone app keeps it in every
- * build, and the person can share it themselves from Profile (Share blocking log), so a failure on a release build can
- * be diagnosed. Other apps (Vesper Kids) only keep it in debuggable builds. [init] runs at app start (and again from
- * the services, a no-op then); nothing is written before it, so JVM tests are unaffected. All file access happens on a
- * background thread (or the caller's, for [tail]).
+ * It records which apps were opened, so it stays on the phone: nothing is ever sent. Both apps keep it in every
+ * build (they pass `inRelease`), and the person can share it themselves (phone app: Profile; Vesper Kids: Home,
+ * Share blocking log), so a failure on a release build can be diagnosed. Without `inRelease` only debuggable builds
+ * keep it. [init] runs at app start (and again from the services, a no-op then); nothing is written before it, so
+ * JVM tests are unaffected. All file access happens on a background thread (or the caller's, for [tail]).
  */
 object BlockingLog {
     private const val MAX_BYTES = 1_000_000L

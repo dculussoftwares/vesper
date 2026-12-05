@@ -30,8 +30,18 @@ class KidsHomeScreenTest {
         onConfirm: () -> Unit = {},
         onKeep: () -> Unit = {},
         onTurnOn: () -> Unit = {},
+        onShareLog: (() -> Unit)? = null,
     ) = composeRule.setContent {
-        VesperTheme { KidsHomeScreen(state, onUnlink, onConfirm, onKeep, onTurnOn) }
+        VesperTheme {
+            KidsHomeScreen(
+                state,
+                onUnlink,
+                onConfirm,
+                onKeep,
+                onTurnOnBlocking = onTurnOn,
+                onShareLog = onShareLog,
+            )
+        }
     }
 
     private val ready =
@@ -116,6 +126,20 @@ class KidsHomeScreenTest {
         show(ready, onUnlink = { asked++ })
         composeRule.onNodeWithTag(KIDS_HOME_UNLINK_TAG).performClick()
         assertEquals(1, asked)
+    }
+
+    @Test
+    fun theShareLogButtonShowsOnlyWhenTheLogIsKept() {
+        show(ready)
+        composeRule.onNodeWithTag(KIDS_HOME_SHARE_LOG_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun theShareLogButtonShares() {
+        var shared = 0
+        show(ready, onShareLog = { shared++ })
+        composeRule.onNodeWithText("Share blocking log").performClick()
+        assertEquals(1, shared)
     }
 
     @Test

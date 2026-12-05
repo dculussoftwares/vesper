@@ -21,7 +21,9 @@ class VesperKidsApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        BlockingLog.init(this) // TEMPORARY: debug-only diagnostics; in release it deletes a leftover log
+        // Kept in release builds too: the child (or parent) can share it from Home when blocking misbehaves.
+        // It never leaves the phone on its own.
+        BlockingLog.init(this, inRelease = true)
         appCheckInstaller.install()
         // No-op until a parent is linked; afterwards keeps the "Managed by" notification up.
         monitoringLauncher.sync()

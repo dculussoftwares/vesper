@@ -148,6 +148,14 @@ class KidsHomeViewModel
             }
         }
 
+        /** The permission state right now, for the head of a shared blocking log. */
+        fun permissionsLine(): String {
+            val p = permissions.current()
+            return "usage=${p.usage} overlay=${p.overlay} accessibility=${p.accessibility} " +
+                "notifications=${p.notifications} battery-unrestricted=${p.batteryUnrestricted} " +
+                "blocking-off=${_state.value.blockingOff}"
+        }
+
         /** "Unlink from {parent}": asks first. */
         fun askToUnlink() {
             if (_state.value.working) return

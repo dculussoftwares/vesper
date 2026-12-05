@@ -49,6 +49,11 @@
     <string name="kids_home_rules">Rules set by %1$s</string>
     <string name="kids_home_no_rules">%1$s has not set any rules yet.</string>
     <string name="kids_home_unlink">Unlink from %1$s</string>
+    <!-- New copy: same wording as the phone app's Profile > Share blocking log. -->
+    <string name="kids_share_log">Share blocking log</string>
+    <string name="kids_share_log_subject">Vesper Kids blocking log</string>
+    <string name="kids_share_log_empty">No blocking log yet. Open an app that is blocked, then try again.</string>
+    <string name="kids_share_log_chooser">Share blocking log</string>
     <!-- New copy: shown on Home while no engine can block (no Accessibility, and not Usage access plus overlay). -->
     <string name="kids_home_blocking_off_title">Blocking is off on this phone</string>
     <string name="kids_home_blocking_off_body">%1$s\'s rules can\'t work yet. Turn on Accessibility, or Usage access, Display over other apps and Notifications.</string>
