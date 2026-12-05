@@ -7,12 +7,12 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
+import com.dculus.vesper.core.blocking.standard.promoteToForeground
 import com.dculus.vesper.core.sync.DeviceTarget
 import com.dculus.vesper.kids.MainActivity
 import com.dculus.vesper.kids.R
@@ -27,6 +27,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 import javax.inject.Inject
 
 /**
@@ -77,19 +78,12 @@ class MonitoringService : Service() {
         val parent = linkStore.parentName
         ensureChannel(this)
         // Always promote first: a service started with startForegroundService must call startForeground in time.
-        ServiceCompat.startForeground(
-            this,
-            NOTIFICATION_ID,
-            buildNotification(this, parent.orEmpty()),
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-            } else {
-                0
-            },
-        )
-        if (!shouldMonitor(parent, noticeVisible(this))) {
-            // Not linked, or notifications are off (the notice would be invisible): stop rather than run unseen.
-            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        // Android 12+ may refuse this from the background; stop quietly instead of crashing the process.
+        val promoted = promoteToForeground(NOTIFICATION_ID, buildNotification(this, parent.orEmpty())) { Timber.w(it) }
+        if (!promoted || !shouldMonitor(parent, noticeVisible(this))) {
+            // Refused by Android, not linked, or notifications are off (the notice would be invisible): stop rather
+            // than run unseen.
+            if (promoted) ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
             reporting?.cancel()
             return START_NOT_STICKY

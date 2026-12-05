@@ -23,19 +23,52 @@ enum class EngineMode {
 
 /**
  * Pure choice of the [EngineMode]; one source at a time, so time is never booked twice. [standardAvailable] is false
- * in an app that does not declare the standard engine's service (the Kids app).
+ * in an app that does not declare the standard engine's service (the Kids app). [accessibilityStale] means the
+ * accessibility service is bound but stopped reporting while usage events show apps changing: the standard engine
+ * takes over if it can, and Accessibility stays the source when nothing else can detect the foreground app.
  */
 fun resolveEngineMode(
     accessibilityBound: Boolean,
     usage: Boolean,
     overlay: Boolean,
     standardAvailable: Boolean = true,
-): EngineMode =
-    when {
-        accessibilityBound -> EngineMode.ACCESSIBILITY
-        standardAvailable && usage && overlay -> EngineMode.STANDARD
+    accessibilityStale: Boolean = false,
+): EngineMode {
+    val standard = standbyPossible(usage, overlay, standardAvailable)
+    return when {
+        accessibilityBound && !(accessibilityStale && standard) -> EngineMode.ACCESSIBILITY
+        standard -> EngineMode.STANDARD
         else -> EngineMode.OFF
     }
+}
+
+/**
+ * Whether the standard engine can run at all (Usage access + Display over other apps in an app that hosts it). The
+ * phone app keeps its foreground service up while this holds, even with Accessibility working: the service keeps the
+ * process alive and is the fallback, so it only stops when this turns false.
+ */
+fun standbyPossible(
+    usage: Boolean,
+    overlay: Boolean,
+    standardAvailable: Boolean = true,
+): Boolean = standardAvailable && usage && overlay
+
+/** How far a usage event may be ahead of the accessibility service's last sign of life before it counts as frozen. */
+const val ACCESSIBILITY_STALE_AFTER_MS = 15_000L
+
+/**
+ * Pure: the accessibility service is frozen when Usage Stats saw an app come to the front more than
+ * [thresholdMillis] after the service last reported anything (an event, or connecting). Without either time there is
+ * nothing to compare, so the service is not called stale.
+ */
+fun isAccessibilityStale(
+    accessibilitySeenAtMillis: Long?,
+    usageEventAtMillis: Long?,
+    thresholdMillis: Long = ACCESSIBILITY_STALE_AFTER_MS,
+): Boolean =
+    accessibilitySeenAtMillis != null &&
+        usageEventAtMillis != null &&
+        usageEventAtMillis > accessibilitySeenAtMillis + thresholdMillis
 
 /**
  * Holds the current [EngineMode]. Call [refresh] when something it depends on may have changed: the accessibility
@@ -52,17 +85,25 @@ class EngineModeArbiter
         private val _mode = MutableStateFlow(EngineMode.OFF)
         val mode: StateFlow<EngineMode> = _mode.asStateFlow()
 
+        private val _standbyPossible = MutableStateFlow(false)
+
+        /** Whether the standard engine's service should be up ([standbyPossible]), whichever mode is active. */
+        val standbyPossible: StateFlow<Boolean> = _standbyPossible.asStateFlow()
+
         fun refresh(): EngineMode {
             val p = permissions.current()
-            val bound = health.health.value.serviceBound
-            val next = resolveEngineMode(bound, p.usage, p.overlay, support.declared())
+            val h = health.health.value
+            val declared = support.declared()
+            val next = resolveEngineMode(h.serviceBound, p.usage, p.overlay, declared, h.accessibilityStale)
             if (next != _mode.value) {
                 BlockingLog.log(
                     "Mode",
-                    "${_mode.value} -> $next (accessibility=$bound usage=${p.usage} overlay=${p.overlay})",
+                    "${_mode.value} -> $next (accessibility=${h.serviceBound} stale=${h.accessibilityStale} " +
+                        "usage=${p.usage} overlay=${p.overlay})",
                 )
             }
             _mode.value = next
+            _standbyPossible.value = standbyPossible(p.usage, p.overlay, declared)
             health.onModeChanged(next)
             return next
         }

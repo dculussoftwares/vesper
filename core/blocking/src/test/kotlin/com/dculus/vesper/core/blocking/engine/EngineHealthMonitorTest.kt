@@ -29,7 +29,7 @@ class EngineHealthMonitorTest {
 
     @Test fun connectingBindsWithoutInventingAnEvent() {
         monitor.onServiceConnected()
-        assertEquals(EngineHealth(true, null), monitor.health.value)
+        assertEquals(EngineHealth(true, null, accessibilitySeenAt = now), monitor.health.value)
     }
 
     @Test fun eventsMoveLastEventTime() {
@@ -45,5 +45,42 @@ class EngineHealthMonitorTest {
         monitor.onServiceUnbound()
         assertFalse(monitor.health.value.serviceBound)
         assertNotNull(monitor.health.value.lastEventAt)
+    }
+
+    @Test fun anAccessibilityEventRefreshesTheSignOfLife() {
+        monitor.onServiceConnected()
+        now = now.plusSeconds(40)
+        assertFalse(monitor.onAccessibilityEvent())
+        assertEquals(now, monitor.health.value.accessibilitySeenAt)
+        assertEquals(now, monitor.health.value.lastEventAt)
+    }
+
+    @Test fun usageEventsDoNotCountAsAccessibilityLife() {
+        monitor.onServiceConnected()
+        val connectedAt = now
+        now = now.plusSeconds(40)
+        monitor.onEvent()
+        assertEquals(connectedAt, monitor.health.value.accessibilitySeenAt)
+    }
+
+    @Test fun staleIsSetOnlyWhileBoundAndClearedByTheNextEvent() {
+        monitor.markAccessibilityStale()
+        assertFalse(monitor.health.value.accessibilityStale)
+        monitor.onServiceConnected()
+        monitor.markAccessibilityStale()
+        assertEquals(true, monitor.health.value.accessibilityStale)
+        assertEquals(true, monitor.onAccessibilityEvent())
+        assertFalse(monitor.health.value.accessibilityStale)
+    }
+
+    @Test fun reconnectingOrUnbindingClearsStale() {
+        monitor.onServiceConnected()
+        monitor.markAccessibilityStale()
+        monitor.onServiceConnected()
+        assertFalse(monitor.health.value.accessibilityStale)
+        monitor.markAccessibilityStale()
+        monitor.onServiceUnbound()
+        assertFalse(monitor.health.value.accessibilityStale)
+        assertNull(monitor.health.value.accessibilitySeenAt)
     }
 }

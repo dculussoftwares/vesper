@@ -8,7 +8,16 @@
     <!-- Standard blocking engine: ongoing notification of the foreground service (channel "blocking_engine") -->
     <string name="blocking_service_channel_name">Blocking is on</string>
     <string name="blocking_service_title">Vesper is on</string>
-    <string name="blocking_service_text">Watching for blocked apps</string>
+    <string name="blocking_service_text_accessibility">Blocking with Accessibility</string>
+    <string name="blocking_service_text_standard">Blocking with usage access</string>
+    <string name="blocking_service_text_standby">Standing by</string>
+
+    <!-- Watchdog notice (channel "blocking_problem"): rules exist but nothing can block -->
+    <string name="watchdog_channel_name">Blocking problems</string>
+    <string name="watchdog_title">Vesper can\'t block right now</string>
+    <string name="watchdog_text_stuck">Accessibility stopped. Turn Vesper off and on again in Accessibility settings.</string>
+    <string name="watchdog_text_restricted">Battery use is set to Restricted, so Android stops Vesper in the background. Change it in App info.</string>
+    <string name="watchdog_text_nothing">Turn on Usage access and Display over other apps, or Accessibility.</string>
 
     <!-- Break over notification (channel "breaks") -->
     <string name="break_channel_name">Breaks</string>

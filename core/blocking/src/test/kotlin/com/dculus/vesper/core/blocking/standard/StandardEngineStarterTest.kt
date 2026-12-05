@@ -48,6 +48,14 @@ class StandardEngineStarterTest {
         assertEquals(BlockingService::class.java.name, started.component?.className)
     }
 
+    @Test fun keepsTheServiceUpAsStandbyWhileAccessibilityIsTheSource() {
+        health.onServiceConnected()
+        starter.sync()
+        assertEquals(EngineMode.ACCESSIBILITY, arbiter.mode.value)
+        assertEquals(true, arbiter.standbyPossible.value)
+        assertEquals(BlockingService::class.java.name, shadowOf(app).nextStartedService.component?.className)
+    }
+
     @Test fun doesNothingWithoutDisplayOverOtherApps() {
         permissions = permissions.copy(overlay = false)
         starter.sync()
@@ -78,7 +86,7 @@ class StandardEngineStarterTest {
         assertNull(shadowOf(app).nextStartedService)
     }
 
-    @Test fun leavesTheHostAloneWhenTheModeIsNotStandard() {
+    @Test fun leavesTheHostAloneWhenTheEngineCannotRun() {
         permissions = permissions.copy(usage = false)
         var hostStarts = 0
         StandardEngineStarter(app, arbiter, Optional.of(StandardEngineHost { hostStarts++ })).sync()

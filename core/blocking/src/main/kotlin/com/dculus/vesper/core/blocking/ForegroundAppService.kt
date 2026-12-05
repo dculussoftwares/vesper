@@ -9,6 +9,12 @@ import com.dculus.vesper.core.blocking.engine.EngineModeArbiter
 import com.dculus.vesper.core.blocking.screen.BlockScreenLauncher
 import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /** Reports which app is in front. Listens to `TYPE_WINDOW_STATE_CHANGED` only and reads no window content. */
@@ -26,6 +32,11 @@ class ForegroundAppService : AccessibilityService() {
 
     @Inject lateinit var health: EngineHealthMonitor
 
+    @Inject internal lateinit var seeder: ForegroundSeeder
+
+    private val seedScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var seedJob: Job? = null
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         BlockingLog.init(applicationContext)
@@ -36,11 +47,32 @@ class ForegroundAppService : AccessibilityService() {
         // Acquire first: the standard engine stops itself when the mode turns to ACCESSIBILITY.
         lifecycle.acquire(EngineLifecycle.Owner.ACCESSIBILITY)
         arbiter.refresh()
+        // Keeps the process alive (and is the fallback) from here on; a start the system refuses is only logged.
+        starter.sync()
+        seedForeground()
+    }
+
+    /**
+     * An app that was already open when the service connected sends no window event until the next switch. Read the
+     * newest resume event of the last minutes and hand it to the tracker, unless a real window event got there first.
+     */
+    private fun seedForeground() {
+        seedJob?.cancel()
+        seedJob =
+            seedScope.launch {
+                val event = seeder.latestResume() ?: return@launch
+                if (tracker.foreground.value != null) return@launch
+                BlockingLog.log("Seed", "${event.pkg}/${event.className}")
+                tracker.onWindowStateChanged(event.pkg, event.className)
+            }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-        health.onEvent()
+        if (health.onAccessibilityEvent()) {
+            BlockingLog.log("Mode", "accessibility is reporting again")
+            arbiter.refresh()
+        }
         BlockingLog.log("Event", "${event.packageName}/${event.className}")
         tracker.onWindowStateChanged(event.packageName?.toString(), event.className?.toString())
     }
@@ -56,10 +88,12 @@ class ForegroundAppService : AccessibilityService() {
 
     override fun onDestroy() {
         shutDown()
+        seedScope.cancel()
         super.onDestroy()
     }
 
     private fun shutDown() {
+        seedJob?.cancel()
         health.onServiceUnbound()
         lifecycle.release(EngineLifecycle.Owner.ACCESSIBILITY)
         arbiter.refresh()
