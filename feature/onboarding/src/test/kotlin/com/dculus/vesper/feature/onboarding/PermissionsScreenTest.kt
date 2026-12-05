@@ -244,4 +244,21 @@ class PermissionsScreenTest {
         assertEquals(1, appInfo)
         assertEquals(1, accessibility)
     }
+
+    @Test
+    fun aDeadAccessibilityServiceIsNotAllowedAndSaysHowToFixIt() {
+        val stuck =
+            Permissions(
+                usage = true,
+                accessibility = true,
+                overlay = true,
+                notifications = true,
+                accessibilityRunning = false,
+            )
+        assertEquals(false, PermissionRow.Accessibility.isGranted(stuck))
+        screen(stuck)
+        composeRule
+            .onNodeWithText("Stopped working. Turn Vesper off and on again in Accessibility settings.")
+            .assertIsDisplayed()
+    }
 }

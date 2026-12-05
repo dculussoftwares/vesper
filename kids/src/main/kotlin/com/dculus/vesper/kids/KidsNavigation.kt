@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +29,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
+import com.dculus.vesper.core.blocking.permissions.OemAutostart
 import com.dculus.vesper.core.blocking.permissions.PermissionIntents
 import com.dculus.vesper.core.navigation.KidsConsent
 import com.dculus.vesper.core.navigation.KidsHome
@@ -54,6 +56,7 @@ import com.dculus.vesper.feature.onboarding.R as OnboardingR
  * Home opens Permissions again while nothing can block, and comes back to Home after it.
  */
 internal const val KIDS_BATTERY_GUIDANCE_TAG = "kids_battery_guidance"
+internal const val KIDS_KEEP_RUNNING_TAG = "kids_keep_running"
 
 @Composable
 fun KidsNavigation(
@@ -177,6 +180,15 @@ private fun KidsPermissionsRoute(
                 size = PillButtonSize.Medium,
                 modifier = Modifier.testTag(KIDS_BATTERY_GUIDANCE_TAG),
             )
+            if (OemAutostart.appliesTo(Build.MANUFACTURER)) {
+                PillButton(
+                    text = stringResource(R.string.kids_home_keep_running_title),
+                    onClick = { OemAutostart.openOrAppInfo(context, Build.MANUFACTURER) },
+                    variant = PillButtonVariant.White,
+                    size = PillButtonSize.Medium,
+                    modifier = Modifier.testTag(KIDS_KEEP_RUNNING_TAG),
+                )
+            }
             BatteryGuidanceSheet(
                 visible = batteryVisible,
                 onDismiss = { batteryVisible = false },
@@ -193,13 +205,5 @@ private fun KidsPermissionsRoute(
         }, copy = copy, footer = footer, viewModel = viewModel())
     } else {
         PermissionsRoute(onFinish = { _, allGranted -> onFinish(!allGranted) }, copy = copy, footer = footer)
-    }
-}
-
-private fun Context.openSafely(intent: Intent) {
-    try {
-        startActivity(intent)
-    } catch (e: ActivityNotFoundException) {
-        Timber.w(e, "No activity for %s", intent.action)
     }
 }

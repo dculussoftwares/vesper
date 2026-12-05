@@ -52,6 +52,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.blocking.engine.EngineMode
+import com.dculus.vesper.core.blocking.permissions.OemAutostart
 import com.dculus.vesper.core.blocking.permissions.PermissionIntents
 import com.dculus.vesper.core.model.Permissions
 import com.dculus.vesper.core.sync.AuthUser
@@ -99,18 +100,38 @@ internal enum class HealthRow(
     Overlay("overlay"),
     Notifications("notifications"),
     Battery("battery"),
+
+    /** Shown only while battery use is "Restricted" (an alarm, not a permission to grant). */
+    Background("background"),
+
+    /** Shown only on phone makers with an autostart screen (see `OemAutostart`). */
+    KeepRunning("keep_running"),
     Engine("engine"),
 }
+
+/** The rows to show: [HealthRow.Background] and [HealthRow.KeepRunning] only when they apply. */
+internal fun visibleHealthRows(
+    state: AccountUiState,
+    showKeepRunning: Boolean,
+): List<HealthRow> =
+    HealthRow.entries.filter {
+        when (it) {
+            HealthRow.Background -> state.permissions.backgroundRestricted
+            HealthRow.KeepRunning -> showKeepRunning
+            else -> true
+        }
+    }
 
 internal fun healthTag(row: HealthRow) = "account_health_${row.tag}"
 
 internal fun HealthRow.isOn(state: AccountUiState): Boolean =
     when (this) {
         HealthRow.Usage -> state.permissions.usage
-        HealthRow.Accessibility -> state.permissions.accessibility
+        HealthRow.Accessibility -> state.permissions.accessibilityWorking
         HealthRow.Overlay -> state.permissions.overlay
         HealthRow.Notifications -> state.permissions.notifications
         HealthRow.Battery -> state.permissions.batteryUnrestricted
+        HealthRow.Background, HealthRow.KeepRunning -> false
         HealthRow.Engine -> state.engine.running
     }
 
@@ -143,6 +164,7 @@ internal fun AccountRoute(
         version = version,
         onBack = onBack,
         onSignIn = onSignIn,
+        showKeepRunning = remember { OemAutostart.appliesTo(Build.MANUFACTURER) },
         onWarningGlowChange = viewModel::setWarningGlow,
         onAppTimerChange = viewModel::setAppTimer,
         onShareStatsChange = viewModel::setShareStats,
@@ -156,9 +178,14 @@ internal fun AccountRoute(
                     context.open(PermissionIntents.overlay(context.packageName))
                 }
 
-                // Never straight to Settings: the disclosure comes first.
+                // Never straight to Settings: the disclosure comes first. A service that died was agreed to before:
+                // the person only has to switch it off and on again.
                 HealthRow.Accessibility -> {
-                    disclosureVisible = true
+                    if (state.permissions.accessibilityStuck) {
+                        context.open(PermissionIntents.accessibility())
+                    } else {
+                        disclosureVisible = true
+                    }
                 }
 
                 HealthRow.Notifications -> {
@@ -167,6 +194,14 @@ internal fun AccountRoute(
 
                 HealthRow.Battery -> {
                     batteryVisible = true
+                }
+
+                HealthRow.Background -> {
+                    context.open(PermissionIntents.appInfo(context.packageName))
+                }
+
+                HealthRow.KeepRunning -> {
+                    OemAutostart.openOrAppInfo(context, Build.MANUFACTURER)
                 }
 
                 // Stopped means nothing can see the foreground app: Usage access or Display over other apps is off.
@@ -260,7 +295,8 @@ private fun logHeader(
     return "Vesper $version, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), " +
         "${Build.MANUFACTURER} ${Build.MODEL}\n" +
         "Engine ${state.engine.mode}; usage=${p.usage} overlay=${p.overlay} accessibility=${p.accessibility} " +
-        "notifications=${p.notifications} battery-unrestricted=${p.batteryUnrestricted}\n\n"
+        "notifications=${p.notifications} battery-unrestricted=${p.batteryUnrestricted} " +
+        "accessibility-running=${p.accessibilityRunning} background-restricted=${p.backgroundRestricted}\n\n"
 }
 
 /** Shares the newest blocking log lines as text (no file provider needed). */
@@ -294,6 +330,7 @@ internal fun AccountScreen(
     onDeleteAccount: () -> Unit,
     modifier: Modifier = Modifier,
     onShareLog: (() -> Unit)? = null,
+    showKeepRunning: Boolean = false,
     onWarningGlowChange: (Boolean) -> Unit = {},
     onAppTimerChange: (Boolean) -> Unit = {},
     onShareStatsChange: (Boolean) -> Unit = {},
@@ -325,7 +362,7 @@ internal fun AccountScreen(
                     color = VesperTheme.colors.textSecondary,
                 )
                 V5Card(Modifier.fillMaxWidth(), padding = 0.dp) {
-                    HealthRow.entries.forEach { row -> V5HealthItem(row, state, onFix) }
+                    visibleHealthRows(state, showKeepRunning).forEach { row -> V5HealthItem(row, state, onFix) }
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -470,6 +507,29 @@ private fun V5ProfileHeader(
     }
 }
 
+/** The one line under a row's title, for the rows that need an explanation. */
+internal fun healthHint(
+    row: HealthRow,
+    state: AccountUiState,
+): Int? =
+    when {
+        row == HealthRow.Accessibility && state.permissions.accessibilityStuck -> {
+            R.string.account_hint_accessibility_stuck
+        }
+
+        row == HealthRow.Background -> {
+            R.string.account_hint_background
+        }
+
+        row == HealthRow.KeepRunning -> {
+            R.string.account_hint_keep_running
+        }
+
+        else -> {
+            null
+        }
+    }
+
 private fun engineLabel(mode: EngineMode): Int =
     when (mode) {
         EngineMode.ACCESSIBILITY -> R.string.account_engine_running_fast
@@ -492,6 +552,8 @@ private fun V5HealthItem(
                 HealthRow.Overlay -> R.string.account_perm_overlay
                 HealthRow.Notifications -> R.string.account_perm_notifications
                 HealthRow.Battery -> R.string.account_perm_battery
+                HealthRow.Background -> R.string.account_perm_background
+                HealthRow.KeepRunning -> R.string.account_perm_keep_running
                 HealthRow.Engine -> R.string.account_perm_engine
             },
         )
@@ -502,10 +564,15 @@ private fun V5HealthItem(
 
                 on -> R.string.account_cta_on
 
+                // Switched on in Settings but dead: that is a fault, and switching it off and on fixes it.
+                row == HealthRow.Accessibility && state.permissions.accessibilityStuck -> R.string.account_cta_restart
+
                 // Accessibility only makes blocking faster: off is not a fault.
                 row == HealthRow.Accessibility -> R.string.account_cta_optional
 
-                row == HealthRow.Battery -> R.string.account_cta_fix
+                row == HealthRow.KeepRunning -> R.string.account_cta_open
+
+                row == HealthRow.Battery || row == HealthRow.Background -> R.string.account_cta_fix
 
                 else -> R.string.account_cta_allow
             },
@@ -520,12 +587,12 @@ private fun V5HealthItem(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StatusDot(color = if (on) VesperTheme.colors.success else VesperTheme.colors.hairline, glow = on)
-        Text(
-            title,
-            Modifier.weight(1f),
-            style = VesperTheme.type.bodyL.copy(fontSize = 15.sp),
-            color = VesperTheme.colors.ink,
-        )
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = VesperTheme.type.bodyL.copy(fontSize = 15.sp), color = VesperTheme.colors.ink)
+            healthHint(row, state)?.let {
+                Text(stringResource(it), style = VesperTheme.type.body, color = VesperTheme.colors.textSecondary)
+            }
+        }
         Box(
             Modifier
                 .testTag(healthTag(row))

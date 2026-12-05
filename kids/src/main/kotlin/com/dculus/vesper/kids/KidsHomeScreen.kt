@@ -19,6 +19,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
@@ -31,6 +32,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.blocking.BlockingLog
+import com.dculus.vesper.core.blocking.permissions.OemAutostart
+import com.dculus.vesper.core.blocking.permissions.PermissionIntents
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.sync.KidsRule
 import com.dculus.vesper.core.sync.KidsRuleType
@@ -64,6 +67,8 @@ internal const val KIDS_HOME_RULES_LOADING_TAG = "kids_home_rules_loading"
 internal const val KIDS_HOME_BLOCKING_OFF_TAG = "kids_home_blocking_off"
 internal const val KIDS_HOME_TURN_ON_TAG = "kids_home_turn_on"
 internal const val KIDS_HOME_SHARE_LOG_TAG = "kids_home_share_log"
+internal const val KIDS_HOME_RESTRICTED_TAG = "kids_home_restricted"
+internal const val KIDS_HOME_KEEP_RUNNING_TAG = "kids_home_keep_running"
 
 /**
  * Kids: Home. [onDone] is called once with how the screen ended; the caller goes back to Link. [onTurnOnBlocking]
@@ -92,6 +97,9 @@ fun KidsHomeRoute(
         onKeep = viewModel::dismissConfirm,
         onTurnOnBlocking = onTurnOnBlocking,
         modifier = modifier,
+        showKeepRunning = remember { OemAutostart.appliesTo(Build.MANUFACTURER) },
+        onOpenAppInfo = { context.openSafely(PermissionIntents.appInfo(context.packageName)) },
+        onOpenAutostart = { OemAutostart.openOrAppInfo(context, Build.MANUFACTURER) },
         // Shown wherever the app keeps the log (every build): the family shares it with us.
         onShareLog =
             if (BlockingLog.isEnabled(context)) {
@@ -148,6 +156,9 @@ internal fun KidsHomeScreen(
     modifier: Modifier = Modifier,
     onTurnOnBlocking: () -> Unit = {},
     onShareLog: (() -> Unit)? = null,
+    showKeepRunning: Boolean = false,
+    onOpenAppInfo: () -> Unit = {},
+    onOpenAutostart: () -> Unit = {},
 ) {
     V5Screen(darkContent = false, modifier = modifier) {
         val colors = VesperTheme.colors
@@ -162,7 +173,25 @@ internal fun KidsHomeScreen(
                 .padding(horizontal = VesperTheme.spacing.gap14),
             verticalArrangement = Arrangement.spacedBy(VesperTheme.spacing.gap14),
         ) {
-            if (state.blockingOff) BlockingOffCard(parent, onTurnOnBlocking)
+            if (state.blockingOff) BlockingOffCard(parent, state.accessibilityStuck, onTurnOnBlocking)
+            if (state.backgroundRestricted) {
+                NoticeCard(
+                    title = R.string.kids_home_restricted_title,
+                    body = stringResource(R.string.kids_home_restricted_body, parent),
+                    button = R.string.kids_home_restricted_open,
+                    tag = KIDS_HOME_RESTRICTED_TAG,
+                    onClick = onOpenAppInfo,
+                )
+            }
+            if (showKeepRunning) {
+                NoticeCard(
+                    title = R.string.kids_home_keep_running_title,
+                    body = stringResource(R.string.kids_home_keep_running_body),
+                    button = R.string.kids_home_keep_running_open,
+                    tag = KIDS_HOME_KEEP_RUNNING_TAG,
+                    onClick = onOpenAutostart,
+                )
+            }
             TodayHero(state.todayMins)
             NoticePreview(parent)
             Text(
@@ -294,6 +323,7 @@ private fun NoticePreview(parent: String) {
 @Composable
 private fun BlockingOffCard(
     parent: String,
+    accessibilityStuck: Boolean,
     onTurnOn: () -> Unit,
 ) {
     V5Card(Modifier.fillMaxWidth().testTag(KIDS_HOME_BLOCKING_OFF_TAG), padding = 16.dp) {
@@ -305,7 +335,14 @@ private fun BlockingOffCard(
             modifier = Modifier.padding(top = VesperTheme.spacing.gap8),
         )
         Text(
-            stringResource(R.string.kids_home_blocking_off_body, parent),
+            stringResource(
+                if (accessibilityStuck) {
+                    R.string.kids_home_blocking_off_body_stuck
+                } else {
+                    R.string.kids_home_blocking_off_body
+                },
+                parent,
+            ),
             style = VesperTheme.type.body,
             color = VesperTheme.colors.textSecondary,
             modifier = Modifier.padding(top = VesperTheme.spacing.gap4),

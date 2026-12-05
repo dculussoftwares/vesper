@@ -58,6 +58,13 @@
     <string name="kids_home_blocking_off_title">Blocking is off on this phone</string>
     <string name="kids_home_blocking_off_body">%1$s\'s rules can\'t work yet. Turn on Accessibility, or Usage access, Display over other apps and Notifications.</string>
     <string name="kids_home_blocking_off_turn_on">Turn on</string>
+    <string name="kids_home_blocking_off_body_stuck">%1$s\'s rules can\'t work yet. Accessibility stopped: turn Vesper Kids off and on again in Accessibility settings.</string>
+    <string name="kids_home_restricted_title">Background use is restricted</string>
+    <string name="kids_home_restricted_body">Android stops Vesper Kids in the background, so %1$s\'s rules may not work. Choose Unrestricted in App info.</string>
+    <string name="kids_home_restricted_open">Open app info</string>
+    <string name="kids_home_keep_running_title">Keep Vesper Kids running</string>
+    <string name="kids_home_keep_running_body">This phone may stop Vesper Kids on its own. Let it start automatically in your phone\'s settings.</string>
+    <string name="kids_home_keep_running_open">Open settings</string>
     <string name="kids_duration_hm">%1$dh %2$dm</string>
     <string name="kids_duration_m">%1$dm</string>
     <string name="kids_rule_limit_daily">%1$d min a day</string>

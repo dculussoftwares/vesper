@@ -31,6 +31,9 @@ class KidsHomeScreenTest {
         onKeep: () -> Unit = {},
         onTurnOn: () -> Unit = {},
         onShareLog: (() -> Unit)? = null,
+        showKeepRunning: Boolean = false,
+        onOpenAppInfo: () -> Unit = {},
+        onOpenAutostart: () -> Unit = {},
     ) = composeRule.setContent {
         VesperTheme {
             KidsHomeScreen(
@@ -40,6 +43,9 @@ class KidsHomeScreenTest {
                 onKeep,
                 onTurnOnBlocking = onTurnOn,
                 onShareLog = onShareLog,
+                showKeepRunning = showKeepRunning,
+                onOpenAppInfo = onOpenAppInfo,
+                onOpenAutostart = onOpenAutostart,
             )
         }
     }
@@ -67,6 +73,37 @@ class KidsHomeScreenTest {
         composeRule.onNodeWithText("30 min a day").assertIsDisplayed()
         composeRule.onNodeWithText("Mon–Fri · 08:00–15:00").assertIsDisplayed()
         composeRule.onNodeWithText("Unlink from Asha").assertIsDisplayed()
+    }
+
+    @Test
+    fun aDeadAccessibilityServiceAsksToTurnItOffAndOn() {
+        show(ready.copy(blockingOff = true, accessibilityStuck = true))
+        composeRule.onNodeWithText("turn Vesper Kids off and on again", substring = true).assertIsDisplayed()
+    }
+
+    @Test
+    fun noBackgroundNoticesByDefault() {
+        show(ready)
+        composeRule.onNodeWithTag(KIDS_HOME_RESTRICTED_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(KIDS_HOME_KEEP_RUNNING_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun restrictedBackgroundOffersAppInfo() {
+        var opened = 0
+        show(ready.copy(backgroundRestricted = true), onOpenAppInfo = { opened++ })
+        composeRule.onNodeWithText("Background use is restricted").assertIsDisplayed()
+        composeRule.onNodeWithText("Open app info").performClick()
+        assertEquals(1, opened)
+    }
+
+    @Test
+    fun makersWithAnAutostartScreenGetTheKeepRunningCard() {
+        var opened = 0
+        show(ready, showKeepRunning = true, onOpenAutostart = { opened++ })
+        composeRule.onNodeWithText("Keep Vesper Kids running").assertIsDisplayed()
+        composeRule.onNodeWithText("Open settings").performClick()
+        assertEquals(1, opened)
     }
 
     @Test

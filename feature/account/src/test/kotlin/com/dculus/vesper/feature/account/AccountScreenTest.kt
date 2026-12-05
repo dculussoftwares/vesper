@@ -48,8 +48,22 @@ class AccountScreenTest {
         onSignOut: () -> Unit = {},
         onOpenUrl: (String) -> Unit = {},
         onDeleteAccount: () -> Unit = {},
+        showKeepRunning: Boolean = false,
     ) = composeRule.setContent {
-        Themed { AccountScreen(state, "1.0.0", {}, onSignIn, onFix, onOpenUrl, {}, onSignOut, onDeleteAccount) }
+        Themed {
+            AccountScreen(
+                state,
+                "1.0.0",
+                {},
+                onSignIn,
+                onFix,
+                onOpenUrl,
+                {},
+                onSignOut,
+                onDeleteAccount,
+                showKeepRunning = showKeepRunning,
+            )
+        }
     }
 
     @Composable
@@ -106,6 +120,55 @@ class AccountScreenTest {
         show(AccountUiState(user, allOn.copy(accessibility = false), EngineHealth(mode = EngineMode.STANDARD)))
         composeRule.onNodeWithText("STANDARD").assertIsDisplayed()
         composeRule.onNodeWithText("OPTIONAL").assertIsDisplayed()
+    }
+
+    @Test
+    fun aDeadAccessibilityServiceIsAFaultWithARestartHint() {
+        val fixed = mutableListOf<HealthRow>()
+        show(
+            AccountUiState(user, allOn.copy(accessibilityRunning = false), EngineHealth(mode = EngineMode.STANDARD)),
+            onFix = { fixed += it },
+        )
+        composeRule.onNodeWithText("RESTART").assertIsDisplayed()
+        composeRule
+            .onNodeWithText("Stopped working. Turn Vesper off and on again in Accessibility settings.")
+            .assertIsDisplayed()
+        composeRule.onNodeWithTag(healthTag(HealthRow.Accessibility)).performClick()
+        assertEquals(listOf(HealthRow.Accessibility), fixed)
+    }
+
+    @Test
+    fun theExtraRowsAreHiddenUnlessTheyApply() {
+        val state = AccountUiState(user, allOn)
+        assertEquals(false, HealthRow.Background in visibleHealthRows(state, showKeepRunning = false))
+        assertEquals(false, HealthRow.KeepRunning in visibleHealthRows(state, showKeepRunning = false))
+        val restricted = state.copy(permissions = allOn.copy(backgroundRestricted = true))
+        assertEquals(true, HealthRow.Background in visibleHealthRows(restricted, showKeepRunning = true))
+        assertEquals(true, HealthRow.KeepRunning in visibleHealthRows(restricted, showKeepRunning = true))
+    }
+
+    @Test
+    fun restrictedBackgroundHasAFixThatOpensAppInfo() {
+        val fixed = mutableListOf<HealthRow>()
+        show(
+            AccountUiState(user, allOn.copy(backgroundRestricted = true), EngineHealth(mode = EngineMode.STANDARD)),
+            onFix = { fixed += it },
+        )
+        composeRule
+            .onNodeWithText(
+                "Battery use is set to Restricted. Choose Unrestricted in App info.",
+            ).assertIsDisplayed()
+        composeRule.onNodeWithTag(healthTag(HealthRow.Background)).performClick()
+        assertEquals(listOf(HealthRow.Background), fixed)
+    }
+
+    @Test
+    fun makersWithAnAutostartScreenGetAKeepRunningRow() {
+        val fixed = mutableListOf<HealthRow>()
+        show(AccountUiState(user, allOn), onFix = { fixed += it }, showKeepRunning = true)
+        composeRule.onNodeWithText("Keep Vesper running").assertIsDisplayed()
+        composeRule.onNodeWithTag(healthTag(HealthRow.KeepRunning)).performClick()
+        assertEquals(listOf(HealthRow.KeepRunning), fixed)
     }
 
     @Test

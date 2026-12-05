@@ -37,7 +37,7 @@ internal enum class PermissionRow(
     fun isGranted(permissions: Permissions): Boolean =
         when (this) {
             Usage -> permissions.usage
-            Accessibility -> permissions.accessibility
+            Accessibility -> permissions.accessibilityWorking
             Overlay -> permissions.overlay
             Notifications -> permissions.notifications
         }

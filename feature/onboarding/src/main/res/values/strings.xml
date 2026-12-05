@@ -44,6 +44,7 @@
     <string name="perms_accessibility_title">Accessibility</string>
     <string name="perms_accessibility_why">Optional · Block apps faster</string>
     <string name="perms_accessibility_why_required">Spot a blocked app the moment it opens</string>
+    <string name="perms_accessibility_stuck">Stopped working. Turn Vesper off and on again in Accessibility settings.</string>
     <string name="perms_overlay_title">Display over other apps</string>
     <string name="perms_overlay_why">Show the block screen on top</string>
     <string name="perms_notifications_title">Notifications</string>

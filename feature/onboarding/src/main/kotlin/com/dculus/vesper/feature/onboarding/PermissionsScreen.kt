@@ -156,7 +156,12 @@ fun PermissionsRoute(
 
                 // Never straight to Settings: the disclosure comes first.
                 PermissionRow.Accessibility -> {
-                    disclosureVisible = true
+                    if (permissions.accessibilityStuck) {
+                        // Agreed to before, but the service died: switching it off and on again is all it needs.
+                        context.open(PermissionIntents.accessibility())
+                    } else {
+                        disclosureVisible = true
+                    }
                 }
 
                 PermissionRow.Notifications -> {
@@ -284,7 +289,10 @@ internal fun PermissionsScreen(
                     }
                 }
                 rows.forEach { row ->
-                    PermissionCard(row, row.isGranted(permissions), stringResource(copy.whyOf(row))) { onAllow(row) }
+                    val stuck = row == PermissionRow.Accessibility && permissions.accessibilityStuck
+                    val why =
+                        stringResource(if (stuck) R.string.perms_accessibility_stuck else copy.whyOf(row))
+                    PermissionCard(row, row.isGranted(permissions), why) { onAllow(row) }
                 }
                 footer?.invoke()
                 Box(Modifier.weight(1f))

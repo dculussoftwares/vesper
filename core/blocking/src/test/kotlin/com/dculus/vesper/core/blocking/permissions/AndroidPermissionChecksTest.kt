@@ -40,6 +40,18 @@ class AndroidPermissionChecksTest {
         assertFalse(AndroidPermissionChecks(context, FakeUsage(false)).read().usage)
     }
 
+    @Test fun aServiceThatIsNotBoundCountsAsRunningSoNothingRaisesAFalseAlarm() {
+        // Robolectric has no bound accessibility services and Settings does not list ours: running is still derived
+        // from the (empty) bound list, so only "enabled" can make it a fault; here it is not enabled at all.
+        val read = AndroidPermissionChecks(context, FakeUsage(true)).read()
+        assertFalse(read.accessibility)
+        assertFalse(read.accessibilityStuck)
+    }
+
+    @Test fun backgroundIsNotRestrictedByDefault() {
+        assertFalse(AndroidPermissionChecks(context, FakeUsage(true)).read().backgroundRestricted)
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun resumeSignalEmitsWhenAnActivityResumes() =

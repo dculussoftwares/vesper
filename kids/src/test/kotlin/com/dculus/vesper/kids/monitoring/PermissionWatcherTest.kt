@@ -111,6 +111,36 @@ class PermissionWatcherTest {
         }
 
     @Test
+    fun anAccessibilitySwitchThatIsOnButDeadIsALostAccessibility() =
+        runTest {
+            check()
+            current = granted.copy(accessibilityRunning = false)
+            repeat(3) { check() }
+            // The same wire value as a switched-off Accessibility: Firestore rules only know these names.
+            assertEquals(listOf(AlertPermission.ACCESSIBILITY), alerts.calls)
+        }
+
+    @Test
+    fun aDeadServiceIsReportedEvenWhenTheWatcherNeverSawItGranted() =
+        runTest {
+            current = granted.copy(accessibilityRunning = false)
+            check()
+            assertEquals(listOf(AlertPermission.ACCESSIBILITY), alerts.calls)
+        }
+
+    @Test
+    fun aDeadServiceThatComesBackBeforeTheConfirmReadIsNotAnnounced() =
+        runTest {
+            check()
+            current = granted.copy(accessibilityRunning = false)
+            val pending = launch { check() }
+            advanceTimeBy(LOSS_CONFIRM_MILLIS - 1)
+            current = granted
+            pending.join()
+            assertEquals(emptyList(), alerts.calls)
+        }
+
+    @Test
     fun aLossThatIsBackBeforeTheConfirmReadIsNotAnnounced() =
         runTest {
             check()

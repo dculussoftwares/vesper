@@ -48,6 +48,10 @@ data class KidsHomeUiState(
     val rules: List<KidsRule> = emptyList(),
     val rulesLoading: Boolean = false,
     val blockingOff: Boolean = false,
+    /** Accessibility is switched on but its service died: the child must turn it off and on again. */
+    val accessibilityStuck: Boolean = false,
+    /** Battery use is "Restricted": Android stops this app in the background. */
+    val backgroundRestricted: Boolean = false,
     val confirming: Boolean = false,
     val working: Boolean = false,
     val error: UnlinkError? = null,
@@ -101,7 +105,13 @@ class KidsHomeViewModel
                 // Read again each time the child comes back, for instance from the settings screen.
                 viewModelScope.launch {
                     permissions.observe().collect { p ->
-                        _state.update { it.copy(blockingOff = !p.canBlockInEitherMode) }
+                        _state.update {
+                            it.copy(
+                                blockingOff = !p.canBlockInEitherMode,
+                                accessibilityStuck = p.accessibilityStuck,
+                                backgroundRestricted = p.backgroundRestricted,
+                            )
+                        }
                     }
                 }
             }
@@ -153,6 +163,7 @@ class KidsHomeViewModel
             val p = permissions.current()
             return "usage=${p.usage} overlay=${p.overlay} accessibility=${p.accessibility} " +
                 "notifications=${p.notifications} battery-unrestricted=${p.batteryUnrestricted} " +
+                "accessibility-running=${p.accessibilityRunning} background-restricted=${p.backgroundRestricted} " +
                 "blocking-off=${_state.value.blockingOff}"
         }
 

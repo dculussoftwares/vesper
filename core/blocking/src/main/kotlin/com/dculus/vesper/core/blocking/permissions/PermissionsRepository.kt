@@ -1,6 +1,7 @@
 package com.dculus.vesper.core.blocking.permissions
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
@@ -91,7 +92,14 @@ class AndroidPermissionChecks
                 overlay = Settings.canDrawOverlays(context),
                 notifications = notificationsGranted(),
                 batteryUnrestricted = batteryUnrestricted(),
+                accessibilityRunning = AccessibilityStatus.isRunning(context),
+                backgroundRestricted = backgroundRestricted(),
             )
+
+        /** "Restricted" battery use (API 28+): nothing of the app can run in the background. */
+        private fun backgroundRestricted(): Boolean =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+                (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isBackgroundRestricted == true
 
         private fun notificationsGranted(): Boolean {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

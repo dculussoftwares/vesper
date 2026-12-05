@@ -24,10 +24,14 @@ import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The wire names of the permissions that [permissions] reports as off. Battery optimisation is informational. */
+/**
+ * The wire names of the permissions that [permissions] reports as off. Battery optimisation is informational. An
+ * Accessibility switch that is on but whose service is dead counts as lost: blocking through it has stopped, and the
+ * parent hears it as the same `accessibility` alert (the wire values are fixed by the Firestore rules).
+ */
 internal fun lostPermissions(permissions: Permissions): List<String> =
     buildList {
-        if (!permissions.accessibility) add(AlertPermission.ACCESSIBILITY)
+        if (!permissions.accessibilityWorking) add(AlertPermission.ACCESSIBILITY)
         if (!permissions.usage) add(AlertPermission.USAGE)
         if (!permissions.overlay) add(AlertPermission.OVERLAY)
         if (!permissions.notifications) add(AlertPermission.NOTIFICATIONS)
@@ -148,6 +152,8 @@ class PermissionWatcher
          */
         private fun readTampered(state: WatchState): List<String> {
             val permissions = checks.read()
+            // Switched on once, so a dead service is a loss and not a permission that was never granted.
+            if (permissions.accessibilityStuck) history.markGranted(listOf(AlertPermission.ACCESSIBILITY))
             val lost = lostPermissions(permissions)
             val granted = ALL_PERMISSIONS - lost.toSet()
             history.markGranted(granted)

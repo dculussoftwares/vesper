@@ -22,4 +22,16 @@ class AccessibilityStatusTest {
         assertFalse(AccessibilityStatus.isEnabled(true, null, full, short))
         assertFalse(AccessibilityStatus.isEnabled(true, "", full, short))
     }
+
+    @Test fun runningWhenTheSystemListsItAsBound() =
+        assertTrue(AccessibilityStatus.isRunning(listOf("com.other/.Svc", full.uppercase()), full))
+
+    @Test fun enabledButNotBoundIsNotRunning() =
+        assertFalse(
+            AccessibilityStatus.isRunning(listOf("com.other/.Svc"), full),
+        )
+
+    @Test fun anEmptyBoundListMeansNotRunning() = assertFalse(AccessibilityStatus.isRunning(emptyList(), full))
+
+    @Test fun aFailedReadNeverRaisesAFalseAlarm() = assertTrue(AccessibilityStatus.isRunning(null, full))
 }

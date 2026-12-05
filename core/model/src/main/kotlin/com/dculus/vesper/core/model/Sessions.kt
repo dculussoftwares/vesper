@@ -33,7 +33,20 @@ data class Permissions(
     val notifications: Boolean,
     /** Battery optimisation exemption. Informational: never gates onboarding or blocking. */
     val batteryUnrestricted: Boolean = false,
+    /**
+     * False when [accessibility] is switched on in Settings but the service is not bound: Android does not rebind a
+     * service whose process was killed, so Settings shows it on while it is dead. Defaults to true (no false alarms).
+     */
+    val accessibilityRunning: Boolean = true,
+    /** The user set this app's battery use to "Restricted": nothing of it can run in the background. */
+    val backgroundRestricted: Boolean = false,
 ) {
+    /** Accessibility is switched on but its service is dead: the user must turn it off and on again. */
+    val accessibilityStuck: Boolean get() = accessibility && !accessibilityRunning
+
+    /** Accessibility is on and the service is bound: it can actually report the foreground app. */
+    val accessibilityWorking: Boolean get() = accessibility && accessibilityRunning
+
     /** The four permissions the Kids app needs (it uses Accessibility); [batteryUnrestricted] is excluded. */
     val allGatingGranted: Boolean get() = usage && accessibility && overlay && notifications
 
@@ -44,7 +57,7 @@ data class Permissions(
     val canBlock: Boolean get() = usage && overlay && notifications
 
     /** Whether some engine can block: Accessibility, or the standard engine ([canBlock]). */
-    val canBlockInEitherMode: Boolean get() = accessibility || canBlock
+    val canBlockInEitherMode: Boolean get() = accessibilityWorking || canBlock
 }
 
 data class AppInfo(

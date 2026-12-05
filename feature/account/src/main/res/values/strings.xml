@@ -19,6 +19,13 @@
     <string name="account_perm_notifications">Notifications</string>
     <string name="account_perm_battery">Battery</string>
     <string name="account_perm_engine">Blocking engine</string>
+    <string name="account_perm_background">Background use</string>
+    <string name="account_perm_keep_running">Keep Vesper running</string>
+    <string name="account_hint_accessibility_stuck">Stopped working. Turn Vesper off and on again in Accessibility settings.</string>
+    <string name="account_hint_background">Battery use is set to Restricted. Choose Unrestricted in App info.</string>
+    <string name="account_hint_keep_running">Let Vesper start on its own in your phone\'s settings.</string>
+    <string name="account_cta_restart">Restart</string>
+    <string name="account_cta_open">Open</string>
     <string name="account_cta_allow">Allow</string>
     <string name="account_cta_on">On</string>
     <string name="account_cta_fix">Fix</string>
