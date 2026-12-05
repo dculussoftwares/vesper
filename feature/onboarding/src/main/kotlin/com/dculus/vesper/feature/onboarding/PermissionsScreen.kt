@@ -154,14 +154,10 @@ fun PermissionsRoute(
                     context.open(PermissionIntents.overlay(context.packageName))
                 }
 
-                // Never straight to Settings: the disclosure comes first.
+                // Never straight to Settings: the disclosure comes first, also for a service that died. Play wants it
+                // before every send to Accessibility settings, and the earlier agreement may be old.
                 PermissionRow.Accessibility -> {
-                    if (permissions.accessibilityStuck) {
-                        // Agreed to before, but the service died: switching it off and on again is all it needs.
-                        context.open(PermissionIntents.accessibility())
-                    } else {
-                        disclosureVisible = true
-                    }
+                    disclosureVisible = true
                 }
 
                 PermissionRow.Notifications -> {

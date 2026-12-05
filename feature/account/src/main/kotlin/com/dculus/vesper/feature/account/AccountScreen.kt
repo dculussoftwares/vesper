@@ -178,14 +178,10 @@ internal fun AccountRoute(
                     context.open(PermissionIntents.overlay(context.packageName))
                 }
 
-                // Never straight to Settings: the disclosure comes first. A service that died was agreed to before:
-                // the person only has to switch it off and on again.
+                // Never straight to Settings: the disclosure comes first, also for a service that died. Play wants it
+                // before every send to Accessibility settings, and the earlier agreement may be old.
                 HealthRow.Accessibility -> {
-                    if (state.permissions.accessibilityStuck) {
-                        context.open(PermissionIntents.accessibility())
-                    } else {
-                        disclosureVisible = true
-                    }
+                    disclosureVisible = true
                 }
 
                 HealthRow.Notifications -> {
