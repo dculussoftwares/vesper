@@ -15,10 +15,13 @@ chosen by the engine mode (see below):
 | Accessibility on | `AccessibilitySurface` | `performGlobalAction(GLOBAL_ACTION_HOME)` | `TYPE_ACCESSIBILITY_OVERLAY` | the accessibility service |
 | Standard (no Accessibility) | `OverlaySurface` | `Intent(ACTION_MAIN).addCategory(CATEGORY_HOME)`, `NEW_TASK` | `TYPE_APPLICATION_OVERLAY` | Display over other apps |
 
-Accessibility wins whenever its service is attached (the launcher picks the surface by attachment, not by engine mode, so
-a service the stale check handed over from still shows the block screen through its overlay window; row 13 of
-`docs/qa/blocking-matrix.md` needs a device check for that case). Without it, the launcher uses `OverlaySurface` if
-`Settings.canDrawOverlays` is true, otherwise it logs "no block surface available" and shows nothing. Granted
+The surface follows the engine mode (`chooseSurface`): `AccessibilitySurface` only while the mode is Accessibility and the
+service is attached. After the stale handover (service bound but frozen, mode Standard) the block screen, warning pill
+and app timer use `OverlaySurface`, because a window added through a frozen service may never appear; when the mode
+flips, a pill or timer on the other surface is removed and re-created on the right one. If the preferred surface is
+missing (Accessibility mode but not attached yet, or Standard without the overlay permission) the other is used when
+it exists. With neither, the launcher logs "no block surface available" and shows nothing. Row 13 of
+`docs/qa/blocking-matrix.md` needs a device check. Granted
 "Display over other apps" also exempts the app from the background activity start limits, so step 2 is allowed from
 the foreground service of the standard engine. That service (`BlockingService`) now also runs as standby while
 Accessibility works; it then only keeps the process alive and polls nothing (see `reliability.md`). `TYPE_APPLICATION_OVERLAY` windows sit below System UI (status bar,

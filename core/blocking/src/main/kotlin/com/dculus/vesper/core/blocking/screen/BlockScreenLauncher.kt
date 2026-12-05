@@ -12,9 +12,16 @@ import android.util.Log
 import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.blocking.ForegroundAppTracker
 import com.dculus.vesper.core.blocking.R
+import com.dculus.vesper.core.blocking.engine.EngineModeArbiter
 import com.dculus.vesper.core.blocking.evaluator.Decision
 import com.dculus.vesper.core.blocking.evaluator.WarningKind
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import java.time.Clock
 import java.util.Optional
 import javax.inject.Inject
@@ -40,6 +47,7 @@ class BlockScreenLauncher
         private val clock: Clock,
         private val extras: Optional<BlockScreenExtras>,
         private val tracker: ForegroundAppTracker,
+        private val arbiter: EngineModeArbiter,
     ) : BlockPresenter {
         private val handler = Handler(Looper.getMainLooper())
         private var accessibility: AccessibilitySurface? = null
@@ -64,6 +72,12 @@ class BlockScreenLauncher
             BlockScreenState.onPushedBack = { token -> handler.post { onPushedBack(token) } }
             // The activity made it to the screen (possibly late): the fallback overlay must not stay on top of it.
             BlockScreenState.onVisible = { handler.post { removeOverlay() } }
+            // The engine mode flipped (stale handover or back): a pill or timer on the other surface is dropped here
+            // and re-created on the right one by the next warning or timer tick.
+            arbiter.mode
+                .drop(1)
+                .onEach { handler.post { dropPillAndTimerOnWrongSurface() } }
+                .launchIn(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
         }
 
         /** Within [PUSH_BACK_WINDOW_MS] of a launch a stop is the home action racing it, not the user leaving. */
@@ -84,8 +98,19 @@ class BlockScreenLauncher
             accessibility = AccessibilitySurface(service)
         }
 
-        /** The surface for the current engine mode: Accessibility when attached, else "Display over other apps". */
-        private fun surface(): BlockSurface? = accessibility ?: standard.takeIf { it.isAvailable() }
+        /** The surface for the current engine mode, see [chooseSurface]. */
+        private fun surface(): BlockSurface? =
+            when (chooseSurface(arbiter.mode.value, accessibility != null, standard.isAvailable())) {
+                SurfaceKind.ACCESSIBILITY -> accessibility
+                SurfaceKind.OVERLAY -> standard
+                SurfaceKind.NONE -> null
+            }
+
+        private fun dropPillAndTimerOnWrongSurface() {
+            val svc = surface()
+            if (pill != null && pillSurface !== svc) removePill()
+            if (timer != null && timerSurface !== svc) removeTimer()
+        }
 
         /** Called by the service when it unbinds or is destroyed. */
         fun detach() {

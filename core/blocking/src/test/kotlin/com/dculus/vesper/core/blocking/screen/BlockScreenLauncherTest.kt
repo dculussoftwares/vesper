@@ -6,8 +6,14 @@ import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.dculus.vesper.core.blocking.ForegroundAppTracker
 import com.dculus.vesper.core.blocking.ForegroundEnvironment
+import com.dculus.vesper.core.blocking.engine.EngineHealthMonitor
+import com.dculus.vesper.core.blocking.engine.EngineModeArbiter
 import com.dculus.vesper.core.blocking.evaluator.BlockReason
 import com.dculus.vesper.core.blocking.evaluator.Decision
+import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
+import com.dculus.vesper.core.model.Permissions
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -46,6 +52,18 @@ class BlockScreenLauncherTest {
             Clock.systemUTC(),
             Optional.empty(),
             ForegroundAppTracker(env),
+            EngineModeArbiter(
+                object : PermissionsRepository {
+                    override fun observe(): Flow<Permissions> = emptyFlow()
+
+                    override fun current() =
+                        Permissions(usage = true, accessibility = false, overlay = true, notifications = true)
+
+                    override fun needsRestrictedSettingsGuidance() = false
+                },
+                EngineHealthMonitor(Clock.systemUTC()),
+                { true },
+            ),
         )
     private val decision = Decision.Block(BlockReason.MANUAL_LOCK, null, null)
 
