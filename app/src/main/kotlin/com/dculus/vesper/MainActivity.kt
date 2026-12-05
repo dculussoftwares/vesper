@@ -13,17 +13,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navOptions
 import com.dculus.vesper.analytics.ConsentScreen
 import com.dculus.vesper.core.analytics.Analytics
 import com.dculus.vesper.core.analytics.AnalyticsConsent
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
-import com.dculus.vesper.core.blocking.watchdog.AndroidWatchdogNotifier
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.feature.account.navigateToAccount
 import com.dculus.vesper.navigation.AppStartViewModel
-import com.dculus.vesper.navigation.StartGraph
 import com.dculus.vesper.navigation.VesperNavigation
+import com.dculus.vesper.navigation.asksForHealth
+import com.dculus.vesper.navigation.healthRequestOnCreate
+import com.dculus.vesper.navigation.shouldOpenHealth
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -44,7 +46,7 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        openHealth = intent?.getBooleanExtra(AndroidWatchdogNotifier.EXTRA_OPEN_HEALTH, false) == true
+        openHealth = healthRequestOnCreate(intent, savedInstanceState != null)
         setContent {
             VesperTheme {
                 val consent = appStart.consent.collectAsState().value
@@ -62,9 +64,9 @@ class MainActivity : ComponentActivity() {
                         val navController = rememberNavController()
                         LaunchedEffect(openHealth, startGraph) {
                             // Only once onboarding is done: before that the system check is the start screen.
-                            if (openHealth && startGraph == StartGraph.MAIN) {
+                            if (shouldOpenHealth(openHealth, startGraph)) {
                                 openHealth = false
-                                navController.navigateToAccount()
+                                navController.navigateToAccount(navOptions { launchSingleTop = true })
                             }
                         }
                         VesperNavigation(
@@ -86,7 +88,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        if (intent.getBooleanExtra(AndroidWatchdogNotifier.EXTRA_OPEN_HEALTH, false)) openHealth = true
+        // singleTop in the manifest: a notice tapped while the app runs lands here instead of just coming forward.
+        if (intent.asksForHealth()) openHealth = true
     }
 
     override fun onResume() {
