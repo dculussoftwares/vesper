@@ -1,7 +1,10 @@
 package com.dculus.vesper.kids
 
 import android.app.Application
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import com.dculus.vesper.core.blocking.BlockingLog
+import com.dculus.vesper.core.blocking.watchdog.EngineWatchdogScheduler
 import com.dculus.vesper.core.sync.AppCheckInstaller
 import com.dculus.vesper.kids.monitoring.MonitoringLauncher
 import com.dculus.vesper.kids.monitoring.ParentRulesCleaner
@@ -9,7 +12,9 @@ import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
 @HiltAndroidApp
-class VesperKidsApp : Application() {
+class VesperKidsApp :
+    Application(),
+    Configuration.Provider {
     @Inject
     lateinit var appCheckInstaller: AppCheckInstaller
 
@@ -18,6 +23,15 @@ class VesperKidsApp : Application() {
 
     @Inject
     internal lateinit var rulesCleaner: ParentRulesCleaner
+
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
+
+    @Inject
+    lateinit var watchdogScheduler: EngineWatchdogScheduler
+
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
     override fun onCreate() {
         super.onCreate()
@@ -29,5 +43,7 @@ class VesperKidsApp : Application() {
         monitoringLauncher.sync()
         // An unlink the process died in the middle of must still end the parent's rules.
         rulesCleaner.resume()
+        // Every 15 minutes: restart the monitoring service if the system stopped it.
+        watchdogScheduler.schedule()
     }
 }

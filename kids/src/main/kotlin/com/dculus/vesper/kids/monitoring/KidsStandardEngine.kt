@@ -1,9 +1,11 @@
 package com.dculus.vesper.kids.monitoring
 
+import com.dculus.vesper.core.blocking.engine.AccessibilityStaleMonitor
 import com.dculus.vesper.core.blocking.engine.EngineMode
 import com.dculus.vesper.core.blocking.engine.EngineModeArbiter
 import com.dculus.vesper.core.blocking.standard.StandardEngineHost
 import com.dculus.vesper.core.blocking.standard.StandardEngineSession
+import com.dculus.vesper.core.blocking.watchdog.WatchdogHost
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -26,6 +28,7 @@ class KidsStandardEngine
     internal constructor(
         private val arbiter: EngineModeArbiter,
         private val session: StandardEngineSession,
+        private val staleMonitor: AccessibilityStaleMonitor,
     ) {
         /**
          * Runs until cancelled: the session follows the mode, and stops when this does. Each run owns the session it
@@ -41,6 +44,8 @@ class KidsStandardEngine
                             delay(MODE_REFRESH_MILLIS)
                         }
                     }
+                    // A frozen accessibility service hands over to the standard engine through the shared arbiter.
+                    launch { staleMonitor.run() }
                     arbiter.mode.collect { follow(it, owner) }
                 }
             } finally {
@@ -54,6 +59,17 @@ class KidsStandardEngine
         ) {
             if (mode == EngineMode.STANDARD) session.start(owner) else session.stop(owner)
         }
+    }
+
+/** Restarts the monitoring service for the watchdog; the parent is alerted by the permission watcher, not here. */
+internal class KidsWatchdogHost
+    @Inject
+    constructor(
+        private val launcher: MonitoringLauncher,
+    ) : WatchdogHost {
+        override val notifiesPerson: Boolean = false
+
+        override fun restart() = launcher.sync()
     }
 
 /** The standard engine's host here is the monitoring service: starting it (again) is a [MonitoringLauncher.sync]. */
@@ -70,4 +86,7 @@ internal class MonitoringStandardHost
 internal abstract class KidsStandardEngineModule {
     @Binds
     abstract fun host(impl: MonitoringStandardHost): StandardEngineHost
+
+    @Binds
+    abstract fun watchdogHost(impl: KidsWatchdogHost): WatchdogHost
 }

@@ -6,6 +6,7 @@ import androidx.work.Configuration
 import com.dculus.vesper.analytics.AnalyticsScheduler
 import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
+import com.dculus.vesper.core.blocking.watchdog.EngineWatchdogScheduler
 import com.dculus.vesper.core.sync.AppCheckInstaller
 import com.dculus.vesper.core.sync.AuthRepository
 import com.dculus.vesper.core.sync.PushTokenSync
@@ -44,6 +45,9 @@ class VesperApp :
     @Inject
     lateinit var analyticsScheduler: AnalyticsScheduler
 
+    @Inject
+    lateinit var watchdogScheduler: EngineWatchdogScheduler
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -57,6 +61,8 @@ class VesperApp :
         analyticsScheduler.scheduleDailySummary() // sends nothing unless sharing is on
         analyticsScheduler.scheduleUpload() // anything left from the last run
         standardEngine.sync()
+        // Every 15 minutes: bring the standby service back and say so when nothing can block.
+        watchdogScheduler.schedule()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { pushTokenSync.run() }
     }
 }
