@@ -27,6 +27,20 @@ class ForegroundAppTracker
 
         @Volatile private var blockScreenUp = false
 
+        /** Goes up on every screen off, so a check still in flight from before it is dropped. */
+        @Volatile var resets = 0
+            private set
+
+        /** When [foreground] last changed (epoch millis). */
+        @Volatile var changedAtMillis = 0L
+            private set
+
+        /** Whether [onWindowStateChanged] would drop this event. */
+        fun ignores(
+            packageName: String,
+            className: String,
+        ): Boolean = ignoreReason(packageName, className) != null
+
         fun onWindowStateChanged(
             packageName: String?,
             className: String?,
@@ -39,7 +53,12 @@ class ForegroundAppTracker
             }
             blockScreenUp = false
             BlockingLog.log("Tracker", "foreground $packageName/$className")
-            _foreground.value = ForegroundApp(packageName, env.nowMillis())
+            changed()
+            _foreground.value = ForegroundApp(packageName, changedAtMillis)
+        }
+
+        private fun changed() {
+            changedAtMillis = env.nowMillis()
         }
 
         /**
@@ -70,6 +89,8 @@ class ForegroundAppTracker
         fun onScreenOff() {
             BlockingLog.log("Tracker", "screen off / reset")
             blockScreenUp = false
+            resets++
+            changed()
             _foreground.value = null
         }
 
@@ -77,8 +98,8 @@ class ForegroundAppTracker
             const val SYSTEM_UI_PACKAGE = "com.android.systemui"
 
             /**
-             * Vendor (vivo) overlays that raise window events while an app is in front. The activity lookup can't
-             * see other packages, so without this the volume pop-up would count as the app and stop its timer.
+             * Vendor (vivo, Xiaomi) overlays that raise window events while an app is in front. The activity lookup
+             * can't see other packages, so without this the volume pop-up would count as the app and stop its timer.
              */
             private val OVERLAY_PACKAGES =
                 setOf(
@@ -87,6 +108,7 @@ class ForegroundAppTracker
                     "com.vivo.nightpearl",
                     "com.vivo.card",
                     "com.vivo.fingerprintui",
+                    "miui.systemui.plugin",
                 )
 
             /** Class names that are dialogs or popups, never an app's screen. */
