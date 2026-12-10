@@ -12,6 +12,10 @@ export function playLink(store: string, position: string): string {
 }
 
 export const SOURCE = "https://github.com/dculussoftwares/vesper";
+export const SITE = "https://vesper.dculus.com";
+// Who makes Vesper: the publisher in structured data and the footer. Matches the GitHub org's display name.
+export const MAKER = { name: "Dculus", url: "https://dculus.com", github: "https://github.com/dculussoftwares" };
+export const CONTACT_EMAIL = "support@dculus.com";
 export const ISSUES = "https://github.com/dculussoftwares/vesper/issues";
 // minSdk 26 (build-logic ProjectExtensions.kt).
 export const MIN_ANDROID = "Android 8.0";

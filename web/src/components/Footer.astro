@@ -1,5 +1,5 @@
 ---
-import { SOURCE } from "../lib/site";
+import { MAKER, SOURCE } from "../lib/site";
 
 export interface Credit {
   title: string;
@@ -19,7 +19,7 @@ const { credit, appIcons = false } = Astro.props;
 ---
 
 <footer class="site-footer">
-  <p>Vesper, a calm app blocker for Android</p>
+  <p>Vesper, a calm app blocker for Android, made by <a href={MAKER.url}>{MAKER.name}</a></p>
   <ul>
     <li><a href="/">Vesper</a></li>
     <li><a href="/kids">Vesper Kids</a></li>

@@ -1,0 +1,17 @@
+# Response headers for the static assets (Cloudflare Workers reads this file; it is not served).
+# HSTS comes from the dculus.com zone (dculus-infra), so it is not repeated here.
+
+# Astro's build output has a content hash in every file name, so a file never changes: cache it for a year.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fonts and images keep their names when they change, so cache them for a week only.
+/fonts/*
+  Cache-Control: public, max-age=604800
+/apps/*
+  Cache-Control: public, max-age=604800
+/photos/*
+  Cache-Control: public, max-age=604800
+
+/*
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
