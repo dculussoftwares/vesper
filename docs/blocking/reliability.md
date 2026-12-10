@@ -66,3 +66,15 @@ and catches `ActivityNotFoundException` / `SecurityException`, falling back to A
 When Accessibility connects and Usage access is granted and the screen is on, `ForegroundSeeder` feeds the newest resume
 event of the last 10 minutes to the tracker (unless a real window event got there first), so an already open blocked app is
 blocked at once.
+
+## Which app is in front (Accessibility mode)
+
+A window event is not proof that an app is in front: our own timer tab and block screen, volume panels, chat heads and
+side bars raise one while the app underneath stays in use. `ForegroundVerifier` takes an event for a known activity at
+once; any other window only when the newest Usage Stats resume is for the same package (asked again for up to ~4 s,
+since a starting window can come before the resume). Every 2 s, while the screen is on and rules are active, it also
+adopts a resume the service never reported. Without Usage access events are taken as they come, and the tracker's
+filters (own windows, System UI, keyboards, vendor overlays) are all there is.
+
+The other way to know, `getWindows()`, is not used: it needs `canRetrieveWindowContent`, which would let the service
+read the screen.

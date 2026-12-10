@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -34,6 +35,11 @@ class ForegroundAppService : AccessibilityService() {
 
     @Inject internal lateinit var seeder: ForegroundSeeder
 
+    @Inject internal lateinit var verifier: ForegroundVerifier
+
+    // Main thread, like the events themselves: the tracker is only ever written from here.
+    private val verifyScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
     private val seedScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var seedJob: Job? = null
 
@@ -50,6 +56,8 @@ class ForegroundAppService : AccessibilityService() {
         // Keeps the process alive (and is the fallback) from here on; a start the system refuses is only logged.
         starter.sync()
         seedForeground()
+        verifyScope.coroutineContext.cancelChildren()
+        verifyScope.launch { verifier.reconcile() }
     }
 
     /**
@@ -74,7 +82,7 @@ class ForegroundAppService : AccessibilityService() {
             arbiter.refresh()
         }
         BlockingLog.log("Event", "${event.packageName}/${event.className}")
-        tracker.onWindowStateChanged(event.packageName?.toString(), event.className?.toString())
+        verifier.onWindow(verifyScope, event.packageName?.toString(), event.className?.toString())
     }
 
     override fun onInterrupt() = Unit
@@ -94,6 +102,7 @@ class ForegroundAppService : AccessibilityService() {
 
     private fun shutDown() {
         seedJob?.cancel()
+        verifyScope.coroutineContext.cancelChildren()
         health.onServiceUnbound()
         lifecycle.release(EngineLifecycle.Owner.ACCESSIBILITY)
         arbiter.refresh()

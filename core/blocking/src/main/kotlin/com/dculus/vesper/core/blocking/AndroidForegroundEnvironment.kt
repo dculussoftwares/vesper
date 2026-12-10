@@ -32,9 +32,11 @@ class AndroidForegroundEnvironment
                 context.packageManager.getActivityInfo(ComponentName(packageName, className), 0)
                 true
             } catch (_: PackageManager.NameNotFoundException) {
-                // Either not an activity, or the package is not visible to us (Android 11+). We can't tell, so the
-                // tracker must not drop the event: blocking an app late is worse than counting a stray window.
-                null
+                // Our own package is always visible to us, so this is one of our windows (overlay, pill, starting
+                // window) and not an activity. Counted as the app in front, it would end the block on the app below.
+                // For another package it may only be hidden from us (Android 11+). We can't tell, so the tracker
+                // must not drop the event: blocking an app late is worse than counting a stray window.
+                if (packageName == ownPackage) false else null
             } catch (_: RuntimeException) {
                 null
             }
