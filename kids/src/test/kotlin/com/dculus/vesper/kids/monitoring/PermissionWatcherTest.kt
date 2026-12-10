@@ -78,26 +78,42 @@ class PermissionWatcherTest {
         }
 
     @Test
-    fun aPhoneThatCannotBlockReportsAccessibilityEvenIfItWasNeverOn() =
+    fun aPhoneThatCannotBlockReportsWhatTheStandardEngineIsMissingEvenIfItWasNeverOn() =
         runTest {
             current = none
             repeat(3) { check() }
-            // Only Accessibility: it alone makes blocking work, and the parent gets one alert, not four.
-            assertEquals(listOf(AlertPermission.ACCESSIBILITY), alerts.calls)
-            assertEquals(listOf(AlertPermission.ACCESSIBILITY), alerts.open)
+            // Not Accessibility: it is optional.
+            val missing = listOf(AlertPermission.USAGE, AlertPermission.OVERLAY, AlertPermission.NOTIFICATIONS)
+            assertEquals(missing, alerts.calls)
+            assertEquals(missing, alerts.open)
         }
 
     @Test
-    fun usageAccessAndOverlayWithoutAccessibilityStillLetThePhoneBlock() =
+    fun onlyTheMissingPermissionIsReportedWhenThePhoneCannotBlock() =
+        runTest {
+            current = granted.copy(accessibility = false, overlay = false)
+            check()
+            assertEquals(listOf(AlertPermission.OVERLAY), alerts.calls)
+        }
+
+    @Test
+    fun losingTheStandardEngineWithoutAccessibilityReportsOnlyWhatWasLost() =
         runTest {
             current = granted.copy(accessibility = false)
             check()
             assertEquals(emptyList(), alerts.calls)
-            // Losing Display over other apps then stops every engine: Accessibility is what the parent hears about,
-            // along with the overlay that was on before.
             current = current.copy(overlay = false)
             check()
-            assertEquals(setOf(AlertPermission.ACCESSIBILITY, AlertPermission.OVERLAY), alerts.calls.toSet())
+            assertEquals(listOf(AlertPermission.OVERLAY), alerts.calls)
+        }
+
+    @Test
+    fun accessibilityThatWasOnAndIsLostIsReportedWhileTheStandardEngineStillBlocks() =
+        runTest {
+            check()
+            current = granted.copy(accessibility = false)
+            check()
+            assertEquals(listOf(AlertPermission.ACCESSIBILITY), alerts.calls)
         }
 
     @Test

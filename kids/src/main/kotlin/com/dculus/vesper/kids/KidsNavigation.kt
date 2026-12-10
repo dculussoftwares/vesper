@@ -87,8 +87,8 @@ fun KidsNavigation(
                 KidsPermissionsRoute(
                     onFinish = { incomplete ->
                         scope.launch {
-                            // Setup only counts as done with all four on, so the next launch asks again otherwise.
-                            // The flag is stored before leaving, so a restart right after cannot show this again.
+                            // Setup only counts as done with the required three on, so the next launch asks again
+                            // otherwise. The flag is stored before leaving, so a restart cannot show this again.
                             if (!incomplete) onSetupComplete()
                             if (navController.previousBackStackEntry != null) {
                                 // Opened from Home ("Blocking is off"): back to Home, the phone is still linked.
@@ -153,10 +153,7 @@ private fun KidsPermissionsRoute(
     val copy =
         remember {
             PermissionsCopy(
-                accessibilityRequired = true,
-                headline1 = OnboardingR.string.perms_headline_1_kids,
-                accessibilityWhy = OnboardingR.string.perms_accessibility_why_required,
-                countButton = OnboardingR.string.perms_count_button_kids,
+                accessibilityWhy = OnboardingR.string.perms_accessibility_why_kids,
                 body = R.string.kids_perms_body,
                 disclosureTitle = R.string.kids_perms_disclosure_title,
                 disclosureReads = R.string.kids_perms_disclosure_reads,
@@ -198,7 +195,7 @@ private fun KidsPermissionsRoute(
             )
         }
     }
-    // PermissionsRoute reports "fewer than four" with a message for the phone app's Account screen; Kids has none.
+    // PermissionsRoute reports "not all required" with a message for the phone app's Account screen; Kids has none.
     if (viewModel != null) {
         PermissionsRoute(onFinish = { _, allGranted ->
             onFinish(!allGranted)

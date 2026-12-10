@@ -220,6 +220,8 @@ Each row lists the module, the copy (verbatim; `{x}` = bound value) and the beha
   "Display over other apps" / "Show the block screen on top"; "Notifications" / "Tell you when a block starts or ends".
   Each row: `Primary` 44 dp "Allow", or a 44 dp green circle with a check. Bottom button "{n} of 4 allowed" (opacity .35)
   → "Start using Stay Focused" when all 4 are on; then toast "All set, {first name}" (no name: "All set").
+  **Since changed, in both apps:** Accessibility is optional (last row, "Optional · Block apps faster"; Kids: "Optional ·
+  Faster, more reliable blocking"), so the screen says "Three switches" and counts "of 3".
   Accessibility "Allow" opens the **disclosure sheet**: "Accessibility access" · card: **What it reads** "Which app is on
   screen." · **Why** "To block an app the moment it opens." · **Never**
   "Your messages, passwords or typing. What it learns is never sold." · `Primary` "Agree and open Settings" · text

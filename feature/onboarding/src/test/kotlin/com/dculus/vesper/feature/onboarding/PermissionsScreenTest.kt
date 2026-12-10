@@ -75,19 +75,19 @@ class PermissionsScreenTest {
     }
 
     @Test
-    fun kidsStillNeedAllFour() {
-        val kids =
-            PermissionsCopy(
-                accessibilityRequired = true,
-                headline1 = R.string.perms_headline_1_kids,
-                accessibilityWhy = R.string.perms_accessibility_why_required,
-                countButton = R.string.perms_count_button_kids,
-            )
+    fun kidsDoNotNeedAccessibility() {
+        val kids = PermissionsCopy(accessibilityWhy = R.string.perms_accessibility_why_kids)
         screen(Permissions(usage = true, accessibility = false, overlay = true, notifications = true), copy = kids)
-        composeRule.onNodeWithText("Four switches,\nthen you're set").assertIsDisplayed()
-        composeRule.onNodeWithText("3 of 4 allowed").assertIsDisplayed()
-        composeRule.onNodeWithTag(PERMS_CONTINUE_TAG).assertIsNotEnabled()
-        composeRule.onNodeWithText("Spot a blocked app the moment it opens").assertExists()
+        composeRule.onNodeWithText("Three switches,\nthen you're set").assertIsDisplayed()
+        composeRule.onNodeWithTag(PERMS_CONTINUE_TAG).assertIsEnabled()
+        composeRule.onNodeWithTag(permsAllowTag(PermissionRow.Accessibility)).assertExists()
+        composeRule.onNodeWithText("Optional · Faster, more reliable blocking").assertExists()
+    }
+
+    @Test
+    fun theOptionalAccessibilityRowIsLast() {
+        assertEquals(PermissionRow.Accessibility, displayRows.last())
+        assertEquals(3, requiredCount)
     }
 
     @Test

@@ -62,16 +62,15 @@ class PermissionsRepositoryTest {
         }
 
     @Test fun batteryIsNotGating() {
-        val all = Permissions(usage = true, accessibility = true, overlay = true, notifications = true)
-        assertTrue(all.allGatingGranted)
-        assertTrue(all.copy(batteryUnrestricted = false).allGatingGranted)
-        assertFalse(all.copy(overlay = false, batteryUnrestricted = true).allGatingGranted)
+        val all = Permissions(usage = true, accessibility = false, overlay = true, notifications = true)
+        assertTrue(all.canBlock)
+        assertTrue(all.copy(batteryUnrestricted = false).canBlock)
+        assertFalse(all.copy(overlay = false, batteryUnrestricted = true).canBlock)
     }
 
     @Test fun phoneCanBlockWithoutAccessibility() {
         val standard = Permissions(usage = true, accessibility = false, overlay = true, notifications = true)
         assertTrue(standard.canBlock)
-        assertFalse(standard.allGatingGranted) // the Kids app still needs Accessibility
         assertFalse(standard.copy(usage = false).canBlock)
         assertFalse(standard.copy(overlay = false).canBlock)
         assertFalse(standard.copy(notifications = false).canBlock)

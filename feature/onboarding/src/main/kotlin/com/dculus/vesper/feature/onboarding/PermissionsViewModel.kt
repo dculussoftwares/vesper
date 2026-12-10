@@ -22,7 +22,7 @@ import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
 
-/** The rows of the system check. Which are required, and their order, depends on the host (see [PermissionsCopy]). */
+/** The rows of the system check, the same in both apps. */
 internal enum class PermissionRow(
     @StringRes val title: Int,
     @StringRes val why: Int,
@@ -43,24 +43,16 @@ internal enum class PermissionRow(
         }
 }
 
-/** The phone app can block without Accessibility; the Kids app cannot. */
-internal fun PermissionRow.isRequired(accessibilityRequired: Boolean): Boolean =
-    this != PermissionRow.Accessibility || accessibilityRequired
+/** Both apps can block without Accessibility, so it is the one optional row ("faster blocking"). */
+internal val PermissionRow.isRequired: Boolean get() = this != PermissionRow.Accessibility
 
-/** Required rows first, in display order; an optional Accessibility row goes last. */
-internal fun displayRows(accessibilityRequired: Boolean): List<PermissionRow> =
-    if (accessibilityRequired) {
-        PermissionRow.entries
-    } else {
-        PermissionRow.entries.filter { it != PermissionRow.Accessibility } + PermissionRow.Accessibility
-    }
+/** Required rows first, in display order; the optional Accessibility row goes last. */
+internal val displayRows: List<PermissionRow> = PermissionRow.entries.sortedBy { !it.isRequired }
 
 /** How many of the required rows are granted. */
-internal fun Permissions.grantedCount(accessibilityRequired: Boolean = true): Int =
-    PermissionRow.entries.count { it.isRequired(accessibilityRequired) && it.isGranted(this) }
+internal fun Permissions.grantedCount(): Int = PermissionRow.entries.count { it.isRequired && it.isGranted(this) }
 
-internal fun requiredCount(accessibilityRequired: Boolean = true): Int =
-    PermissionRow.entries.count { it.isRequired(accessibilityRequired) }
+internal val requiredCount: Int = PermissionRow.entries.count { it.isRequired }
 
 /** Analytics names of the permissions that are on in [now] but were off in [before]. */
 internal fun newlyGranted(

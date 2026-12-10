@@ -70,9 +70,9 @@ class PermissionsViewModelTest {
     }
 
     @Test
-    fun batteryDoesNotCountTowardsTheFour() {
+    fun batteryAndAccessibilityDoNotCountTowardsTheThree() {
         assertEquals(0, NONE.copy(batteryUnrestricted = true).grantedCount())
-        assertEquals(4, ALL.grantedCount())
+        assertEquals(3, ALL.grantedCount())
     }
 
     @Test

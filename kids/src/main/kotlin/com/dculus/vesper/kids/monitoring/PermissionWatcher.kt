@@ -81,8 +81,9 @@ internal class WatchState {
 /**
  * Tells the parent when this phone loses a permission blocking depends on. It checks on every heartbeat and straight
  * away when the accessibility service binds or unbinds. A permission that was never granted is not "lost" and raises
- * nothing, except Accessibility while the phone cannot block in any mode (no Accessibility, and not Usage access plus
- * Display over other apps): then the parent must hear that their rules do nothing. A new loss is read again after
+ * nothing, except while the phone cannot block in any mode: then the parent must hear that their rules do nothing, so
+ * whatever the standard engine is missing (Usage access, Display over other apps, Notifications) is reported even if it
+ * was never on. Accessibility is optional and only reported once it has been on. A new loss is read again after
  * [LOSS_CONFIRM_MILLIS] and ignored if it is back. A loss that lasts is announced when the watcher saw it happen; a
  * permission only found off (after a restart) is announced unless an alert for it is still open. A failed write is
  * tried again at the next check.
@@ -158,18 +159,20 @@ class PermissionWatcher
             val granted = ALL_PERMISSIONS - lost.toSet()
             history.markGranted(granted)
             state.sawGranted += granted
-            // A phone that cannot block at all is reported even if Accessibility was never on: that one switch is
-            // enough to make the parent's rules work again.
+            // A phone that cannot block at all is reported even for a permission that was never on.
             val cannotBlock = !permissions.canBlockInEitherMode
             val tampered =
                 lost.filter {
-                    it in history.everGranted() || (cannotBlock && it == AlertPermission.ACCESSIBILITY)
+                    it in history.everGranted() || (cannotBlock && it in STANDARD_ENGINE_PERMISSIONS)
                 }
             state.raised.retainAll(tampered.toSet())
             return tampered
         }
 
         private companion object {
+            val STANDARD_ENGINE_PERMISSIONS =
+                setOf(AlertPermission.USAGE, AlertPermission.OVERLAY, AlertPermission.NOTIFICATIONS)
+
             val ALL_PERMISSIONS =
                 setOf(
                     AlertPermission.ACCESSIBILITY,

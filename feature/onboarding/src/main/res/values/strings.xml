@@ -36,14 +36,13 @@
     <string name="auth_error_no_google_account">Couldn\'t find a Google account to use. Add or sign in to one in Settings, then try again.</string>
     <string name="auth_error_other">Something went wrong. Try again.</string>
     <string name="perms_headline_1">Three switches,</string>
-    <string name="perms_headline_1_kids">Four switches,</string>
     <string name="perms_headline_2">then you\'re set</string>
     <string name="perms_body">Android needs these to block apps. Your data stays on this phone.</string>
     <string name="perms_usage_title">Usage access</string>
     <string name="perms_usage_why">See how long each app is used</string>
     <string name="perms_accessibility_title">Accessibility</string>
     <string name="perms_accessibility_why">Optional · Block apps faster</string>
-    <string name="perms_accessibility_why_required">Spot a blocked app the moment it opens</string>
+    <string name="perms_accessibility_why_kids">Optional · Faster, more reliable blocking</string>
     <string name="perms_accessibility_stuck">Stopped working. Turn Vesper off and on again in Accessibility settings.</string>
     <string name="perms_overlay_title">Display over other apps</string>
     <string name="perms_overlay_why">Show the block screen on top</string>
@@ -53,7 +52,6 @@
     <string name="perms_allow_cd">Allow %1$s</string>
     <string name="perms_allowed_cd">%1$s allowed</string>
     <string name="perms_count_button">%1$d of 3 allowed</string>
-    <string name="perms_count_button_kids">%1$d of 4 allowed</string>
     <string name="perms_start">Start using Vesper</string>
     <string name="perms_toast_all_set">All set, %1$s</string>
     <string name="perms_toast_all_set_anonymous">All set</string>

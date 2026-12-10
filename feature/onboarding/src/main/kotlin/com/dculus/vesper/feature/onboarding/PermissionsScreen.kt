@@ -86,12 +86,7 @@ internal fun permsAllowTag(row: PermissionRow) = "perms_allow_${row.tag}"
  * [disclosureReads], [disclosureWhy] and [disclosureNever] are the three body paragraphs of the Play disclosure.
  */
 data class PermissionsCopy(
-    /** The Kids app needs Accessibility; on the phone it is an optional upgrade (faster blocking). */
-    val accessibilityRequired: Boolean = false,
-    @StringRes val headline1: Int = R.string.perms_headline_1,
-    @StringRes val headline2: Int = R.string.perms_headline_2,
     @StringRes val accessibilityWhy: Int = R.string.perms_accessibility_why,
-    @StringRes val countButton: Int = R.string.perms_count_button,
     @StringRes val body: Int = R.string.perms_body,
     @StringRes val disclosureTitle: Int = R.string.perms_disclosure_title,
     @StringRes val disclosureReads: Int = R.string.perms_disclosure_reads,
@@ -113,7 +108,7 @@ internal fun PermissionsCopy.whyOf(row: PermissionRow): Int =
 /**
  * The system check. [onFinish] gets the toast the host shows on the next screen ("All set, {first name}" with all
  * the required ones on, "Blocking needs all 3" when leaving with fewer) and whether they are all on. [copy] swaps the
- * headline and disclosure words and says whether Accessibility is required; [footer] is extra content under the cards
+ * body, Accessibility and disclosure words; [footer] is extra content under the cards
  * (the Kids app puts battery guidance there).
  */
 @Composable
@@ -174,8 +169,8 @@ fun PermissionsRoute(
             }
         },
         onContinue = {
-            val granted = permissions.grantedCount(copy.accessibilityRequired)
-            val all = granted == requiredCount(copy.accessibilityRequired)
+            val granted = permissions.grantedCount()
+            val all = granted == requiredCount
             viewModel.trackFinished(granted)
             onFinish(if (all) allSet else incomplete, all)
         },
@@ -242,9 +237,8 @@ internal fun PermissionsScreen(
 ) {
     val colors = VesperTheme.colors
     val type = VesperTheme.type
-    val granted = permissions.grantedCount(copy.accessibilityRequired)
-    val all = granted == requiredCount(copy.accessibilityRequired)
-    val rows = displayRows(copy.accessibilityRequired)
+    val granted = permissions.grantedCount()
+    val all = granted == requiredCount
     V5Screen(darkContent = false, modifier = modifier) {
         // Fills the screen when it fits; scrolls on short screens or at large font scales.
         BoxWithConstraints(Modifier.matchParentSize()) {
@@ -260,7 +254,7 @@ internal fun PermissionsScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    stringResource(copy.headline1) + "\n" + stringResource(copy.headline2),
+                    stringResource(R.string.perms_headline_1) + "\n" + stringResource(R.string.perms_headline_2),
                     style = type.headline.copy(fontSize = 36.sp, lineHeight = 37.8.sp),
                     color = colors.ink,
                 )
@@ -274,7 +268,7 @@ internal fun PermissionsScreen(
                     Modifier.fillMaxWidth().padding(vertical = 4.dp).clearAndSetSemantics {},
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    rows.filter { it.isRequired(copy.accessibilityRequired) }.forEach { row ->
+                    displayRows.filter { it.isRequired }.forEach { row ->
                         Box(
                             Modifier
                                 .weight(1f)
@@ -284,7 +278,7 @@ internal fun PermissionsScreen(
                         )
                     }
                 }
-                rows.forEach { row ->
+                displayRows.forEach { row ->
                     val stuck = row == PermissionRow.Accessibility && permissions.accessibilityStuck
                     val why =
                         stringResource(if (stuck) R.string.perms_accessibility_stuck else copy.whyOf(row))
@@ -297,7 +291,7 @@ internal fun PermissionsScreen(
                         if (all) {
                             stringResource(R.string.perms_start)
                         } else {
-                            stringResource(copy.countButton, granted)
+                            stringResource(R.string.perms_count_button, granted)
                         },
                     onClick = onContinue,
                     enabled = all,

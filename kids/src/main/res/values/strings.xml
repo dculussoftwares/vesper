@@ -56,7 +56,7 @@
     <string name="kids_share_log_chooser">Share blocking log</string>
     <!-- New copy: shown on Home while no engine can block (no Accessibility, and not Usage access plus overlay). -->
     <string name="kids_home_blocking_off_title">Blocking is off on this phone</string>
-    <string name="kids_home_blocking_off_body">%1$s\'s rules can\'t work yet. Turn on Accessibility, or Usage access, Display over other apps and Notifications.</string>
+    <string name="kids_home_blocking_off_body">%1$s\'s rules can\'t work yet. Turn on Usage access, Display over other apps and Notifications, or Accessibility.</string>
     <string name="kids_home_blocking_off_turn_on">Turn on</string>
     <string name="kids_home_blocking_off_body_stuck">%1$s\'s rules can\'t work yet. Accessibility stopped: turn Vesper Kids off and on again in Accessibility settings.</string>
     <string name="kids_home_restricted_title">Background use is restricted</string>

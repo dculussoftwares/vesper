@@ -114,8 +114,8 @@ class KidsHomeScreenTest {
         composeRule.onNodeWithText("Blocking is off on this phone").assertIsDisplayed()
         composeRule
             .onNodeWithText(
-                "Asha's rules can't work yet. Turn on Accessibility, " +
-                    "or Usage access, Display over other apps and Notifications.",
+                "Asha's rules can't work yet. Turn on Usage access, " +
+                    "Display over other apps and Notifications, or Accessibility.",
             ).assertIsDisplayed()
         composeRule.onNodeWithTag(KIDS_HOME_TURN_ON_TAG).performClick()
         assertEquals(1, turnOn)

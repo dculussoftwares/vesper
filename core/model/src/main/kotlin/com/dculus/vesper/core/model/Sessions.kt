@@ -47,12 +47,9 @@ data class Permissions(
     /** Accessibility is on and the service is bound: it can actually report the foreground app. */
     val accessibilityWorking: Boolean get() = accessibility && accessibilityRunning
 
-    /** The four permissions the Kids app needs (it uses Accessibility); [batteryUnrestricted] is excluded. */
-    val allGatingGranted: Boolean get() = usage && accessibility && overlay && notifications
-
     /**
-     * What the phone app needs to block. Accessibility is optional there ("faster blocking"): without it the standard
-     * engine uses Usage access and Display over other apps.
+     * What the standard engine needs to block. Accessibility is optional in both apps ("faster blocking"): without it
+     * that engine uses Usage access and Display over other apps.
      */
     val canBlock: Boolean get() = usage && overlay && notifications
 
