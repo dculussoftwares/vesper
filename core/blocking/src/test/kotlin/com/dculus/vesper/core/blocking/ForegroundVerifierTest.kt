@@ -159,6 +159,38 @@ class ForegroundVerifierTest {
         }
 
     @Test
+    fun aNewerEventForTheAppInFrontBeatsAPendingCheck() =
+        runTest {
+            val verifier = verifier()
+            window(verifier, LAUNCHER, "$LAUNCHER.LauncherActivity")
+            resumed(WHATSAPP)
+            window(verifier, WHATSAPP)
+            // Back on the launcher before Usage Stats has caught up.
+            window(verifier, LAUNCHER, "$LAUNCHER.LauncherActivity")
+            advanceUntilIdle()
+            assertEquals(LAUNCHER, front())
+        }
+
+    @Test
+    fun aStaleCheckDoesNotReplaceWhatReconcileFound() =
+        runTest {
+            val verifier = verifier()
+            resumed(LAUNCHER)
+            window(verifier, LAUNCHER, "$LAUNCHER.LauncherActivity")
+            window(verifier, WHATSAPP)
+            val job = launch { verifier.reconcile() }
+            resumed(INSTAGRAM)
+            advanceTimeBy(ForegroundVerifier.RECONCILE_MS + 1)
+            assertEquals(INSTAGRAM, front())
+            job.cancel()
+            // The last check of the waiting window gets an answer from before the switch.
+            resumes.clear()
+            resumed(WHATSAPP)
+            advanceUntilIdle()
+            assertEquals(INSTAGRAM, front())
+        }
+
+    @Test
     fun aConfirmationFromBeforeTheScreenWentOffIsDropped() =
         runTest {
             val verifier = verifier()

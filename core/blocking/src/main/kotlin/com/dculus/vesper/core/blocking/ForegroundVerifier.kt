@@ -84,9 +84,9 @@ class ForegroundVerifier
             packageName: String,
             className: String,
         ) {
-            val before = tracker.foreground.value
             tracker.onWindowStateChanged(packageName, className)
-            if (tracker.foreground.value !== before) accepted = number
+            // Also when it already was in front: that is newer news than any check still waiting.
+            if (tracker.foreground.value?.packageName == packageName) accepted = number
         }
 
         private fun Answer.confirms(packageName: String): Boolean =
@@ -120,7 +120,7 @@ class ForegroundVerifier
                     resume.pkg != tracker.foreground.value?.packageName
             if (!missed) return
             BlockingLog.log("Verify", "resumed without a window event: ${resume.pkg}/${resume.className}")
-            tracker.onWindowStateChanged(resume.pkg, resume.className)
+            accept(++seen, resume.pkg, resume.className)
         }
 
         /** What Usage Stats says about the activity resumed last. */
