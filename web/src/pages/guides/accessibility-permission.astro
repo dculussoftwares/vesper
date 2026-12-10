@@ -1,0 +1,68 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+import { SOURCE } from "../../lib/site";
+const config = `${SOURCE}/blob/main/core/blocking/src/main/res/xml/foreground_app_service.xml`;
+---
+
+<GuidePage
+  path="/guides/accessibility-permission"
+  title="Why app blockers ask for Accessibility, and what Vesper can see"
+  description="What the Android Accessibility permission lets an app blocker see, what Vesper asks for (only which app is open), how to check it in the source code, and how to block without it."
+  heading="Why app blockers ask for Accessibility"
+  lede="Accessibility can let an app see a lot. Here is what an app blocker needs it for, what Vesper actually asks Android for, and how you can check."
+  updated="2026-12-10"
+  sections={[
+    { id: "why", label: "Why blockers use it" },
+    { id: "what-vesper-sees", label: "What Vesper can see" },
+    { id: "check", label: "Check it yourself" },
+    { id: "without", label: "Blocking without it" },
+    { id: "greyed-out", label: "If the switch is greyed out" },
+    { id: "kids", label: "On a child's phone" },
+  ]}
+>
+  <h2 id="why">Why blockers use it</h2>
+  <p>
+    To block an app, a blocker has to know when that app comes to the front. Android tells an Accessibility service
+    the moment the window on screen changes, so the block screen can appear before the app is usable.
+  </p>
+  <p>
+    The same permission can also let an app read the text and buttons inside other apps. That is why Android shows a
+    strong warning, and why it is fair to ask what a blocker does with it.
+  </p>
+
+  <h2 id="what-vesper-sees">What Vesper can see</h2>
+  <p>Only which app is on screen. Vesper's Accessibility service is set up so that Android tells it nothing more:</p>
+  <ul>
+    <li>It listens only for a window coming to the front (<code>typeWindowStateChanged</code>).</li>
+    <li>It cannot read what is inside a window (<code>canRetrieveWindowContent="false"</code>). So it never sees your messages, passwords, what you type, or the websites you visit.</li>
+    <li>The only thing it does is press Home to move a blocked app out of the way. It never taps, types or scrolls in other apps.</li>
+  </ul>
+  <p>Without an account, what Vesper learns stays on your phone. The <a href="/privacy">privacy policy</a> lists everything both apps collect.</p>
+
+  <h2 id="check">Check it yourself</h2>
+  <p>
+    Vesper is open source under GPL-3.0. The settings above are in one short file:
+    <a href={config}>foreground_app_service.xml</a>. Android enforces what that file declares, so the app cannot read
+    window content even if its code tried.
+  </p>
+
+  <h2 id="without">Blocking without it</h2>
+  <p>
+    Accessibility is optional in Vesper. Without it, Vesper uses Usage access to notice which app is open and
+    Display over other apps to show the block screen. Blocks still work, but a blocked app can show for a moment
+    before the block screen covers it. Turn Accessibility on if you want the block to be instant.
+  </p>
+
+  <h2 id="greyed-out">If the switch is greyed out</h2>
+  <p>
+    On newer Android versions, the Accessibility switch can be greyed out as a restricted setting. Open App info for
+    Vesper, tap the menu (⋮), choose <strong>Allow restricted settings</strong>, then go back and turn Vesper on in
+    Accessibility settings. Vesper shows these steps in the app when it is needed.
+  </p>
+
+  <h2 id="kids">On a child's phone</h2>
+  <p>
+    Vesper Kids uses the same service on the child's phone. If your child turns Accessibility off, blocks pause on
+    that phone and Vesper shows you that protection is off, so you can talk about it. See <a href="/kids">Vesper Kids</a>.
+  </p>
+</GuidePage>

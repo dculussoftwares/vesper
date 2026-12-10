@@ -1,9 +1,9 @@
 # Vesper Kids: store listing
 
-**Title (max 30):** Vesper Kids
+**Title (max 30):** Vesper Kids: Parental Control
 
 **Short description (max 80):**
-Companion app for parents: manage app limits on your child's phone, openly.
+Open-source parental controls: app limits your child can see, set from Vesper.
 
 **Full description (max 4000):**
 
@@ -45,3 +45,171 @@ can also delete their whole account. Privacy policy: https://vesper.dculus.com/p
 Source code: https://github.com/dculussoftwares/vesper
 
 Free and open source (GPL-3.0).
+
+## Translations
+
+Sent for review on 2026-12-10. The app itself is English only; each description says so.
+
+### Spanish (Latin America) (es-419)
+
+**App name:** Vesper Kids: Control parental
+
+**Short description:** Control parental de código abierto: límites de apps que tu hijo puede ver.
+
+**Full description:**
+
+Vesper Kids es la app complementaria de Vesper para el teléfono del niño. Es para padres y tutores que quieren administrar cómo su hijo usa su propio teléfono, y funciona de forma abierta: el niño puede ver que está instalada y que el teléfono está administrado.
+
+Necesitas la app Vesper en tu propio teléfono. Instala Vesper Kids en el teléfono de tu hijo, ábrela y escanea con Vesper el código QR que muestra. Ambos teléfonos muestran el mismo código de 6 dígitos, y el teléfono del niño pide aprobación antes de vincularse. No se supervisa nada hasta esa aprobación.
+
+Lo que el padre puede hacer desde su teléfono:
+- Poner límites de tiempo, ciclos de usar y bloquear, y horarios bloqueados.
+- Bloquear una app de inmediato, bloquear todas las apps excepto las siempre permitidas, o iniciar una sesión de concentración.
+- Ver el tiempo de pantalla, qué apps se usaron y cuántas veces, y qué app está abierta ahora.
+- Ver las apps instaladas, el nivel de batería, la versión de Android y si el teléfono está en línea.
+- Aprobar o rechazar una solicitud de más tiempo.
+- Recibir un aviso si se desactiva un permiso que Vesper Kids necesita, y enviar un recordatorio para activarlo.
+
+Lo que ve el niño:
+- Una notificación permanente mientras el teléfono está administrado, con el nombre del padre.
+- Una pantalla de inicio con las reglas que puso el padre y el tiempo de pantalla de hoy.
+- Un botón en la pantalla de bloqueo para pedir más tiempo.
+- Un botón "Desvincular". El niño puede desvincular en cualquier momento con conexión, y el padre recibe un aviso.
+
+Esta app no está diseñada para ocultarse y no es para vigilar a otro adulto. No está permitido usarla en el teléfono de alguien sin que lo sepa.
+
+Permisos, y por qué:
+- Acceso al uso: para medir el tiempo en cada app, que ve el padre.
+- Servicio de accesibilidad: para saber qué app está abierta, cubrir una app bloqueada y mostrar el tiempo de pantalla al padre. No lee mensajes, contraseñas, lo que se escribe ni nada más de la pantalla.
+- Mostrar sobre otras apps: para mostrar la pantalla de bloqueo.
+- Notificaciones: para el aviso de "administrado" y los recordatorios.
+
+Datos: la información anterior se envía solo a la cuenta del padre vinculado, mediante Google Firebase. Sin anuncios, sin estadísticas, sin ID de publicidad, y nada se vende ni se comparte con terceros. Desvincular borra los datos de este teléfono, y el padre también puede borrar toda su cuenta. Política de privacidad: https://vesper.dculus.com/privacy
+Código fuente: https://github.com/dculussoftwares/vesper
+
+La app está en inglés.
+
+Gratis y de código abierto (GPL-3.0).
+
+### Portuguese (Brazil) (pt-BR)
+
+**App name:** Vesper Kids: Controle parental
+
+**Short description:** Controle parental de código aberto: limites de apps que seu filho pode ver.
+
+**Full description:**
+
+O Vesper Kids é o app complementar do Vesper para o celular da criança. Ele é para pais e responsáveis que querem gerenciar como o filho usa o próprio celular, e funciona de forma aberta: a criança pode ver que ele está instalado e que o celular é gerenciado.
+
+Você precisa do app Vesper no seu próprio celular. Instale o Vesper Kids no celular do seu filho, abra e escaneie com o Vesper o código QR que ele mostra. Os dois celulares mostram o mesmo código de 6 dígitos, e o celular da criança pede aprovação antes de ser vinculado. Nada é monitorado antes dessa aprovação.
+
+O que o responsável pode fazer pelo celular dele:
+- Definir limites de tempo, ciclos de usar e bloquear, e horários bloqueados.
+- Bloquear um app na hora, bloquear todos os apps exceto os sempre permitidos, ou iniciar uma sessão de foco.
+- Ver o tempo de tela, quais apps foram usados e quantas vezes, e qual app está aberto agora.
+- Ver os apps instalados, o nível da bateria, a versão do Android e se o celular está on-line.
+- Aprovar ou recusar um pedido de mais tempo.
+- Receber um alerta se uma permissão que o Vesper Kids precisa for desligada, e enviar um lembrete para ligá-la de novo.
+
+O que a criança vê:
+- Uma notificação fixa enquanto o celular é gerenciado, com o nome do responsável.
+- Uma tela inicial com as regras definidas pelo responsável e o tempo de tela de hoje.
+- Um botão na tela de bloqueio para pedir mais tempo.
+- Um botão "Desvincular". A criança pode desvincular a qualquer momento quando estiver on-line, e o responsável é avisado.
+
+Este app não foi feito para ficar escondido e não serve para monitorar outro adulto. Não é permitido usá-lo no celular de alguém sem o conhecimento da pessoa.
+
+Permissões, e por quê:
+- Acesso ao uso: para medir o tempo em cada app, mostrado ao responsável.
+- Serviço de acessibilidade: para saber qual app está aberto, cobrir um app bloqueado e mostrar o tempo de tela ao responsável. Ele não lê mensagens, senhas, o que é digitado nem mais nada da tela.
+- Sobrepor a outros apps: para mostrar a tela de bloqueio.
+- Notificações: para o aviso de "gerenciado" e os lembretes.
+
+Dados: as informações acima são enviadas só para a conta do responsável vinculado, pelo Google Firebase. Sem anúncios, sem estatísticas, sem ID de publicidade, e nada é vendido ou compartilhado com terceiros. Desvincular apaga os dados deste celular, e o responsável também pode excluir toda a conta. Política de privacidade: https://vesper.dculus.com/privacy
+Código-fonte: https://github.com/dculussoftwares/vesper
+
+O app está em inglês.
+
+Gratuito e de código aberto (GPL-3.0).
+
+### Hindi (hi-IN)
+
+**App name:** Vesper Kids: पैरेंटल कंट्रोल
+
+**Short description:** ओपन-सोर्स पैरेंटल कंट्रोल: ऐप की सीमाएँ जो आपका बच्चा भी देख सकता है।
+
+**Full description:**
+
+Vesper Kids, Vesper का साथी ऐप है जो बच्चे के फ़ोन पर चलता है। यह उन माता-पिता और अभिभावकों के लिए है जो यह मैनेज करना चाहते हैं कि उनका बच्चा अपना फ़ोन कैसे इस्तेमाल करता है, और यह खुले तौर पर काम करता है: बच्चा देख सकता है कि यह इंस्टॉल है और फ़ोन मैनेज किया जा रहा है।
+
+आपके अपने फ़ोन पर Vesper ऐप होना चाहिए। बच्चे के फ़ोन पर Vesper Kids इंस्टॉल करें, उसे खोलें, और Vesper से उसका दिखाया QR कोड स्कैन करें। दोनों फ़ोन पर एक जैसा 6 अंकों का कोड दिखता है, और जुड़ने से पहले बच्चे का फ़ोन मंज़ूरी माँगता है। उस मंज़ूरी से पहले कुछ भी मॉनिटर नहीं होता।
+
+माता-पिता अपने फ़ोन से क्या कर सकते हैं:
+- समय सीमा, इस्तेमाल-फिर-लॉक चक्र और ब्लॉक किए गए घंटे तय करें।
+- किसी ऐप को तुरंत ब्लॉक करें, हमेशा-अनुमत ऐप्स को छोड़कर सभी ऐप लॉक करें, या फ़ोकस सेशन शुरू करें।
+- स्क्रीन टाइम देखें, कौन-से ऐप कितनी बार इस्तेमाल हुए, और अभी कौन-सा ऐप खुला है।
+- इंस्टॉल किए गए ऐप, बैटरी, Android वर्शन और फ़ोन ऑनलाइन है या नहीं, देखें।
+- ज़्यादा समय के अनुरोध को मंज़ूर या नामंज़ूर करें।
+- अगर Vesper Kids की ज़रूरी अनुमति बंद हो जाए तो अलर्ट पाएँ, और उसे वापस चालू करने का रिमाइंडर भेजें।
+
+बच्चा क्या देखता है:
+- जब तक फ़ोन मैनेज हो रहा है, माता-पिता के नाम के साथ एक स्थायी सूचना।
+- एक होम स्क्रीन जिसमें माता-पिता के तय किए नियम और आज का स्क्रीन टाइम है।
+- ब्लॉक स्क्रीन पर ज़्यादा समय माँगने का बटन।
+- एक "अनलिंक" बटन। ऑनलाइन होने पर बच्चा कभी भी अनलिंक कर सकता है, और माता-पिता को सूचना मिलती है।
+
+यह ऐप छिपाने के लिए नहीं बना है और किसी दूसरे वयस्क की निगरानी के लिए नहीं है। किसी के फ़ोन पर उनकी जानकारी के बिना इसका इस्तेमाल करने की अनुमति नहीं है।
+
+अनुमतियाँ, और क्यों:
+- उपयोग की पहुँच (Usage access): हर ऐप में बिताया समय मापने के लिए, जो माता-पिता को दिखता है।
+- सुलभता (Accessibility) सेवा: यह देखने के लिए कि कौन-सा ऐप खुला है, ताकि ब्लॉक किए गए ऐप को ढका जा सके और माता-पिता स्क्रीन टाइम देख सकें। यह मैसेज, पासवर्ड, टाइपिंग या स्क्रीन की कोई और चीज़ नहीं पढ़ता।
+- दूसरे ऐप्स के ऊपर दिखाएँ: ब्लॉक स्क्रीन दिखाने के लिए।
+- सूचनाएँ: "मैनेज किया जा रहा है" सूचना और रिमाइंडर के लिए।
+
+डेटा: ऊपर दी गई जानकारी सिर्फ़ जुड़े हुए माता-पिता के खाते को, Google Firebase के ज़रिए भेजी जाती है। कोई विज्ञापन नहीं, कोई एनालिटिक्स नहीं, कोई विज्ञापन ID नहीं, और कुछ भी बेचा या तीसरे पक्ष से साझा नहीं किया जाता। अनलिंक करने से इस फ़ोन का डेटा मिट जाता है, और माता-पिता अपना पूरा खाता भी मिटा सकते हैं। निजता नीति: https://vesper.dculus.com/privacy
+सोर्स कोड: https://github.com/dculussoftwares/vesper
+
+ऐप अंग्रेज़ी में है।
+
+मुफ़्त और ओपन सोर्स (GPL-3.0)।
+
+### Indonesian (id)
+
+**App name:** Vesper Kids: Kontrol Orang Tua
+
+**Short description:** Kontrol orang tua open source: batas aplikasi yang juga bisa dilihat anakmu.
+
+**Full description:**
+
+Vesper Kids adalah aplikasi pendamping Vesper untuk ponsel anak. Aplikasi ini untuk orang tua dan wali yang ingin mengatur cara anak memakai ponselnya sendiri, dan bekerja secara terbuka: anak bisa melihat bahwa aplikasi ini terpasang dan ponselnya sedang dikelola.
+
+Kamu memerlukan aplikasi Vesper di ponselmu sendiri. Pasang Vesper Kids di ponsel anak, buka, lalu pindai kode QR yang ditampilkan dengan Vesper. Kedua ponsel menampilkan kode 6 digit yang sama, dan ponsel anak meminta persetujuan sebelum terhubung. Tidak ada yang dipantau sebelum persetujuan itu.
+
+Yang bisa dilakukan orang tua dari ponselnya:
+- Mengatur batas waktu, siklus pakai lalu kunci, dan jam blokir.
+- Memblokir aplikasi seketika, mengunci semua aplikasi kecuali yang selalu diizinkan, atau memulai sesi fokus.
+- Melihat waktu layar, aplikasi apa saja yang dipakai dan seberapa sering, serta aplikasi yang sedang terbuka.
+- Melihat aplikasi yang terpasang, level baterai, versi Android, dan apakah ponsel sedang online.
+- Menyetujui atau menolak permintaan tambahan waktu.
+- Mendapat peringatan jika izin yang dibutuhkan Vesper Kids dimatikan, dan mengirim pengingat untuk menyalakannya kembali.
+
+Yang dilihat anak:
+- Notifikasi tetap selama ponsel dikelola, dengan nama orang tua.
+- Layar beranda berisi aturan dari orang tua dan waktu layar hari ini.
+- Tombol di layar blokir untuk meminta tambahan waktu.
+- Tombol "Putuskan". Anak bisa memutuskan hubungan kapan saja saat online, dan orang tua diberi tahu.
+
+Aplikasi ini tidak dirancang untuk disembunyikan dan bukan untuk memantau orang dewasa lain. Memakainya di ponsel seseorang tanpa sepengetahuannya tidak diizinkan.
+
+Izin, dan alasannya:
+- Akses penggunaan: untuk mengukur waktu di setiap aplikasi, yang ditampilkan ke orang tua.
+- Layanan aksesibilitas: untuk melihat aplikasi yang terbuka, agar aplikasi yang diblokir bisa ditutup dan orang tua bisa melihat waktu layar. Layanan ini tidak membaca pesan, kata sandi, ketikan, atau hal lain di layar.
+- Tampilkan di atas aplikasi lain: untuk menampilkan layar blokir.
+- Notifikasi: untuk pemberitahuan "dikelola" dan pengingat.
+
+Data: informasi di atas hanya dikirim ke akun orang tua yang terhubung, melalui Google Firebase. Tanpa iklan, tanpa analitik, tanpa ID iklan, dan tidak ada yang dijual atau dibagikan ke pihak ketiga. Memutuskan hubungan menghapus data ponsel ini, dan orang tua juga bisa menghapus seluruh akunnya. Kebijakan privasi: https://vesper.dculus.com/privacy
+Kode sumber: https://github.com/dculussoftwares/vesper
+
+Aplikasi ini dalam bahasa Inggris.
+
+Gratis dan open source (GPL-3.0).

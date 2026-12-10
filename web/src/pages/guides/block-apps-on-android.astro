@@ -1,0 +1,61 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+---
+
+<GuidePage
+  path="/guides/block-apps-on-android"
+  title="How to block apps on Android with time limits that hold - Vesper"
+  description="Block distracting apps on Android: the built-in app timers, why they are easy to skip, and how to set daily limits, schedules and breaks with Vesper."
+  heading="How to block apps on Android"
+  lede="Android can already pause an app after a daily timer. Here is how to use that, where it falls short, and how to set blocks that fit your day."
+  updated="2026-12-10"
+  sections={[
+    { id: "built-in", label: "With Android's app timers" },
+    { id: "where-it-falls-short", label: "Where timers fall short" },
+    { id: "with-vesper", label: "With Vesper" },
+    { id: "which-block", label: "Which kind of block to pick" },
+    { id: "questions", label: "Questions" },
+  ]}
+>
+  <h2 id="built-in">With Android's app timers</h2>
+  <p>
+    Most Android phones include Digital Wellbeing. Open Settings, then Digital Wellbeing and parental controls, then
+    Dashboard. Tap the timer next to an app and pick how long you can use it each day. When the time is up, the app
+    is paused and its icon turns grey. Timers reset at midnight. Menu names differ a little between phone makers.
+  </p>
+
+  <h2 id="where-it-falls-short">Where timers fall short</h2>
+  <ul>
+    <li><strong>One kind of rule.</strong> A timer is a daily allowance. It can't say "10 minutes, then a 30 minute rest" or "closed on school nights from 22:00".</li>
+    <li><strong>Easy to undo.</strong> To use the app again before midnight, you delete the timer. That takes a few taps.</li>
+    <li><strong>No break from everything.</strong> Focus mode pauses the apps you list, but there is no single switch that locks every distracting app while calls and messages keep working.</li>
+  </ul>
+  <p>If a daily timer is all you need, it is already on your phone and costs nothing. If you want rules that match your day, an app blocker helps.</p>
+
+  <h2 id="with-vesper">With Vesper</h2>
+  <ol>
+    <li>Install <a href="/">Vesper</a> from Google Play. It is free, has no ads and works without an account.</li>
+    <li>Allow the permissions it asks for. Usage access measures time per app. Display over other apps shows the block screen. Accessibility is optional and lets Vesper cover a blocked app the moment it opens. <a href="/guides/accessibility-permission">What Accessibility lets Vesper see</a>.</li>
+    <li>On the Blocks tab, tap <strong>New block</strong>. Choose a kind of block, pick the apps and set the time.</li>
+    <li>When a blocked app opens, Vesper shows a calm block screen instead of the app.</li>
+  </ol>
+  <p>To get away from your phone for a while, tap <strong>Take a break</strong> on the Home tab. Every distracting app locks for the time you choose. Calls and messages still work.</p>
+
+  <h2 id="which-block">Which kind of block to pick</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">If you want to</th><th scope="col">Pick</th><th scope="col">Example</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Cap an app each day</td><td>Time limit</td><td>Give YouTube 45 minutes a day.</td></tr>
+      <tr><td>Check in without getting lost</td><td>Use, then lock</td><td>Open Instagram for 10, then rest it for 30.</td></tr>
+      <tr><td>Keep apps closed at set times</td><td>Block during hours</td><td>Keep TikTok closed from 22:00 to 07:00.</td></tr>
+      <tr><td>Stop right now</td><td>Block now</td><td>Block Reddit for the next 2 hours.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="questions">Questions</h2>
+  <p><strong>Can I still take calls during a block?</strong> Yes. Blocks and breaks cover the apps you choose. Calls and messages keep working.</p>
+  <p><strong>Does it work on iPhone?</strong> No. Vesper is for Android 8.0 and newer.</p>
+  <p><strong>Can I block apps on my child's phone?</strong> Yes, with <a href="/kids">Vesper Kids</a> on their phone, linked to Vesper on yours. Your child sees the link and approves it.</p>
+</GuidePage>

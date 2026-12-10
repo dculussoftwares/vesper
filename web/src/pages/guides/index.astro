@@ -1,0 +1,67 @@
+---
+import Base from "../../layouts/Base.astro";
+import { GUIDES } from "../../lib/guides";
+---
+
+<Base
+  title="Guides: blocking apps on Android, permissions and comparisons - Vesper"
+  description="How to block apps on Android, what the Accessibility permission lets a blocker see, and how Vesper compares with Digital Wellbeing, Google Family Link and Opal."
+>
+  <section class="wrap guides" aria-labelledby="guides-title">
+    <h1 id="guides-title">Guides</h1>
+    <p class="lede">Plain answers about blocking apps on Android, and honest comparisons.</p>
+    <ul class="list">
+      {
+        GUIDES.map((g) => (
+          <li>
+            <a href={g.href}>{g.title}</a>
+            <p>{g.summary}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .guides {
+    padding-top: clamp(48px, 7vw, 120px);
+    padding-bottom: clamp(48px, 7vw, 120px);
+    display: grid;
+    gap: 24px;
+  }
+
+  .guides h1 {
+    font-size: var(--t-display);
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+
+  .list {
+    list-style: none;
+    margin: clamp(32px, 4vw, 64px) 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 24px;
+  }
+
+  .list li {
+    padding-top: 20px;
+    border-top: 4px solid var(--green);
+    display: grid;
+    gap: 8px;
+  }
+
+  .list a {
+    font-size: var(--t-statement);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  @media (max-width: 700px) {
+    .list {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

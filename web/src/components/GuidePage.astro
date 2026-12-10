@@ -1,0 +1,165 @@
+---
+// A guide or comparison page: the privacy policy's document layout (index on the left, text on the right), an
+// Article node in the structured data, related pages and a Play button at the end.
+import Base from "../layouts/Base.astro";
+import PlayIcon from "./PlayIcon.astro";
+import { MIN_ANDROID, PLAY_VESPER, SITE, playLink } from "../lib/site";
+import { GUIDES } from "../lib/guides";
+
+interface Props {
+  /** Path of this page, as in GUIDES (for example /guides/block-apps-on-android). */
+  path: string;
+  title: string;
+  description: string;
+  heading: string;
+  lede: string;
+  /** ISO date the facts on the page were last checked. */
+  updated: string;
+  sections: { id: string; label: string }[];
+}
+
+const { path, title, description, heading, lede, updated, sections } = Astro.props;
+const related = GUIDES.filter((g) => g.href !== path);
+const updatedLabel = new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const position = `guide-${path.split("/").pop()}`;
+
+const jsonLd = {
+  "@type": "Article",
+  "@id": `${SITE}${path}#article`,
+  headline: heading,
+  description,
+  dateModified: updated,
+  inLanguage: "en",
+  url: `${SITE}${path}`,
+  author: { "@id": `${SITE}/#organization` },
+  publisher: { "@id": `${SITE}/#organization` },
+  about: { "@id": `${SITE}/#app` },
+  isPartOf: { "@id": `${SITE}/#website` },
+};
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <section class="wrap guide-head" aria-labelledby="guide-title">
+    <p class="crumb"><a href="/guides">Guides</a></p>
+    <h1 id="guide-title">{heading}</h1>
+    <p class="lede">{lede}</p>
+    <p class="muted">Checked {updatedLabel}.</p>
+  </section>
+
+  <div class="doc">
+    <nav class="doc-toc" aria-label="Sections">
+      <ol>
+        {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
+      </ol>
+    </nav>
+    <article class="doc-body">
+      <slot />
+
+      <aside class="get" aria-label="Get Vesper">
+        <p class="get-title">Try Vesper</p>
+        <p>Free, open source, no ads and no account needed. {MIN_ANDROID} or newer.</p>
+        <a class="button" href={playLink(PLAY_VESPER, position)} data-track="play_cta_clicked" data-app="vesper" data-position={position}><PlayIcon />Get it on Google Play</a>
+      </aside>
+
+      <h2 id="related">Related</h2>
+      <ul>
+        {related.map((g) => <li><a href={g.href}>{g.title}</a></li>)}
+      </ul>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .guide-head {
+    padding-top: clamp(48px, 7vw, 120px);
+    padding-bottom: clamp(32px, 5vw, 72px);
+    display: grid;
+    gap: 24px;
+  }
+
+  .guide-head h1 {
+    font-size: var(--t-h2);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    max-width: 18ch;
+  }
+
+  .guide-head .lede {
+    max-width: 40ch;
+  }
+
+  .crumb {
+    font-size: var(--t-small);
+  }
+
+  .get {
+    margin: 64px 0 16px;
+    padding: 32px;
+    border-radius: var(--radius);
+    background: var(--mint);
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+  }
+
+  .get-title {
+    font-weight: 700;
+    font-size: var(--t-statement);
+  }
+
+  .doc-body :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: var(--t-small);
+  }
+
+  .doc-body :global(th),
+  .doc-body :global(td) {
+    text-align: left;
+    vertical-align: top;
+    padding: 12px 12px 12px 0;
+    border-bottom: 1px solid var(--step);
+  }
+
+  .doc-body :global(thead th) {
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .doc-body :global(ol),
+  .doc-body :global(ul) {
+    padding-left: 1.2em;
+  }
+
+  .doc-body :global(li + li) {
+    margin-top: 8px;
+  }
+
+  /* Three-column tables scroll sideways on narrow phones instead of squeezing. */
+  @media (max-width: 700px) {
+    .doc-body :global(table) {
+      display: block;
+      overflow-x: auto;
+    }
+  }
+</style>
+
+<script>
+  // Mark the section in view in the index (same as the privacy policy).
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".doc-toc a")];
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        links.forEach((a) => a.classList.toggle("active", a.hash === `#${entry.target.id}`));
+      }
+    },
+    { rootMargin: "0px 0px -70% 0px" },
+  );
+  document.querySelectorAll(".doc-body h2[id]").forEach((h) => observer.observe(h));
+</script>

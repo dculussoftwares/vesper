@@ -1,0 +1,54 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+import { ISSUES } from "../../lib/site";
+---
+
+<GuidePage
+  path="/compare/opal"
+  title="Vesper vs Opal: a free, open-source Opal alternative for Android"
+  description="Opal and Vesper both block distracting apps. Vesper is free with no paid tier, open source and Android only. Compare blocks, breaks, privacy and price."
+  heading="Vesper vs Opal"
+  lede="Opal is a popular screen-time app with a free tier and a paid Pro plan. Vesper is a free, open-source blocker for Android. Here is how they differ."
+  updated="2026-12-10"
+  sections={[
+    { id: "short-answer", label: "The short answer" },
+    { id: "side-by-side", label: "Side by side" },
+    { id: "when-opal", label: "When Opal fits" },
+    { id: "when-vesper", label: "When Vesper fits" },
+  ]}
+>
+  <h2 id="short-answer">The short answer</h2>
+  <p>
+    Opal works on iPhone and Android and keeps some features, such as more rules and stricter sessions, for its
+    paid Pro plan. Vesper is Android only, with every feature free, no ads and its source code public.
+  </p>
+
+  <h2 id="side-by-side">Side by side</h2>
+  <table>
+    <thead>
+      <tr><th scope="col"></th><th scope="col">Opal</th><th scope="col">Vesper</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Price</th><td>Free tier; Pro is paid (subscription or lifetime)</td><td>Free. No subscription and no paid tier</td></tr>
+      <tr><th scope="row">Platforms</th><td>iPhone and Android</td><td>Android 8.0 or newer</td></tr>
+      <tr><th scope="row">Kinds of block</th><td>Sessions and rules; more rules with Pro</td><td>Daily limit, use-then-lock, blocked during hours, block now, all free</td></tr>
+      <tr><th scope="row">Break from everything</th><td>Focus sessions</td><td>Take a break: every distracting app locks, calls and messages still work</td></tr>
+      <tr><th scope="row">Source code</th><td>Closed</td><td>Open, GPL-3.0</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Opal's plans and prices change; check Opal's own pages for current details. Checked December 2026. Spotted something out of date? <a href={ISSUES}>Tell us</a>.</p>
+
+  <h2 id="when-opal">When Opal fits</h2>
+  <ul>
+    <li>You use an iPhone, or both an iPhone and an Android phone.</li>
+    <li>You like a daily focus score and coaching, and are happy to pay for Pro features.</li>
+  </ul>
+
+  <h2 id="when-vesper">When Vesper fits</h2>
+  <ul>
+    <li>You are on Android and want every feature without a subscription, and without an account.</li>
+    <li>You want rules for real days: use-then-lock, per-hour limits, school or work hours on chosen days.</li>
+    <li>You want to read the code and know the app only sees which app is on screen. <a href="/guides/accessibility-permission">How that works</a>.</li>
+    <li>You also want to set limits on a child's phone.</li>
+  </ul>
+</GuidePage>
