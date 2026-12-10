@@ -213,7 +213,7 @@ class PermissionsScreenTest {
             "What it reads",
             "Which app is on screen.",
             "Why",
-            "To block an app or site the moment it opens.",
+            "To block an app the moment it opens.",
             "Never",
             "Your messages, passwords or typing. Nothing leaves this phone.",
             "Agree and open Settings",
