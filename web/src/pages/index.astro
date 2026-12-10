@@ -40,7 +40,7 @@ const kidsSteps = [
 
 const faq: Faq[] = [
   { q: "Is Vesper really free?", a: "Yes. No ads, no subscription and no paid tier. The code is open source under GPL-3.0, so anyone can read it, build it or improve it." },
-  { q: "Why does it need Accessibility access?", a: "To spot a blocked app the moment it opens and cover it. It reads which app is on screen and the address of websites you open. It never reads your messages, passwords or typing." },
+  { q: "Why does it need Accessibility access?", a: "To spot a blocked app the moment it opens and cover it. It only sees which app is on screen, nothing inside it. It never reads your messages, passwords or typing." },
   { q: "Do I need an account?", a: "No. Without one, your blocks, schedules and screen time stay on your phone. You only sign in to link a child's phone or keep your blocks when you switch phones." },
   { q: "Can I still take calls during a block?", a: "Yes. Breaks and locks cover distracting apps only. Calls and messages keep working." },
   { q: "Does it work on iPhone?", a: `No. Vesper is for Android, version 8.0 and newer.` },
@@ -135,9 +135,9 @@ const jsonLd = {
         <div class="response disclosure" data-ui>
           <p class="disc-title">Accessibility access</p>
           <dl>
-            <div><dt>What it reads</dt><dd>Which app is on screen and the address of websites you open.</dd></div>
-            <div><dt>Why</dt><dd>To block an app or site the moment it opens.</dd></div>
-            <div><dt>Never</dt><dd>Your messages, passwords or typing. Nothing leaves this phone.</dd></div>
+            <div><dt>What it reads</dt><dd>Which app is on screen, nothing inside it.</dd></div>
+            <div><dt>Why</dt><dd>To block an app the moment it opens.</dd></div>
+            <div><dt>Never</dt><dd>Your messages, passwords or typing. Nothing is shared or sold.</dd></div>
           </dl>
         </div>
       </li>
