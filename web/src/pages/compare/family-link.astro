@@ -1,0 +1,64 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+import { ISSUES } from "../../lib/site";
+---
+
+<GuidePage
+  path="/compare/family-link"
+  title="Vesper Kids vs Google Family Link: parental controls compared"
+  description="Google Family Link and Vesper Kids both set app limits on a child's Android phone for free. How they differ: Google accounts, what the child sees, unlinking and open source."
+  heading="Vesper Kids vs Google Family Link"
+  lede="Both are free ways to set app limits on a child's Android phone. They start from different ideas about who is in charge of the phone."
+  updated="2026-12-10"
+  sections={[
+    { id: "short-answer", label: "The short answer" },
+    { id: "side-by-side", label: "Side by side" },
+    { id: "when-family-link", label: "When Family Link fits" },
+    { id: "when-vesper-kids", label: "When Vesper Kids fits" },
+  ]}
+>
+  <h2 id="short-answer">The short answer</h2>
+  <p>
+    Family Link supervises your child's Google Account, so it reaches beyond app limits: Play purchases, content
+    filters, location and Chromebooks. Vesper Kids does one job: app limits, focus sessions and requests for more time
+    on an Android phone, set openly with your child, without a Google Account for them, and with open-source code.
+  </p>
+
+  <h2 id="side-by-side">Side by side</h2>
+  <table>
+    <thead>
+      <tr><th scope="col"></th><th scope="col">Google Family Link</th><th scope="col">Vesper Kids</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Price</th><td>Free</td><td>Free, no ads</td></tr>
+      <tr><th scope="row">Child's account</th><td>A supervised Google Account</td><td>None. Children don't create accounts or enter personal details</td></tr>
+      <tr><th scope="row">Parent's phone</th><td>Android, iPhone or iPad</td><td>Android 8.0 or newer (Vesper)</td></tr>
+      <tr><th scope="row">Child's device</th><td>Android or Chromebook</td><td>Android 8.0 or newer</td></tr>
+      <tr><th scope="row">App limits</th><td>Block an app, set a daily limit or always allow</td><td>Daily limits, use-then-lock, school and bedtime hours, block now</td></tr>
+      <tr><th scope="row">Lock everything</th><td>Downtime and device lock</td><td>Lock all apps; calls still work</td></tr>
+      <tr><th scope="row">Focus time</th><td>School time on supported devices</td><td>25, 50 or 90 minute focus sessions, started from your phone</td></tr>
+      <tr><th scope="row">More time</th><td>Parents can add time</td><td>Your child asks from the block screen; you give 15, 30 or 60 minutes, or say no</td></tr>
+      <tr><th scope="row">Linking</th><td>Set up on the child's Google Account</td><td>Scan a code; your child checks six digits match and approves</td></tr>
+      <tr><th scope="row">Unlinking</th><td>Depends on the child's age and country</td><td>Your child can unlink anytime, and you get a notification</td></tr>
+      <tr><th scope="row">Beyond apps</th><td>Play approvals, content filters, location</td><td>No: apps and screen time only</td></tr>
+      <tr><th scope="row">Source code</th><td>Closed</td><td>Open, GPL-3.0</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">From Google's Family Link help pages and the Vesper apps, December 2026. Spotted something out of date? <a href={ISSUES}>Tell us</a>.</p>
+
+  <h2 id="when-family-link">When Family Link fits</h2>
+  <ul>
+    <li>Your child is young and you want approval for every Play download.</li>
+    <li>You want content filters in Chrome and YouTube, or location sharing.</li>
+    <li>You use an iPhone yourself.</li>
+  </ul>
+
+  <h2 id="when-vesper-kids">When Vesper Kids fits</h2>
+  <ul>
+    <li>You would rather not set up a Google Account for your child.</li>
+    <li>You want rules your child can see, and a way for them to ask for more time instead of working around you.</li>
+    <li>You want to start focus sessions for homework from your phone.</li>
+    <li>You want to know exactly what the app does: <a href="/privacy">the privacy policy</a> and the source code are public.</li>
+  </ul>
+  <p>You can also use both: Family Link for the account, Vesper Kids for app rules your child can see.</p>
+</GuidePage>
