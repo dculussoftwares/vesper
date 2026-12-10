@@ -1,9 +1,9 @@
 # Vesper Kids: store listing
 
-**Title (max 30):** Vesper Kids
+**Title (max 30):** Vesper Kids: Parental Control
 
 **Short description (max 80):**
-Companion app for parents: manage app limits on your child's phone, openly.
+Open-source parental controls: app limits your child can see, set from Vesper.
 
 **Full description (max 4000):**
 
