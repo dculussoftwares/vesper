@@ -64,7 +64,7 @@
     <string name="perms_disclosure_reads_label">What it reads</string>
     <string name="perms_disclosure_reads">Which app is on screen.</string>
     <string name="perms_disclosure_why_label">Why</string>
-    <string name="perms_disclosure_why">To block an app or site the moment it opens.</string>
+    <string name="perms_disclosure_why">To block an app the moment it opens.</string>
     <string name="perms_disclosure_never_label">Never</string>
     <string name="perms_disclosure_never">Your messages, passwords or typing. Nothing leaves this phone.</string>
     <string name="perms_disclosure_footer">Turn it off anytime in Android Settings.</string>
