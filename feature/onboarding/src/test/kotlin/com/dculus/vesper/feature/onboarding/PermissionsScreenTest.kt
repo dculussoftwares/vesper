@@ -215,7 +215,7 @@ class PermissionsScreenTest {
             "Why",
             "To block an app the moment it opens.",
             "Never",
-            "Your messages, passwords or typing. Nothing leaves this phone.",
+            "Your messages, passwords or typing. What it learns is never sold.",
             "Agree and open Settings",
             "No thanks",
             "Turn it off anytime in Android Settings.",
