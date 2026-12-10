@@ -37,7 +37,7 @@ Permissions, and why Vesper asks
 Vesper explains each permission on screen before Android asks for it.
 
 Privacy first
-No ads, no advertising ID, and your data is never sold. Anonymous stats stay off until you say yes on the first screen, and you can turn them off anytime. You can use Vesper without an account. An account is only needed to link a child's phone, and you can delete your account and data from the app at any time.
+No ads, no advertising ID, and your data is never sold. Anonymous stats stay off until you say yes on the first screen (a "no" sends one anonymous count and nothing else), and you can turn them off anytime. You can use Vesper without an account. An account is only needed to link a child's phone, and you can delete your account and data from the app at any time.
 
 Free and open source under GPL-3.0. Read the code, file an issue or contribute at github.com/dculussoftwares/vesper. Website: vesper.dculus.com
 
@@ -79,7 +79,7 @@ Permisos, y por qué Vesper los pide
 Vesper explica cada permiso en pantalla antes de que Android lo pida.
 
 Tu privacidad primero
-Sin anuncios, sin ID de publicidad, y tus datos nunca se venden. Las estadísticas anónimas están apagadas hasta que digas que sí en la primera pantalla, y puedes apagarlas cuando quieras. Puedes usar Vesper sin cuenta. Solo necesitas una cuenta para vincular el teléfono de un hijo, y puedes borrar tu cuenta y tus datos desde la app en cualquier momento.
+Sin anuncios, sin ID de publicidad, y tus datos nunca se venden. Las estadísticas anónimas están apagadas hasta que digas que sí en la primera pantalla (un "no" envía solo un conteo anónimo, nada más), y puedes apagarlas cuando quieras. Puedes usar Vesper sin cuenta. Solo necesitas una cuenta para vincular el teléfono de un hijo, y puedes borrar tu cuenta y tus datos desde la app en cualquier momento.
 
 La app está en inglés.
 
@@ -119,7 +119,7 @@ Permissões, e por que o Vesper pede
 O Vesper explica cada permissão na tela antes de o Android pedir.
 
 Privacidade em primeiro lugar
-Sem anúncios, sem ID de publicidade, e seus dados nunca são vendidos. As estatísticas anônimas ficam desligadas até você dizer sim na primeira tela, e você pode desligá-las quando quiser. Você pode usar o Vesper sem conta. A conta só é necessária para vincular o celular de um filho, e você pode excluir sua conta e seus dados pelo app a qualquer momento.
+Sem anúncios, sem ID de publicidade, e seus dados nunca são vendidos. As estatísticas anônimas ficam desligadas até você dizer sim na primeira tela (um "não" envia só uma contagem anônima, nada mais), e você pode desligá-las quando quiser. Você pode usar o Vesper sem conta. A conta só é necessária para vincular o celular de um filho, e você pode excluir sua conta e seus dados pelo app a qualquer momento.
 
 O app está em inglês.
 
@@ -159,7 +159,7 @@ Gratuito e de código aberto sob a GPL-3.0. Leia o código, relate um problema o
 Android के पूछने से पहले Vesper हर अनुमति स्क्रीन पर समझाता है।
 
 निजता पहले
-कोई विज्ञापन नहीं, कोई विज्ञापन ID नहीं, और आपका डेटा कभी बेचा नहीं जाता। गुमनाम आँकड़े तब तक बंद रहते हैं जब तक आप पहली स्क्रीन पर हाँ न कहें, और आप उन्हें कभी भी बंद कर सकते हैं। Vesper बिना खाते के इस्तेमाल करें। खाता सिर्फ़ बच्चे का फ़ोन जोड़ने के लिए चाहिए, और आप अपना खाता और डेटा ऐप से कभी भी मिटा सकते हैं।
+कोई विज्ञापन नहीं, कोई विज्ञापन ID नहीं, और आपका डेटा कभी बेचा नहीं जाता। गुमनाम आँकड़े तब तक बंद रहते हैं जब तक आप पहली स्क्रीन पर हाँ न कहें ("नहीं" कहने पर सिर्फ़ एक गुमनाम गिनती भेजी जाती है, और कुछ नहीं), और आप उन्हें कभी भी बंद कर सकते हैं। Vesper बिना खाते के इस्तेमाल करें। खाता सिर्फ़ बच्चे का फ़ोन जोड़ने के लिए चाहिए, और आप अपना खाता और डेटा ऐप से कभी भी मिटा सकते हैं।
 
 ऐप अंग्रेज़ी में है।
 
@@ -199,7 +199,7 @@ Izin, dan alasan Vesper memintanya
 Vesper menjelaskan setiap izin di layar sebelum Android memintanya.
 
 Privasi lebih dulu
-Tanpa iklan, tanpa ID iklan, dan datamu tidak pernah dijual. Statistik anonim tetap mati sampai kamu menjawab ya di layar pertama, dan bisa kamu matikan kapan saja. Kamu bisa memakai Vesper tanpa akun. Akun hanya diperlukan untuk menghubungkan ponsel anak, dan kamu bisa menghapus akun serta datamu dari aplikasi kapan saja.
+Tanpa iklan, tanpa ID iklan, dan datamu tidak pernah dijual. Statistik anonim tetap mati sampai kamu menjawab ya di layar pertama (jawaban "tidak" hanya mengirim satu hitungan anonim, tidak lebih), dan bisa kamu matikan kapan saja. Kamu bisa memakai Vesper tanpa akun. Akun hanya diperlukan untuk menghubungkan ponsel anak, dan kamu bisa menghapus akun serta datamu dari aplikasi kapan saja.
 
 Aplikasi ini dalam bahasa Inggris.
 
