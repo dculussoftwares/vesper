@@ -1,10 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
+import { CONTACT_EMAIL } from "../lib/site";
 ---
 
 <Base
-  title="Privacy policy - Vesper"
-  description="What Vesper and Vesper Kids collect, why, where it is stored, how long it is kept and how to delete it."
+  title="Privacy policy: what Vesper and Vesper Kids collect"
+  description="Plain-language privacy policy for Vesper and Vesper Kids: what is collected, why, where it is stored, how long it is kept and how to delete it."
   current="privacy"
 >
   <section class="wrap policy-head" aria-labelledby="policy-title">
@@ -137,7 +138,7 @@ import Base from "../layouts/Base.astro";
       only to the linked parent account and is deleted when the parent unlinks the phone or deletes the account.</p>
 
     <h2 id="contact">Contact</h2>
-    <p>Open an issue at <a href="https://github.com/dculussoftwares/vesper/issues">github.com/dculussoftwares/vesper/issues</a>.</p>
+    <p>Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or open an issue at <a href="https://github.com/dculussoftwares/vesper/issues">github.com/dculussoftwares/vesper/issues</a>.</p>
     </article>
   </div>
 </Base>

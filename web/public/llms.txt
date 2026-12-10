@@ -1,0 +1,16 @@
+# Vesper
+
+> Vesper is a free, open-source (GPL-3.0) app blocker for Android 8.0 and later, made by Dculus. It blocks apps with daily time limits, use-then-lock rules, schedules and breaks. No ads, no account needed, and your data is never sold. Vesper Kids is its companion app for a child's phone: the parent sets limits from Vesper, and the child sees the link, approves it and can unlink.
+
+## Pages
+
+- [Vesper](https://vesper.dculus.com/): what Vesper does, the four kinds of block, permissions and FAQ
+- [Vesper Kids](https://vesper.dculus.com/kids): linking a child's phone, what the parent can do and what the child sees
+- [Privacy policy](https://vesper.dculus.com/privacy): what both apps collect, where it is stored and how to delete it
+- [Delete account](https://vesper.dculus.com/delete-account): delete a Vesper account and its data
+
+## Source
+
+- [Source code (GitHub)](https://github.com/dculussoftwares/vesper)
+- [Vesper on Google Play](https://play.google.com/store/apps/details?id=com.dculus.vesper)
+- [Vesper Kids on Google Play](https://play.google.com/store/apps/details?id=com.dculus.vesper.kids)

@@ -3,7 +3,7 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer, { type Credit } from "../components/Footer.astro";
-import { OPENPANEL_API_URL, OPENPANEL_CLIENT_ID, OPENPANEL_SCRIPT_URL } from "../lib/site";
+import { MAKER, OPENPANEL_API_URL, OPENPANEL_CLIENT_ID, OPENPANEL_SCRIPT_URL, SITE } from "../lib/site";
 
 interface Props {
   title: string;
@@ -23,6 +23,30 @@ const { title, description, current, noindex = false, jsonLd, credit, appIcons =
 const path = Astro.url.pathname.replace(/(index)?\.html$/, "");
 const canonical = new URL(path, Astro.site);
 const image = new URL("/og.png", Astro.site);
+// Every page names who makes Vesper (Organization) and the site (WebSite), so search engines can tell this Vesper
+// from other products with the same name. A page's own node (an app) joins the same graph.
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE}/#organization`,
+      name: MAKER.name,
+      url: MAKER.url,
+      logo: `${SITE}/icon-512.png`,
+      sameAs: [MAKER.github],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      name: "Vesper",
+      url: `${SITE}/`,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE}/#organization` },
+    },
+    ...(jsonLd ? [jsonLd] : []),
+  ],
+};
 ---
 
 <!doctype html>
@@ -48,7 +72,7 @@ const image = new URL("/og.png", Astro.site);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
     <script is:inline>document.documentElement.classList.add("js");</script>
     {/* Page views, outgoing links and [data-track] clicks (Play buttons), through vesper.dculus.com/_e. */}
     <script is:inline define:vars={{ opApiUrl: OPENPANEL_API_URL, opClientId: OPENPANEL_CLIENT_ID }}>

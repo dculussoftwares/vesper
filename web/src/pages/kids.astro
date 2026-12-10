@@ -3,7 +3,7 @@ import Base from "../layouts/Base.astro";
 import Screen from "../components/Screen.astro";
 import FaqIndex from "../components/FaqIndex.astro";
 import PlayIcon from "../components/PlayIcon.astro";
-import { MIN_ANDROID, PLAY_KIDS, PLAY_VESPER, type Faq, playLink } from "../lib/site";
+import { MIN_ANDROID, PLAY_KIDS, PLAY_VESPER, SITE, SOURCE, type Faq, playLink } from "../lib/site";
 
 const parentCan = [
   { title: "Block apps and set time limits", body: "Daily limits, use-then-lock, school and bedtime hours. The same four kinds of block you use on your own phone." },
@@ -52,22 +52,28 @@ const faq: Faq[] = [
 ];
 
 const jsonLd = {
-  "@context": "https://schema.org",
   "@type": "MobileApplication",
+  "@id": `${SITE}/kids#app`,
   name: "Vesper Kids",
-  description: "Companion app for parents: manage app limits on your child's Android phone, openly.",
+  description:
+    "Companion app for a child's Android phone. It links to Vesper on the parent's phone, which sets app limits, answers requests for more time and starts focus sessions, all visible to the child.",
   operatingSystem: "Android 8.0+",
   applicationCategory: "LifestyleApplication",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
   installUrl: PLAY_KIDS,
+  downloadUrl: PLAY_KIDS,
+  license: "https://www.gnu.org/licenses/gpl-3.0.html",
   isAccessibleForFree: true,
-  url: "https://vesper.dculus.com/kids",
+  url: `${SITE}/kids`,
+  sameAs: [SOURCE, PLAY_KIDS],
+  isRelatedTo: { "@id": `${SITE}/#app` },
+  publisher: { "@id": `${SITE}/#organization` },
 };
 ---
 
 <Base
-  title="Vesper Kids: app limits on your child's phone, in the open"
-  description="Vesper Kids links your child's Android phone to Vesper on yours. Set limits, answer requests for more time and start focus sessions. Your child sees it, approves it and can unlink."
+  title="Vesper Kids: open-source parental controls your child can see"
+  description="Free, open-source parental controls for Android. Link your child's phone to Vesper, set app limits and focus sessions. Your child approves it and can unlink."
   current="kids"
   jsonLd={jsonLd}
 >

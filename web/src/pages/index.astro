@@ -4,7 +4,7 @@ import Screen from "../components/Screen.astro";
 import RestDemo from "../components/RestDemo.astro";
 import FaqIndex from "../components/FaqIndex.astro";
 import PlayIcon from "../components/PlayIcon.astro";
-import { MIN_ANDROID, PLAY_KIDS, PLAY_VESPER, SOURCE, type Faq, playLink } from "../lib/site";
+import { MIN_ANDROID, PLAY_KIDS, PLAY_VESPER, SITE, SOURCE, type Faq, playLink } from "../lib/site";
 
 const bands = [
   {
@@ -48,17 +48,21 @@ const faq: Faq[] = [
 ];
 
 const jsonLd = {
-  "@context": "https://schema.org",
   "@type": "MobileApplication",
+  "@id": `${SITE}/#app`,
   name: "Vesper",
   description: "A free, open-source app blocker for Android: time limits, use-then-lock, schedules, breaks and a Kids companion.",
   operatingSystem: "Android 8.0+",
   applicationCategory: "LifestyleApplication",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
   installUrl: PLAY_VESPER,
+  downloadUrl: PLAY_VESPER,
   license: "https://www.gnu.org/licenses/gpl-3.0.html",
   isAccessibleForFree: true,
-  url: "https://vesper.dculus.com/",
+  image: `${SITE}/og.png`,
+  url: `${SITE}/`,
+  sameAs: [SOURCE, PLAY_VESPER],
+  publisher: { "@id": `${SITE}/#organization` },
 };
 ---
 
