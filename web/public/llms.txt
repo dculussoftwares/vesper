@@ -9,6 +9,14 @@
 - [Privacy policy](https://vesper.dculus.com/privacy): what both apps collect, where it is stored and how to delete it
 - [Delete account](https://vesper.dculus.com/delete-account): delete a Vesper account and its data
 
+## Guides
+
+- [How to block apps on Android](https://vesper.dculus.com/guides/block-apps-on-android): built-in app timers, their limits, and Vesper's four kinds of block
+- [Why app blockers ask for Accessibility](https://vesper.dculus.com/guides/accessibility-permission): what Vesper can see (only which app is on screen) and blocking without it
+- [Vesper vs Digital Wellbeing](https://vesper.dculus.com/compare/digital-wellbeing)
+- [Vesper Kids vs Google Family Link](https://vesper.dculus.com/compare/family-link)
+- [Vesper vs Opal](https://vesper.dculus.com/compare/opal)
+
 ## Source
 
 - [Source code (GitHub)](https://github.com/dculussoftwares/vesper)

@@ -1,0 +1,60 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+import { ISSUES } from "../../lib/site";
+---
+
+<GuidePage
+  path="/compare/digital-wellbeing"
+  title="Vesper vs Digital Wellbeing: app timers compared"
+  description="Android's built-in Digital Wellbeing timers and Focus mode next to Vesper, a free open-source app blocker with daily limits, use-then-lock, schedules and breaks."
+  heading="Vesper vs Digital Wellbeing"
+  lede="Digital Wellbeing comes with most Android phones. Vesper adds more kinds of block. Here is when each one is enough."
+  updated="2026-12-10"
+  sections={[
+    { id: "short-answer", label: "The short answer" },
+    { id: "side-by-side", label: "Side by side" },
+    { id: "when-digital-wellbeing", label: "When Digital Wellbeing is enough" },
+    { id: "when-vesper", label: "When Vesper helps" },
+  ]}
+>
+  <h2 id="short-answer">The short answer</h2>
+  <p>
+    If one daily timer per app keeps you in check, use Digital Wellbeing: it is already on your phone. If you want
+    rules like "10 minutes, then a rest" or "closed on school nights", or one switch that locks every distracting
+    app, try Vesper. Both are free.
+  </p>
+
+  <h2 id="side-by-side">Side by side</h2>
+  <table>
+    <thead>
+      <tr><th scope="col"></th><th scope="col">Digital Wellbeing</th><th scope="col">Vesper</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Price</th><td>Free, built into most Android phones</td><td>Free, no ads, no paid tier</td></tr>
+      <tr><th scope="row">Daily limit per app</th><td>Yes (app timers, reset at midnight)</td><td>Yes, per day or per hour</td></tr>
+      <tr><th scope="row">Use, then lock</th><td>No</td><td>Yes, for example 10 minutes open, 30 locked</td></tr>
+      <tr><th scope="row">Blocked during hours</th><td>Focus mode on a schedule; Bedtime mode</td><td>Yes, per block, on the days you pick</td></tr>
+      <tr><th scope="row">Lock everything for a while</th><td>Focus mode, for the apps you list</td><td>Take a break: every distracting app locks, calls and messages still work</td></tr>
+      <tr><th scope="row">Ending a limit early</th><td>Delete the timer</td><td>Pause or delete the block</td></tr>
+      <tr><th scope="row">Screen time</th><td>Dashboard per day</td><td>Today by hour, a weekly view, unlocks and blocked attempts</td></tr>
+      <tr><th scope="row">A child's phone</th><td>Through Google Family Link</td><td>Through <a href="/kids">Vesper Kids</a></td></tr>
+      <tr><th scope="row">Source code</th><td>Closed</td><td>Open, GPL-3.0</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Digital Wellbeing's menus and features differ by phone maker and Android version. Spotted something out of date? <a href={ISSUES}>Tell us</a>.</p>
+
+  <h2 id="when-digital-wellbeing">When Digital Wellbeing is enough</h2>
+  <ul>
+    <li>You want one daily cap on a few apps.</li>
+    <li>You would rather not install anything.</li>
+    <li>Bedtime mode's grey screen at night does the job.</li>
+  </ul>
+
+  <h2 id="when-vesper">When Vesper helps</h2>
+  <ul>
+    <li>You keep opening an app "for a minute": <strong>use, then lock</strong> lets you check in and then makes you wait.</li>
+    <li>Your days have a shape: block social apps during work or school hours, only on the days you pick.</li>
+    <li>You want an honest break from the phone: one tap locks everything distracting for as long as you choose.</li>
+    <li>You care what an app can see: Vesper is open source and only learns which app is on screen. <a href="/guides/accessibility-permission">How that works</a>.</li>
+  </ul>
+</GuidePage>
