@@ -27,8 +27,8 @@ class ForegroundAppTracker
 
         @Volatile private var blockScreenUp = false
 
-        /** Goes up whenever [foreground] changes, so a check still in flight can tell it has been overtaken. */
-        @Volatile var revision = 0
+        /** Goes up on every screen off, so a check still in flight from before it is dropped. */
+        @Volatile var resets = 0
             private set
 
         /** When [foreground] last changed (epoch millis). */
@@ -58,7 +58,6 @@ class ForegroundAppTracker
         }
 
         private fun changed() {
-            revision++
             changedAtMillis = env.nowMillis()
         }
 
@@ -90,6 +89,7 @@ class ForegroundAppTracker
         fun onScreenOff() {
             BlockingLog.log("Tracker", "screen off / reset")
             blockScreenUp = false
+            resets++
             changed()
             _foreground.value = null
         }

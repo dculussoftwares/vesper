@@ -133,6 +133,44 @@ class ForegroundVerifierTest {
         }
 
     @Test
+    fun anEmptyHistoryDoesNotLetAFloatingWindowPushTheAppOut() =
+        runTest {
+            val verifier = verifier()
+            window(verifier, INSTAGRAM, "$INSTAGRAM.MainActivity")
+            window(verifier, "com.example.floating")
+            advanceUntilIdle()
+            assertEquals(INSTAGRAM, front())
+        }
+
+    @Test
+    fun anOlderConfirmationDoesNotDropANewerWindow() =
+        runTest {
+            val verifier = verifier()
+            resumed(LAUNCHER)
+            window(verifier, LAUNCHER, "$LAUNCHER.LauncherActivity")
+            window(verifier, WHATSAPP)
+            window(verifier, INSTAGRAM)
+            advanceTimeBy(1)
+            resumed(WHATSAPP)
+            advanceTimeBy(200)
+            resumed(INSTAGRAM)
+            advanceUntilIdle()
+            assertEquals(INSTAGRAM, front())
+        }
+
+    @Test
+    fun aConfirmationFromBeforeTheScreenWentOffIsDropped() =
+        runTest {
+            val verifier = verifier()
+            resumed(LAUNCHER)
+            window(verifier, INSTAGRAM)
+            tracker.onScreenOff()
+            resumed(INSTAGRAM)
+            advanceUntilIdle()
+            assertEquals(null, front())
+        }
+
+    @Test
     fun withoutUsageAccessEventsAreTakenAsTheyCome() =
         runTest {
             granted = false
@@ -170,6 +208,7 @@ class ForegroundVerifierTest {
         const val KIDS = "com.dculus.vesper.kids"
         const val INSTAGRAM = "com.instagram.android"
         const val LAUNCHER = "com.miui.home"
+        const val WHATSAPP = "com.whatsapp"
         const val FRAME = "android.widget.FrameLayout"
     }
 }
