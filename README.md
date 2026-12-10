@@ -5,6 +5,8 @@
 Vesper is a free, open-source Android app blocker. It helps you block distracting apps on your own phone, and a
 companion **Vesper Kids** app lets a parent set limits on a child's phone.
 
+Website: [vesper.dculus.com](https://vesper.dculus.com) · Get it on Google Play: [Vesper](https://play.google.com/store/apps/details?id=com.dculus.vesper), [Vesper Kids](https://play.google.com/store/apps/details?id=com.dculus.vesper.kids)
+
 Phase 1 is under construction. The plan, module map and conventions are in
 [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md); the rules for contributors and coding agents are in
 [`AGENTS.md`](AGENTS.md).
