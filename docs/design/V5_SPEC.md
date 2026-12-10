@@ -222,9 +222,9 @@ Each row lists the module, the copy (verbatim; `{x}` = bound value) and the beha
   → "Start using Stay Focused" when all 4 are on; then toast "All set, {first name}" (no name: "All set").
   Accessibility "Allow" opens the **disclosure sheet**: "Accessibility access" · card: **What it reads** "Which app is on
   screen." · **Why** "To block an app the moment it opens." · **Never**
-  "Your messages, passwords or typing. Nothing leaves this phone." · `Primary` "Agree and open Settings" · text
+  "Your messages, passwords or typing. What it learns is never sold." · `Primary` "Agree and open Settings" · text
   "No thanks". (Shipped copy drops the prototype's websites and "or site": the service cannot read window content and
-  Vesper does not block websites, so the disclosure must not claim it. Play policy: keep the shipped consent logging/flow; only the presentation changes.)
+  Vesper does not block websites, so the disclosure must not claim it. "Nothing leaves this phone" became "never sold" because opt-in anonymous stats send app names. Play policy: keep the shipped consent logging/flow; only the presentation changes.)
 
 ### Home (`:feature:home`, M12-07, M12-08)
 - Header: 46 dp white avatar circle with the first letter of the user's name (tap → Account, shipped behaviour) · date
