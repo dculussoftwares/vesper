@@ -58,8 +58,19 @@ removed when healthy) that opens Profile. Kids only restarts: the parent is aler
 ## OEM autostart
 
 `OemAutostart` lists the known autostart / protected-app screens for Xiaomi, Oppo/Realme, Vivo, Huawei/Honor, Samsung,
-OnePlus and Asus. Without `QUERY_ALL_PACKAGES` the app cannot resolve them, so it just tries `startActivity` per component
+OnePlus, Asus and Tecno/Infinix/itel. Without `QUERY_ALL_PACKAGES` the app cannot resolve them, so it just tries `startActivity` per component
 and catches `ActivityNotFoundException` / `SecurityException`, falling back to App info.
+
+## Battery steps per phone and Android version
+
+`BatteryGuidance` shows the steps for `OemFamily.fromManufacturer(Build.MANUFACTURER)` and
+`OemFamily.stepsRes(Build.VERSION.SDK_INT)`. Makers rename these screens between releases, so most families have more than
+one list (`sf_battery_steps_*`), split at the Android versions where the menus changed (Samsung One UI 3 / 4-6 / 7+,
+ColorOS and OxygenOS before and after Android 12/13, Xiaomi MIUI 10-11 vs 12+, vivo, Pixel / Motorola before and after
+Android 12). Only public `Build` values are used, no system-property reflection. Nothing OS uses the stock Android steps.
+When a maker changes its menus, edit the array and the `stepsRes` boundary; `BatteryGuidanceTest` checks each boundary.
+The sheet also reads `PowerManager.isIgnoringBatteryOptimizations` (again when the window regains focus after Settings)
+and says whether step one is done; autostart screens cannot be read, so those steps stay unchecked.
 
 ## Foreground seed
 

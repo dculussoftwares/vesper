@@ -38,37 +38,104 @@
     <string name="sf_battery_title">Keep %1$s running</string>
     <string name="sf_battery_intro">Your phone may stop %1$s in the background to save battery, which pauses your blocks. Follow these steps for your phone.</string>
     <string name="sf_battery_open_settings">Open battery settings</string>
+    <string name="sf_battery_unrestricted">Android already lets %1$s run without battery limits. The steps below cover your phone maker\'s own settings, which Android cannot check for us.</string>
+    <string name="sf_battery_restricted">Step one is not done yet: Android is still limiting %1$s\'s battery use.</string>
     <string name="sf_battery_open_guide">See steps for your phone on dontkillmyapp.com</string>
+    <!-- Steps per phone maker and, where the menus changed, per Android version (see OemFamily.stepsRes). -->
+    <string-array name="sf_battery_steps_xiaomi_legacy">
+        <item>Open the Security app, then Permissions, then Autostart, and turn on %1$s.</item>
+        <item>Open Security, then Battery, then App battery saver, choose %1$s and select No restrictions.</item>
+        <item>In Recent apps, lock %1$s so it is not cleared.</item>
+    </string-array>
     <string-array name="sf_battery_steps_xiaomi">
         <item>Open Settings, then Apps, then Manage apps, then %1$s.</item>
         <item>Turn on Autostart.</item>
         <item>Tap Battery saver and choose No restrictions.</item>
         <item>In Recent apps, lock %1$s so it is not cleared.</item>
     </string-array>
-    <string-array name="sf_battery_steps_oppo">
-        <item>Open Settings, then Battery, then %1$s.</item>
-        <item>Allow background activity and allow auto launch.</item>
+    <string-array name="sf_battery_steps_oppo_legacy">
+        <item>Open Settings, then Apps, then App management, then %1$s.</item>
+        <item>Tap Battery usage and allow background activity (called Run in background on older versions).</item>
+        <item>Turn on Auto launch (Allow auto start-up). If you cannot find it, open Settings, then Apps, then Auto launch.</item>
         <item>In Recent apps, lock %1$s so it is not cleared.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_oppo">
+        <item>Open Settings, then Apps, then App management, then %1$s. On some versions it is under Settings, then Battery.</item>
+        <item>Tap Battery usage and turn on Allow background activity.</item>
+        <item>Turn on Allow auto launch.</item>
+        <item>In Recent apps, lock %1$s so it is not cleared.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_oneplus_oxygen">
+        <item>Open Settings, then Battery, then Battery optimization.</item>
+        <item>Tap All apps, choose %1$s and select Don\'t optimize.</item>
+        <item>Tap the three dots, then Advanced optimization, and turn off Deep optimization and Adaptive Battery.</item>
+        <item>In Recent apps, lock %1$s so it is not cleared.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_vivo_legacy">
+        <item>Open i Manager, then App manager, then Autostart manager, and allow %1$s.</item>
+        <item>Open Settings, then Battery, then High background power consumption, and allow %1$s.</item>
     </string-array>
     <string-array name="sf_battery_steps_vivo">
         <item>Open Settings, then Battery, then Background power consumption.</item>
         <item>Choose %1$s and allow high background power use.</item>
-        <item>Allow Autostart for %1$s in Settings, then Apps.</item>
+        <item>Open Settings, then Apps, then Autostart, and allow %1$s. On some versions it is under Settings, then More settings, then Applications.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_samsung_legacy">
+        <item>Open Settings, then Device care, then Battery.</item>
+        <item>Tap the three dots, then Settings, and turn off Put unused apps to sleep.</item>
+        <item>Open Sleeping apps and remove %1$s.</item>
+        <item>Open Settings, then Apps, then %1$s, then Battery, then Battery optimization, then All apps, and choose Don\'t optimize.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_samsung_oneui">
+        <item>Open Settings, then Battery and device care, then Battery, then Background usage limits.</item>
+        <item>Turn off Put unused apps to sleep, and remove %1$s from Sleeping apps and Deep sleeping apps.</item>
+        <item>Open Settings, then Apps, then %1$s, then Battery, and choose Unrestricted.</item>
     </string-array>
     <string-array name="sf_battery_steps_samsung">
         <item>Open Settings, then Battery, then Background usage limits.</item>
         <item>Remove %1$s from Sleeping apps and Deep sleeping apps.</item>
         <item>Open Settings, then Apps, then %1$s, then Battery, and choose Unrestricted.</item>
     </string-array>
-    <string-array name="sf_battery_steps_oneplus">
-        <item>Open Settings, then Battery, then Battery optimization.</item>
-        <item>Choose %1$s and select Don\'t optimize.</item>
-        <item>In Recent apps, lock %1$s so it is not cleared.</item>
-    </string-array>
     <string-array name="sf_battery_steps_huawei">
         <item>Open Settings, then Battery, then App launch.</item>
         <item>Turn off Manage automatically for %1$s.</item>
         <item>Turn on Auto-launch, Secondary launch and Run in background.</item>
+        <item>If %1$s is listed under Settings, then Battery, then Battery optimization, set it to Don\'t allow.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_google_legacy">
+        <item>Open Settings, then Apps, then %1$s, then Advanced, then Battery.</item>
+        <item>Tap Battery optimization, switch the list to All apps, choose %1$s and select Don\'t optimize.</item>
+        <item>Make sure Background restriction is off for %1$s.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_google">
+        <item>Open Settings, then Apps, then %1$s.</item>
+        <item>Tap App battery usage (called Battery on some versions).</item>
+        <item>Choose Unrestricted.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_motorola_legacy">
+        <item>Open Settings, then Apps and notifications, then %1$s, then Advanced, then Battery.</item>
+        <item>If Background restriction is on, tap Remove.</item>
+        <item>Tap Battery optimization, switch the list to All apps, choose %1$s and select Don\'t optimize.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_motorola">
+        <item>Open Settings, then Apps, then %1$s.</item>
+        <item>Tap App battery usage and choose Unrestricted.</item>
+        <item>If %1$s still stops, open Settings, then Battery, and turn off Adaptive battery.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_transsion">
+        <item>Open the Phone Master app, then Toolbox, then Auto-start management, and allow %1$s.</item>
+        <item>Open Settings, then Battery Lab (or Battery), and turn off power saving management for %1$s.</item>
+        <item>In Recent apps, lock %1$s so it is not cleared.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_sony">
+        <item>Open Settings, then Battery, tap the three dots and choose Battery optimisation.</item>
+        <item>Open Apps, choose %1$s and select Don\'t optimise.</item>
+        <item>If STAMINA mode is on (older Xperia phones), turn it off or set %1$s as Excepted.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_asus">
+        <item>Open Mobile Manager, then PowerMaster, then Settings (or Battery-saving options).</item>
+        <item>Turn off Clean up in suspend and Auto-deny apps from auto starting.</item>
+        <item>Open Settings, then Apps, then %1$s, then Battery, and choose Unrestricted.</item>
     </string-array>
     <string-array name="sf_battery_steps_default">
         <item>Open the battery settings below.</item>

@@ -26,6 +26,9 @@ class OemAutostartTest {
             "samsung",
             "OnePlus",
             "asus",
+            "TECNO",
+            "Infinix",
+            "itel",
         )) {
             assertTrue(OemAutostart.appliesTo(maker), maker)
         }
@@ -36,6 +39,14 @@ class OemAutostartTest {
         assertFalse(OemAutostart.appliesTo("Motorola"))
         assertFalse(OemAutostart.appliesTo(null))
         assertEquals(emptyList(), OemAutostart.intentsFor("Google"))
+    }
+
+    @Test fun transsionOpensPhoneMastersAutostart() {
+        val intent = OemAutostart.intentsFor("Tecno").single()
+        assertEquals(
+            "com.transsion.phonemaster/com.cyin.himgr.autostart.AutoStartActivity",
+            intent.component?.flattenToShortString(),
+        )
     }
 
     @Test fun oppoTriesItsThreeScreensInOrder() {

@@ -53,6 +53,10 @@ object OemAutostart {
             listOf(c("com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity")),
         ),
         ASUS(setOf("asus"), listOf(c("com.asus.mobilemanager", "com.asus.mobilemanager.MainActivity"))),
+        TRANSSION(
+            setOf("tecno", "infinix", "itel", "transsion"),
+            listOf(c("com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity")),
+        ),
         ;
 
         companion object {
