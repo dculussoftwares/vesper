@@ -34,6 +34,8 @@
 
     <string name="block_tab_blocks">Blocks</string>
     <string name="block_tab_all_apps">All apps</string>
+    <string name="block_search_apps">Search apps</string>
+    <string name="block_search_no_match">No apps match “%1$s”.</string>
 
     <string name="block_app_line">%1$s · %2$d OPENS</string>
     <string name="block_app_lock">LOCK</string>

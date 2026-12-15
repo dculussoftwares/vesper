@@ -25,7 +25,11 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -58,6 +62,7 @@ import com.dculus.vesper.core.ui.components.SegmentedPill
 import com.dculus.vesper.core.ui.components.SegmentedPillSize
 import com.dculus.vesper.core.ui.components.SoftPill
 import com.dculus.vesper.core.ui.components.V5Card
+import com.dculus.vesper.core.ui.components.V5TextField
 import com.dculus.vesper.core.ui.components.V5Toggle
 import com.dculus.vesper.core.ui.icons.V5Icons
 import com.dculus.vesper.core.ui.theme.V5Screen
@@ -84,6 +89,24 @@ data class BlockActions(
 )
 
 internal const val BLOCK_LOADING_TAG = "block_loading"
+const val APPS_SEARCH_TAG = "apps_search"
+
+/** True when [label] contains the trimmed [query], ignoring case; a blank query matches everything. */
+internal fun matchesSearch(
+    label: String,
+    query: String,
+): Boolean = query.isBlank() || label.contains(query.trim(), ignoreCase = true)
+
+/** The line shown when a search matches no app. */
+@Composable
+internal fun NoAppsMatch(query: String) {
+    Text(
+        stringResource(R.string.block_search_no_match, query),
+        style = VesperTheme.type.body,
+        color = VesperTheme.colors.textSecondary,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
+    )
+}
 
 /** The Blocks tab (v5, V5_SPEC §5): title, target pill, "New block" card, count line, block cards and the FABs. */
 @Composable
@@ -97,6 +120,8 @@ fun BlockScreen(
         val myPhone = stringResource(R.string.block_my_phone)
         val targetName = state.selectedTarget.device?.name ?: myPhone
         val tabBarPadding = LocalTabBarPadding.current
+        var query by rememberSaveable { mutableStateOf("") }
+        val shownApps = remember(state.apps, query) { state.apps.filter { matchesSearch(it.label, query) } }
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
             contentPadding =
@@ -140,7 +165,18 @@ fun BlockScreen(
             if (state.loading) {
                 item { LoadingSpinner(Modifier.testTag(BLOCK_LOADING_TAG)) }
             } else if (state.tab == BlockTab.ALL_APPS) {
-                items(state.apps, key = { it.pkg }) { app -> AppRow(app) { actions.onToggleAppLock(app.pkg) } }
+                item {
+                    V5TextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = stringResource(R.string.block_search_apps),
+                        modifier = Modifier.testTag(APPS_SEARCH_TAG),
+                    )
+                }
+                if (shownApps.isEmpty() && query.isNotBlank()) {
+                    item { NoAppsMatch(query.trim()) }
+                }
+                items(shownApps, key = { it.pkg }) { app -> AppRow(app) { actions.onToggleAppLock(app.pkg) } }
             } else {
                 item { CountLine(state.blocks) }
                 items(state.blocks, key = { it.block.id }) { row ->

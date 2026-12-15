@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -87,6 +88,7 @@ import com.dculus.vesper.core.ui.components.TickRuler
 import com.dculus.vesper.core.ui.components.TickRulerColors
 import com.dculus.vesper.core.ui.components.V5BottomSheet
 import com.dculus.vesper.core.ui.components.V5Card
+import com.dculus.vesper.core.ui.components.V5TextField
 import com.dculus.vesper.core.ui.icons.V5Icons
 import com.dculus.vesper.core.ui.theme.V5Gradient
 import com.dculus.vesper.core.ui.theme.V5Gradients
@@ -542,6 +544,8 @@ private fun AppsStep(
     state: WizardUiState,
     actions: WizardActions,
 ) {
+    var query by rememberSaveable { mutableStateOf("") }
+    val shownApps = remember(state.apps, query) { state.apps.filter { matchesSearch(it.label, query) } }
     // The CTA floats over the grid so it stays reachable however far the list is scrolled.
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -550,7 +554,18 @@ private fun AppsStep(
                 PaddingValues(start = ScreenPadding, end = ScreenPadding, bottom = AppsCtaClearance),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(state.apps.chunked(APP_COLUMNS), key = { it.first().pkg }) { row ->
+            item(key = "search") {
+                V5TextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = stringResource(R.string.block_search_apps),
+                    modifier = Modifier.padding(bottom = 4.dp).testTag(APPS_SEARCH_TAG),
+                )
+            }
+            if (shownApps.isEmpty() && query.isNotBlank()) {
+                item(key = "no_match") { NoAppsMatch(query.trim()) }
+            }
+            items(shownApps.chunked(APP_COLUMNS), key = { it.first().pkg }) { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { app ->
                         AppTile(
