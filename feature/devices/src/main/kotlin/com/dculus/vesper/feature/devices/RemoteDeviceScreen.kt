@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -303,7 +304,7 @@ private fun Hero(ready: RemoteUiState.Ready) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.remote_hero_title), style = VesperTheme.type.label, color = white)
-            Box(Modifier.height(56.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
                 Numeral(clock(total), formatMinutes(total), fontSize = 72.sp, color = white)
             }
             val using = ready.device.currentApp?.takeIf { ready.device.online }
