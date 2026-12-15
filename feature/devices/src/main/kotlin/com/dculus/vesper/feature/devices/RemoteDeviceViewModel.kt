@@ -181,6 +181,28 @@ internal fun isAroundToday(
     ) <= 1
 }
 
+/**
+ * Firestore ends a listener flow on its first error: listen again with backoff. Until the listener has delivered
+ * something, [default] stands in; once it has, the last value stays put, so a dropped connection never blanks the
+ * screen (an empty usage would show every app at 0m and re-sort the list, then re-sort it back on reconnect).
+ */
+internal fun <T> Flow<T>.keepingLastOnError(
+    default: T,
+    what: String,
+): Flow<T> =
+    flow {
+        var delivered = false
+        retryWhen { cause, attempt ->
+            Timber.w(cause, "Remote device %s listener stopped", what)
+            if (!delivered) emit(default)
+            delay(minOf(RETRY_BASE_MS shl minOf(attempt.toInt(), MAX_BACKOFF_SHIFT), RETRY_MAX_MS))
+            true
+        }.collect {
+            delivered = true
+            emit(it)
+        }
+    }
+
 /** Whole minutes from [then] to [now], never negative. */
 internal fun agoMinutes(
     then: Instant,
@@ -262,18 +284,6 @@ class RemoteDeviceViewModel
                 }
             }.distinctUntilChanged()
 
-        /** Firestore ends a listener flow on its first error: show [default] and listen again, with backoff. */
-        private fun <T> Flow<T>.orDefault(
-            default: T,
-            what: String,
-        ): Flow<T> =
-            retryWhen { cause, attempt ->
-                Timber.w(cause, "Remote device %s listener stopped", what)
-                emit(default)
-                delay(minOf(RETRY_BASE_MS shl minOf(attempt.toInt(), MAX_BACKOFF_SHIFT), RETRY_MAX_MS))
-                true
-            }
-
         private fun readyFlow(
             devices: LinkedDevicesRepository,
             target: DeviceTarget,
@@ -284,14 +294,14 @@ class RemoteDeviceViewModel
                     .map { list ->
                         list.firstOrNull { it.id == deviceId }
                     }.distinctUntilChanged()
-            val apps = remote.observeApps(target).orDefault(emptyList(), "apps")
+            val apps = remote.observeApps(target).keepingLastOnError(emptyList(), "apps")
             // The child names a usage day in its own time zone: its newest day counts as today within a day either way.
             val usage =
-                combine(today(), remote.observeLatestUsage(target).orDefault(null, "usage")) { date, latest ->
+                combine(today(), remote.observeLatestUsage(target).keepingLastOnError(null, "usage")) { date, latest ->
                     latest?.takeIf { isAroundToday(it.date, date) }
                 }
-            val blocks = remote.observeBlocks(target).orDefault(emptyList(), "blocks")
-            val locked = remote.observeLocked(target).orDefault(emptySet(), "locks")
+            val blocks = remote.observeBlocks(target).keepingLastOnError(emptyList(), "blocks")
+            val locked = remote.observeLocked(target).keepingLastOnError(emptySet(), "locks")
             val details = combine(apps, usage, locked) { a, u, l -> Triple(appRows(a, u, l), u?.totalMins, l) }
             return combine(
                 device,
