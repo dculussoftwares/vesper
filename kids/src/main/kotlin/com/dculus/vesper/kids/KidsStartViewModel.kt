@@ -8,6 +8,7 @@ import com.dculus.vesper.core.navigation.KidsLink
 import com.dculus.vesper.core.navigation.KidsPermissions
 import com.dculus.vesper.core.sync.DeviceAuth
 import com.dculus.vesper.kids.monitoring.ParentLinkStore
+import com.dculus.vesper.kids.monitoring.PendingLink
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -45,12 +46,16 @@ class KidsStartViewModel
         private val settings: SettingsRepository,
         private val deviceAuth: DeviceAuth,
         private val linkStore: ParentLinkStore,
+        private val pendingLink: PendingLink,
     ) : ViewModel() {
         val startRoute: StateFlow<Any?> =
             settings.settings
                 .take(1)
-                .map { kidsStartRoute(it.onboardingComplete, linked = linkStore.parentName != null) }
-                .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+                .map {
+                    // A link the server made but this phone never saved (the app died mid-answer) is finished first.
+                    if (linkStore.parentName == null) pendingLink.recover()
+                    kidsStartRoute(it.onboardingComplete, linked = linkStore.parentName != null)
+                }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
         init {
             // Anonymous sign-in on first launch; later launches reuse the persisted session. A failure (offline)

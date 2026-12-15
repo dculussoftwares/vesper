@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.io.IOException
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.minutes
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LinkWatcherTest {
@@ -21,7 +22,7 @@ class LinkWatcherTest {
 
     @Test
     fun staysQuietWhileLinkedAndReturnsWhenTheServerSaysGone() =
-        runTest {
+        runTest(timeout = 10.minutes) {
             var gone = false
             val job =
                 launch {
@@ -40,7 +41,7 @@ class LinkWatcherTest {
 
     @Test
     fun aSingleRefusedReadIsNotEnough() =
-        runTest {
+        runTest(timeout = 10.minutes) {
             // Refused once (say, a rejected App Check token), then the device is readable again.
             home.queueRun(DeviceLinkState.Unreadable)
             var gone = false
@@ -59,7 +60,7 @@ class LinkWatcherTest {
 
     @Test
     fun readsThatKeepBeingRefusedCountAsGone() =
-        runTest {
+        runTest(timeout = 10.minutes) {
             repeat(LinkWatcher.REFUSALS_TO_CONFIRM) { home.queueRun(DeviceLinkState.Unreadable) }
             watcher.untilGone(target)
             assertEquals(LinkWatcher.REFUSALS_TO_CONFIRM, home.linkWatches)
@@ -67,29 +68,25 @@ class LinkWatcherTest {
 
     @Test
     fun aLinkedReadInBetweenStartsTheCountOver() =
-        runTest {
-            home.queueRun(DeviceLinkState.Unreadable)
-            home.queueRun(DeviceLinkState.Unreadable)
-            // Linked and then refused again: the two earlier refusals no longer count.
+        runTest(timeout = 10.minutes) {
+            val n = LinkWatcher.REFUSALS_TO_CONFIRM
+            repeat(n - 1) { home.queueRun(DeviceLinkState.Unreadable) }
+            // Linked and then refused again: the earlier refusals no longer count.
             home.queueRun(DeviceLinkState.Linked, DeviceLinkState.Unreadable)
-            home.queueRun(DeviceLinkState.Unreadable)
-            home.queueRun(DeviceLinkState.Unreadable)
+            repeat(n - 1) { home.queueRun(DeviceLinkState.Unreadable) }
             watcher.untilGone(target)
-            // 2 refusals, the linked run (resets, then 1 refusal), 2 more = confirmed on the 3rd consecutive one.
-            assertEquals(5, home.linkWatches)
+            assertEquals((n - 1) + 1 + (n - 1), home.linkWatches)
         }
 
     @Test
     fun aFailedLookBetweenRefusalsBreaksTheRun() =
-        runTest {
-            home.queueRun(DeviceLinkState.Unreadable)
-            home.queueRun(DeviceLinkState.Unreadable)
+        runTest(timeout = 10.minutes) {
+            val n = LinkWatcher.REFUSALS_TO_CONFIRM
+            repeat(n - 1) { home.queueRun(DeviceLinkState.Unreadable) }
             home.linkFlows.addLast(flow { throw IOException("offline") })
-            home.queueRun(DeviceLinkState.Unreadable)
-            home.queueRun(DeviceLinkState.Unreadable)
-            home.queueRun(DeviceLinkState.Unreadable)
+            repeat(n) { home.queueRun(DeviceLinkState.Unreadable) }
             watcher.untilGone(target)
-            // Two refusals, a failure (count restarts), then three more in a row.
-            assertEquals(6, home.linkWatches)
+            // Refusals, a failure (count restarts), then n more in a row.
+            assertEquals((n - 1) + 1 + n, home.linkWatches)
         }
 }

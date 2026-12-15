@@ -45,6 +45,7 @@ class KidsConsentViewModelTest {
     private val handshake = FakeLinkHandshakeRepository()
     private val store = MemoryStore()
     private val control = CountingControl()
+    private val pending = MemoryPendingStore()
     private val clock = Clock.fixed(Instant.ofEpochMilli(0), ZoneOffset.UTC)
 
     @Before
@@ -54,7 +55,14 @@ class KidsConsentViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     private fun viewModel() =
-        KidsConsentViewModel(SavedStateHandle(mapOf("token" to TOKEN)), handshake, store, control, clock)
+        KidsConsentViewModel(
+            SavedStateHandle(mapOf("token" to TOKEN)),
+            handshake,
+            store,
+            control,
+            clock,
+            pendingLink(handshake, store, pending, control),
+        )
 
     @Test
     fun showsTheServersCodeAndTheParentsNameOnceTheClaimIsSeen() =
@@ -95,6 +103,24 @@ class KidsConsentViewModelTest {
             assertEquals("Asha", store.parentName)
             assertEquals(1, control.syncs)
             assertEquals(ConsentOutcome.Linked, vm.state.value.outcome)
+        }
+
+    @Test
+    fun allowIsRememberedUntilTheLinkIsSaved() =
+        runTest(dispatcher) {
+            handshake.pushConsent(ConsentInfo("482913", "Asha"))
+            handshake.answerResult = ApproveOutcome.Failed(LinkFailure.Network)
+            val vm = viewModel()
+            runCurrent()
+            vm.allow("your parent")
+            runCurrent()
+            // The reply was lost: the server may have linked, so the next launch must ask again.
+            assertEquals(TOKEN, pending.token)
+
+            handshake.answerResult = ApproveOutcome.Linked("parent-1", "device-9", "Asha")
+            vm.allow("your parent")
+            runCurrent()
+            assertNull(pending.token)
         }
 
     @Test

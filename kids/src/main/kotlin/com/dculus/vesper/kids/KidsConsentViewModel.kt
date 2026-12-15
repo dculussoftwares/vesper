@@ -8,6 +8,7 @@ import com.dculus.vesper.core.sync.LinkFailure
 import com.dculus.vesper.core.sync.LinkHandshakeRepository
 import com.dculus.vesper.kids.monitoring.MonitoringControl
 import com.dculus.vesper.kids.monitoring.ParentLinkStore
+import com.dculus.vesper.kids.monitoring.PendingLink
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -64,6 +65,7 @@ class KidsConsentViewModel
         private val linkStore: ParentLinkStore,
         private val launcher: MonitoringControl,
         private val clock: Clock,
+        private val pendingLink: PendingLink,
     ) : ViewModel() {
         private companion object {
             /** The parent's claim reaches this phone within moments; past this the connection is the problem. */
@@ -135,6 +137,8 @@ class KidsConsentViewModel
         }
 
         private suspend fun approve(fallbackName: String) {
+            // Remembered before it is sent: if the app dies before the link is saved, the next launch finishes it.
+            pendingLink.begin(token)
             run {
                 when (val result = handshake.answer(token, approve = true)) {
                     is ApproveOutcome.Linked -> {
@@ -142,15 +146,23 @@ class KidsConsentViewModel
                         linkStore.parentUid = result.parentUid
                         linkStore.deviceId = result.deviceId
                         linkStore.parentName = result.parentName.ifBlank { fallbackName }
+                        pendingLink.clear()
                         launcher.sync()
                         _state.update { it.copy(working = false, outcome = ConsentOutcome.Linked) }
                     }
 
                     ApproveOutcome.Declined -> {
+                        pendingLink.clear()
                         _state.update { it.copy(working = false, outcome = ConsentOutcome.ShowNewCode) }
                     }
 
                     is ApproveOutcome.Failed -> {
+                        // Only a lost connection may still have linked on the server; the rest is final.
+                        if (result.reason != LinkFailure.Network &&
+                            result.reason != LinkFailure.Other
+                        ) {
+                            pendingLink.clear()
+                        }
                         _state.update {
                             it.copy(
                                 working = false,
@@ -189,6 +201,8 @@ class KidsConsentViewModel
                 }
             }
         }
+
+        private fun LinkFailure.mayHaveLinked() = this == LinkFailure.Network || this == LinkFailure.Other
 
         private fun ConsentError.afterDeadline(): ConsentError =
             if (pastDeadline && this != ConsentError.Expired) ConsentError.Expired else this

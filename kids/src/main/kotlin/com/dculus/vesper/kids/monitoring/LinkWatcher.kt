@@ -21,8 +21,8 @@ class LinkWatcher
     ) {
         internal companion object {
             /** A refused read looks the same as a deleted device, but also like a rejected App Check token. */
-            const val REFUSALS_TO_CONFIRM = 3
-            const val RECHECK_MILLIS = 20_000L
+            const val REFUSALS_TO_CONFIRM = 5
+            const val RECHECK_MILLIS = 60_000L
             const val RETRY_MILLIS = 30_000L
         }
 

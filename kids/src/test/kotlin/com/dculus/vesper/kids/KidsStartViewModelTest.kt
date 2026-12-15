@@ -4,7 +4,10 @@ import com.dculus.vesper.core.model.AppSettings
 import com.dculus.vesper.core.navigation.KidsHome
 import com.dculus.vesper.core.navigation.KidsLink
 import com.dculus.vesper.core.navigation.KidsPermissions
+import com.dculus.vesper.core.sync.ApproveOutcome
 import com.dculus.vesper.core.sync.DeviceAuth
+import com.dculus.vesper.core.sync.FakeLinkHandshakeRepository
+import com.dculus.vesper.core.sync.LinkFailure
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.kids.monitoring.ParentLinkStore
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +48,42 @@ class KidsStartViewModelTest {
         override var deviceId: String? = null
     }
 
+    private val handshake = FakeLinkHandshakeRepository()
+    private val pending = MemoryPendingStore()
+
+    private fun startViewModel(
+        settings: FakeSettingsRepository,
+        auth: DeviceAuth,
+        links: ParentLinkStore,
+    ) = KidsStartViewModel(settings, auth, links, pendingLink(handshake, links, pending, auth = auth))
+
+    @Test
+    fun aLinkTheServerMadeButThePhoneNeverSavedIsFinishedAtLaunch() {
+        val links = MemoryLinkStore()
+        pending.token = "tok"
+        handshake.answerResult = ApproveOutcome.Linked("parent-1", "device-9", "Asha")
+        assertEquals(KidsHome, startViewModel(settings(true), FakeDeviceAuth(), links).startRoute.value)
+        assertEquals("device-9", links.deviceId)
+        assertEquals("Asha", links.parentName)
+        assertEquals(null, pending.token)
+    }
+
+    @Test
+    fun anOfflineLaunchKeepsTheUnfinishedLinkForNextTime() {
+        pending.token = "tok"
+        handshake.answerResult = ApproveOutcome.Failed(LinkFailure.Network)
+        assertEquals(KidsLink, startViewModel(settings(true), FakeDeviceAuth(), MemoryLinkStore()).startRoute.value)
+        assertEquals("tok", pending.token)
+    }
+
+    @Test
+    fun aDeadTokenIsForgotten() {
+        pending.token = "tok"
+        handshake.answerResult = ApproveOutcome.Failed(LinkFailure.Used)
+        assertEquals(KidsLink, startViewModel(settings(true), FakeDeviceAuth(), MemoryLinkStore()).startRoute.value)
+        assertEquals(null, pending.token)
+    }
+
     @Before
     fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
 
@@ -57,31 +96,31 @@ class KidsStartViewModelTest {
     fun freshInstallStartsOnPermissions() {
         assertEquals(
             KidsPermissions,
-            KidsStartViewModel(settings(false), FakeDeviceAuth(), MemoryLinkStore()).startRoute.value,
+            startViewModel(settings(false), FakeDeviceAuth(), MemoryLinkStore()).startRoute.value,
         )
     }
 
     @Test
     fun afterSetupTheAppOpensOnLink() {
-        assertEquals(KidsLink, KidsStartViewModel(settings(true), FakeDeviceAuth(), MemoryLinkStore()).startRoute.value)
+        assertEquals(KidsLink, startViewModel(settings(true), FakeDeviceAuth(), MemoryLinkStore()).startRoute.value)
     }
 
     @Test
     fun aLinkedPhoneOpensOnHome() {
         val linked = MemoryLinkStore(parentName = "Asha")
-        assertEquals(KidsHome, KidsStartViewModel(settings(true), FakeDeviceAuth(), linked).startRoute.value)
+        assertEquals(KidsHome, startViewModel(settings(true), FakeDeviceAuth(), linked).startRoute.value)
     }
 
     @Test
     fun aLinkedPhoneNeverGoesBackToPermissionsOrTheQr() {
         val linked = MemoryLinkStore(parentName = "Asha")
-        assertEquals(KidsHome, KidsStartViewModel(settings(false), FakeDeviceAuth(), linked).startRoute.value)
+        assertEquals(KidsHome, startViewModel(settings(false), FakeDeviceAuth(), linked).startRoute.value)
     }
 
     @Test
     fun completingSetupSavesTheFlagButKeepsTheStartRoute() {
         val repository = settings(false)
-        val viewModel = KidsStartViewModel(repository, FakeDeviceAuth(), MemoryLinkStore())
+        val viewModel = startViewModel(repository, FakeDeviceAuth(), MemoryLinkStore())
         runBlocking { viewModel.completeSetup() }
         assertEquals(true, runBlocking { repository.settings.first().onboardingComplete })
         assertEquals(KidsPermissions, viewModel.startRoute.value)
@@ -90,7 +129,7 @@ class KidsStartViewModelTest {
     @Test
     fun firstLaunchSignsInAnonymously() {
         val auth = FakeDeviceAuth()
-        KidsStartViewModel(settings(false), auth, MemoryLinkStore())
+        startViewModel(settings(false), auth, MemoryLinkStore())
         assertEquals(1, auth.signIns)
         assertEquals("anon-uid", runBlocking { auth.uid.first() })
     }
@@ -98,7 +137,7 @@ class KidsStartViewModelTest {
     @Test
     fun laterLaunchesReuseTheExistingIdentity() {
         val auth = FakeDeviceAuth(existing = "anon-uid")
-        KidsStartViewModel(settings(true), auth, MemoryLinkStore())
+        startViewModel(settings(true), auth, MemoryLinkStore())
         assertEquals(0, auth.signIns)
     }
 }
