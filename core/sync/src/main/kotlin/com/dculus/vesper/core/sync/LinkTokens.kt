@@ -24,6 +24,25 @@ object LinkTokens {
     fun expiryFor(nowMillis: Long): Long =
         (nowMillis + TTL_MILLIS - CLOCK_SKEW_MARGIN_MILLIS) / MILLIS_PER_SECOND * MILLIS_PER_SECOND
 
+    /**
+     * The name a Kids phone offers as its default: brand and model ("Samsung SM-A155F"). The brand is left out when
+     * the model already starts with it (some phones report "Xiaomi 13"), and either part may be missing.
+     */
+    fun deviceLabel(
+        manufacturer: String?,
+        model: String?,
+    ): String {
+        val brand =
+            manufacturer.orEmpty().trim().replaceFirstChar { it.uppercase() }
+        val name = model.orEmpty().trim()
+        return when {
+            brand.isEmpty() -> name
+            name.isEmpty() -> brand
+            name.startsWith(brand, ignoreCase = true) -> name
+            else -> "$brand $name"
+        }
+    }
+
     /** 128 random bits as base64url without padding: 22 characters. */
     fun newToken(random: SecureRandom = SecureRandom()): String {
         val bytes = ByteArray(TOKEN_BYTES).also(random::nextBytes)

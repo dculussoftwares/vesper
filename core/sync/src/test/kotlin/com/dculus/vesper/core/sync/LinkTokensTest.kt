@@ -47,4 +47,22 @@ class LinkTokensTest {
         assertEquals("0:01", LinkTokens.formatRemaining(1))
         assertEquals("0:00", LinkTokens.formatRemaining(-5))
     }
+
+    @Test
+    fun deviceLabelPutsTheBrandBeforeTheModel() {
+        assertEquals("Samsung SM-A155F", LinkTokens.deviceLabel("samsung", "SM-A155F"))
+        assertEquals("Google Pixel 8", LinkTokens.deviceLabel("Google", "Pixel 8"))
+    }
+
+    @Test
+    fun deviceLabelDoesNotRepeatTheBrand() {
+        assertEquals("Xiaomi 13", LinkTokens.deviceLabel("Xiaomi", "Xiaomi 13"))
+    }
+
+    @Test
+    fun deviceLabelCopesWithMissingParts() {
+        assertEquals("Pixel 8", LinkTokens.deviceLabel(null, "Pixel 8"))
+        assertEquals("Samsung", LinkTokens.deviceLabel("samsung", ""))
+        assertEquals("", LinkTokens.deviceLabel("", null))
+    }
 }

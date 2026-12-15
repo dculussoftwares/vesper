@@ -39,7 +39,7 @@ interface LinkTokenRepository {
 internal class FirebaseLinkTokenRepository(
     private val firestore: FirebaseFirestore,
     private val clock: Clock,
-    private val model: String = Build.MODEL.orEmpty(),
+    private val model: String = LinkTokens.deviceLabel(Build.MANUFACTURER, Build.MODEL),
 ) : LinkTokenRepository {
     @Suppress("TooGenericExceptionCaught")
     override suspend fun create(childUid: String): LinkSession? {
