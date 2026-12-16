@@ -44,7 +44,7 @@ internal class AndroidAnswerNotifier
             mins: Int,
         ) = show(
             reqId,
-            context.getString(R.string.kids_answer_approved_title, parent(), mins),
+            context.resources.getQuantityString(R.plurals.kids_answer_approved_title, mins, parent(), mins),
             context.getString(R.string.kids_answer_approved_text, label(pkg)),
         )
 

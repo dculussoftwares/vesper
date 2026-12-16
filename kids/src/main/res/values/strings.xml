@@ -88,7 +88,10 @@
     <string name="kids_remind_overlay">Display over other apps</string>
     <string name="kids_remind_notifications">Notifications</string>
     <string name="kids_answer_channel">Answers from your parent</string>
-    <string name="kids_answer_approved_title">%1$s gave you %2$d more minutes</string>
+    <plurals name="kids_answer_approved_title">
+        <item quantity="one">%1$s gave you %2$d more minute</item>
+        <item quantity="other">%1$s gave you %2$d more minutes</item>
+    </plurals>
     <string name="kids_answer_approved_text">%1$s is open again.</string>
     <string name="kids_answer_denied_title">%1$s said no for now</string>
     <string name="kids_answer_denied_text">No extra time on %1$s.</string>
