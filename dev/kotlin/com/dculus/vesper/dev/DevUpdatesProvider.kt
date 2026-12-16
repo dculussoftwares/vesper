@@ -64,7 +64,10 @@ private class CheckOnce : Application.ActivityLifecycleCallbacks {
         FirebaseAppDistribution
             .getInstance()
             .updateIfNewReleaseAvailable()
-            .addOnFailureListener { Log.w(TAG, "Update check failed", it) }
+            .addOnFailureListener {
+                checked = false // e.g. offline: ask again the next time the main screen is shown
+                Log.w(TAG, "Update check failed", it)
+            }
     }
 
     override fun onActivityCreated(

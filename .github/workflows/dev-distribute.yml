@@ -6,7 +6,7 @@ name: dev-distribute
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", "design/**", "web/**", "infra/**"]
+    paths-ignore: ["**.md", "docs/**", "design/**", "web/**"] # none of these change the APKs
   workflow_dispatch:
 
 permissions:
@@ -85,7 +85,7 @@ jobs:
           name: dev-apks
           path: dist/
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1 # anyone signed in to GitHub can download artifacts of a public repo
 
   distribute:
     name: distribute

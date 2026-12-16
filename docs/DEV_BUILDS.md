@@ -12,7 +12,11 @@ upload. Check release behaviour (R8, Play Integrity) with an `rc` tag ([RELEASIN
    ```bash
    keytool -genkeypair -keystore vesper-dev.jks -storetype PKCS12 -alias dev \
      -keyalg RSA -keysize 4096 -validity 36500 -dname "CN=Vesper Dev"
+   keytool -list -v -keystore vesper-dev.jks -alias dev   # SHA-1 and SHA-256
    ```
+
+   A new key (or a fork) must replace the `app-dev` and `kids-dev` fingerprints in `infra/gcp/terraform.tfvars`
+   through a PR, or Google sign-in and the Dev API keys refuse the build.
 
 2. **Secrets** of the GitHub environment `dev` (created by `infra/github`):
 
@@ -52,8 +56,11 @@ Android asks to confirm each install.
 ## Build one locally
 
 ```bash
-./gradlew :app:installDebug :kids:installDebug -Pvesper.dev=true
+./gradlew :app:installDebug :kids:installDebug -Pvesper.dev=true -Pvesper.dev.code=<installed build number>
 ```
+
+The build number is the `N` in the installed version `0.1.0-dev.N`: Android refuses a lower one (the default is 1), and
+a higher one would block the next CI builds.
 
 Set `VESPER_DEV_KEYSTORE_FILE` and `VESPER_DEV_KEYSTORE_PASSWORD` to sign with the Dev key, or a local build can't
 replace a CI one. It needs the Dev `google-services.json` (`DEV=1 scripts/ci/fetch-google-services.sh`, then fetch the

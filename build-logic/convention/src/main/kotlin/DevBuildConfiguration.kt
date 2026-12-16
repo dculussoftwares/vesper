@@ -37,9 +37,10 @@ internal fun Project.configureDevBuild() {
         if (keystore != null) {
             signingConfigs.getByName("debug") {
                 storeFile = file(keystore)
-                storePassword = providers.environmentVariable(ENV_DEV_PASSWORD).get()
+                // Nullable on purpose: a missing password fails the signing task, not every Gradle command.
+                storePassword = providers.environmentVariable(ENV_DEV_PASSWORD).orNull
                 keyAlias = DEV_KEY_ALIAS
-                keyPassword = providers.environmentVariable(ENV_DEV_PASSWORD).get()
+                keyPassword = providers.environmentVariable(ENV_DEV_PASSWORD).orNull
             }
         }
     }
