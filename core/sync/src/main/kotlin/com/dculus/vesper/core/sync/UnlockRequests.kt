@@ -171,3 +171,13 @@ class FakeRequestDecisionRepository : RequestDecisionRepository {
         decisions += reqId to minutes
     }
 }
+
+/** The parent's push about a request, which has to go once the request is answered in the app. */
+fun interface AnsweredRequestNotifications {
+    fun cancel(reqId: String)
+}
+
+/** For tests and builds without pushes. */
+object NoRequestNotifications : AnsweredRequestNotifications {
+    override fun cancel(reqId: String) = Unit
+}

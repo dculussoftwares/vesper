@@ -69,7 +69,7 @@ internal fun DevicesRoute(
     viewModel: DevicesViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    DevicesScreen(state, Build.MODEL.orEmpty(), onLinkPhone, onOpenDevice)
+    DevicesScreen(state, Build.MODEL.orEmpty(), onLinkPhone, onOpenDevice, notificationsBlocked())
 }
 
 @Composable
@@ -78,6 +78,7 @@ internal fun DevicesScreen(
     thisPhoneModel: String,
     onLinkPhone: () -> Unit,
     onOpenDevice: (String) -> Unit,
+    notificationsOff: Boolean = false,
 ) {
     V5Screen(darkContent = false) {
         val spacing = VesperTheme.spacing
@@ -109,6 +110,8 @@ internal fun DevicesScreen(
                 }
             }
             item { ThisPhoneRow(thisPhoneModel, devices.size) }
+            // Only a parent with a linked phone has anything to miss.
+            if (notificationsOff && devices.isNotEmpty()) item { NotificationsOffCard() }
             if (state is DevicesUiState.Loading) item { LoadingSpinner() }
             items(devices, key = { it.id }) { device -> DeviceCard(device) { onOpenDevice(device.id) } }
             if (state is DevicesUiState.Loaded && devices.isEmpty()) item { EmptyDevices() }
@@ -274,7 +277,7 @@ internal fun deviceAttentionLine(device: LinkedDevice): String? {
     val parts = mutableListOf<String>()
     val pending = device.requests.count { it.status == UnlockRequestStatus.PENDING }
     if (pending > 0) parts += pluralStringResource(R.plurals.devices_requests_line, pending, pending)
-    val open = device.alerts.filter { !it.dismissed }
+    val open = device.alerts.filter { !it.dismissed && it.resolved != true }
     if (open.any { it.kind == TamperKind.PERMISSION_LOST }) parts += stringResource(R.string.devices_protection_off)
     if (open.any { it.kind == TamperKind.UNLINKED }) parts += stringResource(R.string.devices_alert_unlinked)
     if (device.hasDerivedOfflineAlert || open.any { it.kind == TamperKind.OFFLINE }) {

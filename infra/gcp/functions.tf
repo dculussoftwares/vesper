@@ -13,13 +13,16 @@ locals {
     "run.googleapis.com",
     "eventarc.googleapis.com",
     "artifactregistry.googleapis.com",
-    "fcm.googleapis.com", # Firebase Cloud Messaging API (push to the parent app)
+    "fcm.googleapis.com",            # Firebase Cloud Messaging API (push to the parent app)
+    "cloudscheduler.googleapis.com", # the hourly offline sweep
   ]
 
   # kind "callable": an HTTPS callable. Cloud Run's invoker is public because the Functions framework checks App Check and
   # sign-in itself (see secureCallable).
   # kind "firestore_created": an Eventarc trigger on a Firestore document path (`document`, with {wildcards}). It gets no
   # public invoker: only its own service account may call it.
+  # kind "firestore_updated": the same, for changes to a document.
+  # kind "scheduled": an HTTPS function that only Cloud Scheduler may call, on `schedule` (cron, UTC).
   # roles: project roles for the function's own runtime service account, on top of logging.
   functions = {
     # Sample that proves the pipeline. Remove it once a real function exists (see src/functions/ping.ts).
@@ -59,6 +62,18 @@ locals {
       document = "users/{uid}/devices/{deviceId}/alerts/{alertId}"
       roles    = ["roles/datastore.user", local.fcm_send_role]
     }
+    # Tells the parent a lost permission is back on. Same access as notifyParent.
+    notifyParentResolved = {
+      kind     = "firestore_updated"
+      document = "users/{uid}/devices/{deviceId}/alerts/{alertId}"
+      roles    = ["roles/datastore.user", local.fcm_send_role]
+    }
+    # Hourly: tells the parent about a child's phone that has not reported for a day.
+    notifyOffline = {
+      kind     = "scheduled"
+      schedule = "7 * * * *"
+      roles    = ["roles/datastore.user", local.fcm_send_role]
+    }
     # Welcome email on the first sign-up (email or Google): fires when the app creates the parent's profile. The
     # recipient is the Auth account's own address (read-only Auth access), never the client-written profile field.
     # It signs in to AWS (SES) with its own Google identity, see infra/aws.
@@ -79,12 +94,18 @@ locals {
   # Sends FCM messages (cloudmessaging.messages.create) through the HTTP v1 API.
   fcm_send_role = "roles/firebasecloudmessaging.admin"
 
-  event_functions = { for name, f in local.functions : name => f if f.kind == "firestore_created" }
+  firestore_event_types = {
+    firestore_created = "google.cloud.firestore.document.v1.created"
+    firestore_updated = "google.cloud.firestore.document.v1.updated"
+  }
+
+  event_functions     = { for name, f in local.functions : name => f if contains(keys(local.firestore_event_types), f.kind) }
+  scheduled_functions = { for name, f in local.functions : name => f if f.kind == "scheduled" }
 
   function_runtime_roles = {
     for pair in flatten([
       for name, f in local.functions : [
-        for role in distinct(concat(["roles/logging.logWriter"], f.roles, f.kind == "callable" ? [] : ["roles/eventarc.eventReceiver"])) : { key = "${name}/${role}", name = name, role = role }
+        for role in distinct(concat(["roles/logging.logWriter"], f.roles, contains(keys(local.firestore_event_types), f.kind) ? ["roles/eventarc.eventReceiver"] : [])) : { key = "${name}/${role}", name = name, role = role }
       ]
     ]) : pair.key => pair
   }
@@ -181,7 +202,7 @@ resource "google_cloudfunctions2_function" "function" {
 
     # The platform builds event triggers with the legacy "event" signature, which hands the handler the raw protobuf
     # body instead of a CloudEvent (no document path, no params). Firebase's SDK needs "cloudevent".
-    environment_variables = each.value.kind == "callable" ? {} : { GOOGLE_FUNCTION_SIGNATURE_TYPE = "cloudevent" }
+    environment_variables = contains(keys(local.firestore_event_types), each.value.kind) ? { GOOGLE_FUNCTION_SIGNATURE_TYPE = "cloudevent" } : {}
 
     source {
       storage_source {
@@ -203,13 +224,13 @@ resource "google_cloudfunctions2_function" "function" {
     max_instance_request_concurrency = 1
   }
 
-  # Event-triggered functions: Firestore document created. Delivered by Eventarc as the function's own service account.
+  # Event-triggered functions: Firestore document created or updated. Delivered by Eventarc as the function's own service account.
   dynamic "event_trigger" {
-    for_each = each.value.kind == "firestore_created" ? [each.value] : []
+    for_each = contains(keys(local.firestore_event_types), each.value.kind) ? [each.value] : []
 
     content {
       trigger_region        = var.firestore_location # must match the database's location
-      event_type            = "google.cloud.firestore.document.v1.created"
+      event_type            = local.firestore_event_types[event_trigger.value.kind]
       retry_policy          = "RETRY_POLICY_DO_NOT_RETRY"
       service_account_email = google_service_account.function_runtime[each.key].email
 
@@ -253,6 +274,64 @@ resource "google_cloud_run_v2_service_iam_member" "event_invoker" {
   name     = google_cloudfunctions2_function.function[each.key].service_config[0].service
   role     = "roles/run.invoker"
   member   = "serviceAccount:${google_service_account.function_runtime[each.key].email}"
+}
+
+# Scheduled functions: Cloud Scheduler calls them as the function's own service account, and nobody else.
+resource "google_cloud_run_v2_service_iam_member" "scheduled_invoker" {
+  for_each = local.scheduled_functions
+
+  project  = var.project_id
+  location = var.region
+  name     = google_cloudfunctions2_function.function[each.key].service_config[0].service
+  role     = "roles/run.invoker"
+  member   = "serviceAccount:${google_service_account.function_runtime[each.key].email}"
+}
+
+resource "google_cloud_scheduler_job" "function" {
+  for_each = local.scheduled_functions
+
+  project     = var.project_id
+  region      = var.region
+  name        = each.key
+  description = "Runs the ${each.key} function"
+  schedule    = each.value.schedule
+  time_zone   = "Etc/UTC"
+
+  http_target {
+    http_method = "POST"
+    uri         = google_cloudfunctions2_function.function[each.key].service_config[0].uri
+
+    oidc_token {
+      service_account_email = google_service_account.function_runtime[each.key].email
+      audience              = google_cloudfunctions2_function.function[each.key].service_config[0].uri
+    }
+  }
+
+  depends_on = [google_project_service.functions, google_cloud_run_v2_service_iam_member.scheduled_invoker]
+}
+
+# The offline sweep asks for `lastSeen` across every parent's devices, which needs the collection-group index.
+resource "google_firestore_field" "device_last_seen" {
+  project    = var.project_id
+  database   = google_firestore_database.default.name
+  collection = "devices"
+  field      = "lastSeen"
+
+  index_config {
+    indexes {
+      order = "ASCENDING"
+    }
+    indexes {
+      order = "DESCENDING"
+    }
+    indexes {
+      array_config = "CONTAINS"
+    }
+    indexes {
+      order       = "ASCENDING"
+      query_scope = "COLLECTION_GROUP"
+    }
+  }
 }
 
 # Rate-limit counters (rateLimits/{action}_{uid}) expire after two windows.

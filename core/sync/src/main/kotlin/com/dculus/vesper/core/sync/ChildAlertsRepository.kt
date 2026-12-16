@@ -25,6 +25,12 @@ interface ChildAlertsRepository {
         permission: String,
         newLoss: Boolean,
     )
+
+    /** Marks every unresolved alert for [permissions] as resolved: they are switched on again. Throws on failure. */
+    suspend fun resolve(
+        target: DeviceTarget,
+        permissions: Set<String>,
+    )
 }
 
 internal class FirebaseChildAlertsRepository(
@@ -48,10 +54,10 @@ internal class FirebaseChildAlertsRepository(
                     .whereEqualTo("kind", KIND_PERMISSION_LOST)
                     .whereEqualTo("permission", permission)
                     .whereEqualTo("dismissed", false)
-                    .limit(1)
                     .get()
                     .await()
-            if (!open.isEmpty) return
+            // One that was resolved since does not count: this is a new loss.
+            if (open.documents.any { it.getBoolean("resolved") != true }) return
         }
         alerts
             .add(
@@ -60,8 +66,29 @@ internal class FirebaseChildAlertsRepository(
                     "permission" to permission,
                     "createdAt" to FieldValue.serverTimestamp(),
                     "dismissed" to false,
+                    "resolved" to false,
                 ),
             ).await()
+    }
+
+    override suspend fun resolve(
+        target: DeviceTarget,
+        permissions: Set<String>,
+    ) {
+        firestore
+            .collection("users")
+            .document(target.parentUid)
+            .collection("devices")
+            .document(target.deviceId)
+            .collection("alerts")
+            .whereEqualTo("resolved", false)
+            .get()
+            .await()
+            .documents
+            .filter { it.getString("permission") in permissions }
+            .forEach {
+                it.reference.update(mapOf("resolved" to true, "resolvedAt" to FieldValue.serverTimestamp())).await()
+            }
     }
 
     private companion object {
@@ -75,6 +102,11 @@ internal object NoChildAlertsRepository : ChildAlertsRepository {
         target: DeviceTarget,
         permission: String,
         newLoss: Boolean,
+    ) = Unit
+
+    override suspend fun resolve(
+        target: DeviceTarget,
+        permissions: Set<String>,
     ) = Unit
 }
 
@@ -97,6 +129,18 @@ class FakeChildAlertsRepository : ChildAlertsRepository {
         calls += permission
         if (failing) error("offline")
         if (newLoss || permission !in open) open += permission
+    }
+
+    /** Every permission set passed to [resolve]. */
+    val resolved = mutableListOf<Set<String>>()
+
+    override suspend fun resolve(
+        target: DeviceTarget,
+        permissions: Set<String>,
+    ) {
+        if (failing) error("offline")
+        // [open] keeps counting what was raised; tests read [resolved] for what was closed.
+        resolved += permissions
     }
 
     /** The parent dismissed every alert for [permission]. */

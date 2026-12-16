@@ -450,6 +450,18 @@ describe('alerts', () => {
     await assertFails(updateDoc(doc(childDb(), `${D}/alerts/al1`), { dismissed: true }));
     await assertFails(deleteDoc(doc(childDb(), `${D}/alerts/al1`)));
   });
+  it('child resolves its own open alert once, and only that', async () => {
+    await seedDevice();
+    await assertSucceeds(setDoc(doc(childDb(), `${D}/alerts/al2`), alert({ resolved: false })));
+    await assertFails(setDoc(doc(childDb(), `${D}/alerts/al3`), alert({ resolved: true })));
+    const resolve = { resolved: true, resolvedAt: serverTimestamp() };
+    await assertFails(updateDoc(doc(childDb(OTHER_CHILD), `${D}/alerts/al2`), resolve));
+    await assertFails(updateDoc(doc(childDb(), `${D}/alerts/al2`), { ...resolve, dismissed: true }));
+    await assertSucceeds(updateDoc(doc(childDb(), `${D}/alerts/al2`), resolve));
+    await assertFails(updateDoc(doc(childDb(), `${D}/alerts/al2`), resolve));
+    // An alert from an older Kids build has no `resolved` field and stays as it is.
+    await assertFails(updateDoc(doc(childDb(), `${D}/alerts/al1`), resolve));
+  });
   it('another child cannot create an alert', async () => {
     await seedDevice();
     await assertFails(setDoc(doc(childDb(OTHER_CHILD), `${D}/alerts/al2`), alert()));

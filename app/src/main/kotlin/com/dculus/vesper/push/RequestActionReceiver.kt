@@ -27,8 +27,9 @@ internal class RequestAnswerer
     ) {
         /**
          * Answers [answer] as the signed-in parent. Returns true once the decision is handed over: the server has it,
-         * or [timeoutMillis] passed without an answer (offline: Firestore keeps it). False if nobody is signed in or
-         * the server refused it.
+         * or [timeoutMillis] passed without an answer (offline: Firestore keeps it), or the server refused it, which
+         * means it was answered already or the phone is gone: tapping again could never work. False if nobody is
+         * signed in.
          */
         @Suppress("TooGenericExceptionCaught")
         suspend fun answer(
@@ -47,7 +48,7 @@ internal class RequestAnswerer
                 throw e
             } catch (e: Exception) {
                 Timber.w(e, "Answering the request was refused")
-                false
+                true
             }
         }
 
@@ -59,7 +60,7 @@ internal class RequestAnswerer
 
 /**
  * The notification's Approve / No buttons. Runs the answer while the system holds the process (`goAsync`), then takes
- * the notification down. A refused or timed-out answer leaves the notification, and the amber card on Remote, in place.
+ * the notification down. Without a signed-in parent it stays.
  */
 @AndroidEntryPoint
 internal class RequestActionReceiver : BroadcastReceiver() {
@@ -72,10 +73,11 @@ internal class RequestActionReceiver : BroadcastReceiver() {
         if (intent.action != ACTION_ANSWER) return
         val answer = answerFrom(intent) ?: return
         val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, 0)
+        val tag = PushNotifier.requestTag(answer.reqId)
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             try {
-                if (answerer.answer(answer)) NotificationManagerCompat.from(context).cancel(notificationId)
+                if (answerer.answer(answer)) NotificationManagerCompat.from(context).cancel(tag, notificationId)
             } finally {
                 pending.finish()
             }

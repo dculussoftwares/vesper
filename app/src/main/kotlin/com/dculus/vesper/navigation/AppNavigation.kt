@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -156,6 +157,15 @@ fun VesperNavigation(
     }
 }
 
+/** A linked phone's screen from outside the Devices tab (Home, or a tapped push). */
+internal fun NavController.openRemoteDevice(deviceId: String) {
+    // Devices root underneath, so reselecting the Devices tab pops back to it.
+    navigateToTab(MainTab.DEVICES)
+    // A restored Devices stack may still hold an earlier phone: start from its root.
+    popBackStack(Devices, inclusive = false)
+    navigateToRemoteDevice(deviceId)
+}
+
 /** "com.dculus.vesper.core.navigation.RemoteDevice/{deviceId}" → "RemoteDevice": the screen, never its arguments. */
 internal fun screenName(route: String?): String? =
     route
@@ -217,11 +227,7 @@ private fun AppNavHost(
                         onOpenBlock = { navController.navigateToTab(MainTab.BLOCK) },
                         onOpenDevices = { navController.navigateToTab(MainTab.DEVICES) },
                         onOpenDevice = {
-                            // Devices root underneath, so reselecting the Devices tab pops back to it.
-                            navController.navigateToTab(MainTab.DEVICES)
-                            // A restored Devices stack may still hold an earlier phone: start from its root.
-                            navController.popBackStack(Devices, inclusive = false)
-                            navController.navigateToRemoteDevice(it)
+                            navController.openRemoteDevice(it)
                         },
                         onLinkPhone = { navController.navigateToLinkAdd() },
                     ),

@@ -30,59 +30,101 @@ internal class PushNotifier
         @SuppressLint("MissingPermission") // checked in canNotify()
         fun show(message: PushMessage) {
             if (!canNotify()) return
-            ensureChannel()
+            ensureChannels()
+            // Requests and protection news have their own channel, so silencing one keeps the other.
+            val channel = if (message is PushMessage.Request) CHANNEL_ID else PROTECTION_CHANNEL_ID
             val builder =
                 NotificationCompat
-                    .Builder(context, CHANNEL_ID)
+                    .Builder(context, channel)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setAutoCancel(true)
-                    .setContentIntent(openApp())
-            val id: Int
+            val id = notificationId(message.key)
+            var tag: String? = null
             when (message) {
                 is PushMessage.Request -> {
-                    id = notificationId(message.reqId)
-                    builder
-                        .setContentTitle(context.getString(R.string.push_request_title, message.device))
-                        .setContentText(context.getString(R.string.push_request_text, message.minutes, message.app))
-                        .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-                        .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    NOTIFICATION_APPROVALS.forEach { mins ->
-                        builder.addAction(
-                            0,
-                            context.getString(R.string.push_request_approve, minutesLabel(mins)),
-                            answer(id, RequestAnswer(message.deviceId, message.reqId, mins)),
-                        )
-                    }
-                    // Android shows three buttons; where a fourth fits it is "No". Everywhere else "No" is on the
-                    // Remote screen's amber card, one tap from the notification itself.
-                    builder.addAction(
-                        0,
-                        context.getString(R.string.push_request_deny),
-                        answer(id, RequestAnswer(message.deviceId, message.reqId, 0)),
-                    )
+                    tag = requestTag(message.reqId)
+                    builder.askFor(message, id)
                 }
 
                 is PushMessage.Unlinked -> {
-                    id = notificationId("unlinked-${message.deviceId}")
-                    builder
-                        .setContentTitle(context.getString(R.string.push_unlinked_title, message.device))
-                        .setContentText(context.getString(R.string.push_unlinked_text))
-                        .setCategory(NotificationCompat.CATEGORY_STATUS)
+                    builder.news(
+                        context.getString(R.string.push_unlinked_title, message.device),
+                        R.string.push_unlinked_text,
+                    )
                 }
 
                 is PushMessage.PermissionLost -> {
-                    id = notificationId("alert-${message.alertId}")
                     builder
-                        .setContentTitle(context.getString(alertTitle(message.permission), message.device))
-                        .setContentText(context.getString(R.string.push_alert_text))
+                        .news(
+                            context.getString(alertTitle(message.permission), message.device),
+                            R.string.push_alert_text,
+                        )
                         // A duplicate delivery of the same alert updates its notification without sounding again.
                         .setOnlyAlertOnce(true)
-                        .setCategory(NotificationCompat.CATEGORY_STATUS)
                         .setPriority(NotificationCompat.PRIORITY_HIGH)
                 }
+
+                is PushMessage.Restored -> {
+                    builder.news(
+                        context.getString(restoredTitle(message.permission), message.device),
+                        R.string.push_restored_text,
+                    )
+                }
+
+                is PushMessage.Offline -> {
+                    builder.news(
+                        context.getString(R.string.push_offline_title, message.device),
+                        R.string.push_offline_text,
+                    )
+                }
             }
-            NotificationManagerCompat.from(context).notify(id, builder.build())
+            // An unlinked phone has no screen to open.
+            builder.setContentIntent(openApp(id, message.deviceId.takeIf { message !is PushMessage.Unlinked }))
+            NotificationManagerCompat.from(context).notify(tag, id, builder.build())
         }
+
+        private fun NotificationCompat.Builder.news(
+            title: String,
+            text: Int,
+        ): NotificationCompat.Builder =
+            setContentTitle(title)
+                .setContentText(context.getString(text))
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
+
+        private fun NotificationCompat.Builder.askFor(
+            message: PushMessage.Request,
+            id: Int,
+        ) {
+            setContentTitle(context.getString(R.string.push_request_title, message.device))
+                .setContentText(context.getString(R.string.push_request_text, message.minutes, message.app))
+                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+            NOTIFICATION_APPROVALS.forEach { mins ->
+                addAction(
+                    0,
+                    context.getString(R.string.push_request_approve, minutesLabel(mins)),
+                    answer(id, RequestAnswer(message.deviceId, message.reqId, mins)),
+                )
+            }
+            // Android shows three buttons; where a fourth fits it is "No". Everywhere else "No" is on the
+            // Remote screen's amber card, one tap from the notification itself.
+            addAction(
+                0,
+                context.getString(R.string.push_request_deny),
+                answer(id, RequestAnswer(message.deviceId, message.reqId, 0)),
+            )
+        }
+
+        /** What one notification stands for. "Back on" shares its warning's key, so it replaces "turned off". */
+        private val PushMessage.key: String
+            get() =
+                when (this) {
+                    is PushMessage.Request -> reqId
+                    is PushMessage.Unlinked -> "unlinked-$deviceId"
+                    is PushMessage.PermissionLost -> "alert-$alertId"
+                    is PushMessage.Restored -> "alert-$alertId"
+                    is PushMessage.Offline -> "offline-$deviceId"
+                }
 
         private fun answer(
             notificationId: Int,
@@ -104,11 +146,16 @@ internal class PushNotifier
             )
         }
 
-        private fun openApp(): PendingIntent? =
+        /** Opens the app on [deviceId]'s screen. The request code keeps one phone's intent from replacing another's. */
+        private fun openApp(
+            requestCode: Int,
+            deviceId: String?,
+        ): PendingIntent? =
             context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
+                if (deviceId != null) it.putExtra(EXTRA_OPEN_DEVICE, deviceId)
                 PendingIntent.getActivity(
                     context,
-                    0,
+                    requestCode,
                     it,
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
@@ -119,20 +166,28 @@ internal class PushNotifier
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
                 PackageManager.PERMISSION_GRANTED
 
-        private fun ensureChannel() {
+        private fun ensureChannels() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val manager = context.getSystemService(NotificationManager::class.java) ?: return
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    context.getString(R.string.push_channel_name),
-                    NotificationManager.IMPORTANCE_HIGH,
-                ),
-            )
+            listOf(
+                CHANNEL_ID to R.string.push_channel_name,
+                PROTECTION_CHANNEL_ID to R.string.push_protection_channel_name,
+            ).forEach { (id, name) ->
+                manager.createNotificationChannel(
+                    NotificationChannel(id, context.getString(name), NotificationManager.IMPORTANCE_HIGH),
+                )
+            }
         }
 
         companion object {
             const val CHANNEL_ID = "requests"
+            const val PROTECTION_CHANNEL_ID = "protection"
+
+            /** String extra of the launch intent: the linked phone whose screen to open. */
+            const val EXTRA_OPEN_DEVICE = "com.dculus.vesper.extra.OPEN_DEVICE"
+
+            internal fun requestTag(reqId: String) = "request-$reqId"
+
             private const val REQUEST_CODE_FACTOR = 1000
 
             /** A stable positive id per request, so the same request replaces itself and can be cancelled. */
@@ -151,6 +206,16 @@ internal fun alertTitle(permission: String): Int =
         "overlay" -> R.string.push_alert_overlay
         "notifications" -> R.string.push_alert_notifications
         else -> R.string.push_alert_other
+    }
+
+/** "{name}: Accessibility is back on" and its siblings. */
+internal fun restoredTitle(permission: String): Int =
+    when (permission) {
+        "accessibility" -> R.string.push_restored_accessibility
+        "usage" -> R.string.push_restored_usage
+        "overlay" -> R.string.push_restored_overlay
+        "notifications" -> R.string.push_restored_notifications
+        else -> R.string.push_restored_other
     }
 
 /** Prototype `dlabel`: 15 -> "15m", 30 -> "30m", 60 -> "1h". */

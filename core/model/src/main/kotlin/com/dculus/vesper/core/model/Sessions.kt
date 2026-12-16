@@ -83,6 +83,8 @@ data class TamperAlert(
     val permission: String?,
     val createdAt: Instant,
     val dismissed: Boolean,
+    /** True once the phone says the permission is back; null when its Kids build does not report that. */
+    val resolved: Boolean? = null,
 )
 
 enum class UnlockRequestStatus { PENDING, APPROVED, DENIED }

@@ -116,6 +116,7 @@ class ApproveRequestHandler
         private val allowances: TemporaryAllowances,
         private val mirror: ParentRulesMirror,
         private val clock: Clock,
+        private val answers: AnswerNotifier,
     ) : CommandHandler {
         override val type = CommandType.APPROVE_REQUEST
 
@@ -125,6 +126,7 @@ class ApproveRequestHandler
                 val pkg = checkNotNull(requests.packageOf(approve.reqId)) { "Unknown request" }
                 allowances.grant(pkg, clock.instant().plus(Duration.ofMinutes(approve.mins.toLong())))
                 requests.forget(approve.reqId)
+                answers.approved(approve.reqId, pkg, approve.mins)
             }
     }
 
@@ -134,11 +136,18 @@ class DenyRequestHandler
     internal constructor(
         private val requests: PendingRequestStore,
         private val mirror: ParentRulesMirror,
+        private val answers: AnswerNotifier,
     ) : CommandHandler {
         override val type = CommandType.DENY_REQUEST
 
         override suspend fun handle(command: RemoteCommand) =
-            mirror.whileLinked { requests.forget((command as RemoteCommand.DenyRequest).reqId) }
+            mirror.whileLinked {
+                val reqId = (command as RemoteCommand.DenyRequest).reqId
+                // Unknown: answered before, or not asked on this phone. Nothing to tell.
+                val pkg = requests.packageOf(reqId)
+                requests.forget(reqId)
+                if (pkg != null) answers.denied(reqId, pkg)
+            }
     }
 
 @Module

@@ -268,7 +268,9 @@ service cloud.firestore {
         match /alerts/{alertId} {
           allow read: if isParent(uid) || isChildOfDevice(uid, deviceId);
           allow create: if isChildOfDevice(uid, deviceId)
-            && request.resource.data.keys().hasOnly(['kind', 'permission', 'createdAt', 'dismissed'])
+            // `resolved` is optional: older Kids builds do not send it.
+            && request.resource.data.keys().hasOnly(['kind', 'permission', 'createdAt', 'dismissed', 'resolved'])
+            && (!('resolved' in request.resource.data) || request.resource.data.resolved == false)
             && request.resource.data.keys().hasAll(['kind', 'createdAt', 'dismissed'])
             && request.resource.data.kind in ['permission_lost', 'unlinked', 'offline']
             && isOptStr(request.resource.data, 'permission', 50)
@@ -277,6 +279,12 @@ service cloud.firestore {
           allow update: if isParent(uid)
             && onlyChanges(['dismissed'])
             && request.resource.data.dismissed is bool;
+          // The child says the permission is back, once.
+          allow update: if isChildOfDevice(uid, deviceId)
+            && resource.data.get('resolved', null) == false
+            && onlyChanges(['resolved', 'resolvedAt'])
+            && request.resource.data.resolved == true
+            && isNow(request.resource.data.resolvedAt);
         }
 
         // Daily usage written by the child (document id = yyyy-MM-dd).

@@ -8,7 +8,16 @@
     <string name="tab_devices">Family</string>
     <string name="tab_insights">Insights</string>
     <!-- Push notifications from the child phones (M8-05). Copy of the question follows the Remote screen's amber card. -->
-    <string name="push_channel_name">Requests and alerts</string>
+    <string name="push_channel_name">Requests</string>
+    <string name="push_protection_channel_name">Protection alerts</string>
+    <string name="push_restored_accessibility">%1$s: Accessibility is back on</string>
+    <string name="push_restored_usage">%1$s: Usage access is back on</string>
+    <string name="push_restored_overlay">%1$s: Display over other apps is back on</string>
+    <string name="push_restored_notifications">%1$s: Notifications are back on</string>
+    <string name="push_restored_other">%1$s: A permission is back on</string>
+    <string name="push_restored_text">Nothing for you to do.</string>
+    <string name="push_offline_title">%1$s is offline</string>
+    <string name="push_offline_text">It hasn\'t reported for a day. Changes apply when it\'s back.</string>
     <string name="push_request_title">%1$s</string>
     <string name="push_request_text">%1$d more minutes of %2$s?</string>
     <string name="push_request_approve">Approve %1$s</string>

@@ -287,6 +287,25 @@ class RemoteDeviceViewModelTest {
         }
 
     @Test
+    fun aDismissedAlertThatIsStillOffStaysOnThePillAcrossVisits() =
+        runTest {
+            devices.devices.value =
+                listOf(device(id = "kid", alerts = listOf(alert().copy(dismissed = true, resolved = false))))
+            val ready = viewModel().ready()
+            assertEquals(emptyList(), ready.alerts)
+            assertEquals(1, ready.tucked.size)
+        }
+
+    @Test
+    fun aResolvedAlertShowsNowhere() =
+        runTest {
+            devices.devices.value = listOf(device(id = "kid", alerts = listOf(alert().copy(resolved = true))))
+            val ready = viewModel().ready()
+            assertEquals(emptyList(), ready.alerts)
+            assertEquals(emptyList(), ready.tucked)
+        }
+
+    @Test
     fun dismissWritesTheAlertAndABlockToggleWritesTheBlock() =
         runTest {
             devices.devices.value = listOf(device(id = "kid", alerts = listOf(alert())))

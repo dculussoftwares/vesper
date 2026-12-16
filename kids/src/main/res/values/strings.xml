@@ -87,6 +87,11 @@
     <string name="kids_remind_usage">Usage access</string>
     <string name="kids_remind_overlay">Display over other apps</string>
     <string name="kids_remind_notifications">Notifications</string>
+    <string name="kids_answer_channel">Answers from your parent</string>
+    <string name="kids_answer_approved_title">%1$s gave you %2$d more minutes</string>
+    <string name="kids_answer_approved_text">%1$s is open again.</string>
+    <string name="kids_answer_denied_title">%1$s said no for now</string>
+    <string name="kids_answer_denied_text">No extra time on %1$s.</string>
     <string name="kids_remind_other">a permission</string>
     <!-- Persistent monitoring notification (Play stalkerware policy). -->
     <string name="kids_managed_by">Managed by %1$s\'s phone</string>

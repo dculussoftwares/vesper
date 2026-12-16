@@ -73,6 +73,10 @@
     <string name="remote_apps_sub">%1$s used · the switch locks an app until you turn it off</string>
     <string name="remote_apps_all">See all apps</string>
     <string name="remote_apps_fewer">Show fewer</string>
+    <string name="remote_toast_remind_failed">Couldn\'t remind %1$s. Notifications may be off on that phone.</string>
+    <string name="notifications_off_title">Notifications are off</string>
+    <string name="notifications_off_body">You won\'t hear about requests or protection warnings.</string>
+    <string name="notifications_off_action">Turn on</string>
     <string name="remote_alert_remind">Send reminder</string>
     <string name="remote_alert_dismiss">Dismiss</string>
     <string name="remote_ago_now">Just now</string>

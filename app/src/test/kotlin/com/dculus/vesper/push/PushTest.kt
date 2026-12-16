@@ -49,6 +49,17 @@ class PushMessageTest {
     }
 
     @Test
+    fun parsesARestoredPermissionAndAnOfflinePhone() {
+        val data = mapOf("deviceId" to "dev1", "device" to "Aarav's phone")
+        assertEquals(
+            PushMessage.Restored("dev1", "a1", "Aarav's phone", "usage"),
+            PushMessage.parse(data + mapOf("type" to "restored", "alertId" to "a1", "permission" to "usage")),
+        )
+        assertEquals(PushMessage.Offline("dev1", "Aarav's phone"), PushMessage.parse(data + ("type" to "offline")))
+        assertNull(PushMessage.parse(data + ("type" to "restored")))
+    }
+
+    @Test
     fun ignoresMalformedMessages() {
         assertNull(PushMessage.parse(emptyMap()))
         assertNull(PushMessage.parse(request + ("type" to "other")))
@@ -93,11 +104,11 @@ class RequestAnswererTest {
         }
 
     @Test
-    fun reportsARefusedDecision() =
+    fun aRefusedDecisionIsHandledSoItsNotificationGoes() =
         runTest {
             auth.signInWithEmail("p@example.com", "pw")
             decisions.failing = true
-            assertFalse(RequestAnswerer(auth, decisions).answer(answer))
+            assertTrue(RequestAnswerer(auth, decisions).answer(answer))
         }
 
     @Test

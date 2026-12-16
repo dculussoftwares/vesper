@@ -20,6 +20,7 @@ import java.time.Duration
 import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 private class FakeAllowances : TemporaryAllowances {
     val state = MutableStateFlow<List<TemporaryAllowance>>(emptyList())
@@ -39,6 +40,24 @@ private class FakeAllowances : TemporaryAllowances {
 }
 
 class UnlockRequestHandlersTest {
+    private val told = mutableListOf<String>()
+    private val answers =
+        object : AnswerNotifier {
+            override fun approved(
+                reqId: String,
+                pkg: String,
+                mins: Int,
+            ) {
+                told += "$reqId $pkg +$mins"
+            }
+
+            override fun denied(
+                reqId: String,
+                pkg: String,
+            ) {
+                told += "$reqId $pkg no"
+            }
+        }
     private val clock = TestClock()
     private val requests = FakePendingRequestStore()
     private val allowances = FakeAllowances()
@@ -66,8 +85,8 @@ class UnlockRequestHandlersTest {
     private val executor =
         CommandExecutor(
             setOf(
-                ApproveRequestHandler(requests, allowances, mirror, clock),
-                DenyRequestHandler(requests, mirror),
+                ApproveRequestHandler(requests, allowances, mirror, clock, answers),
+                DenyRequestHandler(requests, mirror, answers),
             ),
         )
 
@@ -82,6 +101,8 @@ class UnlockRequestHandlersTest {
                 allowances.state.value,
             )
             assertNull(requests.packageOf("r1"))
+            assertEquals(1, told.size)
+            assertTrue(told.single().contains("+"))
         }
 
     @Test
@@ -98,6 +119,8 @@ class UnlockRequestHandlersTest {
             assertEquals(CommandStatus.DONE, executor.execute(RemoteCommand.DenyRequest("r1")))
             assertNull(requests.packageOf("r1"))
             assertEquals(emptyList(), allowances.state.value)
+            assertEquals(1, told.size)
+            assertTrue(told.single().endsWith(" no"))
         }
 
     @Test

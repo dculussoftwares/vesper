@@ -34,10 +34,11 @@ import javax.inject.Singleton
 
 /** Shows the child a reminder to turn a permission back on. */
 interface PermissionReminder {
+    /** False when this phone cannot show it (notifications are off). */
     fun remind(
         permission: String,
         parentName: String?,
-    )
+    ): Boolean
 }
 
 /**
@@ -54,7 +55,8 @@ class RemindPermissionHandler
 
         override suspend fun handle(command: RemoteCommand) {
             val permission = (command as RemoteCommand.RemindPermission).permission
-            reminder.remind(permission, links.parentName)
+            // A failure reaches the parent, who must not believe the child was reminded.
+            check(reminder.remind(permission, links.parentName)) { "Notifications are off on this phone" }
         }
     }
 
@@ -68,9 +70,8 @@ internal class AndroidPermissionReminder
         override fun remind(
             permission: String,
             parentName: String?,
-        ) {
-            if (!canNotify()) return
-            ensureChannel()
+        ): Boolean {
+            if (!channelOpen()) return false
             val parent = parentName?.takeIf { it.isNotBlank() } ?: context.getString(R.string.kids_parent_fallback)
             val label = context.getString(permissionLabel(permission))
             // An explicit intent to our own trampoline: a PendingIntent never carries an implicit one.
@@ -94,12 +95,24 @@ internal class AndroidPermissionReminder
                     .setContentIntent(open)
                     .build()
             NotificationManagerCompat.from(context).notify(notificationId(permission), notification)
+            return true
+        }
+
+        /** Creates the channel and says whether a reminder posted now would be seen. */
+        private fun channelOpen(): Boolean {
+            if (!canNotify()) return false
+            ensureChannel()
+            val channel = NotificationManagerCompat.from(context).getNotificationChannel(CHANNEL_ID)
+            return channel?.importance != NotificationManager.IMPORTANCE_NONE
         }
 
         private fun canNotify(): Boolean =
-            Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
-                PackageManager.PERMISSION_GRANTED
+            NotificationManagerCompat.from(context).areNotificationsEnabled() &&
+                (
+                    Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
+                        PackageManager.PERMISSION_GRANTED
+                )
 
         private fun ensureChannel() {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return

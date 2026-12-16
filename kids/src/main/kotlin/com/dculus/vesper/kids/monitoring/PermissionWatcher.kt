@@ -76,6 +76,12 @@ internal class WatchState {
 
     /** Permissions this run saw granted and not yet announced as lost: their next loss is a new one. */
     val sawGranted = mutableSetOf<String>()
+
+    /** What the last read found switched on. */
+    var granted = emptySet<String>()
+
+    /** Permissions whose old alerts are already closed; cleared when one goes off again. */
+    val resolved = mutableSetOf<String>()
 }
 
 /**
@@ -127,6 +133,7 @@ class PermissionWatcher
             state: WatchState,
         ) {
             var tampered = readTampered(state)
+            resolveGranted(target, state)
             val unconfirmed = tampered.filterNot { it in state.raised }.toSet()
             if (unconfirmed.isNotEmpty()) {
                 delay(LOSS_CONFIRM_MILLIS)
@@ -147,6 +154,24 @@ class PermissionWatcher
             }
         }
 
+        /** Closes the alerts of permissions that are on again, once per time they come back. */
+        @Suppress("TooGenericExceptionCaught")
+        private suspend fun resolveGranted(
+            target: DeviceTarget,
+            state: WatchState,
+        ) {
+            val back = state.granted - state.resolved
+            if (back.isEmpty()) return
+            try {
+                alerts.resolve(target, back)
+                state.resolved += back
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.w(e, "Reporting a restored permission failed; will retry")
+            }
+        }
+
         /**
          * Reads the permissions, remembers the granted ones and returns the lost ones. Every read updates [state], so a
          * permission seen back, even during the confirm wait, counts as a new loss if it goes off again.
@@ -159,6 +184,8 @@ class PermissionWatcher
             val granted = ALL_PERMISSIONS - lost.toSet()
             history.markGranted(granted)
             state.sawGranted += granted
+            state.granted = granted
+            state.resolved.retainAll(granted)
             // A phone that cannot block at all is reported even for a permission that was never on.
             val cannotBlock = !permissions.canBlockInEitherMode
             val tampered =
