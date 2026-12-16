@@ -1,6 +1,6 @@
 name: dev-distribute
 
-# Every push to main -> "Vesper Dev" and "Kids Dev" APKs on Firebase App Distribution (docs/DEV_BUILDS.md).
+# Every push to main that can change the APKs -> "Vesper Dev" and "Kids Dev" APKs on Firebase App Distribution (docs/DEV_BUILDS.md).
 # No concurrency group on purpose: every pushed commit gets its own build. Third-party actions are pinned to SHAs.
 
 on:

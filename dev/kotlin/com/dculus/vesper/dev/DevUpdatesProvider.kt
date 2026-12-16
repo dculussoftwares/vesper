@@ -7,11 +7,9 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import com.google.firebase.FirebaseApp
 import com.google.firebase.appdistribution.FirebaseAppDistribution
-
-private const val TAG = "DevUpdates"
+import timber.log.Timber
 
 /**
  * Dev builds only: offers a newer App Distribution build the first time the main screen is shown. A provider so that
@@ -66,7 +64,7 @@ private class CheckOnce : Application.ActivityLifecycleCallbacks {
             .updateIfNewReleaseAvailable()
             .addOnFailureListener {
                 checked = false // e.g. offline: ask again the next time the main screen is shown
-                Log.w(TAG, "Update check failed", it)
+                Timber.w(it, "Dev update check failed")
             }
     }
 

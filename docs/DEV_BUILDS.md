@@ -1,6 +1,6 @@
 # Dev builds on real phones
 
-Every push to `main` builds **Vesper Dev** (`com.dculus.vesper.dev`) and **Kids Dev** (`com.dculus.vesper.kids.dev`)
+Every push to `main` that can change the APKs (not only docs, design or web) builds **Vesper Dev** (`com.dculus.vesper.dev`) and **Kids Dev** (`com.dculus.vesper.kids.dev`)
 and uploads them to Firebase App Distribution (`.github/workflows/dev-distribute.yml`). They install beside the Play
 apps, so nothing is uninstalled. They are debug builds: not minified, debug App Check provider, no anonymous statistics
 upload. Check release behaviour (R8, Play Integrity) with an `rc` tag ([RELEASING.md](RELEASING.md)).
@@ -16,7 +16,8 @@ upload. Check release behaviour (R8, Play Integrity) with an `rc` tag ([RELEASIN
    ```
 
    A new key (or a fork) must replace the `app-dev` and `kids-dev` fingerprints in `infra/gcp/terraform.tfvars`
-   through a PR, or Google sign-in and the Dev API keys refuse the build.
+   through a PR, or Google sign-in and the Dev API keys refuse the build. After merging, wait for the `infra` workflow to
+   succeed, then run `dev-distribute` by hand: the run started by the merge may have read the old Firebase config.
 
 2. **Secrets** of the GitHub environment `dev` (created by `infra/github`):
 
@@ -56,7 +57,8 @@ Android asks to confirm each install.
 ## Build one locally
 
 ```bash
-./gradlew :app:installDebug :kids:installDebug -Pvesper.dev=true -Pvesper.dev.code=<installed build number>
+./gradlew :app:installDebug :kids:installDebug -Pvesper.dev=true                        # first install
+./gradlew :app:installDebug :kids:installDebug -Pvesper.dev=true -Pvesper.dev.code=42   # over installed build 42
 ```
 
 The build number is the `N` in the installed version `0.1.0-dev.N`: Android refuses a lower one (the default is 1), and
