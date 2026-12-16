@@ -53,8 +53,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         openHealth = healthRequestOnCreate(intent, savedInstanceState != null)
-        // A recreated activity still holds the original intent, and must not navigate again.
-        if (savedInstanceState == null) openDevice = intent.deviceToOpen()
+        // A recreated activity still holds the original intent, and must not navigate again: only a phone that was
+        // not opened yet (consent or start-up still in the way) is carried over.
+        openDevice =
+            if (savedInstanceState == null) intent.deviceToOpen() else savedInstanceState.getString(STATE_OPEN_DEVICE)
         setContent {
             VesperTheme {
                 val consent = appStart.consent.collectAsState().value
@@ -101,6 +103,11 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_OPEN_DEVICE, openDevice)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // singleTop in the manifest: a notice tapped while the app runs lands here instead of just coming forward.
@@ -112,5 +119,9 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         // Back from a Settings screen: a permission may just have been granted or revoked.
         standardEngine.sync()
+    }
+
+    private companion object {
+        const val STATE_OPEN_DEVICE = "open_device"
     }
 }

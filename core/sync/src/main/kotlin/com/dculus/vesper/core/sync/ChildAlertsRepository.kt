@@ -75,20 +75,24 @@ internal class FirebaseChildAlertsRepository(
         target: DeviceTarget,
         permissions: Set<String>,
     ) {
-        firestore
-            .collection("users")
-            .document(target.parentUid)
-            .collection("devices")
-            .document(target.deviceId)
-            .collection("alerts")
-            .whereEqualTo("resolved", false)
-            .get()
-            .await()
-            .documents
-            .filter { it.getString("permission") in permissions }
-            .forEach {
-                it.reference.update(mapOf("resolved" to true, "resolvedAt" to FieldValue.serverTimestamp())).await()
-            }
+        val open =
+            firestore
+                .collection("users")
+                .document(target.parentUid)
+                .collection("devices")
+                .document(target.deviceId)
+                .collection("alerts")
+                .whereEqualTo("resolved", false)
+                .get()
+                .await()
+                .documents
+                .filter { it.getString("permission") in permissions }
+        if (open.isEmpty()) return
+        val batch = firestore.batch()
+        open.forEach {
+            batch.update(it.reference, mapOf("resolved" to true, "resolvedAt" to FieldValue.serverTimestamp()))
+        }
+        batch.commit().await()
     }
 
     private companion object {

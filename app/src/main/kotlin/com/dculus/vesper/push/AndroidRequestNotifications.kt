@@ -15,10 +15,7 @@ internal class AndroidRequestNotifications
     constructor(
         @ApplicationContext private val context: Context,
     ) : AnsweredRequestNotifications {
-        override fun cancel(reqId: String) =
-            NotificationManagerCompat
-                .from(context)
-                .cancel(PushNotifier.requestTag(reqId), PushNotifier.notificationId(reqId))
+        override fun cancel(reqId: String) = PushNotifier.cancelRequest(context, reqId)
     }
 
 @Module

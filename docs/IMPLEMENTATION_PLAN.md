@@ -234,10 +234,12 @@ the callable Functions and AI Logic.
 | `deleteAccount` | callable (user) | 3: complete deletion (Play requirement) | M6-06 |
 | `notifyParent` | Firestore trigger | 1: FCM push for unlock requests | M8-05 |
 | `notifyParentAlert` | Firestore trigger | 1: FCM push for lost-permission alerts (unlink is pushed by `unlinkDevice`) | M8-06 |
+| `notifyParentResolved` | Firestore trigger (alert updated) | 1: FCM push when a lost permission is on again | none |
+| `notifyOffline` | scheduled, hourly (Cloud Scheduler) | 1: FCM push for a phone silent for 24h, once per silence; nobody is running on a phone that stopped reporting | none |
 | `sendWelcomeEmail` | Firestore trigger (`users/{uid}` created) | 1: needs SES credentials that must never ship in an app. Sends one welcome email to the **Auth account's own address** (never the client-written `email` field); signs in to AWS with its Google identity (no stored key); least-privilege service account (Auth read-only); not retried; no personal data in logs. Infra: `infra/aws`. | none |
 
 **Done without Functions:** parent → child commands (child's foreground-service Firestore listener), child status, usage,
-app list, requests and alerts (direct writes guarded by rules), offline detection (derived from `lastSeen` on the parent),
+app list, requests and alerts (direct writes guarded by rules), the offline label on screen (derived from `lastSeen` on the parent),
 AI (Firebase AI Logic from the app).
 
 **Firestore rules** are the main security boundary for everything done without Functions: see the table in section 7.
@@ -245,7 +247,9 @@ Device docs, link-token claiming and deletes are denied to clients and go throug
 
 **Every callable Function** uses the shared secure wrapper from M7-02: App Check enforced, auth and role checked in code,
 `zod` input validation, per-uid rate limits, its own least-privilege service account, and no personal data in logs.
-**Every event-triggered Function** (`notifyParent`, `notifyParentAlert`, `sendWelcomeEmail`) has no caller to authenticate:
+**A scheduled Function** (`notifyOffline`) is private too: only its own service account may invoke it, through Cloud
+Scheduler with an OIDC token, and it reads nothing from the request.
+**Every event-triggered Function** (`notifyParent`, `notifyParentAlert`, `notifyParentResolved`, `sendWelcomeEmail`) has no caller to authenticate:
 it is private (no public invoker; only its own Eventarc service account may call it), validates the event data with `zod`,
 relies on the originating write's `firestore.rules`, takes its recipients from trusted sources (the parent's FCM tokens,
 the Auth account's email; never client-written fields), has its own least-privilege service account, is not retried when

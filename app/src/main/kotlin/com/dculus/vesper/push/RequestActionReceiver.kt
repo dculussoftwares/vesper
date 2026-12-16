@@ -3,7 +3,6 @@ package com.dculus.vesper.push
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.core.app.NotificationManagerCompat
 import com.dculus.vesper.core.sync.AuthRepository
 import com.dculus.vesper.core.sync.DeviceTarget
 import com.dculus.vesper.core.sync.RequestDecisionRepository
@@ -72,12 +71,10 @@ internal class RequestActionReceiver : BroadcastReceiver() {
     ) {
         if (intent.action != ACTION_ANSWER) return
         val answer = answerFrom(intent) ?: return
-        val notificationId = intent.getIntExtra(EXTRA_NOTIFICATION_ID, 0)
-        val tag = PushNotifier.requestTag(answer.reqId)
         val pending = goAsync()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
             try {
-                if (answerer.answer(answer)) NotificationManagerCompat.from(context).cancel(tag, notificationId)
+                if (answerer.answer(answer)) PushNotifier.cancelRequest(context, answer.reqId)
             } finally {
                 pending.finish()
             }
@@ -89,7 +86,6 @@ internal class RequestActionReceiver : BroadcastReceiver() {
         const val EXTRA_DEVICE_ID = "deviceId"
         const val EXTRA_REQ_ID = "reqId"
         const val EXTRA_MINUTES = "minutes"
-        const val EXTRA_NOTIFICATION_ID = "notificationId"
 
         fun answerFrom(intent: Intent): RequestAnswer? {
             val deviceId = intent.getStringExtra(EXTRA_DEVICE_ID)?.takeIf { it.isNotBlank() }

@@ -136,7 +136,6 @@ internal class PushNotifier
                     .putExtra(RequestActionReceiver.EXTRA_DEVICE_ID, answer.deviceId)
                     .putExtra(RequestActionReceiver.EXTRA_REQ_ID, answer.reqId)
                     .putExtra(RequestActionReceiver.EXTRA_MINUTES, answer.minutes)
-                    .putExtra(RequestActionReceiver.EXTRA_NOTIFICATION_ID, notificationId)
             // One PendingIntent per request and answer: the extras differ, so the system must not merge them.
             return PendingIntent.getBroadcast(
                 context,
@@ -187,6 +186,16 @@ internal class PushNotifier
             const val EXTRA_OPEN_DEVICE = "com.dculus.vesper.extra.OPEN_DEVICE"
 
             internal fun requestTag(reqId: String) = "request-$reqId"
+
+            /** Takes a request's notification down, including one posted by a version that did not tag it. */
+            internal fun cancelRequest(
+                context: Context,
+                reqId: String,
+            ) {
+                val manager = NotificationManagerCompat.from(context)
+                manager.cancel(requestTag(reqId), notificationId(reqId))
+                manager.cancel(notificationId(reqId))
+            }
 
             private const val REQUEST_CODE_FACTOR = 1000
 

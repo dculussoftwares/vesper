@@ -83,6 +83,18 @@ describe("notifyOffline", () => {
     expect(sent.filter((m) => m.deviceId === s.deviceId)).toHaveLength(2);
   });
 
+  it("goes through every page, and tries again when nothing could be sent", async () => {
+    const first = await scene({ lastSeen: hoursAgo(26) });
+    const second = await scene({ lastSeen: hoursAgo(27) });
+    const unreachable = await scene({ lastSeen: hoursAgo(28) });
+    await db.collection("users").doc(unreachable.parent).collection("fcmTokens").doc("tok").delete();
+    const { deps, sent } = fakeMessaging();
+    await handleOfflineSweep(deps, now, 1);
+    const ids = sent.map((m) => m.deviceId);
+    expect(ids).toEqual(expect.arrayContaining([first.deviceId, second.deviceId]));
+    expect((await unreachable.ref.get()).get("offlineNotifiedFor")).toBeUndefined();
+  });
+
   it("leaves a phone that reported recently or has been silent for days", async () => {
     const recent = await scene({ lastSeen: hoursAgo(2) });
     const old = await scene({ lastSeen: hoursAgo(72) });

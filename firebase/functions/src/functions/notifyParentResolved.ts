@@ -1,4 +1,5 @@
 import { onDocumentUpdated } from "firebase-functions/v2/firestore";
+import { z } from "zod";
 import { cleanLabel, defaultNotifyDeps, pushToParent, type NotifyDeps, type SendResult } from "../lib/notify";
 
 /** The permissions a child phone reports; anything else is shown as a generic "permission". */
@@ -7,6 +8,12 @@ const KNOWN_PERMISSIONS = new Set(["accessibility", "usage", "overlay", "notific
 const MAX_PER_PERMISSION = 3;
 const WINDOW_MS = 10 * 60 * 1000;
 const WINDOW_READ_LIMIT = 40;
+
+// Only the one change worth a push: a lost permission going from unresolved to resolved.
+const resolvedNow = z.object({
+  before: z.object({ resolved: z.literal(false) }),
+  after: z.object({ kind: z.literal("permission_lost"), resolved: z.literal(true), permission: z.string() }),
+});
 
 export interface AlertUpdateEvent {
   parentUid: string;
@@ -21,9 +28,8 @@ export interface AlertUpdateEvent {
  * document (the parent dismissing it) send nothing.
  */
 export async function handleAlertResolved(deps: NotifyDeps, event: AlertUpdateEvent): Promise<SendResult | null> {
-  const { before, after } = event;
-  if (after === undefined || after.kind !== "permission_lost") return null;
-  if (before?.resolved !== false || after.resolved !== true) return null;
+  const change = resolvedNow.safeParse({ before: event.before, after: event.after });
+  if (!change.success) return null;
   const deviceRef = deps.db().collection("users").doc(event.parentUid).collection("devices").doc(event.deviceId);
   const device = await deviceRef.get();
   if (!device.exists) return null;
@@ -31,7 +37,7 @@ export async function handleAlertResolved(deps: NotifyDeps, event: AlertUpdateEv
     const lower = typeof value === "string" ? value.toLowerCase() : "";
     return KNOWN_PERMISSIONS.has(lower) ? lower : "other";
   };
-  const permission = name(after.permission);
+  const permission = name(change.data.after.permission);
   const recent = await deviceRef
     .collection("alerts")
     .where("resolvedAt", ">=", new Date(Date.now() - WINDOW_MS))
