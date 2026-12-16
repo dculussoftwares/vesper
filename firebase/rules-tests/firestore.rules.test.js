@@ -262,6 +262,11 @@ describe('blocks', () => {
     await assertFails(setDoc(doc(parentDb(), `${D}/blocks/b2`), block({ apps: Array.from({ length: 301 }, (_, i) => `p${i}`) })));
     await assertFails(setDoc(doc(parentDb(), `${D}/blocks/b2`), block({ limitMins: 5000 })));
   });
+  it('reads a deleted device as missing for a signed-in user, never for a signed-out one', async () => {
+    const gone = `users/${PARENT}/devices/nope`;
+    await assertSucceeds(getDoc(doc(childDb(), gone)));
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), gone)));
+  });
   it('rejects a block on a device that does not exist', async () => {
     await assertFails(setDoc(doc(parentDb(), `users/${PARENT}/devices/nope/blocks/b2`), block()));
   });

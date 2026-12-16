@@ -196,6 +196,9 @@ service cloud.firestore {
       // Device docs are created and deleted by Functions only (approveLink, unlinkDevice).
       match /devices/{deviceId} {
         allow read: if isParent(uid) || isChildOf(resource.data);
+        // A deleted device reads as missing, not as refused, so an unlinked child finds out at once. It reveals only
+        // that nothing exists at a random id.
+        allow get: if signedIn() && resource == null;
         // The child reports its own status (and mirrors its focus end time); nothing else on the device doc is client-writable.
         allow update: if isChildOf(resource.data)
           && onlyChanges(['battery', 'charging', 'currentApp', 'online', 'lastSeen', 'focusEndsAt', 'osVersion', 'allLocked'])

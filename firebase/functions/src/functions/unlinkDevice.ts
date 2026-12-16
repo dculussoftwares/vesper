@@ -33,7 +33,7 @@ export const pushNotify: NotifyParent = async (parentUid, deviceId, deviceName) 
 /**
  * Who the caller is for `users/{parentUid}/devices/{deviceId}`: the parent who owns it (a signed-in, non-anonymous
  * account whose uid is `parentUid`), the child whose uid is the device's `childUid`, or nobody (null).
- * A device that no longer exists has no child, so only its former owner can still ask (and gets a no-op).
+ * "gone" is anyone else asking about a device that no longer exists (usually its former child): a no-op for them.
  */
 export async function whoIsCaller(
   db: Firestore,
@@ -41,10 +41,11 @@ export async function whoIsCaller(
   anonymous: boolean,
   parentUid: string,
   deviceId: string,
-): Promise<UnlinkWho | null> {
+): Promise<UnlinkWho | "gone" | null> {
   if (!anonymous && uid === parentUid) return "parent";
   const snap = await db.collection("users").doc(parentUid).collection("devices").doc(deviceId).get();
-  return snap.exists && snap.get("childUid") === uid ? "child" : null;
+  if (!snap.exists) return "gone";
+  return snap.get("childUid") === uid ? "child" : null;
 }
 
 /**
@@ -113,8 +114,8 @@ export const unlinkDeviceConfig = {
   handler: async ({ uid, anonymous, db, data }: UnlinkContext): Promise<UnlinkResult> => {
     const parentUid = data.parentUid ?? uid;
     const who = await whoIsCaller(db, uid, anonymous, parentUid, data.deviceId);
-    // Asked again: the other side may have unlinked between the check and here, and a former child is then nobody.
-    if (who === null) return { ok: true, removed: false };
+    // Asked again: the other side may have unlinked between the check and here. Nothing is deleted for "gone".
+    if (who === null || who === "gone") return { ok: true, removed: false };
     const result = await removeDevice(db, who, parentUid, data.deviceId);
     logInfo("device unlinked", { fn: "unlinkDevice", outcome: `${who}:${result.removed ? "removed" : "already-gone"}` });
     return result;

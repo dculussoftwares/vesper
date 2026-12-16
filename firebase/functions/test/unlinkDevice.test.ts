@@ -116,13 +116,14 @@ describe("unlinkDevice", () => {
     expect(await remaining(s)).toEqual(before);
   });
 
-  it("is a no-op for the parent when the device is already gone, and refuses the former child", async () => {
+  it("is a no-op for the parent and the former child when the device is already gone", async () => {
     const s = await scene();
     await unlink(call(s.parent, "password", { deviceId: s.deviceId }));
     expect(await unlink(call(s.parent, "password", { deviceId: s.deviceId }))).toEqual({ ok: true, removed: false });
-    expect(await code(unlink(call(s.child, "anonymous", { deviceId: s.deviceId, parentUid: s.parent })))).toBe(
-      "permission-denied",
-    );
+    expect(await unlink(call(s.child, "anonymous", { deviceId: s.deviceId, parentUid: s.parent }))).toEqual({
+      ok: true,
+      removed: false,
+    });
   });
 
   it("rejects unknown fields and malformed ids", async () => {
