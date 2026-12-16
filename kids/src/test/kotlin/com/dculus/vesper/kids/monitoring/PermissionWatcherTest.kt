@@ -16,6 +16,8 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PermissionWatcherTest {
@@ -53,6 +55,20 @@ class PermissionWatcherTest {
     private var state = WatchState()
 
     private suspend fun check() = watcher.check(target, state)
+
+    @Test
+    fun aPermissionThatComesBackClosesItsAlertOnce() =
+        runTest {
+            current = granted.copy(usage = false)
+            history.markGranted(listOf(AlertPermission.USAGE))
+            check()
+            assertEquals(listOf(AlertPermission.USAGE), alerts.open)
+            assertFalse(AlertPermission.USAGE in alerts.resolved.flatten())
+            current = granted
+            check()
+            check()
+            assertEquals(1, alerts.resolved.count { AlertPermission.USAGE in it })
+        }
 
     @Test
     fun nothingIsRaisedWhileEverythingIsGranted() =
@@ -273,13 +289,15 @@ class PermissionWatcherTest {
 
 class RemindPermissionHandlerTest {
     private val reminded = mutableListOf<Pair<String, String?>>()
+    private var shown = true
     private val reminder =
         object : PermissionReminder {
             override fun remind(
                 permission: String,
                 parentName: String?,
-            ) {
+            ): Boolean {
                 reminded += permission to parentName
+                return shown
             }
         }
     private val links =
@@ -294,5 +312,14 @@ class RemindPermissionHandlerTest {
         runTest {
             RemindPermissionHandler(reminder, links).handle(RemoteCommand.RemindPermission("accessibility"))
             assertEquals(listOf<Pair<String, String?>>("accessibility" to "Asha"), reminded)
+        }
+
+    @Test
+    fun failsWhenThePhoneCannotShowTheReminderSoTheParentIsTold() =
+        runTest {
+            shown = false
+            assertFailsWith<IllegalStateException> {
+                RemindPermissionHandler(reminder, links).handle(RemoteCommand.RemindPermission("notifications"))
+            }
         }
 }

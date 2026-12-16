@@ -6,7 +6,9 @@ import { defaultDb } from "./secureCallable";
 /** FCM accepts at most 500 tokens per multicast call. */
 const BATCH = 500;
 /** How long FCM keeps an undelivered message: a request nobody saw for an hour is stale. */
-const TTL_MS = 60 * 60 * 1000;
+const REQUEST_TTL_MS = 60 * 60 * 1000;
+/** Protection news stays true for longer: a phone that was off overnight should still get it. */
+const NEWS_TTL_MS = 24 * 60 * 60 * 1000;
 const MAX_LABEL = 40;
 
 /** Error codes after which a token can never work again and is deleted. */
@@ -63,7 +65,7 @@ export async function pushToParent(
       const response = await deps.messaging().sendEachForMulticast({
         tokens: batch,
         data,
-        android: { priority: "high", ttl: TTL_MS },
+        android: { priority: "high", ttl: data.type === "request" ? REQUEST_TTL_MS : NEWS_TTL_MS },
       });
       const dead: string[] = [];
       response.responses.forEach((r, index) => {

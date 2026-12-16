@@ -27,6 +27,20 @@ internal sealed interface PushMessage {
         val permission: String,
     ) : PushMessage
 
+    /** A permission this parent was warned about is on again (`type = restored`). */
+    data class Restored(
+        override val deviceId: String,
+        val alertId: String,
+        val device: String,
+        val permission: String,
+    ) : PushMessage
+
+    /** A child phone has not reported for a day (`type = offline`). */
+    data class Offline(
+        override val deviceId: String,
+        val device: String,
+    ) : PushMessage
+
     companion object {
         private val idPattern = Regex("^[A-Za-z0-9_-]{1,128}$")
         private const val MAX_TEXT = 100
@@ -41,6 +55,8 @@ internal sealed interface PushMessage {
                 data["type"] == "request" -> parseRequest(data, deviceId, device)
                 data["type"] == "unlinked" -> Unlinked(deviceId, device)
                 data["type"] == "alert" -> parseAlert(data, deviceId, device)
+                data["type"] == "restored" -> parseRestored(data, deviceId, device)
+                data["type"] == "offline" -> Offline(deviceId, device)
                 else -> null
             }
         }
@@ -53,6 +69,16 @@ internal sealed interface PushMessage {
             val alertId = data["alertId"]?.takeIf(idPattern::matches) ?: return null
             val permission = data["permission"]?.takeIf { it in ALERT_PERMISSIONS } ?: "other"
             return PermissionLost(deviceId, alertId, device, permission)
+        }
+
+        private fun parseRestored(
+            data: Map<String, String>,
+            deviceId: String,
+            device: String,
+        ): PushMessage? {
+            val alertId = data["alertId"]?.takeIf(idPattern::matches) ?: return null
+            val permission = data["permission"]?.takeIf { it in ALERT_PERMISSIONS } ?: "other"
+            return Restored(deviceId, alertId, device, permission)
         }
 
         private fun parseRequest(

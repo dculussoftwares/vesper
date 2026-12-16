@@ -22,9 +22,12 @@ import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.feature.account.navigateToAccount
 import com.dculus.vesper.navigation.AppStartViewModel
+import com.dculus.vesper.navigation.StartGraph
 import com.dculus.vesper.navigation.VesperNavigation
 import com.dculus.vesper.navigation.asksForHealth
+import com.dculus.vesper.navigation.deviceToOpen
 import com.dculus.vesper.navigation.healthRequestOnCreate
+import com.dculus.vesper.navigation.openRemoteDevice
 import com.dculus.vesper.navigation.shouldOpenHealth
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -40,6 +43,9 @@ class MainActivity : ComponentActivity() {
     /** Set by the watchdog notice (and a new intent): open Profile, where the permission health list is. */
     private var openHealth by mutableStateOf(false)
 
+    /** Set by a tapped push: the linked phone whose screen to open. */
+    private var openDevice by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition {
             appStart.startGraph.value == null || appStart.consent.value == null
@@ -47,6 +53,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         openHealth = healthRequestOnCreate(intent, savedInstanceState != null)
+        // A recreated activity still holds the original intent, and must not navigate again: only a phone that was
+        // not opened yet (consent or start-up still in the way) is carried over.
+        openDevice =
+            if (savedInstanceState == null) intent.deviceToOpen() else savedInstanceState.getString(STATE_OPEN_DEVICE)
         setContent {
             VesperTheme {
                 val consent = appStart.consent.collectAsState().value
@@ -69,6 +79,13 @@ class MainActivity : ComponentActivity() {
                                 navController.navigateToAccount(navOptions { launchSingleTop = true })
                             }
                         }
+                        LaunchedEffect(openDevice, startGraph) {
+                            val id = openDevice
+                            if (id != null && startGraph == StartGraph.MAIN) {
+                                openDevice = null
+                                navController.openRemoteDevice(id)
+                            }
+                        }
                         VesperNavigation(
                             navController = navController,
                             startGraph = startGraph,
@@ -86,15 +103,25 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_OPEN_DEVICE, openDevice)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         // singleTop in the manifest: a notice tapped while the app runs lands here instead of just coming forward.
         if (intent.asksForHealth()) openHealth = true
+        intent.deviceToOpen()?.let { openDevice = it }
     }
 
     override fun onResume() {
         super.onResume()
         // Back from a Settings screen: a permission may just have been granted or revoked.
         standardEngine.sync()
+    }
+
+    private companion object {
+        const val STATE_OPEN_DEVICE = "open_device"
     }
 }

@@ -185,6 +185,19 @@ class RemoteDeviceScreenTest {
     }
 
     @Test
+    fun aParentWithNotificationsOffIsWarned() {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                Box(Modifier.width(360.dp).height(1600.dp)) {
+                    RemoteDeviceScreen(ready(), { now }, RemoteActions(), notificationsOff = true)
+                }
+            }
+        }
+        composeRule.onNodeWithText("Notifications are off").assertIsDisplayed()
+        composeRule.onNodeWithText("Turn on").assertIsDisplayed()
+    }
+
+    @Test
     fun anAlertThatIsNotAPermissionOnlyOffersDismiss() {
         show(ready(alerts = listOf(RemoteAlertCard("a2", TamperKind.UNLINKED, null, "09:00", agoMins = 90))))
         composeRule.onNodeWithText("Phone was unlinked").assertIsDisplayed()

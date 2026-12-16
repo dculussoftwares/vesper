@@ -13,12 +13,14 @@ import com.dculus.vesper.core.model.TamperAlert
 import com.dculus.vesper.core.model.TamperKind
 import com.dculus.vesper.core.model.UnlockRequest
 import com.dculus.vesper.core.model.hasDerivedOfflineAlert
+import com.dculus.vesper.core.sync.AnsweredRequestNotifications
 import com.dculus.vesper.core.sync.AuthRepository
 import com.dculus.vesper.core.sync.CommandSender
 import com.dculus.vesper.core.sync.DeliveryState
 import com.dculus.vesper.core.sync.DeviceApp
 import com.dculus.vesper.core.sync.DeviceTarget
 import com.dculus.vesper.core.sync.DeviceUnlinkRepository
+import com.dculus.vesper.core.sync.NoRequestNotifications
 import com.dculus.vesper.core.sync.RemoteBlock
 import com.dculus.vesper.core.sync.RemoteCommand
 import com.dculus.vesper.core.sync.RemoteDeviceRepository
@@ -73,6 +75,8 @@ internal data class RemoteAlertCard(
     val time: String,
     /** Whole minutes since the alert was raised, 0 for "Just now". */
     val agoMins: Long = 0,
+    /** The phone reports when this permission is back, so a dismissed card can be remembered. */
+    val tracked: Boolean = false,
 )
 
 /** An unlock request as the amber card shows it. */
@@ -133,6 +137,11 @@ internal sealed interface RemoteEvent {
     data object AllUnlocked : RemoteEvent
 
     data class Reminded(
+        val device: String,
+    ) : RemoteEvent
+
+    /** The phone answered that it could not show the reminder. */
+    data class RemindFailed(
         val device: String,
     ) : RemoteEvent
 
@@ -273,6 +282,7 @@ class RemoteDeviceViewModel
         private val auth: AuthRepository,
         private val clock: Clock,
         private val analytics: Analytics = NoAnalytics,
+        private val requestNotifications: AnsweredRequestNotifications = NoRequestNotifications,
     ) : ViewModel() {
         private val deviceId: String = savedState.get<String>("deviceId").orEmpty()
         private val unlinking = MutableStateFlow(false)
@@ -344,12 +354,17 @@ class RemoteDeviceViewModel
                     RemoteUiState.NotFound
                 } else {
                     val now = clock.instant()
-                    val live =
-                        d.alerts
-                            .filter { !it.dismissed }
-                            .sortedByDescending { it.createdAt }
+                    val open = d.alerts.filter { it.resolved != true }.sortedByDescending { it.createdAt }
+                    val live = open.filter { !it.dismissed }.map { it.toCard() }
+                    // Dismissed but still off: stored for phones that report it, else only remembered for this visit.
+                    val stored =
+                        open
+                            .filter { it.dismissed && it.kind == TamperKind.PERMISSION_LOST && it.resolved == false }
                             .map { it.toCard() }
-                    val hidden = v.tucked.filter { card -> live.none { it.id == card.id } }
+                    val hidden =
+                        (stored + v.tucked.filterNot { it.tracked })
+                            .distinctBy { it.id }
+                            .filter { card -> live.none { it.id == card.id } }
                     RemoteUiState.Ready(
                         device = d,
                         alerts =
@@ -396,6 +411,7 @@ class RemoteDeviceViewModel
                 permission,
                 TIME_FORMAT.format(createdAt.atZone(clock.zone)),
                 agoMinutes(createdAt, clock.instant()),
+                tracked = resolved != null,
             )
 
         private fun UnlockRequest.toCard(now: Instant) = RemoteRequestCard(id, app, minutes, agoMinutes(createdAt, now))
@@ -484,23 +500,35 @@ class RemoteDeviceViewModel
                     reminded.update { it - ids }
                     return@launch
                 }
-                events.trySend(RemoteEvent.Reminded(name))
-                // Several permissions are several commands, but the parent hears about a problem once.
-                val told = mutableSetOf<RemoteEvent>()
-                fresh
-                    .map { it.permissionName }
-                    .distinct()
+                // Several permissions are several commands, but the parent hears about it once.
+                val permissions = fresh.map { it.permissionName }.distinct()
+                var delivered = 0
+                var offlineTold = false
+                var failedTold = false
+                permissions
                     .map { sender.send(target, RemoteCommand.RemindPermission(it)) }
                     .merge()
                     .collect { delivery ->
-                        val problem =
-                            when (delivery) {
-                                DeliveryState.OFFLINE -> RemoteEvent.Offline(name)
-                                DeliveryState.FAILED, DeliveryState.EXPIRED -> RemoteEvent.Failed(name)
-                                DeliveryState.PENDING, DeliveryState.DONE -> null
+                        when (delivery) {
+                            DeliveryState.DONE -> {
+                                if (++delivered == permissions.size) events.trySend(RemoteEvent.Reminded(name))
                             }
-                        if (problem is RemoteEvent.Failed) reminded.update { it - ids }
-                        if (problem != null && told.add(problem)) events.trySend(problem)
+
+                            DeliveryState.OFFLINE -> {
+                                if (!offlineTold) events.trySend(RemoteEvent.Offline(name))
+                                offlineTold = true
+                            }
+
+                            DeliveryState.FAILED, DeliveryState.EXPIRED -> {
+                                reminded.update { it - ids }
+                                if (!failedTold) events.trySend(RemoteEvent.RemindFailed(name))
+                                failedTold = true
+                            }
+
+                            DeliveryState.PENDING -> {
+                                Unit
+                            }
+                        }
                     }
             }
         }
@@ -530,6 +558,8 @@ class RemoteDeviceViewModel
                     },
                 )
                 try {
+                    // The push for it has nothing left to ask.
+                    requestNotifications.cancel(request.id)
                     decisions.decide(target, request.id, mins)
                     analytics.track(
                         AnalyticsEvents.REQUEST_ANSWERED,

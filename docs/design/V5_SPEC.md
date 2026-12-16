@@ -309,8 +309,12 @@ minutes." · `White` "Close {App}" → home screen. Other block types keep their
     "Reminder sent" (toast "Reminder sent to {name}") / `Secondary` "Dismiss" · request cards: tag "Request" +
     "{Just now}" + "{name} wants {30} more minutes on {app}." + 15m / 30m / 1h (ink) / No (track) → toasts "{name} got
     {30 min} more" / "Request declined" · offline and unlinked alerts as one-line rows with a close button.
-  - After "Dismiss", a red pill under the header ("Protection off · {n} permissions") brings the card back while the
+  - After "Dismiss", a red pill under the header ("Protection off · {n} permissions") brings the card back. It stays
+    until the phone reports the permission is on again; with a Kids build that does not report that, only while the
     screen is open.
+  - A reminder the phone could not show: toast "Couldn't remind {name}. Notifications may be off on that phone."
+  - With the parent's notifications off, a card below the hero (and on Family, once a phone is linked):
+    "Notifications are off" / "You won't hear about requests or protection warnings." / "Turn on".
   - **"Controls" / "Change what {name} can do right now":** full-width ink "Lock all apps" / "Calls still work" ↔
     "Unlock apps" / "Everything is locked now" (toasts "All apps locked on {name}" / "Apps unlocked") · white card
     "Start a focus session" with "25 min" / "50 min" / "90 min"; while one runs, "Focus is on" / "{mm:ss} left · tap to

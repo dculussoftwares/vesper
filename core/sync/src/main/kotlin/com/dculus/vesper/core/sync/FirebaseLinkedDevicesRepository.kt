@@ -132,6 +132,7 @@ internal fun alertFrom(
         permission = data["permission"] as? String,
         createdAt = data["createdAt"].toInstant() ?: Instant.EPOCH,
         dismissed = data["dismissed"] == true,
+        resolved = data["resolved"] as? Boolean,
     )
 }
 
@@ -329,6 +330,14 @@ internal class FirebaseLinkedDevicesRepository(
                 .snapshots()
                 .map { s -> s.documents.mapNotNull { alertFrom(it.id, it.data.orEmpty()) } }
                 .orDefault(emptyList(), "alerts")
+        // Dismissed or not, what the phone still has switched off: the parent's "Protection off" reminder.
+        val unresolved =
+            device
+                .collection("alerts")
+                .whereEqualTo("resolved", false)
+                .snapshots()
+                .map { s -> s.documents.mapNotNull { alertFrom(it.id, it.data.orEmpty()) } }
+                .orDefault(emptyList(), "unresolved alerts")
         val requests =
             device
                 .collection("requests")
@@ -349,7 +358,9 @@ internal class FirebaseLinkedDevicesRepository(
                         .map { todayUsageFrom(it.data) }
                         .orDefault(TodayUsage(null, null), "usage")
                 }
-        return combine(alerts, requests, today) { a, r, t -> DeviceExtras(a, r, t.mins, t.hourly) }
+        return combine(alerts, unresolved, requests, today) { a, u, r, t ->
+            DeviceExtras((a + u).distinctBy { it.id }, r, t.mins, t.hourly)
+        }
     }
 }
 

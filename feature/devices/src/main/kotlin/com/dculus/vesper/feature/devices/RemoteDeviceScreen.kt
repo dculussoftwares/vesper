@@ -156,8 +156,10 @@ internal fun RemoteDeviceRoute(
         }
     }
     val ready = state as? RemoteUiState.Ready
+    val notificationsOff = notificationsBlocked()
     RemoteDeviceScreen(
         state = state,
+        notificationsOff = notificationsOff,
         now = { Instant.now() },
         actions =
             RemoteActions(
@@ -179,6 +181,7 @@ internal fun RemoteDeviceRoute(
     )
 }
 
+@Suppress("CyclomaticComplexMethod") // one line per event
 private fun RemoteEvent.text(r: android.content.res.Resources): String =
     when (this) {
         is RemoteEvent.AppLocked -> r.getString(R.string.remote_toast_locked, app, device)
@@ -188,6 +191,7 @@ private fun RemoteEvent.text(r: android.content.res.Resources): String =
         is RemoteEvent.FocusStarted -> r.getString(R.string.remote_toast_focus, device)
         is RemoteEvent.FocusStopped -> r.getString(R.string.remote_toast_focus_stopped)
         is RemoteEvent.Reminded -> r.getString(R.string.remote_toast_reminded, device)
+        is RemoteEvent.RemindFailed -> r.getString(R.string.remote_toast_remind_failed, device)
         is RemoteEvent.Offline -> r.getString(R.string.remote_toast_offline, device)
         is RemoteEvent.Failed -> r.getString(R.string.remote_toast_failed, device)
         is RemoteEvent.RequestApproved -> r.getString(R.string.remote_toast_approved, device, minutesText(r, mins))
@@ -207,8 +211,9 @@ internal fun RemoteDeviceScreen(
     state: RemoteUiState,
     now: () -> Instant,
     actions: RemoteActions,
+    notificationsOff: Boolean = false,
 ) = CompositionLocalProvider(LocalNow provides now) {
-    V5Screen(darkContent = false) { RemoteDeviceList(state, now, actions) }
+    V5Screen(darkContent = false) { RemoteDeviceList(state, now, actions, notificationsOff) }
 }
 
 @Composable
@@ -216,6 +221,7 @@ private fun RemoteDeviceList(
     state: RemoteUiState,
     now: () -> Instant,
     actions: RemoteActions,
+    notificationsOff: Boolean,
 ) {
     val spacing = VesperTheme.spacing
     val ready = state as? RemoteUiState.Ready
@@ -241,6 +247,7 @@ private fun RemoteDeviceList(
             item { ProtectionPill(ready.tucked, actions.onShowProtection) }
         }
         item { Hero(ready) }
+        if (notificationsOff) item { NotificationsOffCard() }
         attention(ready, actions)
         item {
             SectionHeader(
