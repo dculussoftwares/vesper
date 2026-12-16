@@ -9,11 +9,16 @@ locals {
     "firebase.googleapis.com",
     "identitytoolkit.googleapis.com",
     "billingbudgets.googleapis.com",
+    "firebaseappdistribution.googleapis.com", # Dev builds (.github/workflows/dev-distribute.yml)
+    "firebaseapptesters.googleapis.com",      # the in-app "new build" prompt of the Dev builds
   ]
 
   apps = {
     app  = { package = "com.dculus.vesper", name = "Vesper" }
     kids = { package = "com.dculus.vesper.kids", name = "Vesper Kids" }
+    # Test builds installed beside the Play apps (docs/DEV_BUILDS.md). Keys also name the API keys: no underscores.
+    app-dev  = { package = "com.dculus.vesper.dev", name = "Vesper Dev" }
+    kids-dev = { package = "com.dculus.vesper.kids.dev", name = "Vesper Kids Dev" }
   }
 
   # Google stores fingerprints as lowercase hex without colons; tfvars keep the readable AA:BB:... form.

@@ -152,3 +152,21 @@ resource "github_repository_environment_deployment_policy" "release_tags" {
   environment = github_repository_environment.release.environment
   tag_pattern = "v*"
 }
+
+# The environment the Dev build workflow (.github/workflows/dev-distribute.yml) runs in. It holds the Dev signing key
+# and the tester list (DEV_KEYSTORE_BASE64, DEV_KEYSTORE_PASSWORD, DEV_TESTERS), added by hand in GitHub. Main only.
+resource "github_repository_environment" "dev" {
+  repository  = github_repository.this.name
+  environment = "dev"
+
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "dev_main" {
+  repository     = github_repository.this.name
+  environment    = github_repository_environment.dev.environment
+  branch_pattern = "main"
+}

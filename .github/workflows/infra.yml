@@ -101,6 +101,7 @@ jobs:
       TF_VAR_google_oauth_client_id: ${{ vars.GOOGLE_OAUTH_WEB_CLIENT_ID }}
       TF_VAR_google_oauth_client_secret: ${{ secrets.GOOGLE_OAUTH_WEB_CLIENT_SECRET }}
       TF_VAR_app_check_debug_tokens: ${{ secrets.APP_CHECK_DEBUG_TOKENS || '{}' }}
+      TF_VAR_app_check_dev_debug_tokens: ${{ secrets.APP_CHECK_DEV_DEBUG_TOKENS || '{}' }}
       TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
       CLOUDFLARE_API_TOKEN: ${{ (matrix.module == 'cloudflare' || matrix.module == 'aws') && secrets.CLOUDFLARE_API_TOKEN_READ || '' }}
     steps:
@@ -158,6 +159,7 @@ jobs:
       TF_VAR_google_oauth_client_id: ${{ vars.GOOGLE_OAUTH_WEB_CLIENT_ID }}
       TF_VAR_google_oauth_client_secret: ${{ secrets.GOOGLE_OAUTH_WEB_CLIENT_SECRET }}
       TF_VAR_app_check_debug_tokens: ${{ secrets.APP_CHECK_DEBUG_TOKENS || '{}' }}
+      TF_VAR_app_check_dev_debug_tokens: ${{ secrets.APP_CHECK_DEV_DEBUG_TOKENS || '{}' }}
       TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

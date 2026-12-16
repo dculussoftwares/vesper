@@ -67,7 +67,8 @@ resource "google_apikeys_key" "android" {
     }
 
     dynamic "api_targets" {
-      for_each = toset(local.api_key_targets)
+      # Dev builds also ask App Distribution for newer builds.
+      for_each = toset(concat(local.api_key_targets, endswith(each.key, "-dev") ? ["firebaseapptesters.googleapis.com"] : []))
       content {
         service = api_targets.value
       }

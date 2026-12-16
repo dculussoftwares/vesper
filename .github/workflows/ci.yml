@@ -230,6 +230,11 @@ jobs:
         run: scripts/ci/fake-google-services.sh
       - name: Assemble debug and release (app and kids) with Firebase config
         run: ./gradlew :app:assembleDebug :kids:assembleDebug :app:assembleRelease :kids:assembleRelease
+      # The Dev variant (dev-distribute.yml), so it can't rot until the next push to main.
+      - name: Assemble the Dev builds
+        run: |
+          DEV=1 scripts/ci/fake-google-services.sh
+          ./gradlew :app:assembleDebug :kids:assembleDebug -Pvesper.dev=true
 
   # Firestore security rules tests (M7-03) against the Firestore emulator.
   firestore-rules:

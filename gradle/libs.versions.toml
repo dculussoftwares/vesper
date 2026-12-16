@@ -29,6 +29,7 @@ composeRulesKtlint = "0.6.7"
 detekt = "2.0.0-alpha.6"
 kover = "0.9.11"
 firebaseBom = "34.19.0"
+firebaseAppDistribution = "16.0.0-beta21"
 googleServices = "4.5.0"
 credentials = "1.6.0"
 googleid = "1.2.1"
@@ -91,6 +92,7 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 
 # Firebase (versions come from the BoM)
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-appdistribution = { module = "com.google.firebase:firebase-appdistribution", version.ref = "firebaseAppDistribution" }
 firebase-appcheck = { module = "com.google.firebase:firebase-appcheck" }
 firebase-appcheck-playintegrity = { module = "com.google.firebase:firebase-appcheck-playintegrity" }
 firebase-appcheck-debug = { module = "com.google.firebase:firebase-appcheck-debug" }

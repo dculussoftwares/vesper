@@ -35,6 +35,12 @@ variable "region" {
   default     = "europe-west1"
 }
 
+variable "dev_environment" {
+  description = "GitHub environment whose jobs may upload Dev builds. The environment only allows the main branch."
+  type        = string
+  default     = "dev"
+}
+
 variable "release_environment" {
   description = "GitHub environment whose jobs may use the Play upload identity. The environment only allows v* tags."
   type        = string

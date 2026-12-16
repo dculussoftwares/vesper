@@ -115,6 +115,18 @@ variable "app_check_debug_tokens" {
   }
 }
 
+variable "app_check_dev_debug_tokens" {
+  description = "App Check debug tokens of the phones running Dev builds, for example {\"app-dev\":{\"phone1\":\"<uuid>\"},\"kids-dev\":{}}. Pass as TF_VAR_app_check_dev_debug_tokens from the APP_CHECK_DEV_DEBUG_TOKENS secret; never commit."
+  type        = map(map(string))
+  default     = {}
+  sensitive   = true
+
+  validation {
+    condition     = alltrue([for app in keys(var.app_check_dev_debug_tokens) : contains(["app-dev", "kids-dev"], app)])
+    error_message = "app_check_dev_debug_tokens keys must be app-dev or kids-dev."
+  }
+}
+
 variable "alert_email" {
   description = "Email address that receives Cloud Monitoring alerts (function errors, FCM failures). Empty creates the policies without a notification channel."
   type        = string
