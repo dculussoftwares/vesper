@@ -38,17 +38,17 @@ internal fun Project.configureDevBuild() {
         if (keystore != null) {
             signingConfigs.getByName("debug") {
                 storeFile = file(keystore)
-                // Nullable on purpose: other Gradle commands must run without it; packaging checks it below.
+                // Nullable on purpose: other Gradle commands must run without it; signing checks it below.
                 storePassword = providers.environmentVariable(ENV_DEV_PASSWORD).orNull
                 keyAlias = DEV_KEY_ALIAS
                 keyPassword = providers.environmentVariable(ENV_DEV_PASSWORD).orNull
             }
         }
     }
-    // AGP silently leaves the APK unsigned when a password is missing, so stop the packaging instead.
+    // AGP reports a missing password as "Keystore file not set": name the real cause first.
     if (keystore != null && providers.environmentVariable(ENV_DEV_PASSWORD).orNull.isNullOrEmpty()) {
         tasks.configureEach {
-            if (name == "packageDebug") {
+            if (name == "validateSigningDebug") {
                 doFirst { throw GradleException("$ENV_DEV_KEYSTORE is set but $ENV_DEV_PASSWORD is not.") }
             }
         }
