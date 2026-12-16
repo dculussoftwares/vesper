@@ -301,15 +301,25 @@ minutes." · `White` "Close {App}" → home screen. Other block types keep their
   (236 dp): "Link a\nchild's phone" + "+" + `LinkArt` → scan · "Install Stay Focused Kids on their phone. It shows a
   code, and you scan it from here."
 - **Child's phone:** header back · name (22/500) · "{model} · {74}% battery" · online pill · `pinkHero`: "Screen time
-  today", `DotMatrixText`, "Using {app} now", `DotGrid` of the child's hours · alert card: tag "Protection off" + "{4 min
-  ago}" + "Accessibility was turned off on {phone}. Blocks are paused until it's back on." + `Primary` "Send reminder"
-  (toast "Reminder sent to {name}") / `Secondary` "Dismiss" · request card: tag "Request" + "{Just now}" +
-  "{name} wants {30} more minutes on {app}." + 15m / 30m / 1h (ink) / No (track) → toasts "{name} got {30 min} more" /
-  "Request declined" · tiles: ink "Lock all apps" / "Calls still work" ↔ "Unlock apps" / "Everything is locked now"
-  (toasts "All apps locked on {name}" / "Apps unlocked"); orange "Focus 25 min" / "Start a study session" ↔
-  "Focus is on" / "{mm:ss} left · tap to stop" (toasts "Focus started on {name}" / "Focus stopped") · "Blocks on this
-  phone" + ink "New block" pill → wizard for this phone · compact block rows (r28) with toggles · text button
-  "Unlink this phone" (`#C21F26`) → shipped unlink flow, toast "Phone unlinked".
+  today", `DotMatrixText`, "Using {app} now", `DotGrid` of the child's hours. Below it, titled sections (title 19/500 +
+  subtitle 13 secondary):
+  - **"Needs your attention" / "Answer these first"** (hidden when empty): one card for all lost permissions: tag
+    "Protection off" + "{4 min ago}" + "Blocks are paused until this is / these are back on." + one row per permission
+    ("Accessibility", "Usage access", "Display over other apps", "Notifications") + `Primary` "Send reminder" →
+    "Reminder sent" (toast "Reminder sent to {name}") / `Secondary` "Dismiss" · request cards: tag "Request" +
+    "{Just now}" + "{name} wants {30} more minutes on {app}." + 15m / 30m / 1h (ink) / No (track) → toasts "{name} got
+    {30 min} more" / "Request declined" · offline and unlinked alerts as one-line rows with a close button.
+  - After "Dismiss", a red pill under the header ("Protection off · {n} permissions") brings the card back while the
+    screen is open.
+  - **"Controls" / "Change what {name} can do right now":** full-width ink "Lock all apps" / "Calls still work" ↔
+    "Unlock apps" / "Everything is locked now" (toasts "All apps locked on {name}" / "Apps unlocked") · white card
+    "Start a focus session" with "25 min" / "50 min" / "90 min"; while one runs, "Focus is on" / "{mm:ss} left · tap to
+    stop" (toasts "Focus started on {name}" / "Focus stopped").
+  - **"Blocks" / "Limits and schedules that repeat on their own":** ink "New block" pill → wizard for this phone ·
+    compact block rows (r28) with toggles.
+  - **"Apps today" / "{2h 27m} used · the switch locks an app until you turn it off":** the five busiest apps and every
+    locked one, then "See all apps" ↔ "Show fewer".
+  - Text button "Unlink this phone" (`#C21F26`) → shipped unlink flow, toast "Phone unlinked".
   {name}: the child-facing name. Until a child name exists, use the phone name (open question 2).
 - **Scan:** `scan` gradient, white. Glass back · "Scan their code" (30/300) · "Open Stay Focused Kids on your child's
   phone and point your camera at the code." · 260 dp camera viewport with 4 rounded corner brackets (44 dp, 3 dp, r22)

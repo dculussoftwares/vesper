@@ -240,10 +240,50 @@ class RemoteDeviceViewModelTest {
             devices.devices.value = listOf(device(id = "kid", alerts = listOf(alert())))
             val viewModel = viewModel()
             val card = viewModel.ready().alerts.single()
-            viewModel.remind(card)
+            viewModel.remind(listOf(card))
             assertEquals(CommandType.REMIND_PERMISSION.name, commands.sent.single().type)
             assertEquals(mapOf("permission" to "accessibility"), commands.sent.single().payload)
             assertEquals(TamperKind.PERMISSION_LOST, card.kind)
+        }
+
+    @Test
+    fun oneReminderCoversEveryLostPermissionAndIsSentOnce() =
+        runTest {
+            devices.devices.value =
+                listOf(
+                    device(
+                        id = "kid",
+                        alerts = listOf(alert(), alert().copy(id = "a2", permission = "usage")),
+                    ),
+                )
+            val viewModel = viewModel()
+            val cards = viewModel.ready().alerts
+            viewModel.remind(cards)
+            viewModel.remind(cards)
+            assertEquals(
+                setOf("accessibility", "usage"),
+                commands.sent.map { it.payload["permission"] }.toSet(),
+            )
+            assertEquals(2, commands.sent.size)
+            assertEquals(cards.map { it.id }.toSet(), viewModel.ready().reminded)
+        }
+
+    @Test
+    fun aDismissedProtectionCardStaysReachableForTheVisit() =
+        runTest {
+            devices.devices.value = listOf(device(id = "kid", alerts = listOf(alert())))
+            val viewModel = viewModel()
+            val cards = viewModel.ready().alerts
+            viewModel.dismissProtection(cards)
+            assertEquals(cards.map { it.id }, remote.dismissed)
+            devices.devices.value = listOf(device(id = "kid"))
+            assertEquals(emptyList(), viewModel.ready().alerts)
+            assertEquals(cards, viewModel.ready().tucked)
+            viewModel.showProtection()
+            assertEquals(cards, viewModel.ready().alerts)
+            assertEquals(emptyList(), viewModel.ready().tucked)
+            viewModel.dismissProtection(cards)
+            assertEquals(cards.map { it.id }, remote.dismissed, "not written twice")
         }
 
     @Test

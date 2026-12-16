@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -88,11 +89,15 @@ internal const val REMOTE_ALERT_TAG = "remote_alert"
 internal const val REMOTE_REMIND_TAG = "remote_remind"
 internal const val REMOTE_DISMISS_TAG = "remote_dismiss"
 internal const val REMOTE_REQUEST_TAG = "remote_request"
-internal const val REMOTE_FOCUS_TAG = "remote_focus"
 internal const val REMOTE_FOCUS_STOP_TAG = "remote_focus_stop"
 internal const val REMOTE_FOCUS_LEFT_TAG = "remote_focus_left"
 internal const val REMOTE_NEW_BLOCK_TAG = "remote_new_block"
 internal const val REMOTE_UNLINK_TAG = "remote_unlink"
+internal const val REMOTE_PILL_TAG = "remote_protection_pill"
+internal const val REMOTE_ALL_APPS_TAG = "remote_all_apps"
+
+/** How many of today's apps show before "See all apps"; locked ones always show. */
+private const val TOP_APPS = 5
 
 internal fun remoteFocusTag(mins: Int) = "remote_focus_$mins"
 
@@ -103,8 +108,10 @@ internal fun remoteLockTag(pkg: String) = "remote_lock_$pkg"
 /** What the screen can ask for; the route wires these to the view model. */
 internal data class RemoteActions(
     val onBack: () -> Unit = {},
-    val onRemind: (RemoteAlertCard) -> Unit = {},
+    val onRemind: (List<RemoteAlertCard>) -> Unit = {},
     val onDismiss: (RemoteAlertCard) -> Unit = {},
+    val onDismissProtection: (List<RemoteAlertCard>) -> Unit = {},
+    val onShowProtection: () -> Unit = {},
     /** The unlock request buttons (M8-05): minutes to allow, or 0 for No. */
     val onDecide: (RemoteRequestCard, Int) -> Unit = { _, _ -> },
     val onStartFocus: (Int) -> Unit = {},
@@ -157,6 +164,8 @@ internal fun RemoteDeviceRoute(
                 onBack = onBack,
                 onRemind = viewModel::remind,
                 onDismiss = viewModel::dismiss,
+                onDismissProtection = viewModel::dismissProtection,
+                onShowProtection = viewModel::showProtection,
                 onDecide = viewModel::decide,
                 onStartFocus = viewModel::startFocus,
                 onStopFocus = viewModel::stopFocus,
@@ -210,6 +219,7 @@ private fun RemoteDeviceList(
 ) {
     val spacing = VesperTheme.spacing
     val ready = state as? RemoteUiState.Ready
+    var allApps by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         Modifier.fillMaxSize().testTag(REMOTE_LIST_TAG),
         contentPadding =
@@ -227,15 +237,33 @@ private fun RemoteDeviceList(
             if (state is RemoteUiState.Loading) item { LoadingSpinner() }
             return@LazyColumn
         }
+        if (ready.tucked.isNotEmpty() && ready.alerts.none { it.kind == TamperKind.PERMISSION_LOST }) {
+            item { ProtectionPill(ready.tucked, actions.onShowProtection) }
+        }
         item { Hero(ready) }
-        items(ready.alerts, key = { "alert_${it.id}" }) { AlertCard(it, ready.device.name, actions) }
-        items(ready.requests, key = { "request_${it.id}" }) { RequestCard(it, ready.device.name, actions) }
-        item { Tiles(ready.device.allLocked, ready.device.focusEndsAt, now, actions) }
-        item { ExtraFocusRow(ready.device.focusEndsAt, now, actions) }
+        attention(ready, actions)
+        item {
+            SectionHeader(
+                R.string.remote_controls_title,
+                stringResource(R.string.remote_controls_sub, ready.device.name),
+            )
+        }
+        item { LockCard(ready.device.allLocked, actions) }
+        item { FocusCard(ready.device.focusEndsAt, now, actions) }
         item { BlocksHeader(actions.onNewBlock) }
         items(ready.blocks, key = { "block_${it.rule.id}" }) { BlockRow(it, actions) }
-        item { AppsHeader(ready.todayMins ?: 0) }
-        items(ready.apps, key = { "app_${it.pkg}" }) { AppRow(it, actions) }
+        item {
+            SectionHeader(
+                R.string.remote_apps_title,
+                stringResource(R.string.remote_apps_sub, formatMinutes(ready.todayMins ?: 0)),
+            )
+        }
+        val shown =
+            if (allApps) ready.apps else ready.apps.filterIndexed { index, app -> index < TOP_APPS || app.locked }
+        items(shown, key = { "app_${it.pkg}" }) { AppRow(it, actions) }
+        if (allApps || shown.size < ready.apps.size) {
+            item { AllAppsButton(allApps) { allApps = !allApps } }
+        }
         item { UnlinkButton(ready.unlinking, actions.onUnlink) }
     }
 }
@@ -333,7 +361,7 @@ private fun Hero(ready: RemoteUiState.Ready) {
 }
 
 @Composable
-private fun agoText(mins: Long): String =
+internal fun agoText(mins: Long): String =
     when {
         mins < 1 -> stringResource(R.string.remote_ago_now)
         mins < 60 -> stringResource(R.string.remote_ago_min, mins)
@@ -342,68 +370,7 @@ private fun agoText(mins: Long): String =
     }
 
 @Composable
-private fun AlertCard(
-    alert: RemoteAlertCard,
-    deviceName: String,
-    actions: RemoteActions,
-) {
-    val c = VesperTheme.colors
-    val permission = alert.kind == TamperKind.PERMISSION_LOST
-    val body =
-        when (alert.kind) {
-            TamperKind.PERMISSION_LOST -> {
-                stringResource(
-                    if (alert.permission.equals("accessibility", ignoreCase = true)) {
-                        R.string.remote_alert_accessibility
-                    } else {
-                        R.string.remote_alert_permission
-                    },
-                    deviceName,
-                )
-            }
-
-            TamperKind.UNLINKED -> {
-                stringResource(R.string.devices_alert_unlinked)
-            }
-
-            TamperKind.OFFLINE -> {
-                stringResource(R.string.devices_alert_offline)
-            }
-        }
-    V5Card(Modifier.fillMaxWidth().testTag(REMOTE_ALERT_TAG), radius = 30.dp, padding = 16.dp) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (permission) StatusTag(StatusTagKind.ProtectionOff)
-                Text(
-                    agoText(alert.agoMins),
-                    style = VesperTheme.type.body.copy(fontSize = 13.sp),
-                    color = c.textSecondary,
-                )
-            }
-            Text(body, style = VesperTheme.type.body.copy(fontSize = 16.sp, lineHeight = 22.sp), color = c.ink)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (permission) {
-                    PillButton(
-                        stringResource(R.string.remote_alert_remind),
-                        onClick = { actions.onRemind(alert) },
-                        modifier = Modifier.weight(1f).testTag(REMOTE_REMIND_TAG),
-                        size = PillButtonSize.Compact,
-                    )
-                }
-                PillButton(
-                    stringResource(R.string.remote_alert_dismiss),
-                    onClick = { actions.onDismiss(alert) },
-                    modifier = Modifier.weight(1f).testTag(REMOTE_DISMISS_TAG),
-                    variant = PillButtonVariant.Secondary,
-                    size = PillButtonSize.Compact,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RequestCard(
+internal fun RequestCard(
     request: RemoteRequestCard,
     deviceName: String,
     actions: RemoteActions,
@@ -446,36 +413,21 @@ private fun RequestCard(
 }
 
 @Composable
-private fun Tiles(
-    allLocked: Boolean,
-    endsAt: Instant?,
-    now: () -> Instant,
-    actions: RemoteActions,
-) {
-    val leftMs = focusLeftMs(endsAt, now)
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        LockTile(allLocked, actions, Modifier.weight(1f))
-        FocusTile(leftMs > 0, leftMs, actions, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun LockTile(
+private fun LockCard(
     allLocked: Boolean,
     actions: RemoteActions,
-    modifier: Modifier = Modifier,
 ) {
     val c = VesperTheme.colors
     V5Card(
-        modifier.height(fontScaledDp(140.dp)).testTag(REMOTE_LOCK_ALL_TAG),
-        radius = 32.dp,
+        Modifier.fillMaxWidth().testTag(REMOTE_LOCK_ALL_TAG),
+        radius = 28.dp,
         containerColor = c.ink,
         padding = 16.dp,
         onClick = if (allLocked) actions.onUnlockAll else actions.onLockAll,
     ) {
-        Box(Modifier.fillMaxSize()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(V5Icons.lock, contentDescription = null, tint = c.onGradient, modifier = Modifier.size(24.dp))
-            Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     stringResource(if (allLocked) R.string.remote_unlock_title else R.string.remote_lock_title),
                     style = VesperTheme.type.cardTitle.copy(fontSize = 18.sp),
@@ -491,41 +443,61 @@ private fun LockTile(
     }
 }
 
-private const val FOCUS_DEFAULT_MINS = 25
+private val FOCUS_MINS = listOf(25, 50, 90)
 
+/** The three session lengths; while one runs, the countdown that stops it on tap. */
 @Composable
-private fun FocusTile(
-    running: Boolean,
-    leftMs: Long,
+private fun FocusCard(
+    endsAt: Instant?,
+    now: () -> Instant,
     actions: RemoteActions,
-    modifier: Modifier = Modifier,
 ) {
-    val white = VesperTheme.colors.onGradient
-    GlowCard(
-        V5Gradients.brand,
-        modifier.height(fontScaledDp(140.dp)).testTag(if (running) REMOTE_FOCUS_STOP_TAG else REMOTE_FOCUS_TAG),
-        radius = 32.dp,
-        padding = 16.dp,
-        onClick = if (running) actions.onStopFocus else ({ actions.onStartFocus(FOCUS_DEFAULT_MINS) }),
-    ) {
-        Box(Modifier.fillMaxSize()) {
-            Icon(V5Icons.timer, contentDescription = null, tint = white, modifier = Modifier.size(24.dp))
-            Column(Modifier.align(Alignment.BottomStart), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    stringResource(if (running) R.string.remote_focus_on else R.string.remote_focus_title),
-                    style = VesperTheme.type.cardTitle.copy(fontSize = 18.sp),
-                    color = white,
-                )
-                Text(
-                    if (running) {
-                        stringResource(R.string.remote_focus_left, mmss(leftMs))
-                    } else {
-                        stringResource(R.string.remote_focus_sub)
-                    },
-                    style = VesperTheme.type.body.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-                    color = white,
-                    modifier = Modifier.testTag(REMOTE_FOCUS_LEFT_TAG),
-                )
+    val leftMs = focusLeftMs(endsAt, now)
+    if (leftMs > 0) {
+        val white = VesperTheme.colors.onGradient
+        GlowCard(
+            V5Gradients.brand,
+            Modifier.fillMaxWidth().testTag(REMOTE_FOCUS_STOP_TAG),
+            radius = 28.dp,
+            padding = 16.dp,
+            onClick = actions.onStopFocus,
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(V5Icons.timer, contentDescription = null, tint = white, modifier = Modifier.size(24.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        stringResource(R.string.remote_focus_on),
+                        style = VesperTheme.type.cardTitle.copy(fontSize = 18.sp),
+                        color = white,
+                    )
+                    Text(
+                        stringResource(R.string.remote_focus_left, mmss(leftMs)),
+                        style = VesperTheme.type.body.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+                        color = white,
+                        modifier = Modifier.testTag(REMOTE_FOCUS_LEFT_TAG),
+                    )
+                }
+            }
+        }
+        return
+    }
+    V5Card(Modifier.fillMaxWidth(), radius = 28.dp, padding = 12.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                stringResource(R.string.remote_focus_start),
+                style = VesperTheme.type.label,
+                color = VesperTheme.colors.ink,
+                modifier = Modifier.padding(horizontal = 6.dp),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FOCUS_MINS.forEach { mins ->
+                    CompactPill(
+                        stringResource(R.string.remote_focus_option, mins),
+                        onClick = { actions.onStartFocus(mins) },
+                        dark = false,
+                        modifier = Modifier.weight(1f).testTag(remoteFocusTag(mins)),
+                    )
+                }
             }
         }
     }
@@ -550,41 +522,8 @@ private fun focusLeftMs(
 }
 
 @Composable
-private fun ExtraFocusRow(
-    endsAt: Instant?,
-    now: () -> Instant,
-    actions: RemoteActions,
-) {
-    if (focusLeftMs(endsAt, now) > 0) return
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        listOf(
-            stringResource(R.string.remote_focus_50) to 50,
-            stringResource(R.string.remote_focus_90) to 90,
-        ).forEach { (label, mins) ->
-            PillButton(
-                label,
-                onClick = { actions.onStartFocus(mins) },
-                modifier = Modifier.weight(1f).testTag(remoteFocusTag(mins)),
-                variant = PillButtonVariant.White,
-                size = PillButtonSize.Compact,
-            )
-        }
-    }
-}
-
-@Composable
 private fun BlocksHeader(onNewBlock: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            stringResource(R.string.remote_blocks_title),
-            style = VesperTheme.type.cardTitle,
-            color = VesperTheme.colors.ink,
-            modifier = Modifier.weight(1f),
-        )
+    SectionHeader(R.string.remote_blocks_title, stringResource(R.string.remote_blocks_sub)) {
         CompactPill(
             stringResource(R.string.remote_new_block),
             onClick = onNewBlock,
@@ -668,22 +607,6 @@ private fun ruleSummary(rule: KidsRule): String =
     }
 
 @Composable
-private fun AppsHeader(totalMins: Int) {
-    val style = VesperTheme.type.tag
-    Row(
-        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(
-            stringResource(R.string.remote_today_header, formatMinutes(totalMins).uppercase()),
-            style = style,
-            color = VesperTheme.colors.textSecondary,
-        )
-        Text(stringResource(R.string.remote_lock_header), style = style, color = VesperTheme.colors.textSecondary)
-    }
-}
-
-@Composable
 private fun AppRow(
     app: RemoteAppRow,
     actions: RemoteActions,
@@ -732,6 +655,20 @@ private fun AppRow(
 }
 
 @Composable
+private fun AllAppsButton(
+    expanded: Boolean,
+    onClick: () -> Unit,
+) {
+    PillButton(
+        stringResource(if (expanded) R.string.remote_apps_fewer else R.string.remote_apps_all),
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().testTag(REMOTE_ALL_APPS_TAG),
+        variant = PillButtonVariant.White,
+        size = PillButtonSize.Compact,
+    )
+}
+
+@Composable
 private fun UnlinkButton(
     busy: Boolean,
     onClick: () -> Unit,
@@ -750,7 +687,7 @@ private fun UnlinkButton(
 
 /** A pill with 14 dp side padding: the shared [PillButton] pads 24 dp, too much for four in a row. */
 @Composable
-private fun CompactPill(
+internal fun CompactPill(
     text: String,
     onClick: () -> Unit,
     dark: Boolean,

@@ -46,9 +46,33 @@
     <string name="remote_hero_title">Screen time today</string>
     <string name="remote_hero_using">Using %1$s now</string>
     <string name="remote_dots_description">Screen time per hour of today</string>
-    <string name="remote_alert_accessibility">Accessibility was turned off on %1$s. Blocks are paused until it\'s back on.</string>
     <!-- v5-extra: M13-05. Same shape as the accessibility line for any other permission. -->
-    <string name="remote_alert_permission">A permission was turned off on %1$s. Blocks are paused until it\'s back on.</string>
+    <string name="remote_attention_title">Needs your attention</string>
+    <string name="remote_attention_sub">Answer these first</string>
+    <plurals name="remote_protection_body">
+        <item quantity="one">Blocks are paused until this is back on.</item>
+        <item quantity="other">Blocks are paused until these are back on.</item>
+    </plurals>
+    <plurals name="remote_protection_pill">
+        <item quantity="one">Protection off · %1$d permission</item>
+        <item quantity="other">Protection off · %1$d permissions</item>
+    </plurals>
+    <string name="remote_permission_accessibility">Accessibility</string>
+    <string name="remote_permission_usage">Usage access</string>
+    <string name="remote_permission_overlay">Display over other apps</string>
+    <string name="remote_permission_notifications">Notifications</string>
+    <string name="remote_permission_other">Another permission</string>
+    <string name="remote_alert_reminded">Reminder sent</string>
+    <string name="remote_controls_title">Controls</string>
+    <string name="remote_controls_sub">Change what %1$s can do right now</string>
+    <string name="remote_focus_start">Start a focus session</string>
+    <string name="remote_focus_option">%1$d min</string>
+    <string name="remote_blocks_title">Blocks</string>
+    <string name="remote_blocks_sub">Limits and schedules that repeat on their own</string>
+    <string name="remote_apps_title">Apps today</string>
+    <string name="remote_apps_sub">%1$s used · the switch locks an app until you turn it off</string>
+    <string name="remote_apps_all">See all apps</string>
+    <string name="remote_apps_fewer">Show fewer</string>
     <string name="remote_alert_remind">Send reminder</string>
     <string name="remote_alert_dismiss">Dismiss</string>
     <string name="remote_ago_now">Just now</string>
@@ -64,17 +88,10 @@
     <string name="remote_lock_sub">Calls still work</string>
     <string name="remote_unlock_title">Unlock apps</string>
     <string name="remote_unlock_sub">Everything is locked now</string>
-    <string name="remote_focus_title">Focus 25 min</string>
-    <string name="remote_focus_sub">Start a study session</string>
     <string name="remote_focus_on">Focus is on</string>
     <string name="remote_focus_left">%1$s left · tap to stop</string>
     <!-- v5-extra: M13-05 -->
-    <string name="remote_focus_50">Focus 50 min</string>
-    <string name="remote_focus_90">Focus 90 min</string>
-    <string name="remote_blocks_title">Blocks on this phone</string>
     <string name="remote_new_block">New block</string>
-    <string name="remote_today_header">TODAY · %1$s</string>
-    <string name="remote_lock_header">LOCK</string>
     <string name="remote_block_toggle">%1$s block</string>
     <string name="remote_lock_toggle">Lock %1$s</string>
     <string name="remote_rule_limit_daily">%1$d min a day</string>

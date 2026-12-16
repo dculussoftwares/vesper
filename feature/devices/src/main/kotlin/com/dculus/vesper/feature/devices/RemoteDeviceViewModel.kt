@@ -40,9 +40,11 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.time.Clock
@@ -97,6 +99,10 @@ internal sealed interface RemoteUiState {
         /** Minutes of screen time today, or null until the phone has reported any. */
         val todayMins: Int?,
         val unlinking: Boolean = false,
+        /** Permission alerts dismissed during this visit and not shown: the header's "Protection off" pill. */
+        val tucked: List<RemoteAlertCard> = emptyList(),
+        /** Ids of the alerts the parent already sent a reminder for during this visit. */
+        val reminded: Set<String> = emptySet(),
     ) : RemoteUiState
 }
 
@@ -164,6 +170,19 @@ private const val RETRY_BASE_MS = 1_000L
 private const val RETRY_MAX_MS = 30_000L
 private const val MAX_BACKOFF_SHIFT = 5
 private const val DEFAULT_PERMISSION = "accessibility"
+
+/** The permission a lost-permission card is about; an alert without one counts as Accessibility. */
+internal val RemoteAlertCard.permissionName: String
+    get() = permission?.takeIf { it.isNotBlank() } ?: DEFAULT_PERMISSION
+
+/** What only this visit of the screen knows; nothing here is stored. */
+private data class VisitState(
+    val unlinking: Boolean,
+    val dismissedOffline: Instant?,
+    val tucked: List<RemoteAlertCard>,
+    val restored: Boolean,
+    val reminded: Set<String>,
+)
 
 /** The id of the offline card that is derived from `lastSeen` and has no document behind it. */
 internal const val DERIVED_OFFLINE_ID = "derived-offline"
@@ -262,6 +281,14 @@ class RemoteDeviceViewModel
         private val dismissedOffline = MutableStateFlow<Instant?>(null)
         private val events = Channel<RemoteEvent>(Channel.BUFFERED)
 
+        /**
+         * Permission alerts dismissed on this screen. The phone does not report when protection is back, so this is
+         * only kept while the screen is open: the header pill brings the card back.
+         */
+        private val tucked = MutableStateFlow<List<RemoteAlertCard>>(emptyList())
+        private val restored = MutableStateFlow(false)
+        private val reminded = MutableStateFlow<Set<String>>(emptySet())
+
         /** Requests being answered, so a double tap sends one decision. */
         private val deciding = ConcurrentHashMap.newKeySet<String>()
 
@@ -303,30 +330,39 @@ class RemoteDeviceViewModel
             val blocks = remote.observeBlocks(target).keepingLastOnError(emptyList(), "blocks")
             val locked = remote.observeLocked(target).keepingLastOnError(emptySet(), "locks")
             val details = combine(apps, usage, locked) { a, u, l -> Triple(appRows(a, u, l), u?.totalMins, l) }
+            val visit =
+                combine(unlinking, dismissedOffline, tucked, restored, reminded) { busy, offline, hidden, shown, sent ->
+                    VisitState(busy, offline, hidden, shown, sent)
+                }
             return combine(
                 device,
                 details,
                 blocks,
-                unlinking,
-                dismissedOffline,
-            ) { d, (rows, total, _), b, busy, dismissed ->
+                visit,
+            ) { d, (rows, total, _), b, v ->
                 if (d == null) {
                     RemoteUiState.NotFound
                 } else {
                     val now = clock.instant()
+                    val live =
+                        d.alerts
+                            .filter { !it.dismissed }
+                            .sortedByDescending { it.createdAt }
+                            .map { it.toCard() }
+                    val hidden = v.tucked.filter { card -> live.none { it.id == card.id } }
                     RemoteUiState.Ready(
                         device = d,
                         alerts =
-                            d.alerts
-                                .filter { !it.dismissed }
-                                .sortedByDescending { it.createdAt }
-                                .map { it.toCard() }
-                                .plus(derivedOfflineCard(d, dismissed)),
+                            live
+                                .plus(if (v.restored) hidden else emptyList())
+                                .plus(derivedOfflineCard(d, v.dismissedOffline)),
+                        tucked = if (v.restored) emptyList() else hidden,
+                        reminded = v.reminded,
                         requests = d.requests.map { it.toCard(now) },
                         blocks = b,
                         apps = rows,
                         todayMins = total ?: d.todayMins,
-                        unlinking = busy,
+                        unlinking = v.unlinking,
                     )
                 }
             }
@@ -434,11 +470,38 @@ class RemoteDeviceViewModel
             send(RemoteCommand.UnlockAll) { events.trySend(RemoteEvent.AllUnlocked) }
         }
 
-        internal fun remind(alert: RemoteAlertCard) {
-            val name = deviceName()
+        /** One reminder per lost permission; the card's button stays "Reminder sent" unless none could be delivered. */
+        internal fun remind(alerts: List<RemoteAlertCard>) {
+            val fresh = alerts.filter { it.id !in reminded.value }
+            if (fresh.isEmpty()) return
+            val ids = fresh.map { it.id }.toSet()
+            reminded.update { it + ids }
             analytics.track(AnalyticsEvents.REMINDER_SENT)
-            send(RemoteCommand.RemindPermission(alert.permission?.takeIf { it.isNotBlank() } ?: DEFAULT_PERMISSION)) {
+            val name = deviceName()
+            viewModelScope.launch {
+                val target = target()
+                if (target == null) {
+                    reminded.update { it - ids }
+                    return@launch
+                }
                 events.trySend(RemoteEvent.Reminded(name))
+                // Several permissions are several commands, but the parent hears about a problem once.
+                val told = mutableSetOf<RemoteEvent>()
+                fresh
+                    .map { it.permissionName }
+                    .distinct()
+                    .map { sender.send(target, RemoteCommand.RemindPermission(it)) }
+                    .merge()
+                    .collect { delivery ->
+                        val problem =
+                            when (delivery) {
+                                DeliveryState.OFFLINE -> RemoteEvent.Offline(name)
+                                DeliveryState.FAILED, DeliveryState.EXPIRED -> RemoteEvent.Failed(name)
+                                DeliveryState.PENDING, DeliveryState.DONE -> null
+                            }
+                        if (problem is RemoteEvent.Failed) reminded.update { it - ids }
+                        if (problem != null && told.add(problem)) events.trySend(problem)
+                    }
             }
         }
 
@@ -499,6 +562,27 @@ class RemoteDeviceViewModel
             } else {
                 write { remote.dismissAlert(it, alert.id) }
             }
+        }
+
+        /** Dismisses the whole "Protection off" card and keeps the header pill as the way back to it. */
+        internal fun dismissProtection(alerts: List<RemoteAlertCard>) {
+            val ids = alerts.map { it.id }.toSet()
+            tucked.update { old -> old.filter { it.id !in ids } + alerts }
+            restored.value = false
+            // A card brought back from the pill was already written as dismissed.
+            val stored =
+                ready
+                    ?.device
+                    ?.alerts
+                    .orEmpty()
+                    .filter { !it.dismissed }
+                    .map { it.id }
+                    .toSet()
+            alerts.filter { it.id in stored }.forEach(::dismiss)
+        }
+
+        fun showProtection() {
+            restored.value = true
         }
 
         fun setBlockEnabled(

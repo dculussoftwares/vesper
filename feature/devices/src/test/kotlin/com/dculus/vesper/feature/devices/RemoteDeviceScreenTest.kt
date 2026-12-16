@@ -32,7 +32,7 @@ import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "w360dp-h1400dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "w360dp-h1600dp-xxhdpi")
 class RemoteDeviceScreenTest {
     @get:Rule
     val composeRule = createComposeRule()
@@ -82,7 +82,7 @@ class RemoteDeviceScreenTest {
         actions: RemoteActions = RemoteActions(),
     ) = composeRule.setContent {
         CompositionLocalProvider(LocalInspectionMode provides true) {
-            Box(Modifier.width(360.dp).height(1400.dp)) {
+            Box(Modifier.width(360.dp).height(1600.dp)) {
                 RemoteDeviceScreen(state, { now }, actions)
             }
         }
@@ -100,7 +100,12 @@ class RemoteDeviceScreenTest {
         composeRule.onNodeWithText("Online").assertIsDisplayed()
         composeRule.onNodeWithText("Screen time today").assertIsDisplayed()
         composeRule.onNodeWithText("Using YouTube now").assertIsDisplayed()
-        composeRule.onNodeWithText("Blocks on this phone").assertIsDisplayed()
+        composeRule.onNodeWithText("Controls").assertIsDisplayed()
+        composeRule.onNodeWithText("Change what Aarav's phone can do right now").assertIsDisplayed()
+        composeRule.onNodeWithText("Blocks").assertIsDisplayed()
+        composeRule.onNodeWithText("Limits and schedules that repeat on their own").assertIsDisplayed()
+        composeRule.onNodeWithText("Apps today").assertIsDisplayed()
+        composeRule.onNodeWithText("Needs your attention").assertDoesNotExist()
         composeRule.onNodeWithText("New block").assertIsDisplayed()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/RemoteOnline.png")
     }
@@ -119,19 +124,64 @@ class RemoteDeviceScreenTest {
         val dismissed = mutableListOf<RemoteAlertCard>()
         show(
             ready(alerts = listOf(accessibilityAlert)),
-            RemoteActions(onRemind = { reminded += it }, onDismiss = { dismissed += it }),
+            RemoteActions(onRemind = { reminded += it }, onDismissProtection = { dismissed += it }),
         )
+        composeRule.onNodeWithText("Needs your attention").assertIsDisplayed()
         composeRule.onNodeWithText("Protection off").assertIsDisplayed()
         composeRule.onNodeWithText("4 min ago").assertIsDisplayed()
-        composeRule
-            .onNodeWithText("Accessibility was turned off on Aarav's phone. Blocks are paused until it's back on.")
-            .assertIsDisplayed()
+        composeRule.onNodeWithText("Blocks are paused until this is back on.").assertIsDisplayed()
+        composeRule.onNodeWithText("Accessibility").assertIsDisplayed()
         composeRule.onNodeWithText("Send reminder").assertIsDisplayed()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/RemoteAlert.png")
         composeRule.onNodeWithTag(REMOTE_REMIND_TAG).performClick()
         composeRule.onNodeWithTag(REMOTE_DISMISS_TAG).performClick()
         assertEquals(listOf(accessibilityAlert), reminded)
         assertEquals(listOf(accessibilityAlert), dismissed)
+    }
+
+    @Test
+    fun lostPermissionsShareOneCardThatNamesEachOnce() {
+        val usage = RemoteAlertCard("a3", TamperKind.PERMISSION_LOST, "usage", "10:40", agoMins = 6)
+        val again = accessibilityAlert.copy(id = "a4", agoMins = 9)
+        show(ready(alerts = listOf(accessibilityAlert, usage, again)))
+        composeRule.onNodeWithTag(REMOTE_ALERT_TAG).assertIsDisplayed()
+        composeRule.onNodeWithText("Blocks are paused until these are back on.").assertIsDisplayed()
+        composeRule.onNodeWithText("Accessibility").assertIsDisplayed()
+        composeRule.onNodeWithText("Usage access").assertIsDisplayed()
+        composeRule.onNodeWithText("4 min ago").assertIsDisplayed()
+    }
+
+    @Test
+    fun aSentReminderDisablesTheButton() {
+        var reminds = 0
+        show(
+            ready(alerts = listOf(accessibilityAlert)).copy(reminded = setOf("a1")),
+            RemoteActions(onRemind = { reminds++ }),
+        )
+        composeRule.onNodeWithText("Reminder sent").assertIsDisplayed()
+        composeRule.onNodeWithTag(REMOTE_REMIND_TAG).performClick()
+        assertEquals(0, reminds)
+    }
+
+    @Test
+    fun aDismissedProtectionCardLeavesAPillThatBringsItBack() {
+        var shows = 0
+        show(ready().copy(tucked = listOf(accessibilityAlert)), RemoteActions(onShowProtection = { shows++ }))
+        composeRule.onNodeWithText("Protection off · 1 permission").assertIsDisplayed()
+        composeRule.onNodeWithTag(REMOTE_PILL_TAG).performClick()
+        assertEquals(1, shows)
+    }
+
+    @Test
+    fun onlyTheBusiestAndLockedAppsShowUntilAllAreAsked() {
+        val many = List(8) { RemoteAppRow("p$it", "App $it", 80 - it, 0.5f, locked = it == 7) }
+        show(ready(apps = many))
+        composeRule.onNodeWithTag(remoteLockTag("p5")).assertDoesNotExist()
+        composeRule.onNodeWithTag(remoteLockTag("p7")).assertExists()
+        composeRule.onNodeWithTag(REMOTE_LIST_TAG).performScrollToNode(hasTestTag(REMOTE_ALL_APPS_TAG))
+        composeRule.onNodeWithTag(REMOTE_ALL_APPS_TAG).performClick()
+        composeRule.onNodeWithTag(REMOTE_LIST_TAG).performScrollToNode(hasTestTag(remoteLockTag("p5")))
+        composeRule.onNodeWithTag(remoteLockTag("p5")).assertExists()
     }
 
     @Test
@@ -154,18 +204,16 @@ class RemoteDeviceScreenTest {
     }
 
     @Test
-    fun idleFocusTileStartsAnOfficialTwentyFiveMinuteSessionAndTheExtrasStartMore() {
+    fun theFocusCardOffersThreeSessionLengths() {
         val started = mutableListOf<Int>()
         show(ready(), RemoteActions(onStartFocus = { started += it }))
-        composeRule.onNodeWithText("Focus 25 min").assertIsDisplayed()
-        composeRule.onNodeWithText("Start a study session").assertIsDisplayed()
-        composeRule.onNodeWithTag(REMOTE_FOCUS_TAG).performClick()
-        listOf(50, 90).forEach { composeRule.onNodeWithTag(remoteFocusTag(it)).performClick() }
+        composeRule.onNodeWithText("Start a focus session").assertIsDisplayed()
+        listOf(25, 50, 90).forEach { composeRule.onNodeWithTag(remoteFocusTag(it)).performClick() }
         assertEquals(listOf(25, 50, 90), started)
     }
 
     @Test
-    fun runningFocusTileShowsTheCountdownAndStops() {
+    fun runningFocusCardShowsTheCountdownAndStops() {
         var stops = 0
         show(ready(focusEndsAt = now.plusSeconds(12 * 60 + 5)), RemoteActions(onStopFocus = { stops++ }))
         composeRule.onNodeWithText("Focus is on").assertIsDisplayed()
@@ -177,9 +225,9 @@ class RemoteDeviceScreenTest {
     }
 
     @Test
-    fun aFocusSessionThatAlreadyEndedShowsTheStartTileAgain() {
+    fun aFocusSessionThatAlreadyEndedOffersTheLengthsAgain() {
         show(ready(focusEndsAt = now.minusSeconds(5)))
-        composeRule.onNodeWithText("Focus 25 min").assertIsDisplayed()
+        composeRule.onNodeWithText("25 min").assertIsDisplayed()
     }
 
     @Test
