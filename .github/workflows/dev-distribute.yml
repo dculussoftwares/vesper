@@ -1,0 +1,124 @@
+name: dev-distribute
+
+# Every push to main that can change the APKs -> "Vesper Dev" and "Kids Dev" APKs on Firebase App Distribution (docs/DEV_BUILDS.md).
+# No concurrency group on purpose: every pushed commit gets its own build. Third-party actions are pinned to SHAs.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "design/**", "web/**"] # none of these change the APKs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: "17"
+  FIREBASE_TOOLS_VERSION: "15.40.0"
+
+jobs:
+  build:
+    name: build-dev-apks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write # read the Firebase config from the Terraform state (read-only GCP identity)
+    env:
+      KEYSTORE_B64: ${{ secrets.DEV_KEYSTORE_BASE64 }}
+      VESPER_DEV_KEYSTORE_PASSWORD: ${{ secrets.DEV_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the secrets are present
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$VESPER_DEV_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Missing DEV_KEYSTORE_BASE64 or DEV_KEYSTORE_PASSWORD (see docs/DEV_BUILDS.md)"
+            exit 1
+          fi
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
+        with:
+          cache-read-only: true
+      - run: grep -E '^[A-Z_]+=' infra/prod.env >> "$GITHUB_ENV"
+      - id: gcp
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_PLAN_SA }}
+      - name: Write the Firebase config of the Dev apps
+        env:
+          DEV: "1"
+          REQUIRED: "1"
+          CREDS: ${{ steps.gcp.outputs.credentials_file_path }}
+        run: |
+          scripts/ci/fetch-google-services.sh
+          rm -f "$CREDS"
+      - name: Decode the Dev signing key
+        run: |
+          umask 077
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/dev.jks"
+          echo "VESPER_DEV_KEYSTORE_FILE=$RUNNER_TEMP/dev.jks" >> "$GITHUB_ENV"
+      - name: Build the Dev APKs
+        run: >
+          ./gradlew :app:assembleDebug :kids:assembleDebug
+          -Pvesper.dev=true -Pvesper.dev.code="$GITHUB_RUN_NUMBER" --configuration-cache
+      - name: Collect the APKs, app IDs and release notes
+        run: |
+          mkdir -p dist
+          for m in app kids; do
+            cp "$m/build/outputs/apk/debug/$m-debug.apk" "dist/$m.apk"
+            jq -r '.client[0].client_info.mobilesdk_app_id' "$m/google-services.json" > "dist/$m.appid"
+          done
+          git log -1 --format='%h %s' > dist/notes.txt
+      - name: Remove secrets from the runner
+        if: ${{ always() }}
+        run: rm -f "$RUNNER_TEMP/dev.jks" app/google-services.json kids/google-services.json
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: dev-apks
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1 # anyone signed in to GitHub can download artifacts of a public repo
+
+  distribute:
+    name: distribute
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: infra/prod.env
+          sparse-checkout-cone-mode: false
+      - run: grep -E '^[A-Z_]+=' infra/prod.env >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: dev-apks
+          path: dist
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_DISTRIBUTE_SA }}
+      - name: Upload to Firebase App Distribution
+        env:
+          TESTERS: ${{ secrets.DEV_TESTERS }} # comma-separated emails
+        run: |
+          for m in app kids; do
+            npx --yes "firebase-tools@${FIREBASE_TOOLS_VERSION}" appdistribution:distribute "dist/$m.apk" \
+              --app "$(cat "dist/$m.appid")" --release-notes-file dist/notes.txt ${TESTERS:+--testers "$TESTERS"}
+          done

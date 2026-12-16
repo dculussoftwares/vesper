@@ -197,3 +197,25 @@ resource "google_service_account_iam_member" "wif_play" {
   role               = "roles/iam.workloadIdentityUser"
   member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/subject/${var.github_subject_prefix}:environment:${var.release_environment}"
 }
+
+# Dev builds (.github/workflows/dev-distribute.yml): only jobs in the GitHub environment `dev` (main only, set in
+# infra/github). It can upload to Firebase App Distribution and nothing else.
+resource "google_service_account" "distribute" {
+  project      = google_project.this.project_id
+  account_id   = "dev-distributor"
+  display_name = "Dev build upload (GitHub Actions, environment ${var.dev_environment})"
+
+  depends_on = [google_project_service.seed]
+}
+
+resource "google_project_iam_member" "distribute" {
+  project = google_project.this.project_id
+  role    = "roles/firebaseappdistro.admin"
+  member  = "serviceAccount:${google_service_account.distribute.email}"
+}
+
+resource "google_service_account_iam_member" "wif_distribute" {
+  service_account_id = google_service_account.distribute.name
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/subject/${var.github_subject_prefix}:environment:${var.dev_environment}"
+}

@@ -27,5 +27,6 @@ write() {
 }
 JSON
 }
-write app com.dculus.vesper
-write kids com.dculus.vesper.kids
+# DEV=1 writes them for the Dev apps (-Pvesper.dev=true).
+write app "com.dculus.vesper${DEV:+.dev}"
+write kids "com.dculus.vesper.kids${DEV:+.dev}"

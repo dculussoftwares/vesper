@@ -23,7 +23,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Packages of the Vesper apps themselves; never offered for blocking. */
-internal val OwnPackages: Set<String> = setOf("com.dculus.vesper", "com.dculus.vesper.kids")
+internal val OwnPackages: Set<String> =
+    setOf("com.dculus.vesper", "com.dculus.vesper.kids", "com.dculus.vesper.dev", "com.dculus.vesper.kids.dev")
 
 @Singleton
 class PackageManagerInstalledAppsRepository

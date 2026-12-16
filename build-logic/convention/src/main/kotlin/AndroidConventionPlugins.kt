@@ -11,6 +11,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             configureAndroid()
             applyGoogleServicesIfConfigured()
             configureRelease()
+            configureDevBuild()
             extensions.configure<ApplicationExtension> {
                 defaultConfig.targetSdk = TARGET_SDK
             }

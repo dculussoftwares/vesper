@@ -23,6 +23,12 @@ sha1_fingerprints = {
     "D8:C4:3C:7D:E4:6E:C3:6F:63:45:71:FE:1C:51:93:95:45:0A:CB:EC", # Play App Signing (post-quantum)
     "53:64:FB:FA:A8:68:45:25:EA:57:21:99:2D:BB:F9:BD:90:0C:79:10", # Play App Signing (previous key, first used 2026-11-26)
   ]
+  app-dev = [
+    "19:F9:3B:D8:67:59:B7:01:72:8D:44:14:2A:16:BB:E8:4B:E5:DA:BB", # Dev builds key
+  ]
+  kids-dev = [
+    "19:F9:3B:D8:67:59:B7:01:72:8D:44:14:2A:16:BB:E8:4B:E5:DA:BB", # Dev builds key
+  ]
 }
 sha256_fingerprints = {
   app = [
@@ -38,6 +44,12 @@ sha256_fingerprints = {
     "7B:6D:0E:36:C3:25:DB:4C:9F:E6:8D:78:31:44:1E:71:16:4D:17:FC:DD:73:B7:4D:75:FA:11:DB:1C:2A:86:32", # Play App Signing (classic)
     "0D:35:5D:8C:14:BB:3D:CE:58:7A:73:57:77:37:E1:E1:1A:59:D7:7D:59:28:36:9D:BC:D0:F2:2E:00:63:F4:C0", # Play App Signing (post-quantum)
     "E8:7D:CE:16:F0:0F:13:C7:2E:31:42:F1:B2:48:F2:05:F6:91:54:5E:C2:99:96:67:32:8D:95:4D:64:8E:5C:F2", # listed in Play's Digital Asset Links snippet
+  ]
+  app-dev = [
+    "7D:B9:68:AD:DE:40:43:5A:1E:77:D5:21:52:DA:D7:30:DC:A7:43:21:57:32:B5:DC:5B:E0:0F:70:D6:14:EE:08", # Dev builds key
+  ]
+  kids-dev = [
+    "7D:B9:68:AD:DE:40:43:5A:1E:77:D5:21:52:DA:D7:30:DC:A7:43:21:57:32:B5:DC:5B:E0:0F:70:D6:14:EE:08", # Dev builds key
   ]
 }
 
