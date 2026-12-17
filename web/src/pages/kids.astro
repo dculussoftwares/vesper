@@ -2,6 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Screen from "../components/Screen.astro";
 import FaqIndex from "../components/FaqIndex.astro";
+import GuideLinks from "../components/GuideLinks.astro";
 import PlayIcon from "../components/PlayIcon.astro";
 import { MIN_ANDROID, PLAY_KIDS, PLAY_VESPER, SITE, SOURCE, type Faq, playLink } from "../lib/site";
 
@@ -174,6 +175,8 @@ const jsonLd = {
   <section class="section" aria-label="Questions about Vesper Kids">
     <FaqIndex id="kids-faq" title="Questions from parents" items={faq} />
   </section>
+
+  <GuideLinks only={["/guides/app-limits-on-childs-phone", "/compare/family-link"]} />
 
   <section class="close kids-close" aria-labelledby="kids-close">
     <div>

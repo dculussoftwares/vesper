@@ -17,6 +17,11 @@ export const GUIDES: Guide[] = [
     summary: "What the permission lets an app see, what Vesper actually asks for, and how to block without it.",
   },
   {
+    href: "/guides/app-limits-on-childs-phone",
+    title: "How to set app limits on your child's Android phone",
+    summary: "Link the two phones, choose the limits and handle requests for more time, with your child able to see it all.",
+  },
+  {
     href: "/compare/digital-wellbeing",
     title: "Vesper vs Digital Wellbeing",
     summary: "Android's built-in timers and Focus mode next to Vesper's four kinds of block.",

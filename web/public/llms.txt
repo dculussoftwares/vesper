@@ -6,6 +6,7 @@
 
 - [Vesper](https://vesper.dculus.com/): what Vesper does, the four kinds of block, permissions and FAQ
 - [Vesper Kids](https://vesper.dculus.com/kids): linking a child's phone, what the parent can do and what the child sees
+- [About](https://vesper.dculus.com/about): who makes Vesper and how to reach us
 - [Privacy policy](https://vesper.dculus.com/privacy): what both apps collect, where it is stored and how to delete it
 - [Delete account](https://vesper.dculus.com/delete-account): delete a Vesper account and its data
 
@@ -13,6 +14,7 @@
 
 - [How to block apps on Android](https://vesper.dculus.com/guides/block-apps-on-android): built-in app timers, their limits, and Vesper's four kinds of block
 - [Why app blockers ask for Accessibility](https://vesper.dculus.com/guides/accessibility-permission): what Vesper can see (only which app is on screen) and blocking without it
+- [How to set app limits on your child's Android phone](https://vesper.dculus.com/guides/app-limits-on-childs-phone): linking the phones, the limits a parent can set and what the child sees
 - [Vesper vs Digital Wellbeing](https://vesper.dculus.com/compare/digital-wellbeing)
 - [Vesper Kids vs Google Family Link](https://vesper.dculus.com/compare/family-link)
 - [Vesper vs Opal](https://vesper.dculus.com/compare/opal)

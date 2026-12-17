@@ -1,0 +1,73 @@
+---
+import Base from "../layouts/Base.astro";
+import PlayIcon from "../components/PlayIcon.astro";
+import { CONTACT_EMAIL, ISSUES, MAKER, MIN_ANDROID, PLAY_VESPER, SITE, SOURCE, playLink } from "../lib/site";
+
+const jsonLd = {
+  "@type": "AboutPage",
+  "@id": `${SITE}/about#page`,
+  name: "About Vesper",
+  url: `${SITE}/about`,
+  inLanguage: "en",
+  about: { "@id": `${SITE}/#app` },
+  isPartOf: { "@id": `${SITE}/#website` },
+};
+---
+
+<Base
+  title="About Vesper: who makes it and how to reach us"
+  description="Vesper is a free, open-source app blocker for Android made by Dculus. No ads, no subscription. Read the source code, report a problem or get in touch."
+  jsonLd={jsonLd}
+>
+  <section class="wrap about" aria-labelledby="about-title">
+    <h1 id="about-title">About Vesper</h1>
+    <p class="lede">A calm app blocker for Android, made by <a href={MAKER.url}>{MAKER.name}</a>.</p>
+
+    <h2>What it is</h2>
+    <p>
+      Vesper blocks the apps you choose, with daily limits, use-then-lock rules, schedules and breaks.{" "}
+      <a href="/kids">Vesper Kids</a> is its companion for a child's phone. Both run on {MIN_ANDROID} or newer.
+    </p>
+
+    <h2>Free and open source</h2>
+    <p>
+      There are no ads, no subscription and no paid tier. The code is published under GPL-3.0, so anyone can{" "}
+      <a href={SOURCE}>read it, build it or improve it</a>.
+    </p>
+
+    <h2>Your data</h2>
+    <p>Your data is never sold. The <a href="/privacy">privacy policy</a> lists what the apps collect and how to delete it.</p>
+
+    <h2>Get in touch</h2>
+    <p>
+      Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or <a href={ISSUES}>report a problem on GitHub</a>.
+    </p>
+
+    <p><a class="button" href={playLink(PLAY_VESPER, "about")} data-track="play_cta_clicked" data-app="vesper" data-position="about"><PlayIcon />Get Vesper on Google Play</a></p>
+  </section>
+</Base>
+
+<style>
+  .about {
+    padding-top: clamp(48px, 7vw, 120px);
+    padding-bottom: clamp(48px, 7vw, 120px);
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+
+  .about h1 {
+    font-size: var(--t-display);
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+
+  .about h2 {
+    margin-top: 24px;
+    font-size: var(--t-statement);
+  }
+
+  .about p {
+    max-width: 60ch;
+  }
+</style>

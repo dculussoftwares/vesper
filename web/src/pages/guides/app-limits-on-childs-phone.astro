@@ -1,0 +1,63 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+import PlayIcon from "../../components/PlayIcon.astro";
+import { PLAY_KIDS, playLink } from "../../lib/site";
+---
+
+<GuidePage
+  path="/guides/app-limits-on-childs-phone"
+  title="How to set app limits on your child's Android phone - Vesper"
+  description="Set app time limits, school and bedtime hours on your child's Android phone with Vesper Kids. Free, no ads, and your child can see the rules."
+  heading="How to set app limits on your child's Android phone"
+  lede="Vesper Kids goes on your child's phone and Vesper on yours. Your child sees the link, approves it and can unlink."
+  updated="2026-12-17"
+  sections={[
+    { id: "before", label: "What you need" },
+    { id: "link", label: "Link the two phones" },
+    { id: "limits", label: "Set the limits" },
+    { id: "talk", label: "Agree the rules together" },
+    { id: "questions", label: "Questions" },
+  ]}
+>
+  <h2 id="before">What you need</h2>
+  <ul>
+    <li>Two Android phones, each with Android 8.0 or newer.</li>
+    <li>Vesper on your phone, signed in to your account. Your child needs no account.</li>
+    <li>Vesper Kids on their phone.</li>
+  </ul>
+  <p><a class="button" href={playLink(PLAY_KIDS, "guide-kids-limits")} data-track="play_cta_clicked" data-app="kids" data-position="guide-kids-limits"><PlayIcon />Get Vesper Kids</a></p>
+
+  <h2 id="link">Link the two phones</h2>
+  <ol>
+    <li>Open Vesper Kids on their phone. It shows a code that works for five minutes.</li>
+    <li>Scan the code from the Family tab in Vesper and give the phone a name.</li>
+    <li>Your child checks that the six digits match, reads what you will be able to do, and allows it.</li>
+    <li>The phone appears in Family. Set its first block.</li>
+  </ol>
+
+  <h2 id="limits">Set the limits</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">If you want to</th><th scope="col">Use</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Cap an app each day</td><td>A daily time limit</td></tr>
+      <tr><td>Allow short visits with a rest in between</td><td>Use, then lock</td></tr>
+      <tr><td>Keep apps closed during school or at bedtime</td><td>Block during hours</td></tr>
+      <tr><td>Stop everything for a while</td><td>Lock all apps. Calls still work</td></tr>
+      <tr><td>Protect homework time</td><td>A 25, 50 or 90 minute focus session</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="talk">Agree the rules together</h2>
+  <p>
+    Your child can see every rule, so it helps to choose them together. When an app is resting they can ask for 15, 30
+    or 60 more minutes, and you answer from your phone. They can also unlink at any time, and you get a notification.
+  </p>
+
+  <h2 id="questions">Questions</h2>
+  <p><strong>Is it hidden from my child?</strong> No. There is no hidden mode, and a notice stays on their phone while it is managed.</p>
+  <p><strong>Can I read their messages or see where they are?</strong> No. Vesper Kids does not read messages or what is on the screen, and it does not track location.</p>
+  <p><strong>What if they turn off Accessibility?</strong> It is optional. With Usage access and Display over other apps on, blocking carries on, a little slower. Without them, blocks pause on their phone.</p>
+  <p>For the full picture, see <a href="/kids">how Vesper Kids works</a> or <a href="/compare/family-link">how it compares with Google Family Link</a>.</p>
+</GuidePage>

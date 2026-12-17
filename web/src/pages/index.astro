@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 import Screen from "../components/Screen.astro";
 import RestDemo from "../components/RestDemo.astro";
 import FaqIndex from "../components/FaqIndex.astro";
+import GuideLinks from "../components/GuideLinks.astro";
 import PlayIcon from "../components/PlayIcon.astro";
 import { MIN_ANDROID, PLAY_KIDS, PLAY_VESPER, SITE, SOURCE, type Faq, playLink } from "../lib/site";
 
@@ -262,6 +263,8 @@ const jsonLd = {
   <section class="section" aria-label="Questions">
     <FaqIndex id="faq" title="Questions" items={faq} />
   </section>
+
+  <GuideLinks />
 
   <section class="close home-close" aria-labelledby="close-title">
     <div class="close-copy">
