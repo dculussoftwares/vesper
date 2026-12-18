@@ -66,6 +66,15 @@ interface DeviceBlocksRepository {
         target: DeviceTarget,
         locked: Boolean,
     )
+
+    /**
+     * Kids: reports the apps this phone locks (the full set, as `lockedApps`, sorted) so the parent sees what is
+     * enforced even after its lock commands expired. Queued, not awaited.
+     */
+    fun setLockedApps(
+        target: DeviceTarget,
+        pkgs: List<String>,
+    )
 }
 
 /** Fields of a block document only some types use. */
@@ -180,6 +189,15 @@ internal class FirebaseDeviceBlocksRepository(
             .addOnFailureListener { Timber.w(it, "Mirroring the all-apps lock was rejected") }
     }
 
+    override fun setLockedApps(
+        target: DeviceTarget,
+        pkgs: List<String>,
+    ) {
+        device(target)
+            .update("lockedApps", pkgs.distinct().sorted())
+            .addOnFailureListener { Timber.w(it, "Mirroring the locked apps was rejected") }
+    }
+
     private fun DocumentSnapshot.toBlock(): Block? =
         data?.let { parseWireBlock(id, it) }.also {
             if (it == null) Timber.w("Ignoring malformed block %s", id)
@@ -216,6 +234,11 @@ internal object NoDeviceBlocksRepository : DeviceBlocksRepository {
         target: DeviceTarget,
         locked: Boolean,
     ) = Unit
+
+    override fun setLockedApps(
+        target: DeviceTarget,
+        pkgs: List<String>,
+    ) = Unit
 }
 
 /** In-memory repository for tests. */
@@ -226,6 +249,9 @@ class FakeDeviceBlocksRepository : DeviceBlocksRepository {
     val removed = mutableListOf<Pair<DeviceTarget, String>>()
     val focusEnds = mutableListOf<Instant?>()
     val allLockedMirrored = mutableListOf<Boolean>()
+
+    /** Every set reported through [setLockedApps], in order (each sorted). */
+    val lockedAppsMirrored = mutableListOf<List<String>>()
 
     /** Set to make [fetchBlocks] throw (offline). */
     var offline = false
@@ -272,5 +298,12 @@ class FakeDeviceBlocksRepository : DeviceBlocksRepository {
         locked: Boolean,
     ) {
         allLockedMirrored += locked
+    }
+
+    override fun setLockedApps(
+        target: DeviceTarget,
+        pkgs: List<String>,
+    ) {
+        lockedAppsMirrored += pkgs.distinct().sorted()
     }
 }

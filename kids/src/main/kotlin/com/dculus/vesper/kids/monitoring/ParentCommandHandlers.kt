@@ -14,6 +14,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
+import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.time.Duration
 import java.time.temporal.ChronoUnit
@@ -23,17 +24,35 @@ private val MAX_MIRRORED_FOCUS: Duration = Duration.ofHours(8).minusMinutes(5)
 
 private fun ReportTargetStore.require(): DeviceTarget = checkNotNull(target) { "This phone is not linked" }
 
+/**
+ * Writes the full set of apps this phone locks to the device doc, queued before the command acknowledgement (one
+ * client's writes reach the server in order), so the parent keeps seeing the lock after the command expires.
+ */
+private suspend fun reportLocked(
+    lockedApps: LockedAppsRepository,
+    remote: DeviceBlocksRepository,
+    targets: ReportTargetStore,
+) {
+    val pkgs = lockedApps.observeByTarget(BlockTarget.ThisPhone).first().map { it.pkg }
+    remote.setLockedApps(targets.require(), pkgs)
+}
+
 /** `BLOCK_APP`: locks the app until the parent unlocks it. Locking a locked app changes nothing. */
 class BlockAppHandler
     @Inject
     internal constructor(
         private val lockedApps: LockedAppsRepository,
+        private val remote: DeviceBlocksRepository,
+        private val targets: ReportTargetStore,
         private val mirror: ParentRulesMirror,
     ) : CommandHandler {
         override val type = CommandType.BLOCK_APP
 
         override suspend fun handle(command: RemoteCommand) =
-            mirror.whileLinked { lockedApps.lock((command as RemoteCommand.BlockApp).pkg, BlockTarget.ThisPhone) }
+            mirror.whileLinked {
+                lockedApps.lock((command as RemoteCommand.BlockApp).pkg, BlockTarget.ThisPhone)
+                reportLocked(lockedApps, remote, targets)
+            }
     }
 
 /** `UNBLOCK_APP`: removes the lock. */
@@ -41,12 +60,17 @@ class UnblockAppHandler
     @Inject
     internal constructor(
         private val lockedApps: LockedAppsRepository,
+        private val remote: DeviceBlocksRepository,
+        private val targets: ReportTargetStore,
         private val mirror: ParentRulesMirror,
     ) : CommandHandler {
         override val type = CommandType.UNBLOCK_APP
 
         override suspend fun handle(command: RemoteCommand) =
-            mirror.whileLinked { lockedApps.unlock((command as RemoteCommand.UnblockApp).pkg, BlockTarget.ThisPhone) }
+            mirror.whileLinked {
+                lockedApps.unlock((command as RemoteCommand.UnblockApp).pkg, BlockTarget.ThisPhone)
+                reportLocked(lockedApps, remote, targets)
+            }
     }
 
 /**

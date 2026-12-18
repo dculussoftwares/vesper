@@ -46,6 +46,26 @@ fun lockedPackages(events: List<LockEvent>): Set<String> {
     return locked
 }
 
+/**
+ * The locked apps as the parent shows them. [reported] is the set the child phone says it enforces (`lockedApps` on
+ * the device doc); null means an older Kids build that does not report it, and then the commands alone decide
+ * ([lockedPackages]). Otherwise the reported set is the base and only commands still PENDING (not yet applied by
+ * the child) are laid over it, oldest first. Done commands are already in the report, and expired or failed ones
+ * never took effect.
+ */
+fun lockedState(
+    reported: Set<String>?,
+    events: List<LockEvent>,
+): Set<String> {
+    if (reported == null) return lockedPackages(events)
+    val locked = reported.toCollection(linkedSetOf())
+    events
+        .filter { it.status == CommandStatus.PENDING }
+        .sortedWith(compareBy<LockEvent> { it.createdAtMillis ?: Long.MAX_VALUE }.thenBy { it.id })
+        .forEach { if (it.lock) locked += it.pkg else locked -= it.pkg }
+    return locked
+}
+
 /** What the parent's Remote screen reads from, and the two direct writes it makes, for one child phone. */
 interface RemoteDeviceRepository {
     /** The child's launchable apps. The flow fails when the listener is denied or lost. */
@@ -143,7 +163,29 @@ internal class FirebaseRemoteDeviceRepository(
 
     override fun observeLocked(target: DeviceTarget): Flow<Set<String>> =
         callbackFlow {
-            val registration =
+            // Null until the first snapshot of each listener; the pair is combined once both have arrived.
+            var reported: Set<String>? = null
+            var haveDevice = false
+            var events: List<LockEvent>? = null
+            val lock = Any()
+
+            fun emit() {
+                val current = events
+                if (haveDevice && current != null) trySend(lockedState(reported, current))
+            }
+            val deviceRegistration =
+                device(target).addSnapshotListener { snapshot, error ->
+                    if (error != null) {
+                        close(error)
+                    } else if (snapshot != null) {
+                        synchronized(lock) {
+                            reported = snapshot.reportedLockedApps()
+                            haveDevice = true
+                            emit()
+                        }
+                    }
+                }
+            val commandsRegistration =
                 device(target)
                     .collection("commands")
                     .whereIn("type", listOf(CommandType.BLOCK_APP.name, CommandType.UNBLOCK_APP.name))
@@ -151,10 +193,16 @@ internal class FirebaseRemoteDeviceRepository(
                         if (error != null) {
                             close(error)
                         } else if (snapshot != null) {
-                            trySend(lockedPackages(snapshot.documents.mapNotNull { it.toLockEvent() }))
+                            synchronized(lock) {
+                                events = snapshot.documents.mapNotNull { it.toLockEvent() }
+                                emit()
+                            }
                         }
                     }
-            awaitClose { registration.remove() }
+            awaitClose {
+                deviceRegistration.remove()
+                commandsRegistration.remove()
+            }
         }
 
     override suspend fun setBlockEnabled(
@@ -180,6 +228,10 @@ internal class FirebaseRemoteDeviceRepository(
             .await()
     }
 }
+
+/** The `lockedApps` the child reported, only its strings; null when the field is absent or not a list. */
+private fun DocumentSnapshot.reportedLockedApps(): Set<String>? =
+    (get("lockedApps") as? List<*>)?.filterIsInstance<String>()?.toSet()
 
 private fun DocumentSnapshot.toLockEvent(): LockEvent? {
     val lock = getString("type")?.let { CommandType.entries.firstOrNull { c -> c.name == it } }

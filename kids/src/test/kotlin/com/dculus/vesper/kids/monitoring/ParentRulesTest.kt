@@ -19,6 +19,8 @@ import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.TestClock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import java.time.Duration
@@ -126,11 +128,47 @@ class ParentRulesTest {
     @Test
     fun blockAndUnblockLockAndUnlockTheApp() =
         runTest {
-            BlockAppHandler(locked, mirror).handle(RemoteCommand.BlockApp("com.example.a"))
-            BlockAppHandler(locked, mirror).handle(RemoteCommand.BlockApp("com.example.a"))
+            BlockAppHandler(locked, remote, targets, mirror).handle(RemoteCommand.BlockApp("com.example.a"))
+            BlockAppHandler(locked, remote, targets, mirror).handle(RemoteCommand.BlockApp("com.example.a"))
             assertEquals(listOf("com.example.a"), locked.observeByTarget(BlockTarget.ThisPhone).first().map { it.pkg })
-            UnblockAppHandler(locked, mirror).handle(RemoteCommand.UnblockApp("com.example.a"))
+            UnblockAppHandler(locked, remote, targets, mirror).handle(RemoteCommand.UnblockApp("com.example.a"))
             assertTrue(locked.observeAll().first().isEmpty())
+        }
+
+    @Test
+    fun lockAndUnlockWriteTheFullSetForTheParent() =
+        runTest {
+            BlockAppHandler(locked, remote, targets, mirror).handle(RemoteCommand.BlockApp("com.example.b"))
+            BlockAppHandler(locked, remote, targets, mirror).handle(RemoteCommand.BlockApp("com.example.a"))
+            UnblockAppHandler(locked, remote, targets, mirror).handle(RemoteCommand.UnblockApp("com.example.b"))
+            assertEquals(
+                listOf(
+                    listOf("com.example.b"),
+                    listOf("com.example.a", "com.example.b"),
+                    listOf("com.example.a"),
+                ),
+                remote.lockedAppsMirrored,
+            )
+        }
+
+    @Test
+    fun nothingIsWrittenForTheParentWhenUnlinked() =
+        runTest {
+            links.parentUid = null
+            assertFailsWith<IllegalStateException> {
+                BlockAppHandler(locked, remote, targets, mirror).handle(RemoteCommand.BlockApp("com.example.a"))
+            }
+            assertTrue(remote.lockedAppsMirrored.isEmpty())
+        }
+
+    @Test
+    fun runWritesTheCurrentLockedSetOnceAtTheStart() =
+        runTest {
+            locked.lock("com.example.a", BlockTarget.ThisPhone)
+            val job = launch { mirror.run(target) }
+            runCurrent()
+            assertEquals(listOf(listOf("com.example.a")), remote.lockedAppsMirrored)
+            job.cancel()
         }
 
     @Test
@@ -252,7 +290,7 @@ class ParentRulesTest {
             remote.blocks.value = listOf(block("late"))
             assertFailsWith<IllegalStateException> { mirror.syncNow(target) }
             assertFailsWith<IllegalStateException> {
-                BlockAppHandler(locked, mirror).handle(RemoteCommand.BlockApp("com.example.a"))
+                BlockAppHandler(locked, remote, targets, mirror).handle(RemoteCommand.BlockApp("com.example.a"))
             }
             assertTrue(local().isEmpty())
             assertTrue(locked.observeAll().first().isEmpty())

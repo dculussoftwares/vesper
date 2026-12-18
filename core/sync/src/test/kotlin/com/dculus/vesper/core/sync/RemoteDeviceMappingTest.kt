@@ -51,6 +51,47 @@ class RemoteDeviceMappingTest {
     }
 
     @Test
+    fun withoutAReportTheCommandsDecide() {
+        val events = listOf(event("a", true, 1), event("b", true, 2, "x", CommandStatus.EXPIRED))
+        assertEquals(lockedPackages(events), lockedState(null, events))
+    }
+
+    @Test
+    fun aReportedLockSurvivesWhenItsCommandsExpired() {
+        val events = listOf(event("a", true, 1, status = CommandStatus.EXPIRED))
+        assertEquals(setOf("app.one"), lockedState(setOf("app.one"), events))
+    }
+
+    @Test
+    fun pendingCommandsAreLaidOverTheReportOldestFirst() {
+        val events =
+            listOf(
+                event("a", true, 3, "new", CommandStatus.PENDING),
+                event("b", false, 1, "old", CommandStatus.PENDING),
+                event("c", false, 2, "new", CommandStatus.PENDING),
+                event("d", true, 4, "new", CommandStatus.PENDING),
+            )
+        assertEquals(setOf("keep", "new"), lockedState(setOf("keep", "old"), events))
+    }
+
+    @Test
+    fun doneFailedAndExpiredCommandsDoNotChangeTheReport() {
+        val events =
+            listOf(
+                event("a", false, 1, "x", CommandStatus.DONE),
+                event("b", true, 2, "y", CommandStatus.DONE),
+                event("c", true, 3, "z", CommandStatus.FAILED),
+                event("d", false, 4, "x", CommandStatus.EXPIRED),
+            )
+        assertEquals(setOf("x"), lockedState(setOf("x"), events))
+    }
+
+    @Test
+    fun anEmptyReportMeansNothingIsLocked() {
+        assertEquals(emptySet(), lockedState(emptySet(), listOf(event("a", true, 1))))
+    }
+
+    @Test
     fun aSwitchedOffBlockIsStillReadWhenAllowed() {
         val data = mapOf("enabled" to false, "type" to "LIMIT", "name" to "Instagram", "limitMins" to 30L)
         assertNull(parseRule("b", data))

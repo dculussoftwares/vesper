@@ -57,6 +57,7 @@ class ParentRulesMirror
                 Timber.w("Not mirroring blocks yet: no anonymous sign-in")
                 delay(CommandCadence.RETRY_MILLIS)
             }
+            reportLockedOnce(target)
             while (true) {
                 try {
                     remote.observeBlocks(target).collect { apply(it, target) }
@@ -66,6 +67,21 @@ class ParentRulesMirror
                     Timber.w(e, "Block listener lost; attaching again")
                 }
                 delay(CommandCadence.RETRY_MILLIS)
+            }
+        }
+
+        /** Writes the locked apps once, so a phone linked before this report existed fills in and drift is repaired. */
+        @Suppress("TooGenericExceptionCaught")
+        private suspend fun reportLockedOnce(target: DeviceTarget) {
+            try {
+                whileLinked(target) {
+                    val pkgs = lockedApps.observeByTarget(BlockTarget.ThisPhone).first().map { it.pkg }
+                    remote.setLockedApps(target, pkgs)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Timber.w(e, "Could not report the locked apps")
             }
         }
 
