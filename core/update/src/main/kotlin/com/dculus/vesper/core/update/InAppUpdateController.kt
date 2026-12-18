@@ -53,7 +53,7 @@ class InAppUpdateController(
                         ) ==
                         true
                     ) {
-                        _ui.value = UpdateUi.AVAILABLE
+                        retry()
                     } else {
                         dismiss()
                     }
@@ -61,7 +61,7 @@ class InAppUpdateController(
 
                 // Play could not confirm (not a decline): offer it again.
                 else -> {
-                    _ui.value = UpdateUi.AVAILABLE
+                    retry()
                 }
             }
         }
@@ -88,7 +88,10 @@ class InAppUpdateController(
         manager.unregisterListener(listener)
     }
 
-    override fun onResume(owner: LifecycleOwner) {
+    override fun onResume(owner: LifecycleOwner) = check()
+
+    /** Asks Play again; every retry needs a fresh [AppUpdateInfo], an used one is rejected. */
+    private fun check() {
         manager
             .appUpdateInfo
             .addOnSuccessListener { latest ->
@@ -97,6 +100,12 @@ class InAppUpdateController(
                 // A check that started before the download finished must not hide the restart prompt.
                 if (!(_ui.value == UpdateUi.DOWNLOADED && next != UpdateUi.DOWNLOADED)) _ui.value = next
             }.addOnFailureListener { Timber.d(it, "In-app update check failed") }
+    }
+
+    /** The used info cannot start another flow: drop it and offer again only once Play returns a fresh one. */
+    private fun retry() {
+        info = null
+        check()
     }
 
     /** Starts the background download; Play shows its own confirmation first. */
@@ -110,8 +119,8 @@ class InAppUpdateController(
                     AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(),
                 )
             }.onFailure { Timber.w(it, "Could not start the in-app update") }.getOrDefault(false)
-        // Hide the sheet while Play's dialog is up; if the flow did not start, keep the offer so it can be retried.
-        if (started) _ui.value = UpdateUi.NONE
+        // Hide the sheet while Play's dialog is up; if the flow did not start, check again for a fresh offer.
+        if (started) _ui.value = UpdateUi.NONE else retry()
     }
 
     /** Installs the downloaded update and restarts the app. */
