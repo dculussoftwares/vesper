@@ -97,7 +97,8 @@ class InAppUpdateController(
     /** "Not now": hides the sheet and does not offer the same version again until the next launch. */
     fun dismiss() {
         dismissedVersion = info?.availableVersionCode()
-        if (_ui.value == UpdateUi.AVAILABLE) _ui.value = UpdateUi.NONE
+        // Also closes the restart sheet; it returns on the next resume, the update stays downloaded.
+        if (_ui.value == UpdateUi.AVAILABLE || _ui.value == UpdateUi.DOWNLOADED) _ui.value = UpdateUi.NONE
     }
 
     private fun AppUpdateInfo.toSnapshot() =
