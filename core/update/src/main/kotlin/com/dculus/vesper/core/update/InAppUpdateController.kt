@@ -41,13 +41,28 @@ class InAppUpdateController(
     private val launcher =
         activity.registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
             when (result.resultCode) {
-                Activity.RESULT_OK -> Unit
+                Activity.RESULT_OK -> {
+                    Unit
+                }
 
                 // The person said no in Play's dialog: stay quiet for this version until the next launch.
-                Activity.RESULT_CANCELED -> dismiss()
+                // A cancel that carries the send exception is Play failing to open, not a decline.
+                Activity.RESULT_CANCELED -> {
+                    if (result.data?.hasExtra(
+                            ActivityResultContracts.StartIntentSenderForResult.EXTRA_SEND_INTENT_EXCEPTION,
+                        ) ==
+                        true
+                    ) {
+                        _ui.value = UpdateUi.AVAILABLE
+                    } else {
+                        dismiss()
+                    }
+                }
 
                 // Play could not confirm (not a decline): offer it again.
-                else -> _ui.value = UpdateUi.AVAILABLE
+                else -> {
+                    _ui.value = UpdateUi.AVAILABLE
+                }
             }
         }
 
@@ -106,7 +121,8 @@ class InAppUpdateController(
 
     /** "Not now": hides the sheet and does not offer the same version again until the next launch. */
     fun dismiss() {
-        declinedVersion = info?.availableVersionCode()
+        // No offer loaded yet (the activity was recreated while Play's dialog was open): nothing to remember.
+        info?.availableVersionCode()?.let { declinedVersion = it }
         // Also closes the restart sheet; it returns on the next resume, the update stays downloaded.
         if (_ui.value == UpdateUi.AVAILABLE || _ui.value == UpdateUi.DOWNLOADED) _ui.value = UpdateUi.NONE
     }

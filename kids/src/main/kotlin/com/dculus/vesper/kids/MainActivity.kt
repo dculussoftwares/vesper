@@ -6,6 +6,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import com.dculus.vesper.core.navigation.KidsHome
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.update.InAppUpdateController
@@ -41,9 +44,20 @@ class MainActivity : ComponentActivity() {
                     .collectAsState()
                     .value
                     ?.let {
-                        KidsNavigation(startRoute = it, onSetupComplete = start::completeSetup)
-                        // Not over first-run setup (permissions, link, consent): only when the phone is set up.
-                        if (it is KidsHome) UpdatePrompt(updates)
+                        val navController = rememberNavController()
+                        KidsNavigation(
+                            startRoute = it,
+                            onSetupComplete = start::completeSetup,
+                            navController = navController,
+                        )
+                        // Not over first-run setup (permissions, link, consent): only while Home is showing.
+                        val onHome =
+                            navController
+                                .currentBackStackEntryAsState()
+                                .value
+                                ?.destination
+                                ?.hasRoute<KidsHome>()
+                        if (onHome == true) UpdatePrompt(updates)
                     }
             }
         }
