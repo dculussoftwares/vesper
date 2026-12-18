@@ -201,6 +201,17 @@ describe('device docs', () => {
     await assertFails(updateDoc(doc(childDb(), D), { allLocked: 'yes' }));
     await assertFails(updateDoc(doc(parentDb(), D), { allLocked: true }));
   });
+
+  it('child writes lockedApps as a list of at most 300; the parent cannot', async () => {
+    await seedDevice();
+    await assertSucceeds(updateDoc(doc(childDb(), D), { lockedApps: ['com.a', 'com.b'] }));
+    await assertSucceeds(updateDoc(doc(childDb(), D), { lockedApps: [] }));
+    await assertSucceeds(updateDoc(doc(childDb(), D), { lockedApps: Array.from({ length: 300 }, (_, i) => `com.app${i}`) }));
+    await assertFails(updateDoc(doc(childDb(), D), { lockedApps: 'com.a' }));
+    await assertFails(updateDoc(doc(childDb(), D), { lockedApps: Array.from({ length: 301 }, (_, i) => `com.app${i}`) }));
+    await assertFails(updateDoc(doc(parentDb(), D), { lockedApps: ['com.a'] }));
+    await assertFails(updateDoc(doc(childDb(), D), { lockedApps: ['com.a'], name: 'x' }));
+  });
   it('child cannot delete a status field', async () => {
     await seedDevice();
     await assertFails(updateDoc(doc(childDb(), D), { online: deleteField() }));
