@@ -32,31 +32,3 @@ resource "cloudflare_workers_custom_domain" "web" {
     prevent_destroy = true
   }
 }
-
-# Lumen (whats-touch repo, site/): its own Worker and custom domain in the same zone. Same rules as above: whats-touch's
-# .github/workflows/web.yml only uploads versions of this Worker.
-resource "cloudflare_worker" "lumen_web" {
-  account_id = var.account_id
-  name       = var.lumen_web_worker_name
-
-  subdomain = {
-    enabled          = false
-    previews_enabled = false
-  }
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-resource "cloudflare_workers_custom_domain" "lumen_web" {
-  account_id = var.account_id
-  zone_id    = var.zone_id
-  zone_name  = var.zone_name
-  hostname   = var.lumen_web_hostname
-  service    = cloudflare_worker.lumen_web.name
-
-  lifecycle {
-    prevent_destroy = true
-  }
-}

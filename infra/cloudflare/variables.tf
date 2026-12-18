@@ -22,13 +22,3 @@ variable "web_worker_name" {
   description = "Name of the Worker that serves the website. Must match `name` in web/wrangler.jsonc."
   type        = string
 }
-
-variable "lumen_web_hostname" {
-  description = "Hostname the Lumen website (whats-touch repo, site/) is served on."
-  type        = string
-}
-
-variable "lumen_web_worker_name" {
-  description = "Name of the Worker that serves the Lumen website. Must match `name` in whats-touch site/wrangler.jsonc."
-  type        = string
-}
