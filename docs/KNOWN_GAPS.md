@@ -1,16 +1,28 @@
 # Known gaps: child phone sync
 
-Found in the December 2026 review of the parent/child flows. None of these is fixed yet; each is small and independent.
+From the December 2026 review of the parent/child flows. Fixed items are listed at the end; the rest wait for a decision.
 
-| Gap | Where | Effect | Suggested fix |
-|---|---|---|---|
-| Locked app with no row | `RemoteDeviceViewModel.appRows` | A locked package that is not in the app list or today's usage is not shown, so the parent cannot unlock it | Add rows for locked packages missing from both sources |
-| Lock state is replayed from commands | `RemoteDeviceRepository.observeLocked` | If commands are pruned or expire, the parent's lock state resets | Have Kids write per-app lock state to the device doc and read that |
-| Time zones | `ChildPhone`, `RemoteDeviceViewModel` (`isAroundToday`) | Child usage is compared with the parent's date; different zones can show 0 around midnight | Compare against the child's own day, or accept the newest day within 24 h in both places |
-| Yesterday shown as today | `RemoteDeviceViewModel` usage flow, `ChildReporter.upload` | With no use today, the parent can show yesterday's total as today's | Have Kids upload an empty day, or compare dates strictly |
-| No empty state before first sync | `RemoteDeviceScreen` Blocks and Apps sections | Sections render blank | Add "waiting for the phone's first sync" copy (needs design copy) |
-| Unlink leaves `allLocked` | `ParentRulesMirror.clear()` in `kids/` | The old parent's device doc keeps `allLocked = true` | Call `remote.setAllLocked(false)` before clearing |
-| `hourly` is written, not read | `RemoteDeviceRepository.toUsage()` | Probably harmless; the hourly chart reads `LinkedDevice.hourlyMins` | Drop the field from the upload or read it |
-| Provisional disclosure sheet | `AccountScreen.kt` ("PROVISIONAL: M5-05") | Possible duplicate of the shared `AccessibilityDisclosure` | Swap in the shared component after checking the copy |
-| Fake as a default argument | `ChildPhone.none()` | A `core/sync` fake is referenced from production code | Make `ChildPhone` a required parameter and update the `app` tests |
-| Stale milestone comments | `CommandModule`, `BlockDecisionSource`, `EngineModule`, `EngineHealth`, `AccountViewModel` | Misleading comments | Reword |
+## Open
+
+| Gap | Where | Effect | Suggested fix | Waiting for |
+|---|---|---|---|---|
+| Time zones | `ChildPhone`, `RemoteDeviceViewModel` (`isAroundToday`) | Child usage is compared with the parent's date; different zones can show 0 around midnight | The child reports its UTC offset (`utcOffsetMins` on the device doc, new rule needed); every parent screen computes the child's date from it and compares strictly. Inject a `Clock` instead of `LocalDate.now()` | Privacy call: the parent would receive the child's UTC offset (privacy policy, Play Data safety). Decide how older Kids builds behave |
+| Yesterday shown as today | `RemoteDeviceViewModel` usage flow | With no use today, the parent can show yesterday's total as today's | Same fix as the time-zone gap (strict date match) | Same decision |
+| No empty state before first sync | `RemoteDeviceScreen` Blocks and Apps sections | Sections render blank | Apps: "Waiting for {name}'s first sync" and a line saying apps and screen time appear once Vesper Kids is online. Blocks: "No blocks yet" | Approval of the copy (design copy is final) |
+| Lock toggle races | `BlockViewModel.toggleAppLock` (child branch) | A toggle queued across a target switch can read another child's state; `sentLocks` can outlive a state reversal | Capture the child's lock state under the mutex and drop `sentLocks` once the child's report matches | Nothing; small |
+| Rejected lock command is only logged | `ChildPhone.setLocked` | A server-rejected lock command is not shown to the parent | Surface a toast | Copy |
+| Old commands are never pruned | `commands` collection | Grows forever (parents now read the child's reported locks, so pruning is safe) | TTL policy in `infra/gcp/firestore.tf` | Infra change plus rules review |
+| `utcOffsetMins` not yet allowed by rules | `firebase/firestore.rules` | Needed by the time-zone fix | Add next to `lockedApps` | Same privacy call |
+
+## Fixed
+
+- A locked app that is neither in the child's app list nor in today's usage now gets a row on the remote device screen and the Blocks tab, so it can be unlocked.
+- Lock state: the Kids phone writes the locks it enforces to the device doc (`lockedApps`); the parent shows that plus pending commands, so expired commands no longer reset it. Older Kids builds fall back to replaying commands.
+- The Account screen uses the shared onboarding accessibility disclosure.
+- `ChildPhone` is a required `BlockViewModel` parameter; no fake is used as a default in production code.
+- Stale milestone comments reworded.
+
+## Closed as not a bug
+
+- **Unlink leaves `allLocked`:** every unlink path clears the Kids phone's local state only after the parent has deleted the device document, and a write to a deleted document is refused, so no stale flag is left behind. The only way the document survives is when `LinkWatcher` gives up after repeated refused reads, and the same refusal would block the write.
+- **`hourly` written but not read:** the parent's linked-devices repository and the Devices screens do read it.
