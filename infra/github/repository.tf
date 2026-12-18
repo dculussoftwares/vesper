@@ -173,8 +173,8 @@ resource "github_repository_environment_deployment_policy" "dev_main" {
 
 # Lumen (whats-touch) `release` environment: the Play upload job runs here and GCP only lets this environment impersonate
 # play-publisher (infra/seed, wif_play_extra). Only `v*` tags. Signing secrets (SIGNING_KEY, ALIAS, KEY_STORE_PASSWORD,
-# KEY_PASSWORD) are added by hand in GitHub, never through Terraform. Needs the apply credential to have Administration
-# access on this repository too (docs/INFRASTRUCTURE.md); if it does not, create the environment by hand instead.
+# KEY_PASSWORD) are added by hand in GitHub, never through Terraform. The apply-github token covers this repository
+# too (repositories in .github/workflows/infra.yml).
 resource "github_repository_environment" "lumen_release" {
   repository  = var.lumen_repository
   environment = "release"

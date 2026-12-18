@@ -200,12 +200,23 @@ resource "google_service_account_iam_member" "wif_play" {
   member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/subject/${var.github_subject_prefix}:environment:${var.release_environment}"
 }
 
-# Other repositories that upload to Play through the same account (e.g. Lumen): only jobs in THEIR `release` environment
-# (v* tags only). Each app still needs its own invite in Play Console, so one repository can't touch another's app.
+# Other repositories that upload to Play (e.g. Lumen) each get their OWN service account (play-publisher-<key>), usable only
+# from THEIR `release` environment (v* tags only). Play authorizes the service account's email, so a shared account would
+# let one app's jobs use another app's Play access. Each account is invited to its own app in Play Console.
+resource "google_service_account" "play_extra" {
+  for_each = var.play_extra_repositories
+
+  project      = google_project.this.project_id
+  account_id   = "play-publisher-${each.key}"
+  display_name = "Play upload for ${each.key} (GitHub Actions, environment ${var.release_environment})"
+
+  depends_on = [google_project_service.seed]
+}
+
 resource "google_service_account_iam_member" "wif_play_extra" {
   for_each = var.play_extra_repositories
 
-  service_account_id = google_service_account.play.name
+  service_account_id = google_service_account.play_extra[each.key].name
   role               = "roles/iam.workloadIdentityUser"
   member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/subject/${each.value.subject_prefix}:environment:${var.release_environment}"
 }
