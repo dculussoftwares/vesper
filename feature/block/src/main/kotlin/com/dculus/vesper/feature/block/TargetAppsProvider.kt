@@ -10,8 +10,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import java.text.Collator
+import java.time.LocalDate
 import javax.inject.Inject
 
 /** One tile of the wizard's app grid. [todayMins] is the time spent in the app today. */
@@ -36,6 +36,7 @@ class DefaultTargetAppsProvider
         private val installedApps: InstalledAppsRepository,
         private val usage: UsageRepository,
         private val deviceBlocks: ParentDeviceBlocks,
+        private val child: ChildPhone,
     ) : TargetAppsProvider {
         override fun apps(target: BlockTarget): Flow<List<TargetApp>> =
             when (target) {
@@ -50,10 +51,15 @@ class DefaultTargetAppsProvider
                 }
 
                 is BlockTarget.Device -> {
-                    // The apps the child phone reported (`devices/{id}/apps`); its usage is not mirrored per app.
+                    // The apps the child phone reported (`devices/{id}/apps`) with the usage it reported for today.
                     val collator = Collator.getInstance()
-                    deviceBlocks.observeApps(target.deviceId).map { apps ->
-                        apps.map { TargetApp(it.pkg, it.label, 0) }.sortedWith(compareBy(collator) { it.label })
+                    combine(
+                        deviceBlocks.observeApps(target.deviceId),
+                        child.observe(target.deviceId) { LocalDate.now().toString() },
+                    ) { apps, c ->
+                        apps
+                            .map { TargetApp(it.pkg, it.label, c.today[it.pkg]?.first ?: 0) }
+                            .sortedWith(compareBy(collator) { it.label })
                     }
                 }
             }

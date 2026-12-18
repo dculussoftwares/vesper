@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.sync
 
+import com.dculus.vesper.core.data.repository.AccountProfileRepository
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.data.repository.LocalDataWiper
 import com.google.firebase.auth.FirebaseAuth
@@ -38,6 +39,11 @@ internal object AuthModule {
         } else {
             fake.get()
         }
+
+    /** The greeting name comes from the signed-in account (none signed in, or none set: no name). */
+    @Provides
+    @Singleton
+    fun accountProfile(auth: AuthRepository): AccountProfileRepository = AuthAccountProfileRepository(auth)
 
     /** The Kids phone's anonymous identity; none without Firebase. */
     @Provides

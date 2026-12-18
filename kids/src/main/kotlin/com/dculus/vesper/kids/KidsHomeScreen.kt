@@ -202,9 +202,17 @@ internal fun KidsHomeScreen(
             )
             if (state.rulesLoading) {
                 LoadingSpinner(Modifier.testTag(KIDS_HOME_RULES_LOADING_TAG))
-            } else if (state.rules.isEmpty()) {
+            } else if (state.rules.isEmpty() && !state.lockedByParent) {
                 Text(
                     stringResource(R.string.kids_home_no_rules, parent),
+                    style = type.body,
+                    color = colors.textSecondary,
+                    modifier = Modifier.padding(start = VesperTheme.spacing.gap6),
+                )
+            }
+            if (state.lockedByParent) {
+                Text(
+                    stringResource(R.string.kids_home_locked, parent),
                     style = type.body,
                     color = colors.textSecondary,
                     modifier = Modifier.padding(start = VesperTheme.spacing.gap6),

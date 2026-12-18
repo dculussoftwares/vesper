@@ -4,6 +4,15 @@ import app.cash.turbine.test
 import com.dculus.vesper.core.model.AppInfo
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.fallbackAppLabel
+import com.dculus.vesper.core.sync.CommandSender
+import com.dculus.vesper.core.sync.DeviceApp
+import com.dculus.vesper.core.sync.FakeAuthRepository
+import com.dculus.vesper.core.sync.FakeCommandRepository
+import com.dculus.vesper.core.sync.FakeDeviceBlocksRepository
+import com.dculus.vesper.core.sync.FakeRemoteDeviceRepository
+import com.dculus.vesper.core.sync.ParentDeviceBlocks
+import com.dculus.vesper.core.sync.UsageAppEntry
+import com.dculus.vesper.core.sync.UsageSummary
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeLockedAppsRepository
@@ -18,6 +27,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -26,6 +36,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 
 private class FakeInstalledApps(
     initial: List<AppInfo>,
@@ -152,20 +163,22 @@ class BlockViewModelTest {
         }
 
     @Test
-    fun templatePrefillUsesInstalledAppsAndTheSelectedTarget() =
+    fun templatePrefillUsesTheChildsAppsAndTheSelectedTarget() =
         runTest {
-            devices.devices.value = listOf(device())
-            val vm = viewModel()
-            vm.selectTarget(BlockTarget.Device("d1"))
-            val p = vm.templatePrefill(BlockTemplate.MINDFUL_SCROLLING)
-            assertEquals(BlockTarget.Device("d1"), p.draft.target)
-            assertEquals(setOf(pkg("instagram"), pkg("youtube")), p.draft.apps)
-            assertEquals(WIZARD_STEP_RULES, p.startStep)
+            with(Child()) {
+                deviceRepo.apps.value =
+                    listOf(AppInfo(pkg("instagram"), "Instagram"), AppInfo(pkg("youtube"), "YouTube"))
+                val vm = childViewModel()
+                val p = vm.templatePrefill(BlockTemplate.MINDFUL_SCROLLING)
+                assertEquals(BlockTarget.Device("d1"), p.draft.target)
+                assertEquals(setOf(pkg("instagram"), pkg("youtube")), p.draft.apps)
+                assertEquals(WIZARD_STEP_RULES, p.startStep)
 
-            installed.apps.value = listOf(AppInfo(pkg("chrome"), "Chrome"))
-            val none = vm.templatePrefill(BlockTemplate.MINDFUL_SCROLLING)
-            assertTrue(none.draft.apps.isEmpty())
-            assertEquals(WIZARD_STEP_APPS, none.startStep)
+                deviceRepo.apps.value = listOf(AppInfo(pkg("chrome"), "Chrome"))
+                val none = vm.templatePrefill(BlockTemplate.MINDFUL_SCROLLING)
+                assertTrue(none.draft.apps.isEmpty())
+                assertEquals(WIZARD_STEP_APPS, none.startStep)
+            }
         }
 
     @Test
@@ -271,5 +284,96 @@ class BlockViewModelTest {
                 vm.state.value.apps
                     .isEmpty(),
             )
+        }
+
+    /** A signed-in parent with one linked child phone "d1" that reported Instagram and a game. */
+    private inner class Child {
+        val auth = FakeAuthRepository().also { runBlocking { it.signInWithEmail("p@example.com", "pw") } }
+        val deviceRepo = FakeDeviceBlocksRepository()
+        val remote = FakeRemoteDeviceRepository()
+        val commands = FakeCommandRepository()
+
+        init {
+            devices.devices.value = listOf(device())
+            deviceRepo.apps.value =
+                listOf(AppInfo(pkg("instagram"), "Insta (kid)"), AppInfo("com.kid.game", "Kid Game"))
+            remote.usage.value =
+                UsageSummary(
+                    LocalDate.now().toString(),
+                    42,
+                    listOf(UsageAppEntry("com.kid.game", "Kid Game", mins = 42, opens = 3)),
+                )
+        }
+
+        fun TestScope.childViewModel(): BlockViewModel {
+            val vm =
+                BlockViewModel(
+                    blocks,
+                    devices,
+                    installed,
+                    settings,
+                    locked,
+                    usage,
+                    ParentDeviceBlocks(auth, deviceRepo),
+                    child = ChildPhone(auth, remote, CommandSender(commands)),
+                )
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+            vm.selectTarget(BlockTarget.Device("d1"))
+            return vm
+        }
+    }
+
+    @Test
+    fun childAppsShowTheChildsUsageAndLabels() =
+        runTest {
+            with(Child()) {
+                val kidBlock = cycleBlock(id = "kid", target = BlockTarget.Device("d1"))
+                blocks.upsert(kidBlock.copy(apps = setOf("com.kid.game")))
+                val s = childViewModel().state.value
+                assertEquals(listOf("Insta (kid)", "Kid Game"), s.apps.map { it.label })
+                assertEquals(42, s.apps.single { it.pkg == "com.kid.game" }.mins)
+                assertEquals(3, s.apps.single { it.pkg == "com.kid.game" }.opens)
+                assertEquals(0, s.apps.single { it.pkg == pkg("instagram") }.mins)
+                assertEquals(listOf("Kid Game"), s.blocks.single().appLabels)
+                assertEquals(setOf(pkg("instagram"), "com.kid.game"), s.installedPackages)
+            }
+        }
+
+    @Test
+    fun childUsageFromAnotherDayIsNotShownAsToday() =
+        runTest {
+            with(Child()) {
+                remote.usage.value = remote.usage.value!!.copy(date = "2020-01-01")
+                assertEquals(
+                    0,
+                    childViewModel()
+                        .state.value.apps
+                        .single { it.pkg == "com.kid.game" }
+                        .mins,
+                )
+            }
+        }
+
+    @Test
+    fun childLockStateComesFromTheChildAndTogglingSendsACommand() =
+        runTest {
+            with(Child()) {
+                remote.locked.value = setOf("com.kid.game")
+                val vm = childViewModel()
+                assertTrue(
+                    vm.state.value.apps
+                        .single { it.pkg == "com.kid.game" }
+                        .locked,
+                )
+                assertFalse(
+                    vm.state.value.apps
+                        .single { it.pkg == pkg("instagram") }
+                        .locked,
+                )
+                vm.toggleAppLock(pkg("instagram"))
+                assertEquals(listOf("BLOCK_APP"), commands.sent.map { it.type })
+                // Nothing is kept as a lock on this phone.
+                assertTrue(locked.observeAll().first().isEmpty())
+            }
         }
 }

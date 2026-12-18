@@ -34,9 +34,6 @@ internal abstract class RepositoryModule {
     abstract fun breaks(impl: DataStoreBreakRepository): BreakRepository
 
     @Binds
-    abstract fun accountProfile(impl: NoAccountProfileRepository): AccountProfileRepository
-
-    @Binds
     abstract fun localDataWiper(impl: RoomDataStoreWiper): LocalDataWiper
 
     @Binds
