@@ -84,7 +84,7 @@ internal abstract class EngineModule {
     @Binds
     abstract fun breakEnd(impl: AndroidBreakNotifier): BreakEndNotifier
 
-    /** Approved "more time" grants (M8-05); the Kids app gives them, the engine reads them. */
+    /** Approved "more time" grants; the Kids app gives them, the engine reads them. */
     @Binds
     abstract fun allowances(impl: SharedPreferencesTemporaryAllowances): TemporaryAllowances
 

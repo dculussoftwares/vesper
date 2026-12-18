@@ -5,7 +5,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.Multibinds
 
-/** Declares the (initially empty) set of command handlers; M8-03 and M8-05 add theirs with `@IntoSet`. */
+/** Declares the set of command handlers, which may be empty; the Kids app contributes its own with `@IntoSet`. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class CommandModule {

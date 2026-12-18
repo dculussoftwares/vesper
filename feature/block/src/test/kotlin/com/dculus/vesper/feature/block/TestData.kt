@@ -11,8 +11,11 @@ import com.dculus.vesper.core.model.KnownApps
 import com.dculus.vesper.core.model.LimitPeriod
 import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.TimeRange
+import com.dculus.vesper.core.sync.CommandSender
 import com.dculus.vesper.core.sync.FakeAuthRepository
+import com.dculus.vesper.core.sync.FakeCommandRepository
 import com.dculus.vesper.core.sync.FakeDeviceBlocksRepository
+import com.dculus.vesper.core.sync.FakeRemoteDeviceRepository
 import com.dculus.vesper.core.sync.ParentDeviceBlocks
 import com.dculus.vesper.core.usage.DayUsageStats
 import com.dculus.vesper.core.usage.UsageAverages
@@ -23,6 +26,10 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.runBlocking
 import java.time.Instant
 import java.time.LocalDate
+
+/** A [ChildPhone] with nobody signed in: nothing to read or send. */
+fun noChildPhone() =
+    ChildPhone(FakeAuthRepository(), FakeRemoteDeviceRepository(), CommandSender(FakeCommandRepository()))
 
 /** A parent account that is signed in, with the blocks it sends to child phones kept in [repository]. */
 fun noDeviceBlocks(repository: FakeDeviceBlocksRepository = FakeDeviceBlocksRepository()) =

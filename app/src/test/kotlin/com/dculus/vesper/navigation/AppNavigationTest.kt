@@ -71,6 +71,7 @@ import com.dculus.vesper.core.usage.UsageAverages
 import com.dculus.vesper.core.usage.UsageRepository
 import com.dculus.vesper.feature.account.AccountViewModel
 import com.dculus.vesper.feature.block.BlockViewModel
+import com.dculus.vesper.feature.block.ChildPhone
 import com.dculus.vesper.feature.block.TargetApp
 import com.dculus.vesper.feature.block.TargetAppsProvider
 import com.dculus.vesper.feature.block.WizardViewModel
@@ -131,6 +132,7 @@ class AppNavigationTest {
             FakeLockedAppsRepository(),
             idleUsage,
             ParentDeviceBlocks(FakeAuthRepository(), FakeDeviceBlocksRepository()),
+            ChildPhone(FakeAuthRepository(), FakeRemoteDeviceRepository(), CommandSender(FakeCommandRepository())),
         )
 
     private val signInViewModel = SignInViewModel(FakeAuthRepository(), FakeSettingsRepository())

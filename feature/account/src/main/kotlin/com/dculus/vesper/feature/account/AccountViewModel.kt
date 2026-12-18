@@ -147,7 +147,7 @@ class AccountViewModel
             viewModelScope.launch { if (enabled) analyticsConsent.grant() else analyticsConsent.decline() }
         }
 
-        /** Signs out. Blocks stay on this device; nothing else is stored per account yet (cached devices: M7). */
+        /** Signs out. Blocks stay on this device; nothing else is stored per account. */
         fun signOut() {
             if (signingOut.value) return
             signingOut.value = true

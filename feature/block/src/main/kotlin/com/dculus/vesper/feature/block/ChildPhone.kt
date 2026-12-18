@@ -4,9 +4,6 @@ import android.util.Log
 import com.dculus.vesper.core.sync.AuthRepository
 import com.dculus.vesper.core.sync.CommandSender
 import com.dculus.vesper.core.sync.DeviceTarget
-import com.dculus.vesper.core.sync.FakeAuthRepository
-import com.dculus.vesper.core.sync.FakeCommandRepository
-import com.dculus.vesper.core.sync.FakeRemoteDeviceRepository
 import com.dculus.vesper.core.sync.RemoteCommand
 import com.dculus.vesper.core.sync.RemoteDeviceRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -85,10 +82,4 @@ class ChildPhone
                 Log.w("ChildPhone", "Could not read the child's $what", it)
                 emit(fallback)
             }
-
-        companion object {
-            /** For tests and previews: nobody is signed in, so there is nothing to read or send. */
-            fun none() =
-                ChildPhone(FakeAuthRepository(), FakeRemoteDeviceRepository(), CommandSender(FakeCommandRepository()))
-        }
     }

@@ -12,6 +12,7 @@ import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.TamperAlert
 import com.dculus.vesper.core.model.TamperKind
 import com.dculus.vesper.core.model.UnlockRequest
+import com.dculus.vesper.core.model.fallbackAppLabel
 import com.dculus.vesper.core.model.hasDerivedOfflineAlert
 import com.dculus.vesper.core.sync.AnsweredRequestNotifications
 import com.dculus.vesper.core.sync.AuthRepository
@@ -245,7 +246,7 @@ internal fun minutesLabel(mins: Int): String =
         else -> "${mins / MINS_PER_HOUR}h${mins % MINS_PER_HOUR}"
     }
 
-/** Today's rows: the phone's apps plus anything it reported using, busiest first. */
+/** Today's rows: the phone's apps plus anything it reported using or has locked, busiest first. */
 internal fun appRows(
     apps: List<DeviceApp>,
     usage: UsageSummary?,
@@ -255,6 +256,8 @@ internal fun appRows(
     val labels = LinkedHashMap<String, String>()
     used.forEach { (pkg, entry) -> labels[pkg] = entry.label }
     apps.forEach { labels[it.pkg] = it.label }
+    // A locked package the phone neither listed nor used still gets a row, so the parent can unlock it.
+    locked.forEach { labels.getOrPut(it) { fallbackAppLabel(it) } }
     val busiest = used.values.maxOfOrNull { it.mins }?.coerceAtLeast(1) ?: 1
     return labels
         .map { (pkg, label) ->

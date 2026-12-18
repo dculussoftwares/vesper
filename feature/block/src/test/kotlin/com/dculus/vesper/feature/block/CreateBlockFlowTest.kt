@@ -72,6 +72,7 @@ class CreateBlockFlowTest {
                 FakeLockedAppsRepository(),
                 FakeUsageRepository(),
                 noDeviceBlocks(),
+                noChildPhone(),
             )
         composeRule.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {

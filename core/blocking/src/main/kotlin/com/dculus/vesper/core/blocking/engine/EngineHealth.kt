@@ -10,7 +10,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * What the permission-health screens (M5-03, M6-05) can say about the blocking engine.
+ * What the permission-health screens can say about the blocking engine.
  *
  * [serviceBound] is true between the accessibility service connecting and unbinding; a reboot, a process death or a
  * force-stop leaves it false until the system rebinds the service (a force-stop keeps it off until the user turns

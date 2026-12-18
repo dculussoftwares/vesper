@@ -3,6 +3,7 @@ package com.dculus.vesper.feature.devices
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.dculus.vesper.core.model.TamperKind
+import com.dculus.vesper.core.model.fallbackAppLabel
 import com.dculus.vesper.core.sync.CommandSender
 import com.dculus.vesper.core.sync.CommandType
 import com.dculus.vesper.core.sync.DeviceApp
@@ -433,4 +434,19 @@ class RemoteDeviceViewModelTest {
             assertEquals(1, unlinker.calls.size)
             gate.complete(Unit)
         }
+
+    @Test
+    fun appRowsIncludeALockedPackageTheChildNeitherListedNorUsed() {
+        val rows =
+            appRows(
+                listOf(DeviceApp("a.yt", "YouTube")),
+                UsageSummary("2026-10-01", 5, listOf(UsageAppEntry("a.ig", "Instagram", 5, 1))),
+                setOf("a.yt", "com.kid.game"),
+            )
+        val ghost = rows.single { it.pkg == "com.kid.game" }
+        assertEquals(0, ghost.mins)
+        assertTrue(ghost.locked)
+        assertEquals(fallbackAppLabel("com.kid.game"), ghost.label)
+        assertEquals(3, rows.size)
+    }
 }

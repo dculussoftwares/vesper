@@ -38,7 +38,7 @@ class TimeBasedBlockDecisionSource
         ): Decision = if (initial.until != null && !now.isBefore(initial.until)) Decision.Allow else initial
     }
 
-/** Slot under the "Go to home screen" button. Kids binds one (M8-05); `:app` binds none, so nothing shows. */
+/** Slot under the "Go to home screen" button. Kids binds one; `:app` binds none, so nothing shows. */
 interface BlockScreenExtras {
     @Composable
     fun Content(

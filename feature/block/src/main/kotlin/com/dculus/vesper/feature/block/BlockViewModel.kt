@@ -133,8 +133,8 @@ class BlockViewModel
         private val lockedApps: LockedAppsRepository,
         usage: UsageRepository,
         private val deviceBlocks: ParentDeviceBlocks,
+        private val child: ChildPhone,
         private val analytics: Analytics = NoAnalytics,
-        private val child: ChildPhone = ChildPhone.none(),
     ) : ViewModel() {
         private val local = MutableStateFlow(LocalState())
         private val lockMutex = Mutex()
@@ -322,6 +322,13 @@ class BlockViewModel
             val labels = shown.associate { it.pkg to it.label }
             val lockedHere =
                 if (onChild) c.usage.locked else locked.filter { it.target == selected }.mapTo(hashSetOf()) { it.pkg }
+            // A package the parent locked on the child that it did not report still gets a row, so it can be unlocked.
+            val lockedOnly =
+                if (onChild) {
+                    lockedHere.filter { it !in labels }.map { AppInfo(it, fallbackAppLabel(it)) }
+                } else {
+                    emptyList()
+                }
             val todayMins =
                 if (onChild) c.usage.today.mapValues { it.value.first } else today.mapValues { it.value.mins }
             val opens =
@@ -336,7 +343,7 @@ class BlockViewModel
                         BlockRowUi(b, b.apps.map { labels[it] ?: fallbackAppLabel(it) }, blockProgress(b, todayMins))
                     },
                 apps =
-                    shown
+                    (shown + lockedOnly)
                         .map {
                             AppRowUi(it.pkg, it.label, todayMins[it.pkg] ?: 0, opens[it.pkg] ?: 0, it.pkg in lockedHere)
                         }.sortedWith(compareBy(collator) { it.label }),

@@ -67,7 +67,7 @@ class BlockViewModelTest {
 
     private fun TestScope.viewModel(): BlockViewModel {
         val vm =
-            BlockViewModel(blocks, devices, installed, settings, locked, usage, noDeviceBlocks())
+            BlockViewModel(blocks, devices, installed, settings, locked, usage, noDeviceBlocks(), noChildPhone())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
         return vm
     }
@@ -315,7 +315,7 @@ class BlockViewModelTest {
                     locked,
                     usage,
                     ParentDeviceBlocks(auth, deviceRepo),
-                    child = ChildPhone(auth, remote, CommandSender(commands)),
+                    ChildPhone(auth, remote, CommandSender(commands)),
                 )
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
             vm.selectTarget(BlockTarget.Device("d1"))
@@ -336,6 +336,24 @@ class BlockViewModelTest {
                 assertEquals(0, s.apps.single { it.pkg == pkg("instagram") }.mins)
                 assertEquals(listOf("Kid Game"), s.blocks.single().appLabels)
                 assertEquals(setOf(pkg("instagram"), "com.kid.game"), s.installedPackages)
+            }
+        }
+
+    @Test
+    fun childLockedAppMissingFromItsAppsStillGetsARowThatUnlocks() =
+        runTest {
+            with(Child()) {
+                remote.locked.value = setOf("com.ghost.app")
+                val vm = childViewModel()
+                val row =
+                    vm.state.value.apps
+                        .single { it.pkg == "com.ghost.app" }
+                assertTrue(row.locked)
+                assertEquals(0, row.mins)
+                assertFalse("com.ghost.app" in vm.state.value.installedPackages)
+                vm.toggleAppLock("com.ghost.app")
+                assertEquals(listOf("UNBLOCK_APP"), commands.sent.map { it.type })
+                assertEquals("com.ghost.app", commands.sent.single().payload["pkg"])
             }
         }
 
