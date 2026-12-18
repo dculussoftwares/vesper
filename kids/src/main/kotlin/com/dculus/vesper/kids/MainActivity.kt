@@ -20,7 +20,8 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var monitoringLauncher: MonitoringLauncher
 
-    private val updates = InAppUpdateController(this)
+    // Created in onCreate: a field initializer would run before the activity has a context.
+    private lateinit var updates: InAppUpdateController
 
     override fun onStart() {
         super.onStart()
@@ -32,6 +33,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        updates = InAppUpdateController(this)
         setContent {
             VesperTheme {
                 start.startRoute
