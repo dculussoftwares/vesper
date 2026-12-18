@@ -9,6 +9,8 @@ import com.dculus.vesper.core.sync.FakeKidsHomeRepository
 import com.dculus.vesper.core.sync.KidsRule
 import com.dculus.vesper.core.sync.KidsRuleType
 import com.dculus.vesper.core.sync.UnlinkResult
+import com.dculus.vesper.core.testing.FakeLockedAppsRepository
+import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.usage.DayUsageStats
 import com.dculus.vesper.core.usage.UsageStatsDataSource
 import com.dculus.vesper.kids.monitoring.LinkReset
@@ -73,6 +75,8 @@ class KidsHomeViewModelTest {
     }
 
     private val permissions = FakePermissions()
+    private val settings = FakeSettingsRepository()
+    private val locked = FakeLockedAppsRepository()
     private val dispatcher = StandardTestDispatcher()
     private val store = MemoryStore()
     private val home = FakeKidsHomeRepository()
@@ -96,6 +100,8 @@ class KidsHomeViewModelTest {
             LinkReset(store, control) {},
             clock,
             permissions,
+            settings,
+            locked,
         )
 
     /** The view model refreshes forever; every test stops it so nothing is left running. */
@@ -115,6 +121,41 @@ class KidsHomeViewModelTest {
         assertEquals(listOf(rule), state.rules)
         assertFalse(state.rulesLoading)
         assertNull(state.outcome)
+        vm.stop()
+    }
+
+    @Test
+    fun saysTheParentLockedAppsEvenWithoutAnyRule() {
+        val vm = viewModel()
+        run()
+        assertFalse(vm.state.value.lockedByParent)
+        kotlinx.coroutines.runBlocking { settings.setAllLocked(true) }
+        run()
+        assertTrue(vm.state.value.lockedByParent)
+        kotlinx.coroutines.runBlocking { settings.setAllLocked(false) }
+        run()
+        assertFalse(vm.state.value.lockedByParent)
+        kotlinx.coroutines.runBlocking { locked.lock("com.x", com.dculus.vesper.core.model.BlockTarget.ThisPhone) }
+        run()
+        assertTrue(vm.state.value.lockedByParent)
+        vm.stop()
+    }
+
+    @Test
+    fun lockedByParentEndsWhenTheFocusSessionRunsOut() {
+        val now = clock.instant()
+        kotlinx.coroutines.runBlocking {
+            settings.setFocusSession(
+                com.dculus.vesper.core.model
+                    .FocusSession(now, now.plusSeconds(600), lengthMins = 10),
+            )
+        }
+        val vm = viewModel()
+        run()
+        assertTrue(vm.state.value.lockedByParent)
+        dispatcher.scheduler.advanceTimeBy(601_000L)
+        run()
+        assertFalse(vm.state.value.lockedByParent)
         vm.stop()
     }
 

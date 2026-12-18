@@ -3,6 +3,9 @@ package com.dculus.vesper.kids
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
+import com.dculus.vesper.core.data.repository.LockedAppsRepository
+import com.dculus.vesper.core.data.repository.SettingsRepository
+import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.sync.DeviceTarget
 import com.dculus.vesper.core.sync.DeviceUnlinkRepository
 import com.dculus.vesper.core.sync.KidsHomeRepository
@@ -18,10 +21,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.time.Clock
+import java.time.Duration
 import java.time.ZoneId
 import javax.inject.Inject
 
@@ -48,6 +54,8 @@ data class KidsHomeUiState(
     val rules: List<KidsRule> = emptyList(),
     val rulesLoading: Boolean = false,
     val blockingOff: Boolean = false,
+    /** The parent has locked every app, started a focus session or locked single apps: not a rule, but it blocks. */
+    val lockedByParent: Boolean = false,
     /** Accessibility is switched on but its service died: the child must turn it off and on again. */
     val accessibilityStuck: Boolean = false,
     /** Battery use is "Restricted": Android stops this app in the background. */
@@ -75,6 +83,8 @@ class KidsHomeViewModel
         private val linkReset: LinkReset,
         private val clock: Clock,
         private val permissions: PermissionsRepository,
+        private val settings: SettingsRepository,
+        private val lockedApps: LockedAppsRepository,
     ) : ViewModel() {
         internal companion object {
             const val TODAY_REFRESH_MILLIS = 60_000L
@@ -102,6 +112,19 @@ class KidsHomeViewModel
                 }
                 viewModelScope.launch { retrying("rules") { watchRules(target) } }
                 viewModelScope.launch { refreshToday() }
+                viewModelScope.launch {
+                    combine(settings.settings, lockedApps.observeByTarget(BlockTarget.ThisPhone)) { s, locked ->
+                        (s.allLocked || locked.isNotEmpty()) to s.focusSession?.endsAt
+                    }.transformLatest { (always, endsAt) ->
+                        val remaining = endsAt?.let { Duration.between(clock.instant(), it).toMillis() } ?: 0L
+                        emit(always || remaining > 0)
+                        if (!always && remaining > 0) {
+                            // The focus session ends by itself: look again then.
+                            delay(remaining)
+                            emit(false)
+                        }
+                    }.collect { locked -> _state.update { it.copy(lockedByParent = locked) } }
+                }
                 // Read again each time the child comes back, for instance from the settings screen.
                 viewModelScope.launch {
                     permissions.observe().collect { p ->

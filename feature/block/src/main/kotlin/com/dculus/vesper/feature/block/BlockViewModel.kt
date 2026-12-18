@@ -28,9 +28,13 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -38,6 +42,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.text.Collator
+import java.time.LocalDate
 import javax.inject.Inject
 
 enum class BlockTab { BLOCKS, ALL_APPS }
@@ -99,6 +104,14 @@ private data class LocalState(
     val tab: BlockTab = BlockTab.BLOCKS,
 )
 
+/** What the selected child phone reported: its apps, today's usage and the apps the parent locked on it. */
+private data class ChildView(
+    /** The child phone this view belongs to; null for none. */
+    val deviceId: String? = null,
+    val apps: List<AppInfo> = emptyList(),
+    val usage: ChildUsage = ChildUsage(),
+)
+
 private data class Remote(
     val devices: List<LinkedDevice>,
     val blocksByTarget: Map<BlockTarget, List<Block>>,
@@ -121,9 +134,13 @@ class BlockViewModel
         usage: UsageRepository,
         private val deviceBlocks: ParentDeviceBlocks,
         private val analytics: Analytics = NoAnalytics,
+        private val child: ChildPhone = ChildPhone.none(),
     ) : ViewModel() {
         private val local = MutableStateFlow(LocalState())
         private val lockMutex = Mutex()
+
+        /** Per child app: the lock last sent and what the child showed then. */
+        private val sentLocks = mutableMapOf<Pair<String, String>, Pair<Boolean, Boolean>>()
         private val eventChannel = Channel<BlockEvent>(Channel.BUFFERED)
 
         val events: Flow<BlockEvent> = eventChannel.receiveAsFlow()
@@ -159,8 +176,24 @@ class BlockViewModel
                     }
                 }
 
+        /** The apps, usage and locks of the selected child phone; empty while this phone is selected. */
+        private val childView: Flow<ChildView> =
+            local
+                .map { it.selected }
+                .distinctUntilChanged()
+                .flatMapLatest { target ->
+                    if (target is BlockTarget.Device) {
+                        combine(
+                            deviceBlocks.observeApps(target.deviceId).catch { emit(emptyList()) },
+                            child.observe(target.deviceId) { LocalDate.now().toString() },
+                        ) { apps, usage -> ChildView(target.deviceId, apps, usage) }
+                    } else {
+                        flowOf(ChildView())
+                    }
+                }
+
         val state: StateFlow<BlockUiState> =
-            combine(remote, local) { r, l -> r.toState(l) }
+            combine(remote, local, childView) { r, l, c -> r.toState(l, c) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BlockUiState(loading = true))
 
         fun selectTarget(target: BlockTarget) = local.update { it.copy(selected = target) }
@@ -205,8 +238,40 @@ class BlockViewModel
             val target = state.value.selected
             viewModelScope.launch {
                 lockMutex.withLock {
-                    val locked = lockedApps.observeByTarget(target).first().any { it.pkg == pkg }
-                    if (locked) lockedApps.unlock(pkg, target) else lockedApps.lock(pkg, target)
+                    val deviceId = target.deviceId()
+                    val locked =
+                        if (deviceId == null) {
+                            lockedApps.observeByTarget(target).first().any { it.pkg == pkg }
+                        } else {
+                            val shown =
+                                state.value.apps
+                                    .firstOrNull { it.pkg == pkg }
+                                    ?.locked ?: return@withLock
+                            val sent = sentLocks[deviceId to pkg]
+                            if (sent != null && sent.second == shown) sent.first else shown
+                        }
+                    if (deviceId != null) {
+                        // The child phone applies a lock command; a row kept only here would never reach it.
+                        try {
+                            child.setLocked(deviceId, pkg, !locked)
+                            // Until the child's state changes, the next tap flips what was just sent.
+                            val shown =
+                                state.value.apps
+                                    .first { it.pkg == pkg }
+                                    .locked
+                            sentLocks[deviceId to pkg] = !locked to shown
+                        } catch (
+                            @Suppress("TooGenericExceptionCaught") e: Exception,
+                        ) {
+                            if (e is CancellationException) throw e
+                            Log.w(TAG, "Could not send the lock to the child phone", e)
+                            return@withLock
+                        }
+                    } else if (locked) {
+                        lockedApps.unlock(pkg, target)
+                    } else {
+                        lockedApps.lock(pkg, target)
+                    }
                     analytics.track(
                         AnalyticsEvents.QUICK_LOCK,
                         mapOf(
@@ -240,16 +305,28 @@ class BlockViewModel
             viewModelScope.launch { eventChannel.send(event) }
         }
 
-        private fun Remote.toState(l: LocalState): BlockUiState {
+        private fun Remote.toState(
+            l: LocalState,
+            c: ChildView,
+        ): BlockUiState {
             val targets =
                 listOf(TargetUi(BlockTarget.ThisPhone, null, activeIn(BlockTarget.ThisPhone))) +
                     devices.map { TargetUi(BlockTarget.Device(it.id), it, activeIn(BlockTarget.Device(it.id))) }
             // A device that was unlinked while selected falls back to this phone.
             val selected = if (targets.any { it.target == l.selected }) l.selected else BlockTarget.ThisPhone
-            val labels = installed.associate { it.pkg to it.label }
-            val lockedHere = locked.filter { it.target == selected }.mapTo(hashSetOf()) { it.pkg }
+            val onChild = selected is BlockTarget.Device
+            // Ignore a view left over from the previously selected phone.
+            val c = if (c.deviceId == selected.deviceId()) c else ChildView()
+            // A child's blocks are named by the apps it reported and measured by its usage, not this phone's.
+            val shown = if (onChild) c.apps else installed
+            val labels = shown.associate { it.pkg to it.label }
+            val lockedHere =
+                if (onChild) c.usage.locked else locked.filter { it.target == selected }.mapTo(hashSetOf()) { it.pkg }
+            val todayMins =
+                if (onChild) c.usage.today.mapValues { it.value.first } else today.mapValues { it.value.mins }
+            val opens =
+                if (onChild) c.usage.today.mapValues { it.value.second } else today.mapValues { it.value.opens }
             val collator = Collator.getInstance()
-            val todayMins = today.mapValues { it.value.mins }
             return BlockUiState(
                 targets = targets,
                 selected = selected,
@@ -258,23 +335,12 @@ class BlockViewModel
                     blocksByTarget[selected].orEmpty().map { b ->
                         BlockRowUi(b, b.apps.map { labels[it] ?: fallbackAppLabel(it) }, blockProgress(b, todayMins))
                     },
-                // A child phone has no app list until device linking (M8-03) syncs one.
                 apps =
-                    if (selected == BlockTarget.ThisPhone) {
-                        installed
-                            .map {
-                                AppRowUi(
-                                    it.pkg,
-                                    it.label,
-                                    today[it.pkg]?.mins ?: 0,
-                                    today[it.pkg]?.opens ?: 0,
-                                    it.pkg in lockedHere,
-                                )
-                            }.sortedWith(compareBy(collator) { it.label })
-                    } else {
-                        emptyList()
-                    },
-                installedPackages = installed.mapTo(hashSetOf()) { it.pkg },
+                    shown
+                        .map {
+                            AppRowUi(it.pkg, it.label, todayMins[it.pkg] ?: 0, opens[it.pkg] ?: 0, it.pkg in lockedHere)
+                        }.sortedWith(compareBy(collator) { it.label }),
+                installedPackages = shown.mapTo(hashSetOf()) { it.pkg },
             )
         }
 

@@ -1,0 +1,94 @@
+package com.dculus.vesper.feature.block
+
+import android.util.Log
+import com.dculus.vesper.core.sync.AuthRepository
+import com.dculus.vesper.core.sync.CommandSender
+import com.dculus.vesper.core.sync.DeviceTarget
+import com.dculus.vesper.core.sync.FakeAuthRepository
+import com.dculus.vesper.core.sync.FakeCommandRepository
+import com.dculus.vesper.core.sync.FakeRemoteDeviceRepository
+import com.dculus.vesper.core.sync.RemoteCommand
+import com.dculus.vesper.core.sync.RemoteDeviceRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+
+/** What the parent knows about a child phone's use today and its manually locked apps. */
+data class ChildUsage(
+    /** Minutes and opens of today's usage per package; empty when the phone reported none for today. */
+    val today: Map<String, Pair<Int, Int>> = emptyMap(),
+    /** Packages the parent has locked on the phone (from the lock and unlock commands sent). */
+    val locked: Set<String> = emptySet(),
+)
+
+/** The parent's per-app usage, lock state and lock commands for one child phone. */
+class ChildPhone
+    @Inject
+    constructor(
+        private val auth: AuthRepository,
+        private val remote: RemoteDeviceRepository,
+        private val sender: CommandSender,
+    ) {
+        /** Today's usage (the child names the day in its own zone: a different date than [today] counts as none). */
+        @OptIn(ExperimentalCoroutinesApi::class)
+        fun observe(
+            deviceId: String,
+            today: () -> String,
+        ): Flow<ChildUsage> =
+            auth.currentUser
+                .map { it?.uid }
+                .distinctUntilChanged()
+                .flatMapLatest { uid ->
+                    if (uid == null) {
+                        flowOf(ChildUsage())
+                    } else {
+                        val target = DeviceTarget(uid, deviceId)
+                        val usage = remote.observeLatestUsage(target).catchTo(null, "usage")
+                        val locked = remote.observeLocked(target).catchTo(emptySet(), "locks")
+                        combine(usage, locked) { u, l ->
+                            val mins =
+                                if (u != null && u.date == today()) {
+                                    u.apps.associate { it.pkg to (it.mins to it.opens) }
+                                } else {
+                                    emptyMap()
+                                }
+                            ChildUsage(mins, l)
+                        }
+                    }
+                }
+
+        /** Sends the lock or unlock of [pkg] to the child phone; it applies when the phone is back online. */
+        suspend fun setLocked(
+            deviceId: String,
+            pkg: String,
+            locked: Boolean,
+        ) {
+            val uid = checkNotNull(auth.currentUser.first()?.uid) { "No parent account is signed in" }
+            sender.send(
+                DeviceTarget(uid, deviceId),
+                if (locked) RemoteCommand.BlockApp(pkg) else RemoteCommand.UnblockApp(pkg),
+            )
+        }
+
+        private fun <T> Flow<T>.catchTo(
+            fallback: T,
+            what: String,
+        ): Flow<T> =
+            catch {
+                Log.w("ChildPhone", "Could not read the child's $what", it)
+                emit(fallback)
+            }
+
+        companion object {
+            /** For tests and previews: nobody is signed in, so there is nothing to read or send. */
+            fun none() =
+                ChildPhone(FakeAuthRepository(), FakeRemoteDeviceRepository(), CommandSender(FakeCommandRepository()))
+        }
+    }
