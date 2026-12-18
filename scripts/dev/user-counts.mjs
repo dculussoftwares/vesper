@@ -9,7 +9,8 @@
 //   Vesper:      parents sign in with Google or email, so these are Vesper account holders (Vesper works without
 //                an account, so installs that never sign in are not counted here; Play has those).
 //   Vesper Kids: each phone signs in anonymously. A reinstall or data wipe makes a new anonymous user, so that
-//                count is sessions. Linked phones (users/{uid}/devices/{deviceId}) are real phones.
+//                count is sessions. Linked-device records (users/{uid}/devices/{deviceId}) are the closest to real phones, but a
+//                phone that was reinstalled and linked again leaves its old record behind, so this can slightly overcount.
 // Set EXCLUDE_EMAILS="a@x.com,b@y.com" to leave your own and test accounts out of the Vesper count.
 import { createRequire } from "node:module";
 
@@ -51,4 +52,4 @@ const linked = (await getFirestore().collectionGroup("devices").count().get()).d
 console.log(`Project:                         ${projectId}`);
 console.log(`Vesper accounts (Google/email):  ${accounts}${excluded ? `  (+${excluded} excluded)` : ""}`);
 console.log(`Vesper Kids sessions (anonymous): ${anonymous}`);
-console.log(`Vesper Kids linked phones:        ${linked}`);
+console.log(`Vesper Kids linked-device records:${linked}`);
