@@ -31,6 +31,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import java.time.Clock
+import java.time.Instant
 import javax.inject.Inject
 
 /** What the account screen shows. [user] is null when the person skipped sign-in. */
@@ -95,10 +97,11 @@ class AccountViewModel
     @Inject
     constructor(
         private val auth: AuthRepository,
-        permissions: PermissionsRepository,
+        private val permissions: PermissionsRepository,
         engine: EngineHealthMonitor,
         private val deletion: AccountDeletionRepository,
         private val settings: SettingsRepository,
+        private val clock: Clock,
         private val analyticsConsent: AnalyticsConsentController = NoAnalytics,
         private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
@@ -133,6 +136,26 @@ class AccountViewModel
                     authLoaded = false,
                 ),
             )
+
+        /** Android 13+ sideloaded installs must allow restricted settings before Accessibility can be turned on. */
+        internal fun needsRestrictedSettingsGuidance(): Boolean = permissions.needsRestrictedSettingsGuidance()
+
+        /**
+         * The person tapped "Agree and open Settings": record when (Play consent record) and report whether it was
+         * stored, so Settings only opens once the consent is on disk.
+         */
+        internal suspend fun recordAccessibilityConsent(): Boolean =
+            try {
+                settings.setAccessibilityConsentAt(Instant.now(clock))
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (
+                @Suppress("TooGenericExceptionCaught") e: Exception,
+            ) {
+                Timber.w(e, "Could not store the accessibility consent")
+                false
+            }
 
         fun setWarningGlow(enabled: Boolean) {
             viewModelScope.launch { settings.setUsageWarningGlow(enabled) }

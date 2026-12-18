@@ -3,6 +3,7 @@ package com.dculus.vesper.feature.account
 import app.cash.turbine.test
 import com.dculus.vesper.core.blocking.engine.EngineHealthMonitor
 import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
+import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.model.Permissions
 import com.dculus.vesper.core.sync.AuthFailure
 import com.dculus.vesper.core.sync.AuthResult
@@ -25,6 +26,8 @@ import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -32,7 +35,9 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountViewModelTest {
-    private class FakePermissions : PermissionsRepository {
+    private class FakePermissions(
+        private val restricted: Boolean = false,
+    ) : PermissionsRepository {
         val state =
             MutableStateFlow(Permissions(usage = false, accessibility = false, overlay = false, notifications = false))
 
@@ -40,7 +45,7 @@ class AccountViewModelTest {
 
         override fun current(): Permissions = state.value
 
-        override fun needsRestrictedSettingsGuidance(): Boolean = false
+        override fun needsRestrictedSettingsGuidance(): Boolean = restricted
     }
 
     @Before
@@ -60,6 +65,7 @@ class AccountViewModelTest {
                     EngineHealthMonitor(Clock.systemUTC()),
                     FakeAccountDeletionRepository(auth) {},
                     FakeSettingsRepository(),
+                    Clock.systemUTC(),
                 )
             viewModel.state.test {
                 var item = awaitItem()
@@ -81,6 +87,7 @@ class AccountViewModelTest {
                     EngineHealthMonitor(Clock.systemUTC()),
                     FakeAccountDeletionRepository(auth) {},
                     settings,
+                    Clock.systemUTC(),
                 )
             viewModel.state.test {
                 var item = awaitItem()
@@ -112,6 +119,7 @@ class AccountViewModelTest {
                     engine,
                     FakeAccountDeletionRepository(auth) {},
                     FakeSettingsRepository(),
+                    Clock.systemUTC(),
                 )
             viewModel.state.test {
                 var item = awaitItem()
@@ -129,6 +137,49 @@ class AccountViewModelTest {
                 assertNull(after.user)
             }
         }
+
+    private fun viewModel(
+        settings: SettingsRepository = FakeSettingsRepository(),
+        permissions: PermissionsRepository = FakePermissions(),
+    ): AccountViewModel {
+        val auth = FakeAuthRepository()
+        return AccountViewModel(
+            auth,
+            permissions,
+            EngineHealthMonitor(Clock.systemUTC()),
+            FakeAccountDeletionRepository(auth) {},
+            settings,
+            Clock.fixed(Instant.parse("2026-01-02T03:04:05Z"), ZoneOffset.UTC),
+        )
+    }
+
+    @Test
+    fun agreeingStoresTheConsentTime() =
+        runTest {
+            val settings = FakeSettingsRepository()
+            assertNull(settings.settings.first().accessibilityConsentAt)
+            assertTrue(viewModel(settings).recordAccessibilityConsent())
+            assertEquals(Instant.parse("2026-01-02T03:04:05Z"), settings.settings.first().accessibilityConsentAt)
+        }
+
+    @Test
+    fun aConsentThatCannotBeStoredIsReportedAsFailed() =
+        runTest {
+            val failing =
+                object : SettingsRepository by FakeSettingsRepository() {
+                    override suspend fun setAccessibilityConsentAt(at: Instant?) = error("disk full")
+                }
+            assertEquals(false, viewModel(failing).recordAccessibilityConsent())
+        }
+
+    @Test
+    fun restrictedSettingsGuidanceFollowsTheRepository() {
+        assertEquals(
+            true,
+            viewModel(permissions = FakePermissions(restricted = true)).needsRestrictedSettingsGuidance(),
+        )
+        assertEquals(false, viewModel().needsRestrictedSettingsGuidance())
+    }
 
     @Test
     fun nameFallsBackToTheEmailLocalPart() {
@@ -148,6 +199,7 @@ class AccountViewModelTest {
                 EngineHealthMonitor(Clock.systemUTC()),
                 deletion,
                 FakeSettingsRepository(),
+                Clock.systemUTC(),
             )
     }
 

@@ -58,20 +58,4 @@
     <string name="perms_continue_now">Continue for now</string>
     <string name="perms_toast_incomplete">Blocking needs all 3. Finish in Account.</string>
 
-    <string name="perms_disclosure_title">Accessibility access</string>
-    <string name="perms_disclosure_reads_label">What it reads</string>
-    <string name="perms_disclosure_reads">Which app is on screen.</string>
-    <string name="perms_disclosure_why_label">Why</string>
-    <string name="perms_disclosure_why">To block an app the moment it opens.</string>
-    <string name="perms_disclosure_never_label">Never</string>
-    <string name="perms_disclosure_never">Your messages, passwords or typing. What it learns is never sold.</string>
-    <string name="perms_disclosure_footer">Turn it off anytime in Android Settings.</string>
-    <string name="perms_disclosure_privacy">Privacy policy</string>
-    <string name="perms_disclosure_agree">Agree and open Settings</string>
-    <string name="perms_disclosure_no">No thanks</string>
-    <string name="perms_restricted_title">Allow restricted settings</string>
-    <string name="perms_restricted_body">App info → ⋮ → Allow restricted settings</string>
-    <string name="perms_restricted_open_app_info">Open app info</string>
-    <string name="perms_restricted_open_accessibility">Open Accessibility settings</string>
-    <string name="perms_disclosure_save_failed">Could not save your choice. Try again.</string>
 </resources>

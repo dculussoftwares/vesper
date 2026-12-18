@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,7 +54,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.blocking.engine.EngineMode
 import com.dculus.vesper.core.blocking.permissions.OemAutostart
+import com.dculus.vesper.core.blocking.permissions.PRIVACY_URL
 import com.dculus.vesper.core.blocking.permissions.PermissionIntents
+import com.dculus.vesper.core.blocking.permissions.PhoneAccessibilityDisclosure
+import com.dculus.vesper.core.blocking.permissions.RestrictedSettingsSheet
 import com.dculus.vesper.core.model.Permissions
 import com.dculus.vesper.core.sync.AuthUser
 import com.dculus.vesper.core.ui.components.BatteryGuidanceSheet
@@ -71,9 +75,11 @@ import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.ui.theme.v5StatusBarPadding
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import com.dculus.vesper.core.blocking.R as BlockingR
 
 internal const val ACCOUNT_SIGN_IN_TAG = "account_sign_in"
 internal const val ACCOUNT_SIGN_OUT_TAG = "account_sign_out"
@@ -83,11 +89,9 @@ internal const val ACCOUNT_OSS_TAG = "account_oss"
 internal const val ACCOUNT_GLOW_TAG = "account_warning_glow"
 internal const val ACCOUNT_TIMER_TAG = "account_app_timer"
 internal const val ACCOUNT_SHARE_STATS_TAG = "account_share_stats"
-internal const val ACCOUNT_DISCLOSURE_AGREE_TAG = "account_disclosure_agree"
 
 internal const val GITHUB_URL = "https://github.com/dculussoftwares/vesper"
 internal const val LICENSE_URL = "https://github.com/dculussoftwares/vesper/blob/main/LICENSE"
-internal const val PRIVACY_URL = "https://vesper.dculus.com/privacy"
 
 private val OffLed = Color(0xFF3A3E35)
 
@@ -154,6 +158,9 @@ internal fun AccountRoute(
     }
     val context = LocalContext.current
     var disclosureVisible by rememberSaveable { mutableStateOf(false) }
+    var restrictedVisible by rememberSaveable { mutableStateOf(false) }
+    var agreeJob by remember { mutableStateOf<Job?>(null) }
+    val consentFailed = stringResource(BlockingR.string.perms_disclosure_save_failed)
     var batteryVisible by rememberSaveable { mutableStateOf(false) }
     var licencesVisible by rememberSaveable { mutableStateOf(false) }
     val version = remember(context) { context.versionName() }
@@ -234,42 +241,44 @@ internal fun AccountRoute(
         onPassword = viewModel::reauthenticateWithPassword,
         onGoogle = { viewModel.reauthenticateWithGoogle(context) },
     )
-    V5BottomSheet(visible = disclosureVisible, onDismiss = { disclosureVisible = false }) {
-        // PROVISIONAL: M5-05 replaces this with the shared full disclosure.
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(max = 520.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                stringResource(R.string.account_disclosure_title),
-                style = VesperTheme.type.heading,
-                color = VesperTheme.colors.ink,
-            )
-            Text(
-                stringResource(R.string.account_disclosure_body),
-                style = VesperTheme.type.body,
-                color = VesperTheme.colors.textSecondary,
-            )
-            PillButton(
-                text = stringResource(R.string.account_disclosure_agree),
-                onClick = {
-                    disclosureVisible = false
-                    context.open(PermissionIntents.accessibility())
-                },
-                modifier = Modifier.testTag(ACCOUNT_DISCLOSURE_AGREE_TAG),
-            )
-            PillButton(
-                text = stringResource(R.string.account_disclosure_no),
-                onClick = { disclosureVisible = false },
-                variant = PillButtonVariant.Text,
-                size = PillButtonSize.Compact,
-            )
-        }
-    }
+    PhoneAccessibilityDisclosure(
+        visible = disclosureVisible,
+        onAgree = {
+            // One agreement at a time; "No thanks" cancels a pending one so Settings never opens after it.
+            if (agreeJob?.isActive != true) {
+                agreeJob =
+                    scope.launch {
+                        if (viewModel.recordAccessibilityConsent()) {
+                            disclosureVisible = false
+                            if (viewModel.needsRestrictedSettingsGuidance()) {
+                                restrictedVisible = true
+                            } else {
+                                context.open(PermissionIntents.accessibility())
+                            }
+                        } else {
+                            Toast.makeText(context, consentFailed, Toast.LENGTH_LONG).show()
+                        }
+                    }
+            }
+        },
+        onDismiss = {
+            agreeJob?.cancel()
+            disclosureVisible = false
+        },
+        onPrivacyPolicy = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) },
+    )
+    RestrictedSettingsSheet(
+        visible = restrictedVisible,
+        onDismiss = { restrictedVisible = false },
+        onOpenAppInfo = {
+            restrictedVisible = false
+            context.open(PermissionIntents.appInfo(context.packageName))
+        },
+        onOpenAccessibility = {
+            restrictedVisible = false
+            context.open(PermissionIntents.accessibility())
+        },
+    )
     BatteryGuidanceSheet(
         visible = batteryVisible,
         onDismiss = { batteryVisible = false },

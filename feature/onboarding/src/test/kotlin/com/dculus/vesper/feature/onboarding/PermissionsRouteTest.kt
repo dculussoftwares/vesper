@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
+import com.dculus.vesper.core.blocking.permissions.PERMS_DISCLOSURE_AGREE_TAG
 import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.model.Permissions
 import com.dculus.vesper.core.testing.FakeAccountProfileRepository

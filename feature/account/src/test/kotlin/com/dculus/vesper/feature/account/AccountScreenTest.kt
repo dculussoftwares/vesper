@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.dculus.vesper.core.blocking.engine.EngineHealth
 import com.dculus.vesper.core.blocking.engine.EngineMode
+import com.dculus.vesper.core.blocking.permissions.PRIVACY_URL
 import com.dculus.vesper.core.model.Permissions
 import com.dculus.vesper.core.sync.AuthUser
 import com.dculus.vesper.core.ui.theme.VesperTheme

@@ -46,22 +46,20 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dculus.vesper.core.blocking.permissions.DisclosureWords
+import com.dculus.vesper.core.blocking.permissions.PRIVACY_URL
 import com.dculus.vesper.core.blocking.permissions.PermissionIntents
+import com.dculus.vesper.core.blocking.permissions.PhoneAccessibilityDisclosure
+import com.dculus.vesper.core.blocking.permissions.RestrictedSettingsSheet
 import com.dculus.vesper.core.model.Permissions
-import com.dculus.vesper.core.ui.components.ACCESSIBILITY_DISCLOSURE_AGREE_TAG
-import com.dculus.vesper.core.ui.components.ACCESSIBILITY_DISCLOSURE_NO_TAG
-import com.dculus.vesper.core.ui.components.AccessibilityDisclosure
-import com.dculus.vesper.core.ui.components.AccessibilityDisclosureCopy
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
 import com.dculus.vesper.core.ui.components.PillButtonVariant
-import com.dculus.vesper.core.ui.components.V5BottomSheet
 import com.dculus.vesper.core.ui.icons.V5Icons
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -70,14 +68,10 @@ import com.dculus.vesper.core.ui.theme.v5StatusBarPadding
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import com.dculus.vesper.core.blocking.R as BlockingR
 
 internal const val PERMS_CONTINUE_TAG = "perms_continue"
 internal const val PERMS_SKIP_TAG = "perms_skip"
-internal const val PERMS_RESTRICTED_APP_INFO_TAG = "perms_restricted_app_info"
-internal const val PERMS_RESTRICTED_ACCESSIBILITY_TAG = "perms_restricted_accessibility"
-internal const val PERMS_DISCLOSURE_AGREE_TAG = ACCESSIBILITY_DISCLOSURE_AGREE_TAG
-internal const val PERMS_DISCLOSURE_NO_TAG = ACCESSIBILITY_DISCLOSURE_NO_TAG
-internal const val PRIVACY_URL = "https://vesper.dculus.com/privacy"
 
 internal fun permsAllowTag(row: PermissionRow) = "perms_allow_${row.tag}"
 
@@ -88,11 +82,13 @@ internal fun permsAllowTag(row: PermissionRow) = "perms_allow_${row.tag}"
 data class PermissionsCopy(
     @StringRes val accessibilityWhy: Int = R.string.perms_accessibility_why,
     @StringRes val body: Int = R.string.perms_body,
-    @StringRes val disclosureTitle: Int = R.string.perms_disclosure_title,
-    @StringRes val disclosureReads: Int = R.string.perms_disclosure_reads,
-    @StringRes val disclosureWhy: Int = R.string.perms_disclosure_why,
-    @StringRes val disclosureNever: Int = R.string.perms_disclosure_never,
-)
+    @StringRes val disclosureTitle: Int = DisclosureWords().title,
+    @StringRes val disclosureReads: Int = DisclosureWords().reads,
+    @StringRes val disclosureWhy: Int = DisclosureWords().why,
+    @StringRes val disclosureNever: Int = DisclosureWords().never,
+) {
+    internal fun disclosureWords() = DisclosureWords(disclosureTitle, disclosureReads, disclosureWhy, disclosureNever)
+}
 
 /** The "why" line of [row]; Accessibility has its own words per host. */
 @StringRes
@@ -123,7 +119,7 @@ fun PermissionsRoute(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var agreeJob by remember { mutableStateOf<Job?>(null) }
-    val consentFailed = stringResource(R.string.perms_disclosure_save_failed)
+    val consentFailed = stringResource(BlockingR.string.perms_disclosure_save_failed)
     var disclosureVisible by rememberSaveable { mutableStateOf(false) }
     var restrictedVisible by rememberSaveable { mutableStateOf(false) }
     val notificationRuntime = PermissionIntents.notificationRuntimePermission()
@@ -177,7 +173,7 @@ fun PermissionsRoute(
     )
     PhoneAccessibilityDisclosure(
         visible = disclosureVisible,
-        words = copy,
+        words = copy.disclosureWords(),
         onAgree = {
             // One agreement at a time; "No thanks" cancels a pending one so Settings never opens after it.
             if (agreeJob?.isActive != true) {
@@ -362,69 +358,6 @@ private fun PermissionCard(
                         .width(IntrinsicSize.Max)
                         .testTag(permsAllowTag(row))
                         .semantics { contentDescription = allowDescription },
-            )
-        }
-    }
-}
-
-@Composable
-internal fun PhoneAccessibilityDisclosure(
-    visible: Boolean,
-    onAgree: () -> Unit,
-    onDismiss: () -> Unit,
-    onPrivacyPolicy: () -> Unit,
-    words: PermissionsCopy = PermissionsCopy(),
-) {
-    val copy =
-        AccessibilityDisclosureCopy(
-            title = stringResource(words.disclosureTitle),
-            readsLabel = stringResource(R.string.perms_disclosure_reads_label),
-            reads = stringResource(words.disclosureReads),
-            whyLabel = stringResource(R.string.perms_disclosure_why_label),
-            why = stringResource(words.disclosureWhy),
-            neverLabel = stringResource(R.string.perms_disclosure_never_label),
-            never = stringResource(words.disclosureNever),
-            footer = stringResource(R.string.perms_disclosure_footer),
-            privacyPolicy = stringResource(R.string.perms_disclosure_privacy),
-            agree = stringResource(R.string.perms_disclosure_agree),
-            noThanks = stringResource(R.string.perms_disclosure_no),
-        )
-    AccessibilityDisclosure(visible, copy, onAgree, onDismiss, onPrivacyPolicy)
-}
-
-/** Android 13+ "Allow restricted settings" guidance, shown after the disclosure and before Accessibility settings. */
-@Composable
-internal fun RestrictedSettingsSheet(
-    visible: Boolean,
-    onDismiss: () -> Unit,
-    onOpenAppInfo: () -> Unit,
-    onOpenAccessibility: () -> Unit,
-) {
-    VesperTheme {
-        V5BottomSheet(visible = visible, onDismiss = onDismiss) {
-            Text(
-                stringResource(R.string.perms_restricted_title),
-                style = VesperTheme.type.heading,
-                color = VesperTheme.colors.ink,
-            )
-            Text(
-                stringResource(R.string.perms_restricted_body),
-                style = VesperTheme.type.body,
-                color = VesperTheme.colors.textSecondary,
-            )
-            PillButton(
-                text = stringResource(R.string.perms_restricted_open_app_info),
-                onClick = onOpenAppInfo,
-                variant = PillButtonVariant.Primary,
-                size = PillButtonSize.Sheet,
-                modifier = Modifier.testTag(PERMS_RESTRICTED_APP_INFO_TAG),
-            )
-            PillButton(
-                text = stringResource(R.string.perms_restricted_open_accessibility),
-                onClick = onOpenAccessibility,
-                variant = PillButtonVariant.Text,
-                size = PillButtonSize.Medium,
-                modifier = Modifier.testTag(PERMS_RESTRICTED_ACCESSIBILITY_TAG),
             )
         }
     }
