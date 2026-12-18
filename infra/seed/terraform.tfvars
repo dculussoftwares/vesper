@@ -5,3 +5,11 @@ github_repository_id = "1406642781"
 
 # Immutable OIDC subject: owner and repository pinned by numeric ID, so a renamed or re-created repo can't match.
 github_subject_prefix = "repo:dculussoftwares@98706461/vesper@1406642781"
+
+# Lumen (whats-touch) uploads to Play keylessly as play-publisher from its `release` environment (v* tags only).
+play_extra_repositories = {
+  lumen = {
+    repository_id  = "318769974"
+    subject_prefix = "repo:dculussoftwares@98706461/whats-touch@318769974"
+  }
+}

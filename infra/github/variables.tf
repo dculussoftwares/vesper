@@ -35,3 +35,9 @@ variable "required_status_checks" {
   # see it, and a failed graph would leave dependency review without the Gradle snapshot.
   default = ["ci-pass", "security-pass", "gradle-dependency-graph"]
 }
+
+variable "lumen_repository" {
+  description = "Lumen Android app repository (same owner) whose `release` environment is managed here."
+  type        = string
+  default     = "whats-touch"
+}
