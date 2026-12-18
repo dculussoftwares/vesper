@@ -35,14 +35,20 @@ class InAppUpdateController(
     val ui: StateFlow<UpdateUi> = _ui.asStateFlow()
 
     private var info: AppUpdateInfo? = null
-    private var dismissedVersion: Int? = null
 
     // Both apps use a plain ComponentActivity (no fragments), so lint's Fragment-version check does not apply.
     @SuppressLint("InvalidFragmentVersionForActivityResult")
     private val launcher =
         activity.registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-            // Declined or cancelled: stay quiet for this version until the next launch.
-            if (result.resultCode != Activity.RESULT_OK) dismiss()
+            when (result.resultCode) {
+                Activity.RESULT_OK -> Unit
+
+                // The person said no in Play's dialog: stay quiet for this version until the next launch.
+                Activity.RESULT_CANCELED -> dismiss()
+
+                // Play could not confirm (not a decline): offer it again.
+                else -> _ui.value = UpdateUi.AVAILABLE
+            }
         }
 
     private val listener =
@@ -72,21 +78,25 @@ class InAppUpdateController(
             .appUpdateInfo
             .addOnSuccessListener { latest ->
                 info = latest
-                _ui.value = updateUi(latest.toSnapshot(), dismissedVersion)
+                val next = updateUi(latest.toSnapshot(), declinedVersion)
+                // A check that started before the download finished must not hide the restart prompt.
+                if (!(_ui.value == UpdateUi.DOWNLOADED && next != UpdateUi.DOWNLOADED)) _ui.value = next
             }.addOnFailureListener { Timber.d(it, "In-app update check failed") }
     }
 
     /** Starts the background download; Play shows its own confirmation first. */
     fun startUpdate() {
         val latest = info ?: return
-        runCatching {
-            manager.startUpdateFlowForResult(
-                latest,
-                launcher,
-                AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(),
-            )
-        }.onFailure { Timber.w(it, "Could not start the in-app update") }
-        _ui.value = UpdateUi.NONE
+        val started =
+            runCatching {
+                manager.startUpdateFlowForResult(
+                    latest,
+                    launcher,
+                    AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(),
+                )
+            }.onFailure { Timber.w(it, "Could not start the in-app update") }.getOrDefault(false)
+        // Hide the sheet while Play's dialog is up; if the flow did not start, keep the offer so it can be retried.
+        if (started) _ui.value = UpdateUi.NONE
     }
 
     /** Installs the downloaded update and restarts the app. */
@@ -96,7 +106,7 @@ class InAppUpdateController(
 
     /** "Not now": hides the sheet and does not offer the same version again until the next launch. */
     fun dismiss() {
-        dismissedVersion = info?.availableVersionCode()
+        declinedVersion = info?.availableVersionCode()
         // Also closes the restart sheet; it returns on the next resume, the update stays downloaded.
         if (_ui.value == UpdateUi.AVAILABLE || _ui.value == UpdateUi.DOWNLOADED) _ui.value = UpdateUi.NONE
     }
@@ -110,3 +120,6 @@ class InAppUpdateController(
             availableVersionCode = availableVersionCode(),
         )
 }
+
+// Process-wide, so a rotation (a new controller) does not bring a declined offer back.
+private var declinedVersion: Int? = null

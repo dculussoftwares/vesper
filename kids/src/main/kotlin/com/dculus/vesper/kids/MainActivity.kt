@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
+import com.dculus.vesper.core.navigation.KidsHome
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.update.InAppUpdateController
 import com.dculus.vesper.core.update.UpdatePrompt
@@ -39,8 +40,11 @@ class MainActivity : ComponentActivity() {
                 start.startRoute
                     .collectAsState()
                     .value
-                    ?.let { KidsNavigation(startRoute = it, onSetupComplete = start::completeSetup) }
-                UpdatePrompt(updates)
+                    ?.let {
+                        KidsNavigation(startRoute = it, onSetupComplete = start::completeSetup)
+                        // Not over first-run setup (permissions, link, consent): only when the phone is set up.
+                        if (it is KidsHome) UpdatePrompt(updates)
+                    }
             }
         }
     }

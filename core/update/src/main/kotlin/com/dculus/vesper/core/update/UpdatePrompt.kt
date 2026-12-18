@@ -10,7 +10,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.tooling.preview.Preview
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
 import com.dculus.vesper.core.ui.components.PillButtonVariant
@@ -41,8 +41,8 @@ internal fun UpdateSheet(
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(VesperTheme.spacing.gap8),
+            verticalArrangement = Arrangement.spacedBy(VesperTheme.spacing.gap12),
         ) {
             Text(
                 stringResource(if (downloaded) R.string.update_downloaded_title else R.string.update_title),
@@ -67,4 +67,16 @@ internal fun UpdateSheet(
             )
         }
     }
+}
+
+@Preview(widthDp = 360)
+@Composable
+internal fun UpdateSheetAvailablePreview() {
+    VesperTheme { UpdateSheet(ui = UpdateUi.AVAILABLE, onUpdate = {}, onLater = {}, onRestart = {}) }
+}
+
+@Preview(widthDp = 360)
+@Composable
+internal fun UpdateSheetDownloadedPreview() {
+    VesperTheme { UpdateSheet(ui = UpdateUi.DOWNLOADED, onUpdate = {}, onLater = {}, onRestart = {}) }
 }
