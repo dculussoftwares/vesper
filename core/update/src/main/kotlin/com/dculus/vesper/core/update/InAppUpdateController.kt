@@ -105,6 +105,7 @@ class InAppUpdateController(
     /** The used info cannot start another flow: drop it and offer again only once Play returns a fresh one. */
     private fun retry() {
         info = null
+        if (_ui.value == UpdateUi.AVAILABLE) _ui.value = UpdateUi.NONE
         check()
     }
 
