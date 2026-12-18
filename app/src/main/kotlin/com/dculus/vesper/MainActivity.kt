@@ -20,6 +20,8 @@ import com.dculus.vesper.core.analytics.AnalyticsConsent
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
 import com.dculus.vesper.core.ui.theme.VesperTheme
+import com.dculus.vesper.core.update.InAppUpdateController
+import com.dculus.vesper.core.update.UpdatePrompt
 import com.dculus.vesper.feature.account.navigateToAccount
 import com.dculus.vesper.navigation.AppStartViewModel
 import com.dculus.vesper.navigation.StartGraph
@@ -40,6 +42,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var analytics: Analytics
 
+    // Created in onCreate: a field initializer would run before the activity has a context.
+    private lateinit var updates: InAppUpdateController
+
     /** Set by the watchdog notice (and a new intent): open Profile, where the permission health list is. */
     private var openHealth by mutableStateOf(false)
 
@@ -52,6 +57,7 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        updates = InAppUpdateController(this)
         openHealth = healthRequestOnCreate(intent, savedInstanceState != null)
         // A recreated activity still holds the original intent, and must not navigate again: only a phone that was
         // not opened yet (consent or start-up still in the way) is carried over.
@@ -97,6 +103,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             },
                         )
+                        UpdatePrompt(updates)
                     }
                 }
             }

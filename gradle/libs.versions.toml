@@ -15,6 +15,7 @@ coreSplashscreen = "1.2.0"
 kotlinxSerialization = "1.11.0"
 coroutines = "1.11.0"
 timber = "5.0.1"
+playAppUpdate = "2.1.0"
 coil = "3.6.3"
 junit4 = "4.13.2"
 androidxTestRunner = "1.7.0"
@@ -111,6 +112,7 @@ androidx-credentials-play-services-auth = { module = "androidx.credentials:crede
 googleid = { module = "com.google.android.libraries.identity.googleid:googleid", version.ref = "googleid" }
 
 # Misc
+play-app-update = { module = "com.google.android.play:app-update-ktx", version.ref = "playAppUpdate" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 

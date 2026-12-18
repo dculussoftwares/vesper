@@ -18,6 +18,7 @@ dependencies {
     implementation(project(":core:analytics"))
     implementation(project(":core:navigation"))
     implementation(project(":core:ui"))
+    implementation(project(":core:update"))
     implementation(project(":feature:onboarding"))
     implementation(project(":core:data"))
     implementation(project(":core:usage"))
