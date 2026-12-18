@@ -6,3 +6,6 @@ zone_name  = "dculus.com"
 
 web_hostname    = "vesper.dculus.com"
 web_worker_name = "vesper-web"
+
+lumen_web_hostname    = "lumen.dculus.com"
+lumen_web_worker_name = "lumen-web"

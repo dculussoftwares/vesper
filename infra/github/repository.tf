@@ -190,3 +190,21 @@ resource "github_repository_environment_deployment_policy" "lumen_release_tags" 
   environment = github_repository_environment.lumen_release.environment
   tag_pattern = "v*"
 }
+
+# Lumen `prod` environment: the website deploy (whats-touch .github/workflows/web.yml) runs here and holds the Cloudflare
+# edit token as the secret CLOUDFLARE_API_TOKEN (added by hand in GitHub, never through Terraform). Only the master branch.
+resource "github_repository_environment" "lumen_prod" {
+  repository  = var.lumen_repository
+  environment = "prod"
+
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "lumen_prod_master" {
+  repository     = var.lumen_repository
+  environment    = github_repository_environment.lumen_prod.environment
+  branch_pattern = "master"
+}
