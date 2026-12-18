@@ -22,10 +22,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.time.Clock
+import java.time.Duration
 import java.time.ZoneId
 import javax.inject.Inject
 
@@ -112,8 +114,15 @@ class KidsHomeViewModel
                 viewModelScope.launch { refreshToday() }
                 viewModelScope.launch {
                     combine(settings.settings, lockedApps.observeByTarget(BlockTarget.ThisPhone)) { s, locked ->
-                        s.allLocked || locked.isNotEmpty() ||
-                            s.focusSession?.let { it.endsAt > clock.instant() } == true
+                        (s.allLocked || locked.isNotEmpty()) to s.focusSession?.endsAt
+                    }.transformLatest { (always, endsAt) ->
+                        val remaining = endsAt?.let { Duration.between(clock.instant(), it).toMillis() } ?: 0L
+                        emit(always || remaining > 0)
+                        if (!always && remaining > 0) {
+                            // The focus session ends by itself: look again then.
+                            delay(remaining)
+                            emit(false)
+                        }
                     }.collect { locked -> _state.update { it.copy(lockedByParent = locked) } }
                 }
                 // Read again each time the child comes back, for instance from the settings screen.

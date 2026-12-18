@@ -142,6 +142,24 @@ class KidsHomeViewModelTest {
     }
 
     @Test
+    fun lockedByParentEndsWhenTheFocusSessionRunsOut() {
+        val now = clock.instant()
+        kotlinx.coroutines.runBlocking {
+            settings.setFocusSession(
+                com.dculus.vesper.core.model
+                    .FocusSession(now, now.plusSeconds(600), lengthMins = 10),
+            )
+        }
+        val vm = viewModel()
+        run()
+        assertTrue(vm.state.value.lockedByParent)
+        dispatcher.scheduler.advanceTimeBy(601_000L)
+        run()
+        assertFalse(vm.state.value.lockedByParent)
+        vm.stop()
+    }
+
+    @Test
     fun saysBlockingIsOffOnlyWhenNoEngineCanBlock() {
         val vm = viewModel()
         run()

@@ -372,6 +372,14 @@ class BlockViewModelTest {
                 )
                 vm.toggleAppLock(pkg("instagram"))
                 assertEquals(listOf("BLOCK_APP"), commands.sent.map { it.type })
+                assertEquals(pkg("instagram"), commands.sent.single().payload["pkg"])
+                // A second quick tap, before the child reports back, undoes the first.
+                vm.toggleAppLock(pkg("instagram"))
+                assertEquals(listOf("BLOCK_APP", "UNBLOCK_APP"), commands.sent.map { it.type })
+                // Toggling an app the child already has locked unlocks it.
+                vm.toggleAppLock("com.kid.game")
+                assertEquals(listOf("BLOCK_APP", "UNBLOCK_APP", "UNBLOCK_APP"), commands.sent.map { it.type })
+                assertEquals("com.kid.game", commands.sent.last().payload["pkg"])
                 // Nothing is kept as a lock on this phone.
                 assertTrue(locked.observeAll().first().isEmpty())
             }

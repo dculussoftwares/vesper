@@ -106,6 +106,8 @@ private data class LocalState(
 
 /** What the selected child phone reported: its apps, today's usage and the apps the parent locked on it. */
 private data class ChildView(
+    /** The child phone this view belongs to; null for none. */
+    val deviceId: String? = null,
     val apps: List<AppInfo> = emptyList(),
     val usage: ChildUsage = ChildUsage(),
 )
@@ -136,6 +138,9 @@ class BlockViewModel
     ) : ViewModel() {
         private val local = MutableStateFlow(LocalState())
         private val lockMutex = Mutex()
+
+        /** Per child app: the lock last sent and what the child showed then. */
+        private val sentLocks = mutableMapOf<Pair<String, String>, Pair<Boolean, Boolean>>()
         private val eventChannel = Channel<BlockEvent>(Channel.BUFFERED)
 
         val events: Flow<BlockEvent> = eventChannel.receiveAsFlow()
@@ -181,7 +186,7 @@ class BlockViewModel
                         combine(
                             deviceBlocks.observeApps(target.deviceId).catch { emit(emptyList()) },
                             child.observe(target.deviceId) { LocalDate.now().toString() },
-                        ) { apps, usage -> ChildView(apps, usage) }
+                        ) { apps, usage -> ChildView(target.deviceId, apps, usage) }
                     } else {
                         flowOf(ChildView())
                     }
@@ -238,14 +243,23 @@ class BlockViewModel
                         if (deviceId == null) {
                             lockedApps.observeByTarget(target).first().any { it.pkg == pkg }
                         } else {
-                            state.value.apps
-                                .firstOrNull { it.pkg == pkg }
-                                ?.locked == true
+                            val shown =
+                                state.value.apps
+                                    .firstOrNull { it.pkg == pkg }
+                                    ?.locked ?: return@withLock
+                            val sent = sentLocks[deviceId to pkg]
+                            if (sent != null && sent.second == shown) sent.first else shown
                         }
                     if (deviceId != null) {
                         // The child phone applies a lock command; a row kept only here would never reach it.
                         try {
                             child.setLocked(deviceId, pkg, !locked)
+                            // Until the child's state changes, the next tap flips what was just sent.
+                            val shown =
+                                state.value.apps
+                                    .first { it.pkg == pkg }
+                                    .locked
+                            sentLocks[deviceId to pkg] = !locked to shown
                         } catch (
                             @Suppress("TooGenericExceptionCaught") e: Exception,
                         ) {
@@ -301,6 +315,8 @@ class BlockViewModel
             // A device that was unlinked while selected falls back to this phone.
             val selected = if (targets.any { it.target == l.selected }) l.selected else BlockTarget.ThisPhone
             val onChild = selected is BlockTarget.Device
+            // Ignore a view left over from the previously selected phone.
+            val c = if (c.deviceId == selected.deviceId()) c else ChildView()
             // A child's blocks are named by the apps it reported and measured by its usage, not this phone's.
             val shown = if (onChild) c.apps else installed
             val labels = shown.associate { it.pkg to it.label }
