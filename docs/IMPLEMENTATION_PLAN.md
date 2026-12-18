@@ -41,6 +41,7 @@ reviewed by CodeRabbit**. This document is the shared contract all changes refer
 :core:model                Pure Kotlin domain models (Block, Rule, Break, Device, AppInfo, ...)    → (nothing)
 :core:analytics            Analytics interface, consent states, event names (no network code)    → (nothing)
 :core:ui                   Theme, type, tokens, components (dial, gauge, LED bars, toggle, sheet)  → core:model
+:core:update               Google Play in-app update (flexible) + the update sheet                    → core:ui
 :core:data                 Room DB, DAOs, DataStore, repositories                                   → core:model
 :core:usage                UsageStatsManager queries, installed-apps catalog, aggregation           → core:model, core:data
 :core:blocking             AccessibilityService, rule evaluator, engine, block screen                → core:model, core:data, core:usage, core:ui

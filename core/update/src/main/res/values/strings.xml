@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">A new version is ready</string>
+    <string name="update_body">Update now for the latest fixes and features. It downloads in the background while you keep using the app.</string>
+    <string name="update_action">Update</string>
+    <string name="update_later">Not now</string>
+    <string name="update_downloaded_title">Update downloaded</string>
+    <string name="update_downloaded_body">Restart to finish installing it. It only takes a moment.</string>
+    <string name="update_restart">Restart</string>
+</resources>

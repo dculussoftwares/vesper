@@ -34,6 +34,7 @@ dependencies {
     implementation(project(":core:model"))
     implementation(project(":core:analytics"))
     implementation(project(":core:ui"))
+    implementation(project(":core:update"))
     implementation(project(":core:data"))
     implementation(project(":core:usage"))
     implementation(project(":core:blocking"))

@@ -20,6 +20,8 @@ import com.dculus.vesper.core.analytics.AnalyticsConsent
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
 import com.dculus.vesper.core.ui.theme.VesperTheme
+import com.dculus.vesper.core.update.InAppUpdateController
+import com.dculus.vesper.core.update.UpdatePrompt
 import com.dculus.vesper.feature.account.navigateToAccount
 import com.dculus.vesper.navigation.AppStartViewModel
 import com.dculus.vesper.navigation.StartGraph
@@ -39,6 +41,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var standardEngine: StandardEngineStarter
 
     @Inject lateinit var analytics: Analytics
+
+    private val updates = InAppUpdateController(this)
 
     /** Set by the watchdog notice (and a new intent): open Profile, where the permission health list is. */
     private var openHealth by mutableStateOf(false)
@@ -97,6 +101,7 @@ class MainActivity : ComponentActivity() {
                                 )
                             },
                         )
+                        UpdatePrompt(updates)
                     }
                 }
             }

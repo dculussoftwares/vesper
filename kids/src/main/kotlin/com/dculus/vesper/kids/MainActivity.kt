@@ -7,6 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import com.dculus.vesper.core.ui.theme.VesperTheme
+import com.dculus.vesper.core.update.InAppUpdateController
+import com.dculus.vesper.core.update.UpdatePrompt
 import com.dculus.vesper.kids.monitoring.MonitoringLauncher
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -17,6 +19,8 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var monitoringLauncher: MonitoringLauncher
+
+    private val updates = InAppUpdateController(this)
 
     override fun onStart() {
         super.onStart()
@@ -34,6 +38,7 @@ class MainActivity : ComponentActivity() {
                     .collectAsState()
                     .value
                     ?.let { KidsNavigation(startRoute = it, onSetupComplete = start::completeSetup) }
+                UpdatePrompt(updates)
             }
         }
     }
