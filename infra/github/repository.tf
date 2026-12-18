@@ -170,3 +170,41 @@ resource "github_repository_environment_deployment_policy" "dev_main" {
   environment    = github_repository_environment.dev.environment
   branch_pattern = "main"
 }
+
+# Lumen (whats-touch) `release` environment: the Play upload job runs here and GCP only lets this environment impersonate
+# play-publisher (infra/seed, wif_play_extra). Only `v*` tags. Signing secrets (SIGNING_KEY, ALIAS, KEY_STORE_PASSWORD,
+# KEY_PASSWORD) are added by hand in GitHub, never through Terraform. The apply-github token covers this repository
+# too (repositories in .github/workflows/infra.yml).
+resource "github_repository_environment" "lumen_release" {
+  repository  = var.lumen_repository
+  environment = "release"
+
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "lumen_release_tags" {
+  repository  = var.lumen_repository
+  environment = github_repository_environment.lumen_release.environment
+  tag_pattern = "v*"
+}
+
+# Lumen `prod` environment: the website deploy (whats-touch .github/workflows/web.yml) runs here and holds the Cloudflare
+# edit token as the secret CLOUDFLARE_API_TOKEN (added by hand in GitHub, never through Terraform). Only the master branch.
+resource "github_repository_environment" "lumen_prod" {
+  repository  = var.lumen_repository
+  environment = "prod"
+
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "lumen_prod_master" {
+  repository     = var.lumen_repository
+  environment    = github_repository_environment.lumen_prod.environment
+  branch_pattern = "master"
+}

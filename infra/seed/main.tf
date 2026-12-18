@@ -160,8 +160,10 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "attribute.repository_id" = "assertion.repository_id"
   }
 
-  # Only this repository. The numeric ID can't be taken over by a renamed or re-created repo.
-  attribute_condition = "assertion.repository_id == \"${var.github_repository_id}\""
+  # Only this repository (plus the extra repositories that may upload to Play, see var.play_extra_repositories). The
+  # numeric ID can't be taken over by a renamed or re-created repo. Letting a repository in here grants nothing by itself:
+  # every service account still needs its own per-subject binding below.
+  attribute_condition = "assertion.repository_id in [${join(", ", [for id in concat([var.github_repository_id], [for r in values(var.play_extra_repositories) : r.repository_id]) : "\"${id}\""])}]"
 
   oidc {
     issuer_uri = "https://token.actions.githubusercontent.com"
@@ -196,6 +198,27 @@ resource "google_service_account_iam_member" "wif_play" {
   service_account_id = google_service_account.play.name
   role               = "roles/iam.workloadIdentityUser"
   member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/subject/${var.github_subject_prefix}:environment:${var.release_environment}"
+}
+
+# Other repositories that upload to Play (e.g. Lumen) each get their OWN service account (play-publisher-<key>), usable only
+# from THEIR `release` environment (v* tags only). Play authorizes the service account's email, so a shared account would
+# let one app's jobs use another app's Play access. Each account is invited to its own app in Play Console.
+resource "google_service_account" "play_extra" {
+  for_each = var.play_extra_repositories
+
+  project      = google_project.this.project_id
+  account_id   = "play-publisher-${each.key}"
+  display_name = "Play upload for ${each.key} (GitHub Actions, environment ${var.release_environment})"
+
+  depends_on = [google_project_service.seed]
+}
+
+resource "google_service_account_iam_member" "wif_play_extra" {
+  for_each = var.play_extra_repositories
+
+  service_account_id = google_service_account.play_extra[each.key].name
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/subject/${each.value.subject_prefix}:environment:${var.release_environment}"
 }
 
 # Dev builds (.github/workflows/dev-distribute.yml): only jobs in the GitHub environment `dev` (main only, set in

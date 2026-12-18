@@ -46,3 +46,12 @@ variable "release_environment" {
   type        = string
   default     = "release"
 }
+
+variable "play_extra_repositories" {
+  description = "Other GitHub repositories whose `release` environment may use the Play upload identity. Key = label. repository_id: gh api repos/OWNER/NAME --jq .id. subject_prefix: gh api repos/OWNER/NAME/actions/oidc/customization/sub --jq .sub_claim_prefix (must be the immutable form)."
+  type = map(object({
+    repository_id  = string
+    subject_prefix = string
+  }))
+  default = {}
+}
