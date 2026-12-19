@@ -8,10 +8,10 @@ From the December 2026 review of the parent/child flows. Fixed items are listed 
 |---|---|---|---|---|
 | Lock toggle races | `BlockViewModel.toggleAppLock` (child branch) | A toggle queued across a target switch can read another child's state; `sentLocks` can outlive a state reversal | Capture the child's lock state under the mutex and drop `sentLocks` once the child's report matches | Nothing; small |
 | Rejected lock command is only logged | `ChildPhone.setLocked` | A server-rejected lock command is not shown to the parent | Surface a toast | Copy |
-| Old commands are never pruned | `commands` collection | Grows forever (parents now read the child's reported locks, so pruning is safe) | TTL policy in `infra/gcp/firestore.tf` | Infra change plus rules review |
 
 ## Fixed
 
+- Old commands are pruned: the parent writes `expiresAt` (30 days after sending) and a Firestore TTL policy on `commands.expiresAt` deletes them. Commands sent before this have no `expiresAt` and stay until removed by a one-off cleanup.
 - Time zones and yesterday shown as today: the Kids phone reports its UTC offset (`utcOffsetMins` on the device doc, stamped on every status write). The parent computes each phone's own date from it (`LinkedDevice.localDate`; the parent's zone for a Kids build that reports no offset) and matches the usage day strictly, on the remote device screen, the device list, the Blocks tab and the wizard. The privacy policy and the Play Data safety notes mention the time zone offset; the Play Console form itself must be updated by the owner.
 - A locked app that is neither in the child's app list nor in today's usage now gets a row on the remote device screen and the Blocks tab, so it can be unlocked.
 - Lock state: the Kids phone writes the locks it enforces to the device doc (`lockedApps`); the parent shows that plus pending commands, so expired commands no longer reset it. Older Kids builds fall back to replaying commands.

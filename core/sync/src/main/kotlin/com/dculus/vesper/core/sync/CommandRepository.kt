@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.sync
 
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -11,6 +12,8 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import timber.log.Timber
+import java.util.Date
+import java.util.concurrent.TimeUnit
 
 /** Where a command is in its life. Only the child moves it from [PENDING]. */
 enum class CommandStatus(
@@ -70,6 +73,25 @@ interface CommandRepository {
     )
 }
 
+/** How long a command lives before Firestore's TTL policy on `commands.expiresAt` deletes it. */
+internal const val COMMAND_TTL_DAYS = 30L
+
+/**
+ * The document the parent writes for [command]. `expiresAt` is [COMMAND_TTL_DAYS] after [now] (the device clock, close
+ * to the server's `createdAt`); the rules accept 1 to 90 days ahead of the server time, so a skewed clock stays inside.
+ */
+internal fun commandFields(
+    command: RemoteCommand,
+    now: Date,
+): Map<String, Any> =
+    mapOf(
+        "type" to command.type.name,
+        "payload" to command.payload(),
+        "createdAt" to FieldValue.serverTimestamp(),
+        "status" to CommandStatus.PENDING.wire,
+        "expiresAt" to Timestamp(Date(now.time + TimeUnit.DAYS.toMillis(COMMAND_TTL_DAYS))),
+    )
+
 internal class FirebaseCommandRepository(
     private val firestore: FirebaseFirestore,
 ) : CommandRepository {
@@ -89,12 +111,7 @@ internal class FirebaseCommandRepository(
         val ref = commands(target).document()
         ref
             .set(
-                mapOf(
-                    "type" to command.type.name,
-                    "payload" to command.payload(),
-                    "createdAt" to FieldValue.serverTimestamp(),
-                    "status" to CommandStatus.PENDING.wire,
-                ),
+                commandFields(command, Date()),
             ).addOnFailureListener {
                 Timber.w(it, "Sending %s was rejected", command.type)
                 onRejected()
