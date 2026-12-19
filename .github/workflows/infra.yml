@@ -201,6 +201,7 @@ jobs:
             ${{ github.event.repository.name }}
             whats-touch
           permission-administration: write
+          permission-environments: write
           permission-issues: write
           permission-pages: write
       - working-directory: infra/github
