@@ -21,6 +21,8 @@ import com.dculus.vesper.core.sync.KidsRule
 import com.dculus.vesper.core.sync.KidsRuleType
 import com.dculus.vesper.core.sync.RemoteBlock
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,6 +30,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
+import java.util.TimeZone
 import kotlin.test.assertEquals
 
 @RunWith(RobolectricTestRunner::class)
@@ -38,6 +41,14 @@ class RemoteDeviceScreenTest {
     val composeRule = createComposeRule()
 
     private val now = Instant.parse("2026-10-17T10:00:00Z")
+    private val originalZone = TimeZone.getDefault()
+
+    // The hero's "now" dot sits on the local hour, so pin the zone to match CI's.
+    @Before
+    fun pinUtc() = TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
+
+    @After
+    fun restoreZone() = TimeZone.setDefault(originalZone)
 
     private val apps =
         listOf(
