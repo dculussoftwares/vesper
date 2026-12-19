@@ -45,10 +45,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.model.DaysOfWeek
+import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.TamperKind
 import com.dculus.vesper.core.model.formatMinutes
 import com.dculus.vesper.core.model.mmss
@@ -95,6 +97,8 @@ internal const val REMOTE_NEW_BLOCK_TAG = "remote_new_block"
 internal const val REMOTE_UNLINK_TAG = "remote_unlink"
 internal const val REMOTE_PILL_TAG = "remote_protection_pill"
 internal const val REMOTE_ALL_APPS_TAG = "remote_all_apps"
+internal const val REMOTE_BLOCKS_EMPTY_TAG = "remote_blocks_empty"
+internal const val REMOTE_APPS_EMPTY_TAG = "remote_apps_empty"
 
 /** How many of today's apps show before "See all apps"; locked ones always show. */
 private const val TOP_APPS = 5
@@ -258,12 +262,30 @@ private fun RemoteDeviceList(
         item { LockCard(ready.device.allLocked, actions) }
         item { FocusCard(ready.device.focusEndsAt, now, actions) }
         item { BlocksHeader(actions.onNewBlock) }
+        if (ready.blocks.isEmpty()) {
+            item(key = "blocks_empty") {
+                EmptyCard(
+                    stringResource(R.string.remote_blocks_empty_title),
+                    stringResource(R.string.remote_blocks_empty_body),
+                    REMOTE_BLOCKS_EMPTY_TAG,
+                )
+            }
+        }
         items(ready.blocks, key = { "block_${it.rule.id}" }) { BlockRow(it, actions) }
         item {
             SectionHeader(
                 R.string.remote_apps_title,
                 stringResource(R.string.remote_apps_sub, formatMinutes(ready.todayMins ?: 0)),
             )
+        }
+        if (ready.apps.isEmpty()) {
+            item(key = "apps_empty") {
+                EmptyCard(
+                    stringResource(R.string.remote_apps_empty_title, ready.device.name),
+                    stringResource(R.string.remote_apps_empty_body),
+                    REMOTE_APPS_EMPTY_TAG,
+                )
+            }
         }
         val shown =
             if (allApps) ready.apps else ready.apps.filterIndexed { index, app -> index < TOP_APPS || app.locked }
@@ -529,6 +551,21 @@ private fun focusLeftMs(
 }
 
 @Composable
+private fun EmptyCard(
+    title: String,
+    body: String,
+    tag: String,
+) {
+    val c = VesperTheme.colors
+    V5Card(Modifier.fillMaxWidth().testTag(tag), radius = 28.dp, padding = 16.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = VesperTheme.type.label.copy(fontSize = 15.sp), color = c.ink)
+            Text(body, style = VesperTheme.type.body.copy(fontSize = 13.sp), color = c.textSecondary)
+        }
+    }
+}
+
+@Composable
 private fun BlocksHeader(onNewBlock: () -> Unit) {
     SectionHeader(R.string.remote_blocks_title, stringResource(R.string.remote_blocks_sub)) {
         CompactPill(
@@ -731,4 +768,27 @@ internal fun CompactPill(
             )
         }
     }
+}
+
+@Preview(widthDp = 360, heightDp = 780)
+@Composable
+internal fun RemoteDeviceEmptyPreview() {
+    val device =
+        LinkedDevice(
+            id = "d1",
+            name = "Aarav's phone",
+            model = "Pixel 7a",
+            battery = null,
+            currentApp = null,
+            online = false,
+            lastSeen = null,
+            alerts = emptyList(),
+            requests = emptyList(),
+            focusEndsAt = null,
+        )
+    RemoteDeviceScreen(
+        RemoteUiState.Ready(device, emptyList(), emptyList(), emptyList(), emptyList(), todayMins = null),
+        { Instant.EPOCH },
+        RemoteActions(),
+    )
 }

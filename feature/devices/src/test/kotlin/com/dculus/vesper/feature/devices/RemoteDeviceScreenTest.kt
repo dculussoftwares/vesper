@@ -111,6 +111,39 @@ class RemoteDeviceScreenTest {
     }
 
     @Test
+    fun emptyCardsShowBeforeTheFirstSyncAndKeepTheControls() {
+        show(ready(blocks = emptyList(), apps = emptyList()))
+        composeRule.onNodeWithTag(REMOTE_BLOCKS_EMPTY_TAG).assertIsDisplayed()
+        composeRule.onNodeWithText("No blocks yet").assertIsDisplayed()
+        composeRule.onNodeWithText("Tap New block to start one for this phone.").assertIsDisplayed()
+        composeRule.onNodeWithTag(REMOTE_APPS_EMPTY_TAG).assertIsDisplayed()
+        composeRule.onNodeWithText("Waiting for Aarav's phone's first sync").assertIsDisplayed()
+        composeRule
+            .onNodeWithText(
+                "Apps and screen time show up here once Vesper Kids on that phone goes online.",
+            ).assertIsDisplayed()
+        composeRule.onNodeWithTag(REMOTE_LOCK_ALL_TAG).assertIsDisplayed()
+        composeRule.onNodeWithTag(REMOTE_NEW_BLOCK_TAG).assertIsDisplayed()
+        composeRule.onNodeWithTag(REMOTE_LIST_TAG).performScrollToNode(hasTestTag(REMOTE_UNLINK_TAG))
+        composeRule.onNodeWithTag(REMOTE_UNLINK_TAG).assertIsDisplayed()
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/RemoteEmpty.png")
+    }
+
+    @Test
+    fun emptyCardsAreHiddenOnceThereAreRows() {
+        show(ready())
+        composeRule.onNodeWithTag(REMOTE_BLOCKS_EMPTY_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(REMOTE_APPS_EMPTY_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun onlyTheSectionWithoutRowsShowsItsEmptyCard() {
+        show(ready(blocks = emptyList()))
+        composeRule.onNodeWithTag(REMOTE_BLOCKS_EMPTY_TAG).assertIsDisplayed()
+        composeRule.onNodeWithTag(REMOTE_APPS_EMPTY_TAG).assertDoesNotExist()
+    }
+
+    @Test
     fun offlineHeaderHidesTheAppInUse() {
         show(ready(online = false))
         composeRule.onNodeWithText("Pixel 7a · 64% battery · Last seen 3 h ago").assertIsDisplayed()

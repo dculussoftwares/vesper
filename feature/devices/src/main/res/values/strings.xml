@@ -71,6 +71,10 @@
     <string name="remote_blocks_sub">Limits and schedules that repeat on their own</string>
     <string name="remote_apps_title">Apps today</string>
     <string name="remote_apps_sub">%1$s used · the switch locks an app until you turn it off</string>
+    <string name="remote_blocks_empty_title">No blocks yet</string>
+    <string name="remote_blocks_empty_body">Tap New block to start one for this phone.</string>
+    <string name="remote_apps_empty_title">Waiting for %1$s\'s first sync</string>
+    <string name="remote_apps_empty_body">Apps and screen time show up here once Vesper Kids on that phone goes online.</string>
     <string name="remote_apps_all">See all apps</string>
     <string name="remote_apps_fewer">Show fewer</string>
     <string name="remote_toast_remind_failed">Couldn\'t remind %1$s. Notifications may be off on that phone.</string>
