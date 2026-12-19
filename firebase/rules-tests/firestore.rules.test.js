@@ -202,6 +202,17 @@ describe('device docs', () => {
     await assertFails(updateDoc(doc(parentDb(), D), { allLocked: true }));
   });
 
+  it('child writes utcOffsetMins in -720..840; the parent cannot', async () => {
+    await seedDevice();
+    await assertSucceeds(updateDoc(doc(childDb(), D), { utcOffsetMins: -720 }));
+    await assertSucceeds(updateDoc(doc(childDb(), D), { utcOffsetMins: 840 }));
+    await assertSucceeds(updateDoc(doc(childDb(), D), { utcOffsetMins: 330 }));
+    await assertFails(updateDoc(doc(childDb(), D), { utcOffsetMins: 841 }));
+    await assertFails(updateDoc(doc(childDb(), D), { utcOffsetMins: -721 }));
+    await assertFails(updateDoc(doc(childDb(), D), { utcOffsetMins: '60' }));
+    await assertFails(updateDoc(doc(parentDb(), D), { utcOffsetMins: 60 }));
+  });
+
   it('child writes lockedApps as a list of at most 300; the parent cannot', async () => {
     await seedDevice();
     await assertSucceeds(updateDoc(doc(childDb(), D), { lockedApps: ['com.a', 'com.b'] }));

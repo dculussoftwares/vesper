@@ -201,7 +201,7 @@ service cloud.firestore {
         allow get: if signedIn() && resource == null;
         // The child reports its own status (and mirrors its focus end time); nothing else on the device doc is client-writable.
         allow update: if isChildOf(resource.data)
-          && onlyChanges(['battery', 'charging', 'currentApp', 'online', 'lastSeen', 'focusEndsAt', 'osVersion', 'allLocked', 'lockedApps'])
+          && onlyChanges(['battery', 'charging', 'currentApp', 'online', 'lastSeen', 'focusEndsAt', 'osVersion', 'allLocked', 'lockedApps', 'utcOffsetMins'])
           // The status fields are always present (approveLink creates them); the child may not delete them.
           && request.resource.data.keys().hasAll(['battery', 'charging', 'currentApp', 'online', 'lastSeen'])
           && (!('battery' in request.resource.data) || request.resource.data.battery == null
@@ -213,6 +213,7 @@ service cloud.firestore {
           && (!('osVersion' in request.resource.data) || request.resource.data.osVersion == null
               || isStr(request.resource.data.osVersion, 50))
           && (!('allLocked' in request.resource.data) || request.resource.data.allLocked is bool)
+          && (!('utcOffsetMins' in request.resource.data) || isIntIn(request.resource.data.utcOffsetMins, -720, 840))
           && (!('lockedApps' in request.resource.data)
               || (request.resource.data.lockedApps is list && request.resource.data.lockedApps.size() <= 300))
           && isOptTimestamp(request.resource.data, 'lastSeen')
