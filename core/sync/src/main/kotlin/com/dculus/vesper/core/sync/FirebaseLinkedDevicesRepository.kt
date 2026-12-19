@@ -6,6 +6,7 @@ import com.dculus.vesper.core.model.TamperAlert
 import com.dculus.vesper.core.model.TamperKind
 import com.dculus.vesper.core.model.UnlockRequest
 import com.dculus.vesper.core.model.UnlockRequestStatus
+import com.dculus.vesper.core.model.localDateAt
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
@@ -37,7 +38,6 @@ import timber.log.Timber
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalDate
 import java.util.concurrent.ConcurrentHashMap
 
 /** A phone is online while its last report is at most this old. */
@@ -88,6 +88,8 @@ internal data class RawDevice(
 )
 
 private const val MAX_OS_VERSION = 50
+private const val MAX_OFFSET_WEST = 720
+private const val MAX_OFFSET_EAST = 840
 
 private fun Any?.toInstant(): Instant? = (this as? Timestamp)?.toDate()?.toInstant()
 
@@ -111,6 +113,7 @@ internal fun RawDevice.toLinkedDevice(now: Instant): LinkedDevice {
         todayMins = todayMins,
         osVersion = (data["osVersion"] as? String)?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_OS_VERSION },
         hourlyMins = hourlyMins,
+        utcOffsetMins = data["utcOffsetMins"].toIntOrNull()?.takeIf { it in -MAX_OFFSET_WEST..MAX_OFFSET_EAST },
         longOffline = isLongOffline(lastSeen, now),
     )
 }
@@ -303,7 +306,15 @@ internal class FirebaseLinkedDevicesRepository(
                     if (ids.isEmpty()) {
                         flowOf(emptyMap())
                     } else {
-                        combine(ids.map { id -> extras(devices.document(id)).map { id to it } }) { it.toMap() }
+                        combine(
+                            ids.map { id ->
+                                val offset =
+                                    docs
+                                        .map { it[id]?.get("utcOffsetMins").toIntOrNull() }
+                                        .distinctUntilChanged()
+                                extras(devices.document(id), offset).map { id to it }
+                            },
+                        ) { it.toMap() }
                     }
                 }
         return combine(docs, extras, ticks()) { data, extra, now ->
@@ -322,7 +333,10 @@ internal class FirebaseLinkedDevicesRepository(
         what: String,
     ): Flow<T> = onStart { emit(default) }.retrying(what, default)
 
-    private fun extras(device: DocumentReference): Flow<DeviceExtras> {
+    private fun extras(
+        device: DocumentReference,
+        utcOffsetMins: Flow<Int?>,
+    ): Flow<DeviceExtras> {
         val alerts =
             device
                 .collection("alerts")
@@ -346,9 +360,10 @@ internal class FirebaseLinkedDevicesRepository(
                 .map { s -> s.documents.mapNotNull { requestFrom(it.id, it.data.orEmpty()) } }
                 .orDefault(emptyList(), "requests")
         val today =
-            ticks()
-                .map { LocalDate.now(clock).toString() }
-                .distinctUntilChanged()
+            // The usage day is the child's own: its reported offset, else this phone's zone.
+            combine(ticks(), utcOffsetMins) { now, offset ->
+                localDateAt(offset, now, clock.zone).toString()
+            }.distinctUntilChanged()
                 .flatMapLatest { date ->
                     // The default is per date: yesterday's total is cleared at midnight, not kept until the new read.
                     device

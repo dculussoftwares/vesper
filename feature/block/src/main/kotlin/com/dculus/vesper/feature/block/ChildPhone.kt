@@ -1,21 +1,29 @@
 package com.dculus.vesper.feature.block
 
 import android.util.Log
+import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
+import com.dculus.vesper.core.model.localDate
 import com.dculus.vesper.core.sync.AuthRepository
 import com.dculus.vesper.core.sync.CommandSender
 import com.dculus.vesper.core.sync.DeviceTarget
 import com.dculus.vesper.core.sync.RemoteCommand
 import com.dculus.vesper.core.sync.RemoteDeviceRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import java.time.Clock
+import java.time.Instant
 import javax.inject.Inject
+
+private const val TICK_MILLIS = 60_000L
 
 /** What the parent knows about a child phone's use today and its manually locked apps. */
 data class ChildUsage(
@@ -32,13 +40,12 @@ class ChildPhone
         private val auth: AuthRepository,
         private val remote: RemoteDeviceRepository,
         private val sender: CommandSender,
+        private val devices: LinkedDevicesRepository,
+        private val clock: Clock,
     ) {
-        /** Today's usage (the child names the day in its own zone: a different date than [today] counts as none). */
+        /** Today's usage: the newest usage day counts only when it is the phone's own today (its reported offset). */
         @OptIn(ExperimentalCoroutinesApi::class)
-        fun observe(
-            deviceId: String,
-            today: () -> String,
-        ): Flow<ChildUsage> =
+        fun observe(deviceId: String): Flow<ChildUsage> =
             auth.currentUser
                 .map { it?.uid }
                 .distinctUntilChanged()
@@ -49,9 +56,18 @@ class ChildPhone
                         val target = DeviceTarget(uid, deviceId)
                         val usage = remote.observeLatestUsage(target).catchTo(null, "usage")
                         val locked = remote.observeLocked(target).catchTo(emptySet(), "locks")
-                        combine(usage, locked) { u, l ->
+                        val date =
+                            combine(
+                                devices.observeAll().map { list ->
+                                    list.firstOrNull { it.id == deviceId }
+                                },
+                                ticks(),
+                            ) { d, now ->
+                                d.localDate(now, clock.zone).toString()
+                            }.distinctUntilChanged()
+                        combine(usage, locked, date) { u, l, today ->
                             val mins =
-                                if (u != null && u.date == today()) {
+                                if (u != null && u.date == today) {
                                     u.apps.associate { it.pkg to (it.mins to it.opens) }
                                 } else {
                                     emptyMap()
@@ -73,6 +89,14 @@ class ChildPhone
                 if (locked) RemoteCommand.BlockApp(pkg) else RemoteCommand.UnblockApp(pkg),
             )
         }
+
+        private fun ticks(): Flow<Instant> =
+            flow {
+                while (true) {
+                    emit(clock.instant())
+                    delay(TICK_MILLIS)
+                }
+            }
 
         private fun <T> Flow<T>.catchTo(
             fallback: T,

@@ -52,7 +52,8 @@ import { CONTACT_EMAIL } from "../lib/site";
         Google password.</li>
       <li><strong>Child phone status:</strong> the phone's name and model, whether it is online, when it was last
         seen, its Android version, its battery level and whether it is charging, and the app that is currently in the foreground (Cloud
-        Firestore).</li>
+        Firestore). The Kids phone also shares its time zone offset (its difference from UTC) with the linked parent,
+        so usage is shown for the child's own day.</li>
       <li><strong>Child phone app activity:</strong> the list of launchable apps installed on the child phone (package
         name and label), and daily usage per app (minutes and number of opens), so a parent can see screen time and
         choose apps to block (Cloud Firestore).</li>

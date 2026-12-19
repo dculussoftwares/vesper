@@ -2,6 +2,8 @@ package com.dculus.vesper.core.model
 
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZoneOffset
 
 data class BreakSession(
     val startedAt: Instant,
@@ -116,12 +118,35 @@ data class LinkedDevice(
     val osVersion: String? = null,
     /** Minutes of use per local hour of today (24 entries of 0..60); null until the phone reports them. */
     val hourlyMins: List<Int>? = null,
+    /** The phone's UTC offset in minutes as it last reported it; null for Kids builds that do not report one. */
+    val utcOffsetMins: Int? = null,
     /**
      * Not heard from for at least 24 h (derived from [lastSeen]; no function watches for it). Possibly switched off,
      * out of battery or uninstalled: the parent sees "Offline for a while".
      */
     val longOffline: Boolean = false,
 )
+
+/**
+ * The calendar day on this phone at [now] (the key of its `usage/{date}` doc): its own reported UTC offset, or
+ * [fallback] (the parent's zone) while it has not reported one.
+ */
+fun LinkedDevice?.localDate(
+    now: Instant,
+    fallback: ZoneId,
+): LocalDate = localDateAt(this?.utcOffsetMins, now, fallback)
+
+/** [localDate] for a bare offset (minutes east of UTC) that may be unknown. */
+fun localDateAt(
+    offset: Int?,
+    now: Instant,
+    fallback: ZoneId,
+): LocalDate {
+    val zone = if (offset != null) ZoneOffset.ofTotalSeconds(offset * SECONDS_PER_MINUTE) else fallback
+    return now.atZone(zone).toLocalDate()
+}
+
+private const val SECONDS_PER_MINUTE = 60
 
 /** True when the phone is offline for 24 h and no `offline` alert of its own is open, so the parent-side one counts. */
 val LinkedDevice.hasDerivedOfflineAlert: Boolean

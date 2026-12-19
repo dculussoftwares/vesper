@@ -17,6 +17,8 @@ import com.dculus.vesper.core.sync.FakeCommandRepository
 import com.dculus.vesper.core.sync.FakeDeviceBlocksRepository
 import com.dculus.vesper.core.sync.FakeRemoteDeviceRepository
 import com.dculus.vesper.core.sync.ParentDeviceBlocks
+import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
+import com.dculus.vesper.core.testing.TestClock
 import com.dculus.vesper.core.usage.DayUsageStats
 import com.dculus.vesper.core.usage.UsageAverages
 import com.dculus.vesper.core.usage.UsageRepository
@@ -29,7 +31,13 @@ import java.time.LocalDate
 
 /** A [ChildPhone] with nobody signed in: nothing to read or send. */
 fun noChildPhone() =
-    ChildPhone(FakeAuthRepository(), FakeRemoteDeviceRepository(), CommandSender(FakeCommandRepository()))
+    ChildPhone(
+        FakeAuthRepository(),
+        FakeRemoteDeviceRepository(),
+        CommandSender(FakeCommandRepository()),
+        FakeLinkedDevicesRepository(),
+        TestClock(),
+    )
 
 /** A parent account that is signed in, with the blocks it sends to child phones kept in [repository]. */
 fun noDeviceBlocks(repository: FakeDeviceBlocksRepository = FakeDeviceBlocksRepository()) =

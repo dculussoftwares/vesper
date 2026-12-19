@@ -40,6 +40,8 @@ interface StatusSource {
     val snapshots: Flow<ChildStatus>
 }
 
+private const val SECONDS_PER_MINUTE = 60
+
 /** Cadence of the child's reports. */
 internal object ReportCadence {
     const val HEARTBEAT_MILLIS = 90_000L
@@ -116,7 +118,9 @@ class ChildReporter
             awaitSignIn()
             var last: ChildStatus? = null
             try {
-                statusWrites(source.snapshots).collect { status ->
+                statusWrites(source.snapshots).collect { snapshot ->
+                    // Stamped on every write (the heartbeat keeps it fresh across a zone or DST change).
+                    val status = snapshot.copy(utcOffsetMins = utcOffsetMins())
                     last = status
                     attempt("status") { repository.writeStatus(target, status) }
                 }
@@ -131,6 +135,13 @@ class ChildReporter
                 }
             }
         }
+
+        private fun utcOffsetMins(): Int =
+            ZoneId
+                .systemDefault()
+                .rules
+                .getOffset(clock.instant())
+                .totalSeconds / SECONDS_PER_MINUTE
 
         internal suspend fun reportUsage(target: DeviceTarget) {
             awaitSignIn()

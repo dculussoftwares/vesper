@@ -18,6 +18,7 @@ import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeLockedAppsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.MainDispatcherRule
+import com.dculus.vesper.core.testing.TestClock
 import com.dculus.vesper.core.usage.AppUsageStat
 import com.dculus.vesper.core.usage.DayUsageStats
 import com.dculus.vesper.core.usage.InstalledAppsRepository
@@ -36,6 +37,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.time.Instant
 import java.time.LocalDate
 
 private class FakeInstalledApps(
@@ -292,6 +294,7 @@ class BlockViewModelTest {
         val deviceRepo = FakeDeviceBlocksRepository()
         val remote = FakeRemoteDeviceRepository()
         val commands = FakeCommandRepository()
+        val clock = TestClock()
 
         init {
             devices.devices.value = listOf(device())
@@ -299,7 +302,7 @@ class BlockViewModelTest {
                 listOf(AppInfo(pkg("instagram"), "Insta (kid)"), AppInfo("com.kid.game", "Kid Game"))
             remote.usage.value =
                 UsageSummary(
-                    LocalDate.now().toString(),
+                    LocalDate.ofInstant(clock.instant(), clock.zone).toString(),
                     42,
                     listOf(UsageAppEntry("com.kid.game", "Kid Game", mins = 42, opens = 3)),
                 )
@@ -315,7 +318,7 @@ class BlockViewModelTest {
                     locked,
                     usage,
                     ParentDeviceBlocks(auth, deviceRepo),
-                    ChildPhone(auth, remote, CommandSender(commands)),
+                    ChildPhone(auth, remote, CommandSender(commands), devices, clock),
                 )
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
             vm.selectTarget(BlockTarget.Device("d1"))
@@ -366,6 +369,32 @@ class BlockViewModelTest {
                     0,
                     childViewModel()
                         .state.value.apps
+                        .single { it.pkg == "com.kid.game" }
+                        .mins,
+                )
+            }
+        }
+
+    @Test
+    fun childUsageIsMatchedToTheChildsOwnDayNotTheParents() =
+        runTest {
+            with(Child()) {
+                // 20:00 UTC on the 17th is already 01:00 on the 18th for a phone at UTC+5.
+                clock.set(Instant.parse("2026-10-17T20:00:00Z"))
+                devices.devices.value = listOf(device().copy(utcOffsetMins = 300))
+                remote.usage.value = remote.usage.value!!.copy(date = "2026-10-18")
+                val vm = childViewModel()
+                assertEquals(
+                    42,
+                    vm.state.value.apps
+                        .single { it.pkg == "com.kid.game" }
+                        .mins,
+                )
+                // The parent's own date no longer matches the child's today.
+                remote.usage.value = remote.usage.value!!.copy(date = "2026-10-17")
+                assertEquals(
+                    0,
+                    vm.state.value.apps
                         .single { it.pkg == "com.kid.game" }
                         .mins,
                 )

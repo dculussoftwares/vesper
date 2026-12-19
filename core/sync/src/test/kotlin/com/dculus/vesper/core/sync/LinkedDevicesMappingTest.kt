@@ -90,6 +90,15 @@ class LinkedDevicesMappingTest {
     }
 
     @Test
+    fun theUtcOffsetIsReadWhenItIsAnInRangeNumber() {
+        assertEquals(330, raw(mapOf("utcOffsetMins" to 330L)).toLinkedDevice(now).utcOffsetMins)
+        assertEquals(-720, raw(mapOf("utcOffsetMins" to -720L)).toLinkedDevice(now).utcOffsetMins)
+        assertNull(raw(mapOf("utcOffsetMins" to 841L)).toLinkedDevice(now).utcOffsetMins)
+        assertNull(raw(mapOf("utcOffsetMins" to "60")).toLinkedDevice(now).utcOffsetMins)
+        assertNull(raw(mapOf("name" to "Old build")).toLinkedDevice(now).utcOffsetMins)
+    }
+
+    @Test
     fun theAllLockedFlagIsReadFromTheDeviceDocAndDefaultsToFalse() {
         assertTrue(raw(mapOf("allLocked" to true)).toLinkedDevice(now).allLocked)
         assertFalse(raw(mapOf("allLocked" to false)).toLinkedDevice(now).allLocked)

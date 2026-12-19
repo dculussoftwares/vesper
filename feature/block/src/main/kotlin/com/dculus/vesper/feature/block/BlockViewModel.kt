@@ -42,7 +42,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.text.Collator
-import java.time.LocalDate
 import javax.inject.Inject
 
 enum class BlockTab { BLOCKS, ALL_APPS }
@@ -185,7 +184,7 @@ class BlockViewModel
                     if (target is BlockTarget.Device) {
                         combine(
                             deviceBlocks.observeApps(target.deviceId).catch { emit(emptyList()) },
-                            child.observe(target.deviceId) { LocalDate.now().toString() },
+                            child.observe(target.deviceId),
                         ) { apps, usage -> ChildView(target.deviceId, apps, usage) }
                     } else {
                         flowOf(ChildView())

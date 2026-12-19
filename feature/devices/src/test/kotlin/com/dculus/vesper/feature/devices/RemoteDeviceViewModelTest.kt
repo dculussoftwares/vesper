@@ -103,13 +103,40 @@ class RemoteDeviceViewModelTest {
         }
 
     @Test
-    fun theChildsNewestUsageDayCountsAsTodayWithinADayEitherWay() {
-        assertTrue(isAroundToday("2026-10-17", "2026-10-17"))
-        assertTrue(isAroundToday("2026-10-18", "2026-10-17"))
-        assertTrue(isAroundToday("2026-10-16", "2026-10-17"))
-        assertEquals(false, isAroundToday("2026-10-10", "2026-10-17"))
-        assertEquals(false, isAroundToday("garbage", "2026-10-17"))
-    }
+    fun yesterdaysUsageAloneIsNotShownAsToday() =
+        runTest {
+            remote.usage.value = UsageSummary("2026-10-16", 300, emptyList())
+            devices.devices.value = listOf(device(id = "kid").copy(todayMins = null))
+            assertEquals(null, viewModel().ready().todayMins)
+        }
+
+    @Test
+    fun aChildAheadOfTheParentShowsItsOwnToday() =
+        runTest {
+            // 10:30 UTC on the 17th is 00:30 on the 18th at UTC+14.
+            devices.devices.value = listOf(device(id = "kid").copy(todayMins = null, utcOffsetMins = 840))
+            remote.apps.value = listOf(DeviceApp("a.ig", "Instagram"))
+            remote.usage.value = UsageSummary("2026-10-18", 25, listOf(UsageAppEntry("a.ig", "Instagram", 25, 1)))
+            val ready = viewModel().ready()
+            assertEquals(25, ready.todayMins)
+            assertEquals(25, ready.apps.single().mins)
+        }
+
+    @Test
+    fun aChildAheadOfTheParentDoesNotShowTheParentsDateAsToday() =
+        runTest {
+            devices.devices.value = listOf(device(id = "kid").copy(todayMins = null, utcOffsetMins = 840))
+            remote.usage.value = UsageSummary("2026-10-17", 25, emptyList())
+            assertEquals(null, viewModel().ready().todayMins)
+        }
+
+    @Test
+    fun aChildBehindTheParentShowsItsOwnToday() =
+        runTest {
+            devices.devices.value = listOf(device(id = "kid").copy(todayMins = null, utcOffsetMins = -720))
+            remote.usage.value = UsageSummary("2026-10-16", 12, emptyList())
+            assertEquals(12, viewModel().ready().todayMins)
+        }
 
     @Test
     fun aPhoneOfflineForADayShowsADerivedOfflineCardThatDismissesLocally() =

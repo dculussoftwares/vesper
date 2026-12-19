@@ -28,6 +28,15 @@ class ChildStatusFieldsTest {
         assertEquals(50, (statusFields(status.copy(osVersion = "9".repeat(80)))["osVersion"] as String).length)
     }
 
+    @Test
+    fun statusCarriesTheUtcOffsetWhenKnownAndKeepsItInRange() {
+        assertEquals(330, statusFields(status.copy(utcOffsetMins = 330))["utcOffsetMins"])
+        assertEquals(-300, statusFields(status.copy(utcOffsetMins = -300))["utcOffsetMins"])
+        assertEquals(840, statusFields(status.copy(utcOffsetMins = 9999))["utcOffsetMins"])
+        assertEquals(-720, statusFields(status.copy(utcOffsetMins = -9999))["utcOffsetMins"])
+        assertFalse("utcOffsetMins" in statusFields(status))
+    }
+
     private fun summary(hourly: List<Int>?) =
         UsageSummary(
             date = "2026-03-04",

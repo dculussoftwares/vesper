@@ -59,6 +59,7 @@ import com.dculus.vesper.core.testing.FakeBreakRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeLockedAppsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
+import com.dculus.vesper.core.testing.TestClock
 import com.dculus.vesper.core.ui.components.NavPlaceholderScreen
 import com.dculus.vesper.core.ui.components.SF_PLACEHOLDER_LIST_TAG
 import com.dculus.vesper.core.ui.components.V5_TAB_BAR_TAG
@@ -132,7 +133,13 @@ class AppNavigationTest {
             FakeLockedAppsRepository(),
             idleUsage,
             ParentDeviceBlocks(FakeAuthRepository(), FakeDeviceBlocksRepository()),
-            ChildPhone(FakeAuthRepository(), FakeRemoteDeviceRepository(), CommandSender(FakeCommandRepository())),
+            ChildPhone(
+                FakeAuthRepository(),
+                FakeRemoteDeviceRepository(),
+                CommandSender(FakeCommandRepository()),
+                FakeLinkedDevicesRepository(),
+                TestClock(),
+            ),
         )
 
     private val signInViewModel = SignInViewModel(FakeAuthRepository(), FakeSettingsRepository())

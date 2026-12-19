@@ -23,6 +23,7 @@ import org.junit.Test
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -40,6 +41,13 @@ class ChildReporterTest {
         battery: Int,
         app: String? = null,
     ) = ChildStatus(battery, charging = false, currentApp = app, online = true)
+
+    private val deviceOffsetMins =
+        ZoneId
+            .systemDefault()
+            .rules
+            .getOffset(Instant.parse("2026-03-04T10:00:00Z"))
+            .totalSeconds / 60
 
     private val usage =
         object : UsageStatsDataSource {
@@ -110,8 +118,19 @@ class ChildReporterTest {
             advance(4_999)
             assertTrue(repo.statuses.isEmpty())
             advance(1)
-            assertEquals(listOf(status(77, app = "Beta")), repo.statuses)
+            assertEquals(listOf(status(77, app = "Beta").copy(utcOffsetMins = deviceOffsetMins)), repo.statuses)
             job.cancel()
+        }
+
+    @Test
+    fun everyStatusWriteCarriesThePhonesCurrentUtcOffset() =
+        runTest {
+            val job = launch { reporter().reportStatus(target) }
+            advance(5_000)
+            assertEquals(deviceOffsetMins, repo.statuses.single().utcOffsetMins)
+            job.cancel()
+            runCurrent()
+            assertEquals(deviceOffsetMins, repo.statuses.last().utcOffsetMins)
         }
 
     @Test

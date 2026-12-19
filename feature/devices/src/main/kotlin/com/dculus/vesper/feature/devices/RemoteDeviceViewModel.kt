@@ -14,6 +14,7 @@ import com.dculus.vesper.core.model.TamperKind
 import com.dculus.vesper.core.model.UnlockRequest
 import com.dculus.vesper.core.model.fallbackAppLabel
 import com.dculus.vesper.core.model.hasDerivedOfflineAlert
+import com.dculus.vesper.core.model.localDate
 import com.dculus.vesper.core.sync.AnsweredRequestNotifications
 import com.dculus.vesper.core.sync.AuthRepository
 import com.dculus.vesper.core.sync.CommandSender
@@ -53,7 +54,6 @@ import timber.log.Timber
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
-import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -198,18 +198,6 @@ private data class VisitState(
 internal const val DERIVED_OFFLINE_ID = "derived-offline"
 private const val MINS_PER_HOUR = 60
 
-/** True when [usageDate] (`yyyy-MM-dd`, the child's local day) is [today] or the day before or after it. */
-internal fun isAroundToday(
-    usageDate: String,
-    today: String,
-): Boolean {
-    val day = runCatching { LocalDate.parse(usageDate) }.getOrNull() ?: return false
-    return kotlin.math.abs(
-        java.time.temporal.ChronoUnit.DAYS
-            .between(day, LocalDate.parse(today)),
-    ) <= 1
-}
-
 /**
  * Firestore ends a listener flow on its first error: listen again with backoff. Until the listener has delivered
  * something, [default] stands in; once it has, the last value stays put, so a dropped connection never blanks the
@@ -316,13 +304,14 @@ class RemoteDeviceViewModel
                     if (uid == null) flowOf(RemoteUiState.NotFound) else readyFlow(devices, DeviceTarget(uid, deviceId))
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), RemoteUiState.Loading)
 
-        private fun today(): Flow<String> =
+        /** The clock, re-read each minute so the child's day rolls over without waiting for a new snapshot. */
+        private fun ticks(): Flow<Instant> =
             flow {
                 while (true) {
-                    emit(LocalDate.now(clock).toString())
+                    emit(clock.instant())
                     delay(DATE_TICK_MS)
                 }
-            }.distinctUntilChanged()
+            }
 
         private fun readyFlow(
             devices: LinkedDevicesRepository,
@@ -335,10 +324,14 @@ class RemoteDeviceViewModel
                         list.firstOrNull { it.id == deviceId }
                     }.distinctUntilChanged()
             val apps = remote.observeApps(target).keepingLastOnError(emptyList(), "apps")
-            // The child names a usage day in its own time zone: its newest day counts as today within a day either way.
+            // Usage counts only when it is for the child's own today (its reported offset, else this phone's zone).
             val usage =
-                combine(today(), remote.observeLatestUsage(target).keepingLastOnError(null, "usage")) { date, latest ->
-                    latest?.takeIf { isAroundToday(it.date, date) }
+                combine(
+                    ticks(),
+                    device,
+                    remote.observeLatestUsage(target).keepingLastOnError(null, "usage"),
+                ) { now, d, latest ->
+                    latest?.takeIf { it.date == d.localDate(now, clock.zone).toString() }
                 }
             val blocks = remote.observeBlocks(target).keepingLastOnError(emptyList(), "blocks")
             val locked = remote.observeLocked(target).keepingLastOnError(emptySet(), "locks")

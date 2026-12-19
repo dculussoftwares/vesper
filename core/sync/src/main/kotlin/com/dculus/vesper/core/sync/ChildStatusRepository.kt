@@ -20,6 +20,8 @@ data class ChildStatus(
     val online: Boolean,
     /** Android release (`Build.VERSION.RELEASE`), or null when unknown. */
     val osVersion: String? = null,
+    /** The phone's current UTC offset in minutes (-720..840), so the parent shows usage for the child's own day. */
+    val utcOffsetMins: Int? = null,
 )
 
 data class UsageAppEntry(
@@ -135,6 +137,7 @@ internal fun statusFields(status: ChildStatus): Map<String, Any?> =
         status.osVersion?.trim()?.take(StatusLimits.MAX_OS_VERSION)?.takeIf { it.isNotEmpty() }?.let {
             put("osVersion", it)
         }
+        status.utcOffsetMins?.coerceIn(MIN_UTC_OFFSET_MINS, MAX_UTC_OFFSET_MINS)?.let { put("utcOffsetMins", it) }
         put("lastSeen", FieldValue.serverTimestamp())
     }
 
@@ -160,6 +163,8 @@ internal fun usageFields(summary: UsageSummary): Map<String, Any?> =
 
 private const val MAX_PERCENT = 100
 private const val MAX_DAY_MINS = 1440
+private const val MIN_UTC_OFFSET_MINS = -720
+private const val MAX_UTC_OFFSET_MINS = 840
 
 internal sealed interface AppSyncOp {
     data class Put(

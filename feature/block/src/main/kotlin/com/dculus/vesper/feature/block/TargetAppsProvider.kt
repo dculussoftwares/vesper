@@ -11,7 +11,6 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import java.text.Collator
-import java.time.LocalDate
 import javax.inject.Inject
 
 /** One tile of the wizard's app grid. [todayMins] is the time spent in the app today. */
@@ -55,7 +54,7 @@ class DefaultTargetAppsProvider
                     val collator = Collator.getInstance()
                     combine(
                         deviceBlocks.observeApps(target.deviceId),
-                        child.observe(target.deviceId) { LocalDate.now().toString() },
+                        child.observe(target.deviceId),
                     ) { apps, c ->
                         apps
                             .map { TargetApp(it.pkg, it.label, c.today[it.pkg]?.first ?: 0) }
