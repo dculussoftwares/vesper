@@ -45,6 +45,22 @@ resource "google_firestore_field" "link_token_ttl" {
   index_config {}
 }
 
+# Parent -> child commands are deleted 30 days after they were sent (the parent writes expiresAt = createdAt + 30 days).
+# The parent reads the child's reported lockedApps, so old commands are not needed; the window stays generous because older
+# Kids builds still replay commands. The field covers the collection group, so every device's `commands` collection.
+# Commands written before this policy have no expiresAt and are not deleted by it.
+resource "google_firestore_field" "command_ttl" {
+  project    = var.project_id
+  database   = google_firestore_database.default.name
+  collection = "commands"
+  field      = "expiresAt"
+
+  ttl_config {}
+
+  # TTL fields don't need the built-in single-field indexes.
+  index_config {}
+}
+
 # Composite indexes for the parent/child queries. The device subcollections are read per device (COLLECTION scope) and, for the
 # parent's "everything pending" views, across devices (COLLECTION_GROUP scope).
 locals {

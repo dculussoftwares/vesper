@@ -234,7 +234,7 @@ service cloud.firestore {
           allow read: if isParent(uid) || isChildOfDevice(uid, deviceId);
           allow create: if isParent(uid)
             && deviceExists(uid, deviceId)
-            && request.resource.data.keys().hasOnly(['type', 'payload', 'createdAt', 'status'])
+            && request.resource.data.keys().hasOnly(['type', 'payload', 'createdAt', 'status', 'expiresAt'])
             && request.resource.data.keys().hasAll(['type', 'payload', 'createdAt', 'status'])
             && request.resource.data.type in ['BLOCK_APP', 'UNBLOCK_APP', 'START_FOCUS', 'STOP_FOCUS',
                                               'APPROVE_REQUEST', 'DENY_REQUEST', 'SYNC_BLOCKS', 'REMIND_PERMISSION',
@@ -242,7 +242,12 @@ service cloud.firestore {
             && request.resource.data.payload is map
             && payloadIsValid(request.resource.data.type, request.resource.data.payload)
             && request.resource.data.status == 'pending'
-            && isNow(request.resource.data.createdAt);
+            && isNow(request.resource.data.createdAt)
+            // Optional (older parent builds omit it): the TTL policy on `commands.expiresAt` deletes the document then.
+            && (!('expiresAt' in request.resource.data)
+                || (request.resource.data.expiresAt is timestamp
+                    && request.resource.data.expiresAt >= request.time + duration.value(1, 'd')
+                    && request.resource.data.expiresAt <= request.time + duration.value(90, 'd')));
           allow update: if isChildOfDevice(uid, deviceId)
             && resource.data.status == 'pending'
             && onlyChanges(['status', 'ackAt'])

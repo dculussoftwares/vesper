@@ -338,6 +338,26 @@ describe('commands', () => {
     await seedDevice();
     await assertSucceeds(setDoc(doc(parentDb(), `${D}/commands/c2`), cmd()));
   });
+  it('accepts an expiresAt between 1 and 90 days ahead, and none at all', async () => {
+    await seedDevice();
+    const ahead = (days) => Timestamp.fromMillis(Date.now() + days * 86400000);
+    await assertSucceeds(setDoc(doc(parentDb(), `${D}/commands/t1`), cmd({ expiresAt: ahead(30) })));
+    await assertSucceeds(setDoc(doc(parentDb(), `${D}/commands/t2`), cmd({ expiresAt: ahead(2) })));
+    await assertSucceeds(setDoc(doc(parentDb(), `${D}/commands/t3`), cmd({ expiresAt: ahead(89) })));
+  });
+  it('rejects an expiresAt that is not a timestamp, too soon, in the past or too far ahead', async () => {
+    await seedDevice();
+    const ahead = (days) => Timestamp.fromMillis(Date.now() + days * 86400000);
+    await assertFails(setDoc(doc(parentDb(), `${D}/commands/t1`), cmd({ expiresAt: 'soon' })));
+    await assertFails(setDoc(doc(parentDb(), `${D}/commands/t2`), cmd({ expiresAt: ahead(0.5) })));
+    await assertFails(setDoc(doc(parentDb(), `${D}/commands/t3`), cmd({ expiresAt: ahead(-1) })));
+    await assertFails(setDoc(doc(parentDb(), `${D}/commands/t4`), cmd({ expiresAt: ahead(365) })));
+    await assertFails(setDoc(doc(parentDb(), `${D}/commands/t5`), cmd({ expiresAt: null })));
+  });
+  it('child cannot change expiresAt when acknowledging', async () => {
+    await seedDevice();
+    await assertFails(updateDoc(doc(childDb(), `${D}/commands/c1`), { status: 'done', expiresAt: Timestamp.now() }));
+  });
   it('rejects unknown type, non-pending status and extra fields', async () => {
     await seedDevice();
     await assertFails(setDoc(doc(parentDb(), `${D}/commands/c2`), cmd({ type: 'WIPE' })));
