@@ -39,5 +39,5 @@ variable "required_status_checks" {
 variable "lumen_repository" {
   description = "Lumen Android app repository (same owner) whose `release` environment is managed here."
   type        = string
-  default     = "whats-touch"
+  default     = "lumen"
 }
