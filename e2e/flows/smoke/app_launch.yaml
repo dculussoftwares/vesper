@@ -6,6 +6,6 @@ tags:
 - launchApp:
     clearState: true
 # A fresh install asks whose phone it is first, then about anonymous stats.
-- tapOn: "This is my phone"
+- tapOn: "My phone.*"
 - tapOn: "No thanks"
 - assertVisible: "Get started"
