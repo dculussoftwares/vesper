@@ -58,6 +58,7 @@ import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonVariant
+import com.dculus.vesper.core.ui.components.SectionHeader
 import com.dculus.vesper.core.ui.components.SegmentedPill
 import com.dculus.vesper.core.ui.components.SegmentedPillSize
 import com.dculus.vesper.core.ui.components.SoftPill
@@ -166,6 +167,12 @@ fun BlockScreen(
                 item { LoadingSpinner(Modifier.testTag(BLOCK_LOADING_TAG)) }
             } else if (state.tab == BlockTab.ALL_APPS) {
                 item {
+                    SectionHeader(
+                        stringResource(R.string.block_apps_title),
+                        stringResource(R.string.block_all_apps_sub),
+                    )
+                }
+                item {
                     V5TextField(
                         value = query,
                         onValueChange = { query = it },
@@ -178,18 +185,16 @@ fun BlockScreen(
                 }
                 items(shownApps, key = { it.pkg }) { app -> AppRow(app) { actions.onToggleAppLock(app.pkg) } }
             } else {
-                item { CountLine(state.blocks) }
+                item { BlocksHeader(state.blocks) }
                 items(state.blocks, key = { it.block.id }) { row ->
                     BlockCard(row, onEdit = { actions.onEdit(row.block.id) }) {
                         actions.onSetEnabled(row.block.id, it)
                     }
                 }
                 item {
-                    Text(
-                        stringResource(R.string.block_templates_header),
-                        style = VesperTheme.type.label,
-                        color = VesperTheme.colors.textSecondary,
-                        modifier = Modifier.padding(start = 8.dp, top = 10.dp),
+                    SectionHeader(
+                        stringResource(R.string.block_templates_title),
+                        stringResource(R.string.block_templates_sub),
                     )
                 }
                 item {
@@ -246,19 +251,14 @@ private fun NewBlockCard(
 }
 
 @Composable
-private fun CountLine(blocks: List<BlockRowUi>) {
-    val text =
+private fun BlocksHeader(blocks: List<BlockRowUi>) {
+    val sub =
         if (blocks.isEmpty()) {
             stringResource(R.string.block_empty_title)
         } else {
             stringResource(R.string.block_count, blocks.count { it.block.enabled }, blocks.size)
         }
-    Text(
-        text,
-        style = VesperTheme.type.label,
-        color = VesperTheme.colors.textSecondary,
-        modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 6.dp),
-    )
+    SectionHeader(stringResource(R.string.block_list_title), sub)
 }
 
 /** The green "New block" pill, floating above the tab bar (prototype 464–469). */

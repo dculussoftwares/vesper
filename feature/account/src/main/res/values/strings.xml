@@ -70,4 +70,8 @@
     <string name="account_reauth_password">Password</string>
     <string name="account_reauth_continue">Continue</string>
     <string name="account_reauth_google">Continue with Google</string>
+    <string name="account_system_check_sub">Permissions Vesper needs to keep blocking</string>
+    <string name="account_preferences_sub">How Vesper looks and behaves</string>
+    <string name="account_about">About</string>
+    <string name="account_about_sub">Open source and free</string>
 </resources>

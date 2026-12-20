@@ -74,4 +74,8 @@
     <string name="break_toast_failed">Couldn\'t save the break. Try again.</string>
     <!-- PROVISIONAL COPY: not in the design handoff. -->
     <string name="home_toast_block_failed">Couldn\'t update the block. Try again.</string>
+    <string name="home_family_title">Family</string>
+    <string name="home_family_sub">Tap a phone to see it and change its rules</string>
+    <string name="home_stats_title">Today</string>
+    <string name="home_stats_sub">How today compares with your usual</string>
 </resources>

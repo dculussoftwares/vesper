@@ -45,6 +45,7 @@ import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.Numeral
 import com.dculus.vesper.core.ui.components.RoundIconButton
+import com.dculus.vesper.core.ui.components.SectionHeader
 import com.dculus.vesper.core.ui.components.SegmentedPill
 import com.dculus.vesper.core.ui.components.SegmentedPillSize
 import com.dculus.vesper.core.ui.components.V5Card
@@ -107,8 +108,15 @@ internal fun InsightsScreen(
                     HeroCard(day, isToday = state.dayOffset == 0)
                 }
             }
-            if (!state.loading) Tiles(state.unlocksToday, state.blockedToday)
+            if (!state.loading) {
+                SectionHeader(
+                    stringResource(R.string.insights_activity_title),
+                    stringResource(R.string.insights_activity_sub),
+                )
+                Tiles(state.unlocksToday, state.blockedToday)
+            }
             if (day != null) {
+                SectionHeader(stringResource(R.string.insights_apps_title), stringResource(R.string.insights_apps_sub))
                 AppList(day, state.metric) { onEvent(InsightsEvent.SelectMetric(it)) }
             }
         }

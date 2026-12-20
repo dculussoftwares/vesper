@@ -45,7 +45,6 @@
 
     <string name="block_empty_title">No blocks yet</string>
 
-    <string name="block_templates_header">Start from a template</string>
     <string name="block_template_mindful_name">Mindful scrolling</string>
     <string name="block_template_mindful_desc">10 min each time, then locked for 30.</string>
     <string name="block_template_study_name">Study time</string>
@@ -134,4 +133,9 @@
     <string name="block_wizard_repeat_on">Repeat on</string>
     <string name="block_wizard_summary">Summary</string>
     <string name="block_wizard_save_failed">Couldn\'t turn on the block. Try again.</string>
+    <string name="block_templates_title">Templates</string>
+    <string name="block_templates_sub">Start from a ready-made block</string>
+    <string name="block_list_title">Your blocks</string>
+    <string name="block_apps_title">Installed apps</string>
+    <string name="block_all_apps_sub">Lock an app until you turn it off</string>
 </resources>

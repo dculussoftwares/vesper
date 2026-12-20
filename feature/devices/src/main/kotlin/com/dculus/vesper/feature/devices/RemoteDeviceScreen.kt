@@ -70,6 +70,7 @@ import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
 import com.dculus.vesper.core.ui.components.PillButtonVariant
 import com.dculus.vesper.core.ui.components.RoundIconButton
+import com.dculus.vesper.core.ui.components.SectionHeader
 import com.dculus.vesper.core.ui.components.StatusTag
 import com.dculus.vesper.core.ui.components.StatusTagKind
 import com.dculus.vesper.core.ui.components.V5Card
@@ -257,7 +258,7 @@ private fun RemoteDeviceList(
         attention(ready, actions)
         item {
             SectionHeader(
-                R.string.remote_controls_title,
+                stringResource(R.string.remote_controls_title),
                 stringResource(R.string.remote_controls_sub, ready.device.name),
             )
         }
@@ -276,7 +277,7 @@ private fun RemoteDeviceList(
         items(ready.blocks, key = { "block_${it.rule.id}" }) { BlockRow(it, actions) }
         item {
             SectionHeader(
-                R.string.remote_apps_title,
+                stringResource(R.string.remote_apps_title),
                 stringResource(R.string.remote_apps_sub, formatMinutes(ready.todayMins ?: 0)),
             )
         }
@@ -569,7 +570,7 @@ private fun EmptyCard(
 
 @Composable
 private fun BlocksHeader(onNewBlock: () -> Unit) {
-    SectionHeader(R.string.remote_blocks_title, stringResource(R.string.remote_blocks_sub)) {
+    SectionHeader(stringResource(R.string.remote_blocks_title), stringResource(R.string.remote_blocks_sub)) {
         CompactPill(
             stringResource(R.string.remote_new_block),
             onClick = onNewBlock,
