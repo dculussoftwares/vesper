@@ -18,7 +18,13 @@ Common to both apps
   analytics.
 - Independent security review: No.
 
-## Vesper (parent / main app)
+## Vesper (main app: parent phone, or child phone in child mode)
+
+Since the child phone moved into Vesper (role picker, 13+), the same app can also run as a child's phone. In that mode it
+sends what the Vesper Kids table below lists to the linked parent, sends no analytics, and keeps the persistent
+"Managed by" notice. The rows below already cover those types; "App functionality" was added to App interactions and
+Installed apps (Play Console, 2026-12-20). The other child-mode types (device IDs, other actions, user IDs) were declared
+already for the parent features.
 
 Collection is optional: with no account and stats off, nothing leaves the device (except one anonymous "said no"
 count when the person declines stats).
@@ -30,8 +36,8 @@ count when the person declines stats).
 | Personal info | User IDs (Firebase uid) | Yes | No | Yes | Account management, App functionality |
 | Device or other IDs | FCM token, Firebase installation ID | Yes | No | Yes | App functionality |
 | App activity | Other actions (blocks, limits, schedules set while signed in and linked) | Yes | No | Yes | App functionality |
-| App activity | App interactions (opt-in stats: screens and features used, daily screen time and unlocks, rounded) | Yes | No | Yes (asked on first start) | Analytics |
-| App activity | Installed apps (opt-in stats: packages of apps put in a block, top 5 used / blocked apps per day) | Yes | No | Yes | Analytics |
+| App activity | App interactions (opt-in stats: screens and features used, daily screen time and unlocks, rounded; child mode: foreground app, daily per-app minutes and opens, sent to the linked parent) | Yes | No | Yes (stats asked on first start; child mode is a choice) | Analytics, App functionality |
+| App activity | Installed apps (opt-in stats: packages of apps put in a block, top 5 used / blocked apps per day; child mode: launchable apps list sent to the linked parent) | Yes | No | Yes | Analytics, App functionality |
 | Device or other IDs | Random install ID for opt-in stats (not the account, Firebase or advertising ID) | Yes | No | Yes | Analytics |
 | Location | Approximate location (country and city estimated from the IP address by our self-hosted OpenPanel; the IP is not stored) | Yes | No | Yes | Analytics |
 
