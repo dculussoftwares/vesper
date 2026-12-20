@@ -315,7 +315,7 @@ class RemoteDeviceScreenTest {
         var newBlocks = 0
         show(ready(), RemoteActions(onBlockEnabled = { id, on -> toggles += id to on }, onNewBlock = { newBlocks++ }))
         composeRule.onNodeWithText("30 min a day").assertIsDisplayed()
-        composeRule.onNodeWithText("Every day · 22:00–07:00").assertIsDisplayed()
+        composeRule.onNodeWithText("Every day · 10:00 PM–7:00 AM").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("School night block").performClick()
         composeRule.onNodeWithTag(REMOTE_NEW_BLOCK_TAG).performClick()
         assertEquals(listOf("b2" to true), toggles)

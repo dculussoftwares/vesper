@@ -148,7 +148,7 @@ class RemoteDeviceViewModelTest {
             val card = viewModel.ready().alerts.single()
             assertEquals(DERIVED_OFFLINE_ID, card.id)
             assertEquals(TamperKind.OFFLINE, card.kind)
-            assertEquals("08:15", card.time)
+            assertEquals("8:15 AM", card.time)
             viewModel.dismiss(card)
             assertEquals(emptyList(), viewModel.ready().alerts)
             assertEquals(emptyList(), remote.dismissed, "nothing is written: no document stands behind the card")
@@ -181,7 +181,7 @@ class RemoteDeviceViewModelTest {
                     ),
                 )
             val ready = viewModel().ready()
-            assertEquals("08:42", ready.alerts.single().time)
+            assertEquals("8:42 AM", ready.alerts.single().time)
             assertEquals(2, ready.requests.single().agoMins)
             assertEquals(108, ready.alerts.single().agoMins)
         }

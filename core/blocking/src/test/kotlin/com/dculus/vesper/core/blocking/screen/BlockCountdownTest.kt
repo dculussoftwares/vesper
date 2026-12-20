@@ -63,8 +63,8 @@ class BlockCountdownTest {
     @Test
     fun `schedule and timed manual lock show a clock time`() {
         val until = Instant.parse("2026-10-07T18:30:00Z")
-        assertEquals(BlockTimeLine.Until("18:30"), timeLineFor(block(BlockReason.SCHEDULE, until), now, utc))
-        assertEquals(BlockTimeLine.Until("18:30"), timeLineFor(block(BlockReason.MANUAL_LOCK, until), now, utc))
+        assertEquals(BlockTimeLine.Until("6:30 PM"), timeLineFor(block(BlockReason.SCHEDULE, until), now, utc))
+        assertEquals(BlockTimeLine.Until("6:30 PM"), timeLineFor(block(BlockReason.MANUAL_LOCK, until), now, utc))
     }
 
     @Test

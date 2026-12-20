@@ -159,7 +159,10 @@ class CreateBlockFlowTest {
         createWith(BlockType.SCHEDULE, "Blocked during hours") {
             composeRule.onNodeWithTag(wizardPresetTag(SchedulePreset.Night)).performClick()
             composeRule.onNodeWithTag(wizardPresetTag(SchedulePreset.Night)).assertIsSelected()
-            composeRule.onNodeWithText("Instagram and YouTube are blocked from 22:00 to 07:00, Mon–Fri.").assertExists()
+            composeRule
+                .onNodeWithText(
+                    "Instagram and YouTube are blocked from 10:00 PM to 7:00 AM, Mon–Fri.",
+                ).assertExists()
         }
 
     @Test

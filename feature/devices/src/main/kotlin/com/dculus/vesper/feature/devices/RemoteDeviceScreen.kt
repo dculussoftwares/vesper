@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.TamperKind
+import com.dculus.vesper.core.model.format12h
 import com.dculus.vesper.core.model.formatMinutes
 import com.dculus.vesper.core.model.mmss
 import com.dculus.vesper.core.sync.KidsRule
@@ -81,6 +82,7 @@ import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.ui.theme.fontScaledDp
 import kotlinx.coroutines.delay
 import java.time.Instant
+import java.time.LocalTime
 import java.util.Locale
 
 internal const val REMOTE_LIST_TAG = "remote_list"
@@ -640,8 +642,8 @@ private fun ruleSummary(rule: KidsRule): String =
             stringResource(
                 R.string.remote_rule_schedule,
                 daysLabel(DaysOfWeek(rule.days)),
-                rule.start.orEmpty(),
-                rule.end.orEmpty(),
+                rule.start?.to12h().orEmpty(),
+                rule.end?.to12h().orEmpty(),
             )
         }
 
@@ -792,3 +794,6 @@ internal fun RemoteDeviceEmptyPreview() {
         RemoteActions(),
     )
 }
+
+/** A stored "HH:mm" bound as "h:mm AM/PM"; text that is not a valid time is shown as is. */
+private fun String.to12h(): String = runCatching { LocalTime.parse(this).format12h() }.getOrDefault(this)

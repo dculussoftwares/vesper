@@ -68,7 +68,7 @@ internal data class RemoteAppRow(
     val locked: Boolean,
 )
 
-/** A tamper alert as the red card shows it: [time] is the local `HH:mm` it was raised. */
+/** A tamper alert as the red card shows it: [time] is the local 12-hour `h:mm a` it was raised. */
 internal data class RemoteAlertCard(
     val id: String,
     val kind: TamperKind,
@@ -173,7 +173,7 @@ internal sealed interface RemoteEvent {
     ) : RemoteEvent
 }
 
-private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm")
+private val TIME_FORMAT = DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.US)
 private const val STOP_TIMEOUT_MS = 5_000L
 private const val DATE_TICK_MS = 60_000L
 private const val RETRY_BASE_MS = 1_000L

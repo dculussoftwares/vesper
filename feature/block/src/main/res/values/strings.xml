@@ -49,11 +49,11 @@
     <string name="block_template_mindful_name">Mindful scrolling</string>
     <string name="block_template_mindful_desc">10 min each time, then locked for 30.</string>
     <string name="block_template_study_name">Study time</string>
-    <string name="block_template_study_desc">Social apps locked 16:00–20:00 on school days.</string>
+    <string name="block_template_study_desc">Social apps locked 4:00 PM–8:00 PM on school days.</string>
     <string name="block_template_social_name">Social limit</string>
     <string name="block_template_social_desc">30 minutes a day across social apps.</string>
     <string name="block_template_bedtime_name">Bedtime</string>
-    <string name="block_template_bedtime_desc">Everything except calls, 22:00–07:00.</string>
+    <string name="block_template_bedtime_desc">Everything except calls, 10:00 PM–7:00 AM.</string>
     <string name="block_template_code_cycle">CYC</string>
     <string name="block_template_code_schedule">HRS</string>
     <string name="block_template_code_limit">LIM</string>
