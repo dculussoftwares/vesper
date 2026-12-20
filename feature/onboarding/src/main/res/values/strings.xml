@@ -9,9 +9,9 @@
     <string name="welcome_sheet_title">Your child needs Vesper Kids</string>
     <string name="welcome_sheet_body">Your child\'s phone runs a separate app, Vesper Kids. Install it on their phone, then link it from your own phone with this app.</string>
     <string name="welcome_sheet_open_play">Open on Google Play</string>
-    <string name="welcome_sheet_child_title">Set up this as your child\'s phone?</string>
-    <string name="welcome_sheet_child_body">This phone will be managed from a parent\'s Vesper app. You can switch it back to a parent phone later, after it is unlinked.</string>
-    <string name="welcome_sheet_child_action">Set up as a child\'s phone</string>
+    <string name="welcome_sheet_child_title">Set up this as your teen\'s phone?</string>
+    <string name="welcome_sheet_child_body">This phone (for ages 13+) will be managed from a parent\'s Vesper app. You can switch it back to a parent phone later, after it is unlinked.</string>
+    <string name="welcome_sheet_child_action">Set up as a teen\'s phone</string>
     <string name="sign_in_title">Sign in</string>
     <string name="auth_back">Back</string>
     <string name="auth_create_title">Create your\naccount</string>

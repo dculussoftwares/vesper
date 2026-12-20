@@ -44,11 +44,11 @@
     <string name="account_share_log_empty">No blocking log yet. Open an app you blocked, then try again.</string>
     <string name="account_share_log_chooser">Share blocking log</string>
     <string name="account_version">v%1$s</string>
-    <string name="account_child_phone">Use as a child\'s phone</string>
-    <string name="account_child_phone_sheet_title">Use this as your child\'s phone?</string>
+    <string name="account_child_phone">Use as a teen\'s phone</string>
+    <string name="account_child_phone_sheet_title">Use this as your teen\'s phone?</string>
     <string name="account_child_phone_sheet_body">The blocks you made on this phone are removed, and a parent\'s Vesper app will manage it instead. You can switch back after it is unlinked.</string>
-    <string name="account_child_phone_sheet_body_signed_in">You are signed out of this account and the blocks you made on this phone are removed. A parent\'s Vesper app will manage it instead. You can switch back after it is unlinked.</string>
-    <string name="account_child_phone_sheet_confirm">Switch to a child\'s phone</string>
+    <string name="account_child_phone_sheet_body_signed_in">You are signed out of this account and the blocks you made on this phone are removed. A parent\'s Vesper app will manage it instead. For a child under 13, use Vesper Kids. You can switch back after it is unlinked.</string>
+    <string name="account_child_phone_sheet_confirm">Switch to a teen\'s phone</string>
     <string name="account_child_phone_sheet_cancel">Cancel</string>
     <string name="account_sign_out">Sign out</string>
     <string name="account_delete">Delete account and all data</string>
