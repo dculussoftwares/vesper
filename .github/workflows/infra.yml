@@ -200,6 +200,8 @@ jobs:
           repositories: |
             ${{ github.event.repository.name }}
             whats-touch
+          # Actions: read is what lets GET /environments work on a private repo (whats-touch); public repos need none.
+          permission-actions: read
           permission-administration: write
           permission-environments: write
           permission-issues: write
