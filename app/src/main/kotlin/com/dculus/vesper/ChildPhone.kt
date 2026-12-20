@@ -22,9 +22,9 @@ import java.util.UUID
 internal fun ChildPhone(
     updates: InAppUpdateController,
     onUseAsParentPhone: () -> Unit,
+    key: String = rememberSaveable { UUID.randomUUID().toString() },
+    start: KidsStartViewModel = hiltViewModel(key = key),
 ) {
-    val key = rememberSaveable { UUID.randomUUID().toString() }
-    val start: KidsStartViewModel = hiltViewModel(key = key)
     start.startRoute
         .collectAsState()
         .value
