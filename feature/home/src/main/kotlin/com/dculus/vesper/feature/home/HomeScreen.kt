@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -29,6 +30,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
+import com.dculus.vesper.core.ui.components.SectionHeader
 import com.dculus.vesper.core.ui.components.ToastController
 import com.dculus.vesper.core.ui.components.V5BottomSheet
 import com.dculus.vesper.core.ui.components.V5ToastHost
@@ -176,12 +178,20 @@ internal fun HomeScreen(
             if (state.devices.isEmpty()) {
                 item(key = "link") { LinkChildRow(destinations.onLinkPhone) }
             } else {
+                item(key = "family") {
+                    SectionHeader(stringResource(R.string.home_family_title), stringResource(R.string.home_family_sub))
+                }
                 items(state.devices, key = { it.id }) { device ->
                     ChildCard(device, onClick = { destinations.onOpenDevice(device.id) })
                 }
             }
             // Shipped Home content the prototype does not show: today vs average, launches/unlocks, block switches.
-            (state.gauge as? GaugeUi.Ready)?.let { gauge -> item(key = "stats") { TodayStatsCard(gauge) } }
+            (state.gauge as? GaugeUi.Ready)?.let { gauge ->
+                item(key = "stats_header") {
+                    SectionHeader(stringResource(R.string.home_stats_title), stringResource(R.string.home_stats_sub))
+                }
+                item(key = "stats") { TodayStatsCard(gauge) }
+            }
             item(key = "blocks") {
                 ActiveBlocksCard(state.blocks, actions.onSetBlockEnabled, destinations.onOpenBlock)
             }

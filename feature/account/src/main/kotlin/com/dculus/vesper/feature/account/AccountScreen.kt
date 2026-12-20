@@ -67,6 +67,7 @@ import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
 import com.dculus.vesper.core.ui.components.PillButtonVariant
 import com.dculus.vesper.core.ui.components.RoundIconButton
+import com.dculus.vesper.core.ui.components.SectionHeader
 import com.dculus.vesper.core.ui.components.V5BottomSheet
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.components.V5Toggle
@@ -419,22 +420,18 @@ internal fun AccountScreen(
             }
             if (state.authLoaded) V5ProfileHeader(state.user, onSignIn) else LoadingSpinner()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
+                SectionHeader(
                     stringResource(R.string.account_system_check),
-                    Modifier.padding(horizontal = 4.dp),
-                    style = VesperTheme.type.label,
-                    color = VesperTheme.colors.textSecondary,
+                    stringResource(R.string.account_system_check_sub),
                 )
                 V5Card(Modifier.fillMaxWidth(), padding = 0.dp) {
                     visibleHealthRows(state, showKeepRunning).forEach { row -> V5HealthItem(row, state, onFix) }
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
+                SectionHeader(
                     stringResource(R.string.account_preferences),
-                    Modifier.padding(horizontal = 4.dp),
-                    style = VesperTheme.type.label,
-                    color = VesperTheme.colors.textSecondary,
+                    stringResource(R.string.account_preferences_sub),
                 )
                 V5Card(Modifier.fillMaxWidth()) {
                     V5ToggleRow(
@@ -460,6 +457,7 @@ internal fun AccountScreen(
                     )
                 }
             }
+            SectionHeader(stringResource(R.string.account_about), stringResource(R.string.account_about_sub))
             V5Card(Modifier.fillMaxWidth()) {
                 Text(
                     stringResource(R.string.account_oss_blurb),

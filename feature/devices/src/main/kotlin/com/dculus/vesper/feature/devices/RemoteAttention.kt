@@ -34,37 +34,12 @@ import com.dculus.vesper.core.model.TamperKind
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
 import com.dculus.vesper.core.ui.components.PillButtonVariant
+import com.dculus.vesper.core.ui.components.SectionHeader
 import com.dculus.vesper.core.ui.components.StatusTag
 import com.dculus.vesper.core.ui.components.StatusTagKind
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.icons.V5Icons
 import com.dculus.vesper.core.ui.theme.VesperTheme
-
-/** A section's name and what it is for, with an optional action on the right. */
-@Composable
-internal fun SectionHeader(
-    @StringRes title: Int,
-    subtitle: String,
-    action: @Composable () -> Unit = {},
-) {
-    val c = VesperTheme.colors
-    Row(
-        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                stringResource(title),
-                style = VesperTheme.type.cardTitle.copy(fontSize = 19.sp),
-                color = c.ink,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(subtitle, style = VesperTheme.type.body.copy(fontSize = 13.sp), color = c.textSecondary)
-        }
-        action()
-    }
-}
 
 /** What waits for the parent, most urgent first: lost protection, the child's requests, then plain notes. */
 internal fun LazyListScope.attention(
@@ -73,7 +48,12 @@ internal fun LazyListScope.attention(
 ) {
     val (protection, notes) = ready.alerts.partition { it.kind == TamperKind.PERMISSION_LOST }
     if (protection.isEmpty() && notes.isEmpty() && ready.requests.isEmpty()) return
-    item { SectionHeader(R.string.remote_attention_title, stringResource(R.string.remote_attention_sub)) }
+    item {
+        SectionHeader(
+            stringResource(R.string.remote_attention_title),
+            stringResource(R.string.remote_attention_sub),
+        )
+    }
     if (protection.isNotEmpty()) {
         item(key = "protection") { ProtectionCard(protection, ready.reminded, actions) }
     }
