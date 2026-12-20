@@ -1,6 +1,6 @@
 @file:Suppress("MagicNumber")
 
-package com.dculus.vesper.role
+package com.dculus.vesper.core.ui.icons
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -10,8 +10,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
-/** The two role icons (24dp, 1.8 stroke like the v5 set); tinted by the caller. */
-internal object RoleIcons {
+/** The two role icons (24dp, 1.8 stroke like the v5 set); the stroke colour is a placeholder, callers tint them. */
+object RoleIcons {
     /** A person: "my phone". */
     val person: ImageVector by lazy {
         stroked(

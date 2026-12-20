@@ -16,14 +16,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
@@ -33,9 +31,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dculus.vesper.R
+import com.dculus.vesper.core.ui.icons.RoleIcons
 import com.dculus.vesper.core.ui.icons.V5Icons
 import com.dculus.vesper.core.ui.theme.V5Gradients
 import com.dculus.vesper.core.ui.theme.V5Screen
@@ -72,8 +72,8 @@ fun RolePickerScreen(
                     .heightIn(min = minHeight)
                     .v5StatusBarPadding(extra = 24.dp)
                     .v5NavigationBarPadding(extra = 28.dp)
-                    .padding(horizontal = 22.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    .padding(horizontal = VesperTheme.spacing.screenKids),
+                verticalArrangement = Arrangement.spacedBy(VesperTheme.spacing.gap14),
             ) {
                 Text(
                     text = stringResource(R.string.app_name),
@@ -84,7 +84,7 @@ fun RolePickerScreen(
                     text = stringResource(R.string.role_headline),
                     style = VesperTheme.type.hero,
                     color = VesperTheme.colors.onGradient,
-                    modifier = Modifier.padding(top = 24.dp, bottom = 12.dp),
+                    modifier = Modifier.padding(top = VesperTheme.spacing.gap22, bottom = VesperTheme.spacing.gap12),
                 )
                 RoleCard(
                     title = stringResource(R.string.role_mine),
@@ -113,7 +113,7 @@ fun RolePickerScreen(
                         Modifier
                             .align(Alignment.CenterHorizontally)
                             .clickable(role = Role.Button) { uriHandler.openUri(KIDS_APP_URL) }
-                            .padding(horizontal = 6.dp, vertical = 12.dp)
+                            .padding(horizontal = VesperTheme.spacing.gap6, vertical = VesperTheme.spacing.gap12)
                             .testTag(ROLE_KIDS_LINK_TAG),
                 )
                 Text(
@@ -139,7 +139,7 @@ private fun RoleCard(
     tag: String,
 ) {
     val colors = VesperTheme.colors
-    val shape = RoundedCornerShape(24.dp)
+    val shape = VesperTheme.shapes.input
     val titleColor = if (dark) colors.onGradient else colors.ink
     val bodyColor = if (dark) colors.onInkMuted else colors.textSecondary
     val accent = if (dark) colors.lime else colors.greenLabel
@@ -149,16 +149,19 @@ private fun RoleCard(
             .clip(shape)
             .background(if (dark) colors.ink else colors.surface)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(20.dp)
+            .padding(VesperTheme.spacing.gap18)
             .testTag(tag),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(VesperTheme.spacing.gap10),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(VesperTheme.spacing.gap12),
+        ) {
             Box(
                 Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if (dark) Color.White.copy(alpha = 0.14f) else colors.onlineBackground),
+                    .size(VesperTheme.spacing.roundButtonSize)
+                    .clip(VesperTheme.shapes.tag)
+                    .background(if (dark) colors.onGradient.copy(alpha = 0.14f) else colors.onlineBackground),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
@@ -183,4 +186,10 @@ private fun RoleCard(
         }
         Text(text = description, style = VesperTheme.type.bodyL.copy(fontSize = 15.sp), color = bodyColor)
     }
+}
+
+@Preview(widthDp = 390, heightDp = 844)
+@Composable
+internal fun RolePickerScreenPreview() {
+    VesperTheme { RolePickerScreen(onMine = {}, onChild = {}) }
 }
