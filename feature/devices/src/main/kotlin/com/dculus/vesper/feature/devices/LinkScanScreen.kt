@@ -223,7 +223,7 @@ internal fun LinkScanScreen(
                         variant = PillButtonVariant.Text,
                         textColor = colors.onInkMuted,
                         underline = true,
-                        modifier = Modifier.padding(top = 4.dp).testTag(LINK_SCAN_GET_KIDS_TAG),
+                        modifier = Modifier.padding(top = VesperTheme.spacing.gap4).testTag(LINK_SCAN_GET_KIDS_TAG),
                     )
                 }
 
