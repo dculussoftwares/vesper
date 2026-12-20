@@ -42,8 +42,10 @@ import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.ui.theme.grainOverlay
 import com.dculus.vesper.core.ui.theme.v5NavigationBarPadding
 import com.dculus.vesper.core.ui.theme.v5StatusBarPadding
+import com.dculus.vesper.kidsmode.R
 
 internal const val KIDS_LINK_LOADING_TAG = "kids_link_loading"
+internal const val KIDS_LINK_USE_AS_PARENT_TAG = "kids_link_use_as_parent"
 
 /** Kids: show code. Shows the QR with the one-time token and moves on once the parent has scanned it. */
 @Composable
@@ -51,13 +53,19 @@ fun KidsLinkRoute(
     onClaim: (token: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: KidsLinkViewModel = hiltViewModel(),
+    onUseAsParentPhone: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsState()
     val currentOnClaim by rememberUpdatedState(onClaim)
     LaunchedEffect(state) {
         (state as? KidsLinkState.Claimed)?.let { currentOnClaim(it.token) }
     }
-    KidsLinkScreen(state = state, onRetry = viewModel::retry, modifier = modifier)
+    KidsLinkScreen(
+        state = state,
+        onRetry = viewModel::retry,
+        modifier = modifier,
+        onUseAsParentPhone = onUseAsParentPhone,
+    )
 }
 
 @Composable
@@ -65,6 +73,8 @@ internal fun KidsLinkScreen(
     state: KidsLinkState,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    // Set only in the phone app, where this phone can go back to being a parent's: not offered in Vesper Kids.
+    onUseAsParentPhone: (() -> Unit)? = null,
 ) {
     V5Screen(darkContent = true, modifier = modifier, background = V5Gradients.kidsQr.adaptive) {
         Box(Modifier.fillMaxSize().grainOverlay())
@@ -133,6 +143,17 @@ internal fun KidsLinkScreen(
                         modifier = Modifier.padding(top = 30.dp).testTag(KIDS_LINK_LOADING_TAG),
                     )
                 }
+            }
+            if (onUseAsParentPhone != null) {
+                PillButton(
+                    text = stringResource(R.string.kids_link_use_as_parent),
+                    onClick = onUseAsParentPhone,
+                    variant = PillButtonVariant.Text,
+                    size = PillButtonSize.Medium,
+                    underline = true,
+                    textColor = colors.onGradient,
+                    modifier = Modifier.padding(top = 26.dp).testTag(KIDS_LINK_USE_AS_PARENT_TAG),
+                )
             }
         }
     }

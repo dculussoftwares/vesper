@@ -13,7 +13,8 @@ fun NavController.navigateToAccount(navOptions: NavOptions? = null) = navigate(A
 /**
  * Account, opened from the avatar on Home. [onSignIn] starts sign-in for a person who skipped it and
  * [onDeleteFinish] runs after the account and its data are deleted, with the toast to show (M6-06); the app then
- * returns to Welcome. [viewModelProvider] null uses Hilt (navigation tests run
+ * returns to Welcome. [onUseAsChildPhone] (an app that can run as a child's phone) adds the row.
+ * [viewModelProvider] null uses Hilt (navigation tests run
  * without it).
  */
 fun NavGraphBuilder.accountScreen(
@@ -21,6 +22,7 @@ fun NavGraphBuilder.accountScreen(
     onSignIn: () -> Unit = {},
     onDeleteFinish: (message: String) -> Unit = {},
     viewModelProvider: (@Composable () -> AccountViewModel)? = null,
+    onUseAsChildPhone: (() -> Unit)? = null,
 ) {
     composable<Account> {
         AccountRoute(
@@ -28,6 +30,7 @@ fun NavGraphBuilder.accountScreen(
             onSignIn = onSignIn,
             onDeleteFinish = onDeleteFinish,
             viewModel = viewModelProvider?.invoke() ?: hiltViewModel(),
+            onUseAsChildPhone = onUseAsChildPhone,
         )
     }
 }

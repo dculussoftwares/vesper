@@ -17,6 +17,15 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.Vesper.Starting">
+        <!--
+          Play stalkerware policy: this app can also run as a child's phone (managed by a parent's Vesper), so it
+          declares itself a parental-control app. Syntax per Play Console Help "Use of the isMonitoringTool Flag".
+          The monitoring service, its boot receiver and permission screen come from :kidsmode.
+        -->
+        <meta-data
+            android:name="isMonitoringTool"
+            android:value="child_monitoring" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

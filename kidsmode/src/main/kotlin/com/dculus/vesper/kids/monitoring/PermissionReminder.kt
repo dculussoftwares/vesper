@@ -21,7 +21,7 @@ import com.dculus.vesper.core.sync.AlertPermission
 import com.dculus.vesper.core.sync.CommandHandler
 import com.dculus.vesper.core.sync.CommandType
 import com.dculus.vesper.core.sync.RemoteCommand
-import com.dculus.vesper.kids.R
+import com.dculus.vesper.kidsmode.R
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

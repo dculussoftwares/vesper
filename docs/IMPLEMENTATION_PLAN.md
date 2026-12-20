@@ -21,7 +21,7 @@ reviewed by CodeRabbit**. This document is the shared contract all changes refer
 | Navigation | Navigation Compose with **type-safe `@Serializable` routes** |
 | Build | Gradle version catalog (`gradle/libs.versions.toml`) + convention plugins in `build-logic/` |
 | Packages | `com.dculus.vesper` (main app), `com.dculus.vesper.kids` (Kids app) |
-| Two apps | `:app` = self-control + parent. `:kids` = child companion (carries `IsMonitoringTool`, FGS `specialUse`, persistent notification) |
+| Two apps | `:app` = self-control + parent, **and** a switchable "child's phone" mode (chosen on first launch, changeable later in Account / on the Kids link screen). `:kids` = the separate child companion app. Both carry `IsMonitoringTool`, FGS `specialUse` and the persistent notification; the child code is the shared `:kidsmode` module |
 | Accounts | **Optional.** "Continue without an account" on sign-in. Self-blocking works with no account; an account is needed only to link a child's phone. The child phone has no account (Firebase Anonymous Auth under the hood) |
 | Backend | **Firebase-first**: Auth, Firestore + security rules, App Check, FCM. **No AI in either app** (removed November 2026: Gemini's API terms exclude under-18s; M9 and AI mentions below are history). Client SDKs talk to Firebase directly; **Cloud Functions (TypeScript, 2nd gen, Blaze plan) only where security or clean architecture needs them** (7 functions, see §8). Lives in `/firebase` |
 | Infrastructure | **Only Terraform, applied by GitHub Actions** (state in a GCS bucket), for GitHub (repo settings) and GCP/Firebase, in one prod project. See `docs/INFRASTRUCTURE.md` |
@@ -37,7 +37,8 @@ reviewed by CodeRabbit**. This document is the shared contract all changes refer
 
 ```
 :app                       Vesper (self + parent)                → feature:*, core:*
-:kids                      Vesper Kids (child companion)         → core:blocking, core:usage, core:data, core:sync, core:ui
+:kids                      Vesper Kids (thin shell: app class, launcher, bindings)   → :kidsmode, core:*
+:kidsmode                  Child-phone code (link, consent, home, monitoring service, parent rules/commands), used by :kids and :app → core:blocking, core:usage, core:data, core:sync, core:ui, feature:onboarding
 :core:model                Pure Kotlin domain models (Block, Rule, Break, Device, AppInfo, ...)    → (nothing)
 :core:analytics            Analytics interface, consent states, event names (no network code)    → (nothing)
 :core:ui                   Theme, type, tokens, components (dial, gauge, LED bars, toggle, sheet)  → core:model

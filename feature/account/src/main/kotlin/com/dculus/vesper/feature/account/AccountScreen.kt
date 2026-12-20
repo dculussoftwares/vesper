@@ -85,6 +85,8 @@ internal const val ACCOUNT_SIGN_IN_TAG = "account_sign_in"
 internal const val ACCOUNT_SIGN_OUT_TAG = "account_sign_out"
 internal const val ACCOUNT_DELETE_TAG = "account_delete"
 internal const val ACCOUNT_BACK_TAG = "account_back"
+internal const val ACCOUNT_CHILD_PHONE_TAG = "account_child_phone"
+internal const val ACCOUNT_CHILD_PHONE_CONFIRM_TAG = "account_child_phone_confirm"
 internal const val ACCOUNT_OSS_TAG = "account_oss"
 internal const val ACCOUNT_GLOW_TAG = "account_warning_glow"
 internal const val ACCOUNT_TIMER_TAG = "account_app_timer"
@@ -145,6 +147,7 @@ internal fun AccountRoute(
     onSignIn: () -> Unit,
     onDeleteFinish: (message: String) -> Unit,
     viewModel: AccountViewModel = hiltViewModel(),
+    onUseAsChildPhone: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val deleteState by viewModel.delete.collectAsStateWithLifecycle()
@@ -163,6 +166,7 @@ internal fun AccountRoute(
     val consentFailed = stringResource(BlockingR.string.perms_disclosure_save_failed)
     var batteryVisible by rememberSaveable { mutableStateOf(false) }
     var licencesVisible by rememberSaveable { mutableStateOf(false) }
+    var childPhoneVisible by rememberSaveable { mutableStateOf(false) }
     val version = remember(context) { context.versionName() }
     val scope = rememberCoroutineScope()
     val logEmpty = stringResource(R.string.account_share_log_empty)
@@ -175,6 +179,7 @@ internal fun AccountRoute(
         onWarningGlowChange = viewModel::setWarningGlow,
         onAppTimerChange = viewModel::setAppTimer,
         onShareStatsChange = viewModel::setShareStats,
+        onUseAsChildPhone = onUseAsChildPhone?.let { { childPhoneVisible = true } },
         onFix = { row ->
             when (row) {
                 HealthRow.Usage -> {
@@ -286,6 +291,59 @@ internal fun AccountRoute(
         onOpenGuide = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(it))) },
     )
     LicencesSheet(visible = licencesVisible, onDismiss = { licencesVisible = false })
+    if (onUseAsChildPhone != null) {
+        UseAsChildPhoneSheet(
+            visible = childPhoneVisible,
+            signedIn = state.user != null,
+            onDismiss = { childPhoneVisible = false },
+            onConfirm = {
+                childPhoneVisible = false
+                onUseAsChildPhone()
+            },
+        )
+    }
+}
+
+/** Switching to a child's phone signs this account out and clears the blocks made here, so it is asked first. */
+@Composable
+private fun UseAsChildPhoneSheet(
+    visible: Boolean,
+    signedIn: Boolean,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    V5BottomSheet(visible = visible, onDismiss = onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Text(
+                stringResource(R.string.account_child_phone_sheet_title),
+                style = VesperTheme.type.heading,
+                color = VesperTheme.colors.ink,
+            )
+            Text(
+                stringResource(
+                    if (signedIn) {
+                        R.string.account_child_phone_sheet_body_signed_in
+                    } else {
+                        R.string.account_child_phone_sheet_body
+                    },
+                ),
+                style = VesperTheme.type.body,
+                color = VesperTheme.colors.textSecondary,
+            )
+            PillButton(
+                text = stringResource(R.string.account_child_phone_sheet_confirm),
+                onClick = onConfirm,
+                size = PillButtonSize.Sheet,
+                modifier = Modifier.fillMaxWidth().testTag(ACCOUNT_CHILD_PHONE_CONFIRM_TAG),
+            )
+            PillButton(
+                text = stringResource(R.string.account_child_phone_sheet_cancel),
+                onClick = onDismiss,
+                variant = PillButtonVariant.Text,
+                size = PillButtonSize.Medium,
+            )
+        }
+    }
 }
 
 private fun Context.versionName(): String =
@@ -339,6 +397,7 @@ internal fun AccountScreen(
     onWarningGlowChange: (Boolean) -> Unit = {},
     onAppTimerChange: (Boolean) -> Unit = {},
     onShareStatsChange: (Boolean) -> Unit = {},
+    onUseAsChildPhone: (() -> Unit)? = null,
 ) {
     V5Screen(darkContent = false, modifier = modifier) {
         Column(
@@ -424,6 +483,14 @@ internal fun AccountScreen(
                     stringResource(R.string.account_share_log),
                     onShareLog,
                     Modifier.fillMaxWidth(),
+                    PillButtonVariant.Secondary,
+                )
+            }
+            if (onUseAsChildPhone != null) {
+                PillButton(
+                    stringResource(R.string.account_child_phone),
+                    onUseAsChildPhone,
+                    Modifier.fillMaxWidth().testTag(ACCOUNT_CHILD_PHONE_TAG),
                     PillButtonVariant.Secondary,
                 )
             }
