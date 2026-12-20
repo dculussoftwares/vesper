@@ -42,4 +42,5 @@
     <string name="insights_activity_sub">Unlocks and blocked tries today</string>
     <string name="insights_apps_title">Apps</string>
     <string name="insights_apps_sub">What took the most of your time</string>
+    <string name="insights_apps_sub_opens">What you opened the most</string>
 </resources>

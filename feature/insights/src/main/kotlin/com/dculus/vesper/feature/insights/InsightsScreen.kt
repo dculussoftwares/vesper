@@ -116,7 +116,18 @@ internal fun InsightsScreen(
                 Tiles(state.unlocksToday, state.blockedToday)
             }
             if (day != null) {
-                SectionHeader(stringResource(R.string.insights_apps_title), stringResource(R.string.insights_apps_sub))
+                SectionHeader(
+                    stringResource(R.string.insights_apps_title),
+                    stringResource(
+                        if (state.metric ==
+                            InsightsMetric.Opens
+                        ) {
+                            R.string.insights_apps_sub_opens
+                        } else {
+                            R.string.insights_apps_sub
+                        },
+                    ),
+                )
                 AppList(day, state.metric) { onEvent(InsightsEvent.SelectMetric(it)) }
             }
         }

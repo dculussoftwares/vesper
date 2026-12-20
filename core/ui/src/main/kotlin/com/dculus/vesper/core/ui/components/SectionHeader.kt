@@ -2,6 +2,7 @@
 
 package com.dculus.vesper.core.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -44,5 +46,18 @@ fun SectionHeader(
             Text(subtitle, style = VesperTheme.type.body.copy(fontSize = 13.sp), color = c.textSecondary)
         }
         action()
+    }
+}
+
+@Preview(widthDp = 390, heightDp = 120)
+@Composable
+internal fun SectionHeaderPreview() {
+    VesperTheme {
+        Column(Modifier.background(VesperTheme.colors.background)) {
+            SectionHeader("Your blocks", "2 of 3 blocks on")
+            SectionHeader("Templates", "Start from a ready-made block") {
+                Text("Action", style = VesperTheme.type.label, color = VesperTheme.colors.ink)
+            }
+        }
     }
 }
