@@ -4,12 +4,13 @@
     <!-- Not shown to users: read by Play reviewers (specialUse foreground service subtype). -->
     <string name="blocking_service_use_case">Digital wellbeing app blocker: detects which app the user opens, using Usage Access, so it can show the block screen the user set up. Runs only while blocking rules are active.</string>
     <!-- First screen of a fresh install: the phone is a parent's own, or a child's. -->
-    <string name="role_headline">Whose phone\nis this?</string>
+    <string name="role_headline">Set up\nVesper</string>
     <string name="role_body">You can change this later in the app.</string>
-    <string name="role_mine">This is my phone</string>
-    <string name="role_mine_hint">Block apps for yourself, and manage your child\'s phone from here.</string>
-    <string name="role_child">This is my teen\'s phone (13+)</string>
-    <string name="role_child_hint">A parent manages it from their own Vesper app. For a child under 13, install Vesper Kids instead.</string>
+    <string name="role_mine">My phone</string>
+    <string name="role_mine_hint">Block apps that distract me. I can also manage my child\'s phone from here.</string>
+    <string name="role_child">My child\'s phone</string>
+    <string name="role_child_hint">A parent controls this phone from their own Vesper app.</string>
+    <string name="role_kids_link">Child under 13? Get Vesper Kids</string>
     <string name="tab_home">Home</string>
     <string name="tab_block">Blocks</string>
     <string name="tab_devices">Family</string>
