@@ -196,11 +196,11 @@ jobs:
           client-id: ${{ vars.BACKLOG_APP_CLIENT_ID }}
           private-key: ${{ secrets.BACKLOG_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          # Also whats-touch (Lumen): its `release` and `prod` environments are managed in infra/github.
+          # Also lumen (Lumen): its `release` and `prod` environments are managed in infra/github.
           repositories: |
             ${{ github.event.repository.name }}
-            whats-touch
-          # Actions: read is what lets GET /environments work on a private repo (whats-touch); public repos need none.
+            lumen
+          # Actions: read is what lets GET /environments work on a private repo (lumen); public repos need none.
           permission-actions: read
           permission-administration: write
           permission-environments: write
