@@ -957,8 +957,9 @@ private fun SchedulePickerHeader(range: TimeRange) {
                     letterSpacing = (-0.03).em,
                 ),
             color = c.onGradient,
-            maxLines = 1,
-            softWrap = false,
+            // Once at the smallest size the range wraps onto a second line rather than clipping the end time.
+            maxLines = if (size > MIN_RANGE_SIZE) 1 else 2,
+            softWrap = size <= MIN_RANGE_SIZE,
             onTextLayout = { if (it.hasVisualOverflow && size > MIN_RANGE_SIZE) size *= RANGE_SHRINK },
             modifier = Modifier.testTag(WIZARD_RANGE_TEXT_TAG),
         )
