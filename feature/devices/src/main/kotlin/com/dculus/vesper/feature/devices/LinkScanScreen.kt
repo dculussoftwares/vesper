@@ -49,6 +49,7 @@ import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonVariant
 import com.dculus.vesper.core.ui.components.RoundIconButton
 import com.dculus.vesper.core.ui.icons.V5Icons
+import com.dculus.vesper.core.ui.openKidsListing
 import com.dculus.vesper.core.ui.theme.V5Gradients
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -57,6 +58,7 @@ import com.dculus.vesper.core.ui.theme.v5StatusBarPadding
 import timber.log.Timber
 
 internal const val LINK_SCAN_VIEWFINDER_TAG = "link_scan_viewfinder"
+internal const val LINK_SCAN_GET_KIDS_TAG = "link_scan_get_kids"
 internal const val LINK_SCAN_ALLOW_TAG = "link_scan_allow"
 internal const val LINK_SCAN_SETTINGS_TAG = "link_scan_settings"
 
@@ -122,6 +124,7 @@ internal fun LinkScanRoute(
         onBack = onBack,
         onAllow = { launcher.launch(android.Manifest.permission.CAMERA) },
         onOpenSettings = { context.openAppSettings() },
+        onGetKids = { openKidsListing(context) },
         onCodes = handler::onCodes,
         onCameraUnavailable = { access = CameraAccess.Unavailable },
     )
@@ -168,6 +171,7 @@ internal fun LinkScanScreen(
     onOpenSettings: () -> Unit,
     onCodes: (List<String>) -> Unit,
     onCameraUnavailable: () -> Unit,
+    onGetKids: () -> Unit = {},
     preview: @Composable (Modifier) -> Unit = { QrScannerPreview(onCodes, onCameraUnavailable, it) },
 ) {
     V5Screen(darkContent = true, background = V5Gradients.scan.adaptive) {
@@ -212,6 +216,14 @@ internal fun LinkScanScreen(
                         stringResource(R.string.link_scan_looking),
                         style = VesperTheme.type.body.copy(fontSize = 14.sp),
                         color = colors.onInkMuted,
+                    )
+                    PillButton(
+                        text = stringResource(R.string.link_get_kids),
+                        onClick = onGetKids,
+                        variant = PillButtonVariant.Text,
+                        textColor = colors.onInkMuted,
+                        underline = true,
+                        modifier = Modifier.padding(top = VesperTheme.spacing.gap4).testTag(LINK_SCAN_GET_KIDS_TAG),
                     )
                 }
 

@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -20,9 +21,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.PillButton
+import com.dculus.vesper.core.ui.components.PillButtonSize
+import com.dculus.vesper.core.ui.components.PillButtonVariant
 import com.dculus.vesper.core.ui.components.RoundIconButton
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.icons.V5Icons
+import com.dculus.vesper.core.ui.openKidsListing
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.ui.theme.v5NavigationBarPadding
@@ -30,6 +34,7 @@ import com.dculus.vesper.core.ui.theme.v5StatusBarPadding
 
 internal const val LINK_ADD_SCAN_TAG = "link_add_scan"
 internal const val LINK_ADD_SIGN_IN_TAG = "link_add_sign_in"
+internal const val LINK_ADD_GET_KIDS_TAG = "link_add_get_kids"
 internal const val LINK_BACK_TAG = "link_back"
 
 @Composable
@@ -40,7 +45,14 @@ internal fun LinkAddRoute(
     viewModel: LinkAddViewModel,
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
-    LinkAddScreen(state = state, onBack = onBack, onScan = onScan, onSignIn = onSignIn)
+    val context = LocalContext.current
+    LinkAddScreen(
+        state = state,
+        onBack = onBack,
+        onScan = onScan,
+        onSignIn = onSignIn,
+        onGetKids = { openKidsListing(context) },
+    )
 }
 
 @Composable
@@ -49,6 +61,7 @@ internal fun LinkAddScreen(
     onBack: () -> Unit,
     onScan: () -> Unit,
     onSignIn: () -> Unit,
+    onGetKids: () -> Unit = {},
 ) {
     V5Screen(darkContent = false) {
         val colors = VesperTheme.colors
@@ -108,6 +121,13 @@ internal fun LinkAddScreen(
                             Icon(V5Icons.arrow, contentDescription = null, tint = colors.ink)
                         }
                     }
+                    PillButton(
+                        text = stringResource(R.string.link_get_kids),
+                        onClick = onGetKids,
+                        variant = PillButtonVariant.Secondary,
+                        size = PillButtonSize.Sheet,
+                        modifier = Modifier.fillMaxWidth().testTag(LINK_ADD_GET_KIDS_TAG),
+                    )
                 }
             }
         }

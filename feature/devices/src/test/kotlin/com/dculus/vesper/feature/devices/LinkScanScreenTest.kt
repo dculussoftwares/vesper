@@ -32,6 +32,7 @@ class LinkScanScreenTest {
         onBack: () -> Unit = {},
         onAllow: () -> Unit = {},
         onOpenSettings: () -> Unit = {},
+        onGetKids: () -> Unit = {},
     ) = composeRule.setContent {
         LinkScanScreen(
             access = access,
@@ -40,9 +41,18 @@ class LinkScanScreenTest {
             onOpenSettings = onOpenSettings,
             onCodes = {},
             onCameraUnavailable = {},
+            onGetKids = onGetKids,
             // CameraX does not run under Robolectric: a flat stand-in fills the viewport.
             preview = { Box(it.background(Color(0xFF1B1F26))) },
         )
+    }
+
+    @Test
+    fun grantedOffersTheKidsListing() {
+        var opened = 0
+        show(CameraAccess.Granted, onGetKids = { opened++ })
+        composeRule.onNodeWithTag(LINK_SCAN_GET_KIDS_TAG).performClick()
+        assertEquals(1, opened)
     }
 
     @Test
