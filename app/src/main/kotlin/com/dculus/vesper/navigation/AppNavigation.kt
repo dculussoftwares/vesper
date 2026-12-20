@@ -94,6 +94,7 @@ fun VesperNavigation(
     devicesViewModel: (@Composable () -> DevicesViewModel)? = null,
     remoteDeviceViewModel: (@Composable () -> RemoteDeviceViewModel)? = null,
     onScreen: (String) -> Unit = {},
+    onUseAsChildPhone: (() -> Unit)? = null,
 ) {
     val scope = rememberCoroutineScope()
     val currentOnScreen by rememberUpdatedState(onScreen)
@@ -139,6 +140,7 @@ fun VesperNavigation(
                     devicesViewModel,
                     remoteDeviceViewModel,
                     toast::show,
+                    onUseAsChildPhone,
                 )
             }
         }
@@ -194,6 +196,7 @@ private fun AppNavHost(
     devicesViewModel: (@Composable () -> DevicesViewModel)?,
     remoteDeviceViewModel: (@Composable () -> RemoteDeviceViewModel)?,
     showToast: (String) -> Unit,
+    onUseAsChildPhone: (() -> Unit)?,
 ) {
     val density = LocalDensity.current
     val enter = remember(density) { v5ScreenEnter(density) }
@@ -210,6 +213,7 @@ private fun AppNavHost(
             navController = navController,
             signInViewModel = signInViewModel,
             permissionsViewModel = permissionsViewModel,
+            onUseAsChildPhone = onUseAsChildPhone,
             onFinished = { toast ->
                 onFinishOnboarding()
                 showToast(toast)
@@ -258,6 +262,7 @@ private fun AppNavHost(
                     navController.navigate(OnboardingGraph) { popUpTo(navController.graph.id) { inclusive = true } }
                 },
                 viewModelProvider = accountViewModel,
+                onUseAsChildPhone = onUseAsChildPhone,
             )
             linkAddScreen(
                 onBack = { navController.popBackStack() },

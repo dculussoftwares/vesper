@@ -11,6 +11,8 @@ import com.dculus.vesper.core.sync.AppCheckInstaller
 import com.dculus.vesper.core.sync.AuthRepository
 import com.dculus.vesper.core.sync.PushTokenSync
 import com.dculus.vesper.core.usage.UsageCacheScheduler
+import com.dculus.vesper.kids.monitoring.MonitoringLauncher
+import com.dculus.vesper.kids.monitoring.ParentRulesCleaner
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -48,6 +50,14 @@ class VesperApp :
     @Inject
     lateinit var watchdogScheduler: EngineWatchdogScheduler
 
+    /** Child-phone mode: keeps the "Managed by" notice up while linked; a no-op on a parent's phone. */
+    @Inject
+    lateinit var monitoringLauncher: MonitoringLauncher
+
+    /** Child-phone mode: finishes ending a parent's rules that the process died in the middle of. */
+    @Inject
+    lateinit var rulesCleaner: ParentRulesCleaner
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -61,6 +71,8 @@ class VesperApp :
         analyticsScheduler.scheduleDailySummary() // sends nothing unless sharing is on
         analyticsScheduler.scheduleUpload() // anything left from the last run
         standardEngine.sync()
+        monitoringLauncher.sync()
+        rulesCleaner.resume()
         // Every 15 minutes: bring the standby service back and say so when nothing can block.
         watchdogScheduler.schedule()
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { pushTokenSync.run() }

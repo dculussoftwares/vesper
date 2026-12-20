@@ -149,7 +149,7 @@ class ParentRulesMirror
  * service) may be gone right after the reset. Skipped if a new link was made meanwhile: its rules are the ones to keep.
  */
 @Singleton
-internal class ParentRulesCleaner
+class ParentRulesCleaner
     @Inject
     constructor(
         private val mirror: ParentRulesMirror,

@@ -42,7 +42,8 @@ internal class FirebaseAuthRepository(
     // including a session restored after a restart, gets a profile if its earlier write never completed.
     private val profileListener =
         FirebaseAuth.AuthStateListener { state ->
-            val user = state.currentUser
+            // The anonymous session is a child phone's identity (Vesper's "Child phone" mode), never an account.
+            val user = state.currentUser?.takeUnless { it.isAnonymous }
             // A sign-out ends a pause (account deletion); a new session repairs its profile again.
             if (user == null) repairPaused = false else ensureProfileInBackground(user)
         }
@@ -73,12 +74,20 @@ internal class FirebaseAuthRepository(
     /** Lets the profile repair run again after a deletion attempt that did not go through. */
     internal fun resumeProfileRepair() {
         repairPaused = false
-        auth.currentUser?.let(::ensureProfileInBackground)
+        auth.currentUser?.takeUnless { it.isAnonymous }?.let(::ensureProfileInBackground)
     }
 
     override val currentUser: Flow<AuthUser?> =
         callbackFlow {
-            val listener = FirebaseAuth.AuthStateListener { trySend(it.currentUser?.toAuthUser()) }
+            val listener =
+                FirebaseAuth.AuthStateListener {
+                    trySend(
+                        it.currentUser
+                            ?.takeUnless { user ->
+                                user.isAnonymous
+                            }?.toAuthUser(),
+                    )
+                }
             auth.addAuthStateListener(listener)
             awaitClose { auth.removeAuthStateListener(listener) }
         }

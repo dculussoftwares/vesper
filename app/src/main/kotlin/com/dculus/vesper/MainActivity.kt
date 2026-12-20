@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -23,6 +24,7 @@ import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.update.InAppUpdateController
 import com.dculus.vesper.core.update.UpdatePrompt
 import com.dculus.vesper.feature.account.navigateToAccount
+import com.dculus.vesper.kids.monitoring.MonitoringLauncher
 import com.dculus.vesper.navigation.AppStartViewModel
 import com.dculus.vesper.navigation.StartGraph
 import com.dculus.vesper.navigation.VesperNavigation
@@ -31,12 +33,18 @@ import com.dculus.vesper.navigation.deviceToOpen
 import com.dculus.vesper.navigation.healthRequestOnCreate
 import com.dculus.vesper.navigation.openRemoteDevice
 import com.dculus.vesper.navigation.shouldOpenHealth
+import com.dculus.vesper.role.AppRole
+import com.dculus.vesper.role.RolePickerScreen
+import com.dculus.vesper.role.RoleViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val appStart: AppStartViewModel by viewModels()
+    private val roleViewModel: RoleViewModel by viewModels()
+
+    @Inject lateinit var monitoringLauncher: MonitoringLauncher
 
     @Inject lateinit var standardEngine: StandardEngineStarter
 
@@ -53,7 +61,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition {
-            appStart.startGraph.value == null || appStart.consent.value == null
+            // A child's phone has no parent start graph: the Kids screens start themselves.
+            (appStart.startGraph.value == null && roleViewModel.role.value != AppRole.CHILD) ||
+                appStart.consent.value == null
         }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -67,9 +77,26 @@ class MainActivity : ComponentActivity() {
             VesperTheme {
                 val consent = appStart.consent.collectAsState().value
                 val startGraph = appStart.startGraph.collectAsState().value
+                val role = roleViewModel.role.collectAsState().value
+                // An install from before the choice existed was always a parent's.
+                LaunchedEffect(role, startGraph) {
+                    if (role == null && startGraph == StartGraph.MAIN) roleViewModel.confirmParent()
+                }
                 when {
+                    role == AppRole.CHILD -> {
+                        ChildPhone(updates, onUseAsParentPhone = roleViewModel::useAsParentPhone)
+                    }
+
                     consent == null || startGraph == null -> {
                         Unit
+                    }
+
+                    // Fresh install: whose phone is this, before anything else (stats are never asked of a child).
+                    role == null && startGraph == StartGraph.ONBOARDING -> {
+                        RolePickerScreen(
+                            onMine = roleViewModel::confirmParent,
+                            onChild = roleViewModel::useAsChildPhone,
+                        )
                     }
 
                     consent == AnalyticsConsent.UNDECIDED -> {
@@ -77,37 +104,43 @@ class MainActivity : ComponentActivity() {
                     }
 
                     else -> {
-                        val navController = rememberNavController()
-                        LaunchedEffect(openHealth, startGraph) {
-                            // Only once onboarding is done: before that the system check is the start screen.
-                            if (shouldOpenHealth(openHealth, startGraph)) {
-                                openHealth = false
-                                navController.navigateToAccount(navOptions { launchSingleTop = true })
-                            }
-                        }
-                        LaunchedEffect(openDevice, startGraph) {
-                            val id = openDevice
-                            if (id != null && startGraph == StartGraph.MAIN) {
-                                openDevice = null
-                                navController.openRemoteDevice(id)
-                            }
-                        }
-                        VesperNavigation(
-                            navController = navController,
-                            startGraph = startGraph,
-                            onFinishOnboarding = appStart::completeOnboarding,
-                            onScreen = {
-                                analytics.track(
-                                    AnalyticsEvents.SCREEN_VIEW,
-                                    mapOf(AnalyticsEvents.Props.SCREEN to it),
-                                )
-                            },
-                        )
-                        UpdatePrompt(updates)
+                        ParentApp(startGraph)
                     }
                 }
             }
         }
+    }
+
+    @Composable
+    private fun ParentApp(startGraph: StartGraph) {
+        val navController = rememberNavController()
+        LaunchedEffect(openHealth, startGraph) {
+            // Only once onboarding is done: before that the system check is the start screen.
+            if (shouldOpenHealth(openHealth, startGraph)) {
+                openHealth = false
+                navController.navigateToAccount(navOptions { launchSingleTop = true })
+            }
+        }
+        LaunchedEffect(openDevice, startGraph) {
+            val id = openDevice
+            if (id != null && startGraph == StartGraph.MAIN) {
+                openDevice = null
+                navController.openRemoteDevice(id)
+            }
+        }
+        VesperNavigation(
+            navController = navController,
+            startGraph = startGraph,
+            onFinishOnboarding = appStart::completeOnboarding,
+            onUseAsChildPhone = roleViewModel::useAsChildPhone,
+            onScreen = {
+                analytics.track(
+                    AnalyticsEvents.SCREEN_VIEW,
+                    mapOf(AnalyticsEvents.Props.SCREEN to it),
+                )
+            },
+        )
+        UpdatePrompt(updates)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -120,6 +153,12 @@ class MainActivity : ComponentActivity() {
         // singleTop in the manifest: a notice tapped while the app runs lands here instead of just coming forward.
         if (intent.asksForHealth()) openHealth = true
         intent.deviceToOpen()?.let { openDevice = it }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Child phone: a foreground start is always allowed here; no-op while nothing is linked.
+        monitoringLauncher.sync()
     }
 
     override fun onResume() {

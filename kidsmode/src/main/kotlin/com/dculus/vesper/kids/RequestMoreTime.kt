@@ -33,10 +33,7 @@ import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.kids.monitoring.ParentLinkStore
 import com.dculus.vesper.kids.monitoring.PendingRequestStore
 import com.dculus.vesper.kids.monitoring.ReportTargetStore
-import dagger.Binds
-import dagger.Module
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
+import com.dculus.vesper.kidsmode.R
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -186,10 +183,3 @@ private fun appLabel(
         Timber.d(e, "No label for %s", pkg)
         pkg.substringAfterLast('.')
     }
-
-@Module
-@InstallIn(SingletonComponent::class)
-internal abstract class KidsBlockScreenModule {
-    @Binds
-    abstract fun extras(impl: KidsBlockScreenExtras): BlockScreenExtras
-}

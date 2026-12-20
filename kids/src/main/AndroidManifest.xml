@@ -2,10 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-
+    <!-- The foreground service, boot receiver and permissions of the child phone come from :kidsmode. -->
     <application
         android:name=".VesperKidsApp"
         android:allowBackup="false"
@@ -21,24 +18,6 @@
             android:name="isMonitoringTool"
             android:value="child_monitoring" />
 
-        <service
-            android:name=".monitoring.MonitoringService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="@string/kids_monitoring_use_case" />
-        </service>
-
-        <receiver
-            android:name=".monitoring.BootReceiver"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
-
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -47,14 +26,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- Opens the settings screen named by a parent's reminder notification; no UI, not reachable from other apps. -->
-        <activity
-            android:name=".monitoring.PermissionSettingsActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:noHistory="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!--
           Foreground-app detection, enabled from the permission setup. Same minimum capabilities as the phone app;

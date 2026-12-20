@@ -9,8 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.dculus.vesper.kids.MainActivity
-import com.dculus.vesper.kids.R
+import com.dculus.vesper.kidsmode.R
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -89,7 +88,7 @@ internal class AndroidAnswerNotifier
                 PendingIntent.getActivity(
                     context,
                     0,
-                    Intent(context, MainActivity::class.java),
+                    context.openAppIntent(),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
             val notification =

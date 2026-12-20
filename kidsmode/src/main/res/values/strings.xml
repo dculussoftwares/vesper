@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vesper Kids</string>
+    <string name="kids_link_use_as_parent">Use this as a parent\'s phone instead</string>
+    <string name="kids_perms_body">Android needs these before Vesper Kids can share app use with your parent.</string>
+    <string name="kids_perms_disclosure_reads">Which app is on your screen.</string>
+    <string name="kids_perms_disclosure_why">To show the block screen when an app your parent blocked opens, and to share screen time with them.</string>
+    <string name="kids_perms_disclosure_never">Reads messages, passwords or typing. Never sold. Shared only with the parent you link.</string>
+    <string name="kids_perms_disclosure_title">Vesper Kids uses the Accessibility service</string>
+    <string name="kids_battery_strong">Strongly recommended on this phone: without it, Android may stop blocking in the background.</string>
+    <!-- Shown in Android\'s Accessibility settings; overrides the phone app\'s text from :core:blocking. -->
+    <string name="foreground_service_description">Vesper Kids sees which app is on your screen so it can block the apps your parent chose. It never reads messages, passwords or typing. Nothing is sold, and it is shared only with the parent you link.</string>
+    <!-- Placeholder screens until the Link (QR), Consent and Home stories land. -->
+    <string name="kids_link_title">Show this to\nyour parent</string>
+    <string name="kids_link_subtitle">They scan it from their phone.</string>
+    <string name="kids_link_expires">Code expires in %1$s</string>
+    <string name="kids_link_qr_description">QR code for the parent to scan</string>
+    <string name="kids_link_failed">Could not get a code. Check the connection and try again.</string>
+    <string name="kids_link_retry">Try again</string>
+    <!-- Link (show code) and Consent (allow parent): v5 copy; the error-state strings are shipped extras. -->
+    <string name="kids_consent_heading">Let %1$s manage\nthis phone?</string>
+    <string name="kids_consent_match">Check that %1$s\'s phone shows</string>
+    <string name="kids_consent_can_do">%1$s will be able to</string>
+    <string-array name="kids_consent_list">
+        <item>See screen time and which app is open</item>
+        <item>Block apps and set time limits</item>
+        <item>Lock the phone for study time</item>
+        <item>Answer your requests for more time</item>
+    </string-array>
+    <string name="kids_consent_note">You can unlink anytime from this app. %1$s gets a notification if you do.</string>
+    <string name="kids_consent_allow">Allow and link</string>
+    <string name="kids_consent_cancel">Not now</string>
+    <string name="kids_linked_toast">Linked to %1$s</string>
+    <string name="kids_parent_fallback">your parent</string>
+    <!-- Block screen: ask for more time (prototype "Kids: Blocked overlay"). -->
+    <string name="kids_ask_button">Ask %1$s for more time</string>
+    <string name="kids_ask_how_much">HOW MUCH MORE?</string>
+    <string name="kids_ask_sent">Request sent to %1$s</string>
+    <string name="kids_ask_sent_hint">You\'ll get a notification when they answer.</string>
+    <string name="kids_consent_expired">This code ran out or was already used. Show a new QR code to your parent.</string>
+    <string name="kids_consent_new_code">Show a new code</string>
+    <string name="kids_consent_network">Could not reach the server. Check the connection and try again.</string>
+    <string name="kids_consent_failed">Something went wrong. Try again.</string>
+    <!-- Home. The notice preview, "Today", the rules header and "Unlink from" are from the prototype; the rest is new. -->
+    <string name="kids_home_notice_app">Vesper Kids · now</string>
+    <string name="kids_home_notice_title">This phone is managed by %1$s</string>
+    <string name="kids_home_notice_body">Screen time and app use are shared with %1$s.</string>
+    <string name="kids_home_notice_badge">V</string>
+    <string name="kids_home_today">Today</string>
+    <string name="kids_home_rules">Rules set by %1$s</string>
+    <string name="kids_home_locked">%1$s has locked some apps on this phone right now.</string>
+    <string name="kids_home_no_rules">%1$s has not set any rules yet.</string>
+    <string name="kids_home_unlink">Unlink from %1$s</string>
+    <!-- New copy: same wording as the phone app's Profile > Share blocking log. -->
+    <string name="kids_share_log">Share blocking log</string>
+    <string name="kids_share_log_subject">Vesper Kids blocking log</string>
+    <string name="kids_share_log_empty">No blocking log yet. Open an app that is blocked, then try again.</string>
+    <string name="kids_share_log_chooser">Share blocking log</string>
+    <!-- New copy: shown on Home while no engine can block (no Accessibility, and not Usage access plus overlay). -->
+    <string name="kids_home_blocking_off_title">Blocking is off on this phone</string>
+    <string name="kids_home_blocking_off_body">%1$s\'s rules can\'t work yet. Turn on Usage access, Display over other apps and Notifications, or Accessibility.</string>
+    <string name="kids_home_blocking_off_turn_on">Turn on</string>
+    <string name="kids_home_blocking_off_body_stuck">%1$s\'s rules can\'t work yet. Accessibility stopped: turn Vesper Kids off and on again in Accessibility settings.</string>
+    <string name="kids_home_restricted_title">Background use is restricted</string>
+    <string name="kids_home_restricted_body">Android stops Vesper Kids in the background, so %1$s\'s rules may not work. Choose Unrestricted in App info.</string>
+    <string name="kids_home_restricted_open">Open app info</string>
+    <string name="kids_home_keep_running_title">Keep Vesper Kids running</string>
+    <string name="kids_home_keep_running_body">This phone may stop Vesper Kids on its own. Let it start automatically in your phone\'s settings.</string>
+    <string name="kids_home_keep_running_open">Open settings</string>
+    <string name="kids_duration_hm">%1$dh %2$dm</string>
+    <string name="kids_duration_m">%1$dm</string>
+    <string name="kids_rule_limit_daily">%1$d min a day</string>
+    <string name="kids_rule_limit_hourly">%1$d min an hour</string>
+    <string name="kids_rule_cycle">Use %1$d min · rest %2$d min</string>
+    <string name="kids_rule_schedule">%1$s · %2$s–%3$s</string>
+    <string name="kids_rule_now">Focus session · %1$d min</string>
+    <string name="kids_unlink_title">Unlink from %1$s?</string>
+    <string name="kids_unlink_body">%1$s will be told. Blocking and sharing screen time stop on this phone.</string>
+    <string name="kids_unlink_confirm">Unlink</string>
+    <string name="kids_unlink_keep">Stay linked</string>
+    <string name="kids_unlinked_toast">Unlinked. %1$s has been notified.</string>
+    <string name="kids_unlink_network">Could not reach the server. Check the connection and try again.</string>
+    <string name="kids_unlink_failed">Could not unlink. Try again.</string>
+    <!-- Parent asked to turn a permission back on (M8-06). New copy; the body is the prototype\'s alert text. -->
+    <string name="kids_remind_channel">Reminders from your parent</string>
+    <string name="kids_remind_title">%1$s asked you to turn %2$s back on</string>
+    <string name="kids_remind_text">Blocking is paused on this phone until it\'s back on.</string>
+    <string name="kids_remind_accessibility">Accessibility</string>
+    <string name="kids_remind_usage">Usage access</string>
+    <string name="kids_remind_overlay">Display over other apps</string>
+    <string name="kids_remind_notifications">Notifications</string>
+    <string name="kids_answer_channel">Answers from your parent</string>
+    <plurals name="kids_answer_approved_title">
+        <item quantity="one">%1$s gave you %2$d more minute</item>
+        <item quantity="other">%1$s gave you %2$d more minutes</item>
+    </plurals>
+    <string name="kids_answer_approved_text">%1$s is open again.</string>
+    <string name="kids_answer_denied_title">%1$s said no for now</string>
+    <string name="kids_answer_denied_text">No extra time on %1$s.</string>
+    <string name="kids_remind_other">a permission</string>
+    <!-- Persistent monitoring notification (Play stalkerware policy). -->
+    <string name="kids_managed_by">Managed by %1$s\'s phone</string>
+    <string name="kids_monitoring_channel">Managed by parent</string>
+    <string name="kids_monitoring_channel_description">Always shown while this phone is linked to a parent.</string>
+    <string name="kids_monitoring_use_case">Shows a persistent notification, shares screen time with the parent this phone is linked to and, without the Accessibility service, finds the app on screen so the parent\'s blocks apply, until the child or parent unlinks it. Runs only while linked.</string>
+
+    <!-- Block screen: overrides of :core:blocking. On this phone every rule comes from the parent, never from "you". -->
+    <string name="block_reason_manual_lock">Your parent locked this app.</string>
+    <string name="block_cycle_rule">Your parent\'s rule: %1$d min open, then %2$d min locked. You used your %3$d minutes.</string>
+</resources>

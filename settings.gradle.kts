@@ -36,6 +36,7 @@ rootProject.name = "Vesper"
 
 include(":app")
 include(":kids")
+include(":kidsmode")
 include(":core:model")
 include(":core:analytics")
 include(":core:ui")

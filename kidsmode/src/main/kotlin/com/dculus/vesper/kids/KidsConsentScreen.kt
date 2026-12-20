@@ -44,6 +44,7 @@ import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.ui.theme.v5NavigationBarPadding
 import com.dculus.vesper.core.ui.theme.v5StatusBarPadding
+import com.dculus.vesper.kidsmode.R
 
 internal const val KIDS_CONSENT_ALLOW_TAG = "kids_consent_allow"
 internal const val KIDS_CONSENT_CANCEL_TAG = "kids_consent_cancel"

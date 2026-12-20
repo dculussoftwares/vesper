@@ -14,8 +14,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import com.dculus.vesper.core.blocking.standard.promoteToForeground
 import com.dculus.vesper.core.sync.DeviceTarget
-import com.dculus.vesper.kids.MainActivity
-import com.dculus.vesper.kids.R
+import com.dculus.vesper.kidsmode.R
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -168,7 +167,7 @@ class MonitoringService : Service() {
                 PendingIntent.getActivity(
                     context,
                     0,
-                    Intent(context, MainActivity::class.java),
+                    context.openAppIntent(),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
                 )
             val repost =

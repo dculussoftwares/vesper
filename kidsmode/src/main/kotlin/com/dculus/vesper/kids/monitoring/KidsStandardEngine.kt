@@ -6,10 +6,6 @@ import com.dculus.vesper.core.blocking.engine.EngineModeArbiter
 import com.dculus.vesper.core.blocking.standard.StandardEngineHost
 import com.dculus.vesper.core.blocking.standard.StandardEngineSession
 import com.dculus.vesper.core.blocking.watchdog.WatchdogHost
-import dagger.Binds
-import dagger.Module
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -62,7 +58,7 @@ class KidsStandardEngine
     }
 
 /** Restarts the monitoring service for the watchdog; the parent is alerted by the permission watcher, not here. */
-internal class KidsWatchdogHost
+class KidsWatchdogHost
     @Inject
     constructor(
         private val launcher: MonitoringLauncher,
@@ -73,20 +69,10 @@ internal class KidsWatchdogHost
     }
 
 /** The standard engine's host here is the monitoring service: starting it (again) is a [MonitoringLauncher.sync]. */
-internal class MonitoringStandardHost
+class MonitoringStandardHost
     @Inject
     constructor(
         private val launcher: MonitoringLauncher,
     ) : StandardEngineHost {
         override fun start() = launcher.sync()
     }
-
-@Module
-@InstallIn(SingletonComponent::class)
-internal abstract class KidsStandardEngineModule {
-    @Binds
-    abstract fun host(impl: MonitoringStandardHost): StandardEngineHost
-
-    @Binds
-    abstract fun watchdogHost(impl: KidsWatchdogHost): WatchdogHost
-}

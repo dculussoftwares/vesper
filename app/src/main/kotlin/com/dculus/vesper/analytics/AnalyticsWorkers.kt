@@ -22,6 +22,8 @@ import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.usage.UsageRepository
+import com.dculus.vesper.role.RoleStore
+import com.dculus.vesper.role.isChild
 import dagger.Lazy
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -45,9 +47,12 @@ class AnalyticsUploadWorker
         private val queue: EventQueue,
         private val sender: EventSender,
         private val analytics: OpenPanelAnalytics,
+        private val roles: RoleStore,
     ) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result =
             try {
+                // A child's phone sends nothing, not even what was queued while it was a parent's: that waits.
+                if (roles.isChild) return Result.success()
                 analytics.finishRevocation()
                 val done = AnalyticsUploader.flush(queue) { body -> analytics.sendIfAllowed(body, sender) }
                 if (done) Result.success() else Result.retry()
