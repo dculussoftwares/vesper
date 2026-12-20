@@ -199,6 +199,10 @@ service cloud.firestore {
         // A deleted device reads as missing, not as refused, so an unlinked child finds out at once. It reveals only
         // that nothing exists at a random id.
         allow get: if signedIn() && resource == null;
+        // The parent may rename the phone (the same 60-character bound as the link flow); nothing else of theirs.
+        allow update: if isParent(uid)
+          && onlyChanges(['name'])
+          && isStr(request.resource.data.name, 60);
         // The child reports its own status (and mirrors its focus end time); nothing else on the device doc is client-writable.
         allow update: if isChildOf(resource.data)
           && onlyChanges(['battery', 'charging', 'currentApp', 'online', 'lastSeen', 'focusEndsAt', 'osVersion', 'allLocked', 'lockedApps', 'utcOffsetMins'])

@@ -29,6 +29,7 @@ import com.dculus.vesper.core.sync.RemoteDeviceRepository
 import com.dculus.vesper.core.sync.RequestDecisionRepository
 import com.dculus.vesper.core.sync.UnlinkResult
 import com.dculus.vesper.core.sync.UsageSummary
+import com.dculus.vesper.core.sync.clipDeviceName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -169,6 +170,14 @@ internal sealed interface RemoteEvent {
     ) : RemoteEvent
 
     data class UnlinkFailed(
+        val device: String,
+    ) : RemoteEvent
+
+    data class Renamed(
+        val device: String,
+    ) : RemoteEvent
+
+    data class RenameFailed(
         val device: String,
     ) : RemoteEvent
 }
@@ -639,6 +648,26 @@ class RemoteDeviceViewModel
                 } catch (e: Exception) {
                     Timber.w(e, "Remote device write was refused")
                     events.trySend(RemoteEvent.Failed(name))
+                }
+            }
+        }
+
+        /** Gives the phone a new name; a blank or unchanged name does nothing. */
+        @Suppress("TooGenericExceptionCaught")
+        fun rename(newName: String) {
+            val trimmed = clipDeviceName(newName.trim())
+            val old = deviceName()
+            if (trimmed.isEmpty() || trimmed == old) return
+            viewModelScope.launch {
+                val target = target() ?: return@launch
+                try {
+                    remote.renameDevice(target, trimmed)
+                    events.trySend(RemoteEvent.Renamed(trimmed))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Timber.w(e, "Renaming the phone was refused")
+                    events.trySend(RemoteEvent.RenameFailed(old))
                 }
             }
         }

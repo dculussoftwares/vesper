@@ -95,6 +95,22 @@ interface RemoteDeviceRepository {
         target: DeviceTarget,
         alertId: String,
     )
+
+    /** Renames the phone (`name` on the device doc, at most [MAX_DEVICE_NAME] characters; the rules enforce it). */
+    suspend fun renameDevice(
+        target: DeviceTarget,
+        name: String,
+    )
+}
+
+/** The longest phone name the rules accept. */
+const val MAX_DEVICE_NAME = 60
+
+/** [name] cut to [MAX_DEVICE_NAME] UTF-16 units; a surrogate pair at the limit is dropped whole, never split. */
+fun clipDeviceName(name: String): String {
+    if (name.length <= MAX_DEVICE_NAME) return name
+    val cut = if (name[MAX_DEVICE_NAME - 1].isHighSurrogate()) MAX_DEVICE_NAME - 1 else MAX_DEVICE_NAME
+    return name.take(cut)
 }
 
 internal class FirebaseRemoteDeviceRepository(
@@ -227,6 +243,13 @@ internal class FirebaseRemoteDeviceRepository(
             .update("dismissed", true)
             .await()
     }
+
+    override suspend fun renameDevice(
+        target: DeviceTarget,
+        name: String,
+    ) {
+        device(target).update("name", clipDeviceName(name.trim())).await()
+    }
 }
 
 /** The `lockedApps` the child reported, only its strings; null when the field is absent or not a list. */
@@ -287,6 +310,11 @@ internal object NoRemoteDeviceRepository : RemoteDeviceRepository {
         target: DeviceTarget,
         alertId: String,
     ) = error("No Firebase configuration")
+
+    override suspend fun renameDevice(
+        target: DeviceTarget,
+        name: String,
+    ) = error("No Firebase configuration")
 }
 
 /** In-memory repository for tests: the test sets the flows' values and reads back the writes. */
@@ -298,6 +326,7 @@ class FakeRemoteDeviceRepository : RemoteDeviceRepository {
 
     val blockWrites = mutableListOf<Pair<String, Boolean>>()
     val dismissed = mutableListOf<String>()
+    val renames = mutableListOf<String>()
 
     /** Set to make every write throw (the server refused it). */
     var failing = false
@@ -325,5 +354,13 @@ class FakeRemoteDeviceRepository : RemoteDeviceRepository {
     ) {
         if (failing) error("refused")
         dismissed += alertId
+    }
+
+    override suspend fun renameDevice(
+        target: DeviceTarget,
+        name: String,
+    ) {
+        if (failing) error("refused")
+        renames += name
     }
 }

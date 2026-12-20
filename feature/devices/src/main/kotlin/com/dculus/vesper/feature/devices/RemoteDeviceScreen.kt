@@ -3,6 +3,7 @@
 package com.dculus.vesper.feature.devices
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.LinkedDevice
@@ -58,6 +60,7 @@ import com.dculus.vesper.core.model.mmss
 import com.dculus.vesper.core.sync.KidsRule
 import com.dculus.vesper.core.sync.KidsRuleType
 import com.dculus.vesper.core.sync.RemoteBlock
+import com.dculus.vesper.core.sync.clipDeviceName
 import com.dculus.vesper.core.ui.charts.SmoothAreaChart
 import com.dculus.vesper.core.ui.charts.dayAxisLabels
 import com.dculus.vesper.core.ui.components.AppIconTile
@@ -73,6 +76,7 @@ import com.dculus.vesper.core.ui.components.RoundIconButton
 import com.dculus.vesper.core.ui.components.StatusTag
 import com.dculus.vesper.core.ui.components.StatusTagKind
 import com.dculus.vesper.core.ui.components.V5Card
+import com.dculus.vesper.core.ui.components.V5TextField
 import com.dculus.vesper.core.ui.components.V5Toggle
 import com.dculus.vesper.core.ui.components.daysLabel
 import com.dculus.vesper.core.ui.icons.V5Icons
@@ -97,6 +101,9 @@ internal const val REMOTE_FOCUS_STOP_TAG = "remote_focus_stop"
 internal const val REMOTE_FOCUS_LEFT_TAG = "remote_focus_left"
 internal const val REMOTE_NEW_BLOCK_TAG = "remote_new_block"
 internal const val REMOTE_UNLINK_TAG = "remote_unlink"
+internal const val REMOTE_RENAME_TAG = "remote_rename"
+internal const val REMOTE_RENAME_FIELD_TAG = "remote_rename_field"
+internal const val REMOTE_RENAME_SAVE_TAG = "remote_rename_save"
 internal const val REMOTE_PILL_TAG = "remote_protection_pill"
 internal const val REMOTE_ALL_APPS_TAG = "remote_all_apps"
 internal const val REMOTE_BLOCKS_EMPTY_TAG = "remote_blocks_empty"
@@ -128,6 +135,7 @@ internal data class RemoteActions(
     val onUnlockAll: () -> Unit = {},
     val onLock: (app: RemoteAppRow, locked: Boolean) -> Unit = { _, _ -> },
     val onUnlink: () -> Unit = {},
+    val onRename: (String) -> Unit = {},
 )
 
 @Composable
@@ -183,6 +191,7 @@ internal fun RemoteDeviceRoute(
                 onUnlockAll = viewModel::unlockAll,
                 onLock = { app, locked -> viewModel.setLocked(app.label, app.pkg, locked) },
                 onUnlink = viewModel::unlink,
+                onRename = viewModel::rename,
             ),
     )
 }
@@ -200,6 +209,8 @@ private fun RemoteEvent.text(r: android.content.res.Resources): String =
         is RemoteEvent.RemindFailed -> r.getString(R.string.remote_toast_remind_failed, device)
         is RemoteEvent.Offline -> r.getString(R.string.remote_toast_offline, device)
         is RemoteEvent.Failed -> r.getString(R.string.remote_toast_failed, device)
+        is RemoteEvent.Renamed -> r.getString(R.string.remote_toast_renamed, device)
+        is RemoteEvent.RenameFailed -> r.getString(R.string.remote_toast_rename_failed, device)
         is RemoteEvent.RequestApproved -> r.getString(R.string.remote_toast_approved, device, minutesText(r, mins))
         RemoteEvent.RequestDenied -> r.getString(R.string.remote_toast_denied)
         is RemoteEvent.Unlinked -> r.getString(R.string.remote_toast_unlinked)
@@ -232,6 +243,7 @@ private fun RemoteDeviceList(
     val spacing = VesperTheme.spacing
     val ready = state as? RemoteUiState.Ready
     var allApps by rememberSaveable { mutableStateOf(false) }
+    var renaming by rememberSaveable { mutableStateOf(false) }
     LazyColumn(
         Modifier.fillMaxSize().testTag(REMOTE_LIST_TAG),
         contentPadding =
@@ -244,7 +256,7 @@ private fun RemoteDeviceList(
             ),
         verticalArrangement = Arrangement.spacedBy(spacing.gap10),
     ) {
-        item { Header(ready, actions.onBack) }
+        item { Header(ready, actions.onBack) { renaming = true } }
         if (ready == null) {
             if (state is RemoteUiState.Loading) item { LoadingSpinner() }
             return@LazyColumn
@@ -295,7 +307,18 @@ private fun RemoteDeviceList(
         if (allApps || shown.size < ready.apps.size) {
             item { AllAppsButton(allApps) { allApps = !allApps } }
         }
+        item { RenameButton { renaming = true } }
         item { UnlinkButton(ready.unlinking, actions.onUnlink) }
+    }
+    if (renaming && ready != null) {
+        RenameDialog(
+            current = ready.device.name,
+            onDismiss = { renaming = false },
+            onSave = {
+                renaming = false
+                actions.onRename(it)
+            },
+        )
     }
 }
 
@@ -303,13 +326,14 @@ private fun RemoteDeviceList(
 private fun Header(
     ready: RemoteUiState.Ready?,
     onBack: () -> Unit,
+    onRename: () -> Unit,
 ) {
     val c = VesperTheme.colors
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         RoundIconButton(V5Icons.back, stringResource(R.string.link_back), onBack, Modifier.testTag(LINK_BACK_TAG))
         if (ready != null) {
             val device = ready.device
-            Column(Modifier.weight(1f)) {
+            Column(Modifier.weight(1f).clickable(role = Role.Button, onClick = onRename)) {
                 Text(
                     device.name,
                     style = VesperTheme.type.cardTitle.copy(fontSize = 22.sp),
@@ -712,6 +736,65 @@ private fun AllAppsButton(
         variant = PillButtonVariant.White,
         size = PillButtonSize.Compact,
     )
+}
+
+@Composable
+private fun RenameButton(onClick: () -> Unit) {
+    PillButton(
+        stringResource(R.string.remote_rename),
+        onClick = onClick,
+        modifier = Modifier.padding(top = VesperTheme.spacing.gap6).testTag(REMOTE_RENAME_TAG),
+        variant = PillButtonVariant.Text,
+        size = PillButtonSize.Medium,
+    )
+}
+
+/** Asks for a new name for the phone; Save stays off until the name is changed and not blank. */
+@Composable
+private fun RenameDialog(
+    current: String,
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit,
+) {
+    val c = VesperTheme.colors
+    var name by rememberSaveable { mutableStateOf(current) }
+    val trimmed = name.trim()
+    val shape = VesperTheme.shapes.cardLarge
+    val spacing = VesperTheme.spacing
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .clip(shape)
+                .background(c.surfaceRaised)
+                .border(1.dp, c.hairline, shape)
+                .padding(spacing.gap22),
+            verticalArrangement = Arrangement.spacedBy(spacing.gap16),
+        ) {
+            Text(stringResource(R.string.remote_rename_title), style = VesperTheme.type.cardTitle, color = c.ink)
+            V5TextField(
+                value = name,
+                onValueChange = { name = clipDeviceName(it) },
+                placeholder = stringResource(R.string.remote_rename_placeholder),
+                modifier = Modifier.testTag(REMOTE_RENAME_FIELD_TAG),
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.gap8)) {
+                PillButton(
+                    text = stringResource(R.string.remote_rename_cancel),
+                    onClick = onDismiss,
+                    variant = PillButtonVariant.Secondary,
+                    size = PillButtonSize.Sheet,
+                    modifier = Modifier.weight(1f),
+                )
+                PillButton(
+                    text = stringResource(R.string.remote_rename_save),
+                    onClick = { onSave(trimmed) },
+                    size = PillButtonSize.Sheet,
+                    modifier = Modifier.weight(1f).testTag(REMOTE_RENAME_SAVE_TAG),
+                    enabled = trimmed.isNotEmpty() && trimmed != current,
+                )
+            }
+        }
+    }
 }
 
 @Composable
