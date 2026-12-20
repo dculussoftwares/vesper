@@ -8,8 +8,8 @@
     <string name="role_body">You can change this later in the app.</string>
     <string name="role_mine">This is my phone</string>
     <string name="role_mine_hint">Block apps for yourself, and manage your child\'s phone from here.</string>
-    <string name="role_child">This is my child\'s phone</string>
-    <string name="role_child_hint">A parent will manage it from their own Vesper app.</string>
+    <string name="role_child">This is my teen\'s phone (13+)</string>
+    <string name="role_child_hint">A parent manages it from their own Vesper app. For a child under 13, install Vesper Kids instead.</string>
     <string name="tab_home">Home</string>
     <string name="tab_block">Blocks</string>
     <string name="tab_devices">Family</string>
