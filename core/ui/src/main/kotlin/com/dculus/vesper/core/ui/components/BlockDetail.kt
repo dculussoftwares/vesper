@@ -45,7 +45,7 @@ fun blockDetail(
         }
 
         BlockType.SCHEDULE -> {
-            stringResource(R.string.sf_block_detail_schedule, daysLabel(b.days), b.range?.format().orEmpty(), apps)
+            stringResource(R.string.sf_block_detail_schedule, daysLabel(b.days), b.range?.format12h().orEmpty(), apps)
         }
 
         BlockType.NOW -> {

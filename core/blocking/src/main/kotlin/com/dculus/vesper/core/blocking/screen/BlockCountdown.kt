@@ -5,6 +5,7 @@ import com.dculus.vesper.core.blocking.evaluator.Decision
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 private const val MS_PER_SECOND = 1000L
 private const val SECONDS_PER_MINUTE = 60L
@@ -36,13 +37,13 @@ sealed interface BlockTimeLine {
         val text: String,
     ) : BlockTimeLine
 
-    /** Fixed clock time ("UNTIL 18:30"). */
+    /** Fixed clock time ("UNTIL 6:30 PM"). */
     data class Until(
         val clock: String,
     ) : BlockTimeLine
 }
 
-private val clockFormat = DateTimeFormatter.ofPattern("HH:mm")
+private val clockFormat = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
 
 /**
  * Time line for [decision] at [now]. Reasons that end after a known span count down (`mmss` under an hour,

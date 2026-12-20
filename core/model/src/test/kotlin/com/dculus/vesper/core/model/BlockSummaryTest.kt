@@ -88,14 +88,14 @@ class BlockSummaryTest {
     @Test
     fun scheduleDefault() =
         assertEquals(
-            "Lock Instagram and YouTube from 09:00 to 17:00, on weekdays.",
+            "Lock Instagram and YouTube from 9:00 AM to 5:00 PM, on weekdays.",
             sentence(draft(BlockType.SCHEDULE)),
         )
 
     @Test
     fun scheduleOvernightWithSomeDays() =
         assertEquals(
-            "Lock Instagram from 22:00 to 07:00, on Mon, Wed.",
+            "Lock Instagram from 10:00 PM to 7:00 AM, on Mon, Wed.",
             sentence(
                 draft(BlockType.SCHEDULE) {
                     copy(
@@ -110,14 +110,14 @@ class BlockSummaryTest {
     @Test
     fun scheduleWithNoDays() =
         assertEquals(
-            "Lock Instagram from 09:00 to 17:00, no days.",
+            "Lock Instagram from 9:00 AM to 5:00 PM, no days.",
             sentence(draft(BlockType.SCHEDULE) { copy(days = DaysOfWeek.NONE) }, ig),
         )
 
     @Test
     fun weekendsAreListedByName() =
         assertEquals(
-            "Lock Instagram from 09:00 to 17:00, on Sat, Sun.",
+            "Lock Instagram from 9:00 AM to 5:00 PM, on Sat, Sun.",
             sentence(draft(BlockType.SCHEDULE) { copy(days = DaysOfWeek.WEEKENDS) }, ig),
         )
 
@@ -152,7 +152,7 @@ class BlockSummaryTest {
     @Test
     fun scheduleNameAndDescription() =
         assertEquals(
-            BlockNameAndDescription("Scheduled block", "09:00–17:00 · on weekdays · Instagram, YouTube"),
+            BlockNameAndDescription("Scheduled block", "9:00 AM–5:00 PM · on weekdays · Instagram, YouTube"),
             BlockSummary.nameAndDescription(draft(BlockType.SCHEDULE), two),
         )
 
@@ -202,7 +202,7 @@ class BlockSummaryTest {
             ),
         )
         assertEquals(
-            "Instagram and YouTube are blocked from 22:00 to 07:00, Mon, Tue.",
+            "Instagram and YouTube are blocked from 10:00 PM to 7:00 AM, Mon, Tue.",
             BlockSummary.sentenceV5(
                 draft(BlockType.SCHEDULE) {
                     copy(

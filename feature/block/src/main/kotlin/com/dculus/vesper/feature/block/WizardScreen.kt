@@ -948,7 +948,7 @@ private fun SchedulePickerHeader(range: TimeRange) {
         // 58 sp on one line; on a narrow screen or a large font scale it shrinks until the range fits.
         var size by remember { mutableFloatStateOf(58f) }
         Text(
-            range.format(),
+            range.format12h(),
             style =
                 VesperTheme.type.body.copy(
                     fontSize = size.sp,
@@ -993,7 +993,7 @@ private fun PresetCard(
             color = color,
         )
         Text(
-            preset.rangeText,
+            preset.range.format12h(),
             style = VesperTheme.type.body.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
             color = color,
         )

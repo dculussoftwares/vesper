@@ -100,7 +100,7 @@ object BlockSummary {
             }
 
             BlockType.SCHEDULE -> {
-                "$apps are blocked from ${draft.range.format().replace("–", " to ")}, $days."
+                "$apps are blocked from ${draft.range.format12h().replace("–", " to ")}, $days."
             }
 
             BlockType.NOW -> {
@@ -126,7 +126,7 @@ object BlockSummary {
             }
 
             BlockType.SCHEDULE -> {
-                "Lock $apps from ${draft.range.format().replace("–", " to ")}, $days."
+                "Lock $apps from ${draft.range.format12h().replace("–", " to ")}, $days."
             }
 
             BlockType.NOW -> {
@@ -158,7 +158,7 @@ object BlockSummary {
             BlockType.SCHEDULE -> {
                 BlockNameAndDescription(
                     "Scheduled block",
-                    "${draft.range.format()} · ${daysSummary(draft.days)} · $apps",
+                    "${draft.range.format12h()} · ${daysSummary(draft.days)} · $apps",
                 )
             }
 

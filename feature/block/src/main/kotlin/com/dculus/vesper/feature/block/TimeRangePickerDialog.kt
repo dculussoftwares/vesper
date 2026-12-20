@@ -40,8 +40,8 @@ const val TIME_PICKER_TAG = "wizard_time_picker"
 const val TIME_PICKER_CONFIRM_TAG = "wizard_time_picker_confirm"
 
 /**
- * Themed custom time-range picker: pick the start, then the end (24 h dials). A range whose start equals its end
- * never blocks anything, so that choice is rejected with a hint instead of being saved.
+ * Themed custom time-range picker: pick the start, then the end (12 h dials with AM/PM). A range whose start equals
+ * its end never blocks anything, so that choice is rejected with a hint instead of being saved.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,8 +51,8 @@ fun TimeRangePickerDialog(
     onConfirm: (TimeRange) -> Unit,
 ) {
     val c = VesperTheme.colors
-    val startState = rememberTimePickerState(initial.start.hour, initial.start.minute, is24Hour = true)
-    val endState = rememberTimePickerState(initial.end.hour, initial.end.minute, is24Hour = true)
+    val startState = rememberTimePickerState(initial.start.hour, initial.start.minute, is24Hour = false)
+    val endState = rememberTimePickerState(initial.end.hour, initial.end.minute, is24Hour = false)
     var editingEnd by remember { mutableStateOf(false) }
     val start = LocalTime.of(startState.hour, startState.minute)
     val end = LocalTime.of(endState.hour, endState.minute)
