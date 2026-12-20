@@ -106,6 +106,13 @@ interface RemoteDeviceRepository {
 /** The longest phone name the rules accept. */
 const val MAX_DEVICE_NAME = 60
 
+/** [name] cut to [MAX_DEVICE_NAME] UTF-16 units; a surrogate pair at the limit is dropped whole, never split. */
+fun clipDeviceName(name: String): String {
+    if (name.length <= MAX_DEVICE_NAME) return name
+    val cut = if (name[MAX_DEVICE_NAME - 1].isHighSurrogate()) MAX_DEVICE_NAME - 1 else MAX_DEVICE_NAME
+    return name.take(cut)
+}
+
 internal class FirebaseRemoteDeviceRepository(
     private val firestore: FirebaseFirestore,
 ) : RemoteDeviceRepository {
@@ -241,7 +248,7 @@ internal class FirebaseRemoteDeviceRepository(
         target: DeviceTarget,
         name: String,
     ) {
-        device(target).update("name", name.trim().take(MAX_DEVICE_NAME)).await()
+        device(target).update("name", clipDeviceName(name.trim())).await()
     }
 }
 

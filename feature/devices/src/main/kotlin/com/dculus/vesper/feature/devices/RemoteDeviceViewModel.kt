@@ -22,7 +22,6 @@ import com.dculus.vesper.core.sync.DeliveryState
 import com.dculus.vesper.core.sync.DeviceApp
 import com.dculus.vesper.core.sync.DeviceTarget
 import com.dculus.vesper.core.sync.DeviceUnlinkRepository
-import com.dculus.vesper.core.sync.MAX_DEVICE_NAME
 import com.dculus.vesper.core.sync.NoRequestNotifications
 import com.dculus.vesper.core.sync.RemoteBlock
 import com.dculus.vesper.core.sync.RemoteCommand
@@ -30,6 +29,7 @@ import com.dculus.vesper.core.sync.RemoteDeviceRepository
 import com.dculus.vesper.core.sync.RequestDecisionRepository
 import com.dculus.vesper.core.sync.UnlinkResult
 import com.dculus.vesper.core.sync.UsageSummary
+import com.dculus.vesper.core.sync.clipDeviceName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -655,7 +655,7 @@ class RemoteDeviceViewModel
         /** Gives the phone a new name; a blank or unchanged name does nothing. */
         @Suppress("TooGenericExceptionCaught")
         fun rename(newName: String) {
-            val trimmed = newName.trim().take(MAX_DEVICE_NAME)
+            val trimmed = clipDeviceName(newName.trim())
             val old = deviceName()
             if (trimmed.isEmpty() || trimmed == old) return
             viewModelScope.launch {

@@ -59,8 +59,8 @@ import com.dculus.vesper.core.model.formatMinutes
 import com.dculus.vesper.core.model.mmss
 import com.dculus.vesper.core.sync.KidsRule
 import com.dculus.vesper.core.sync.KidsRuleType
-import com.dculus.vesper.core.sync.MAX_DEVICE_NAME
 import com.dculus.vesper.core.sync.RemoteBlock
+import com.dculus.vesper.core.sync.clipDeviceName
 import com.dculus.vesper.core.ui.charts.SmoothAreaChart
 import com.dculus.vesper.core.ui.charts.dayAxisLabels
 import com.dculus.vesper.core.ui.components.AppIconTile
@@ -743,7 +743,7 @@ private fun RenameButton(onClick: () -> Unit) {
     PillButton(
         stringResource(R.string.remote_rename),
         onClick = onClick,
-        modifier = Modifier.padding(top = 6.dp).testTag(REMOTE_RENAME_TAG),
+        modifier = Modifier.padding(top = VesperTheme.spacing.gap6).testTag(REMOTE_RENAME_TAG),
         variant = PillButtonVariant.Text,
         size = PillButtonSize.Medium,
     )
@@ -759,24 +759,25 @@ private fun RenameDialog(
     val c = VesperTheme.colors
     var name by rememberSaveable { mutableStateOf(current) }
     val trimmed = name.trim()
-    val shape = RoundedCornerShape(36.dp)
+    val shape = VesperTheme.shapes.cardLarge
+    val spacing = VesperTheme.spacing
     Dialog(onDismissRequest = onDismiss) {
         Column(
             Modifier
                 .clip(shape)
                 .background(c.surfaceRaised)
                 .border(1.dp, c.hairline, shape)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(spacing.gap22),
+            verticalArrangement = Arrangement.spacedBy(spacing.gap16),
         ) {
             Text(stringResource(R.string.remote_rename_title), style = VesperTheme.type.cardTitle, color = c.ink)
             V5TextField(
                 value = name,
-                onValueChange = { name = it.take(MAX_DEVICE_NAME) },
+                onValueChange = { name = clipDeviceName(it) },
                 placeholder = stringResource(R.string.remote_rename_placeholder),
                 modifier = Modifier.testTag(REMOTE_RENAME_FIELD_TAG),
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(spacing.gap8)) {
                 PillButton(
                     text = stringResource(R.string.remote_rename_cancel),
                     onClick = onDismiss,

@@ -450,6 +450,16 @@ class RemoteDeviceViewModelTest {
         }
 
     @Test
+    fun renameNeverSplitsAnEmojiAtTheLimit() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.ready()
+            viewModel.rename("a".repeat(59) + "\uD83D\uDE00")
+            viewModel.rename("b".repeat(80))
+            assertEquals(listOf("a".repeat(59), "b".repeat(60)), remote.renames)
+        }
+
+    @Test
     fun renameIgnoresABlankOrUnchangedName() =
         runTest {
             val viewModel = viewModel()
