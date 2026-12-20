@@ -435,6 +435,31 @@ class RemoteDeviceViewModelTest {
         }
 
     @Test
+    fun renameWritesTheTrimmedNameAndReportsTheOutcome() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.ready()
+            viewModel.messages.test {
+                viewModel.rename("  Aarav's tablet ")
+                assertEquals(RemoteEvent.Renamed("Aarav's tablet"), awaitItem())
+                remote.failing = true
+                viewModel.rename("Other")
+                assertEquals(RemoteEvent.RenameFailed("Aarav's phone"), awaitItem())
+            }
+            assertEquals(listOf("Aarav's tablet"), remote.renames)
+        }
+
+    @Test
+    fun renameIgnoresABlankOrUnchangedName() =
+        runTest {
+            val viewModel = viewModel()
+            viewModel.ready()
+            viewModel.rename("   ")
+            viewModel.rename("Aarav's phone")
+            assertEquals(emptyList<String>(), remote.renames)
+        }
+
+    @Test
     fun unlinkCallsTheFunctionOnceAndReportsTheOutcome() =
         runTest {
             val viewModel = viewModel()

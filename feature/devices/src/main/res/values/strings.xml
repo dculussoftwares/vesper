@@ -109,6 +109,13 @@
     <string name="remote_rule_now">Focus session · %1$d min</string>
     <string name="remote_minutes">%1$d min</string>
     <string name="remote_unlink">Unlink this phone</string>
+    <string name="remote_rename">Rename this phone</string>
+    <string name="remote_rename_title">Rename this phone</string>
+    <string name="remote_rename_placeholder">Phone name</string>
+    <string name="remote_rename_cancel">Cancel</string>
+    <string name="remote_rename_save">Save</string>
+    <string name="remote_toast_renamed">Renamed to %1$s</string>
+    <string name="remote_toast_rename_failed">Couldn\'t rename %1$s. Check your connection and try again.</string>
     <string name="remote_toast_locked">%1$s locked on %2$s</string>
     <string name="remote_toast_unlocked">%1$s unlocked on %2$s</string>
     <string name="remote_toast_all_locked">All apps locked on %1$s</string>

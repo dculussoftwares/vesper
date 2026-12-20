@@ -156,9 +156,14 @@ describe('device docs', () => {
     await assertFails(deleteDoc(doc(parentDb(), D)));
     await assertFails(deleteDoc(doc(childDb(), D)));
   });
-  it('parent cannot update a device doc', async () => {
+  it('parent renames a device but changes nothing else on it', async () => {
     await seedDevice();
-    await assertFails(updateDoc(doc(parentDb(), D), { name: 'Renamed' }));
+    await assertSucceeds(updateDoc(doc(parentDb(), D), { name: 'Renamed' }));
+    await assertFails(updateDoc(doc(parentDb(), D), { name: '' }));
+    await assertFails(updateDoc(doc(parentDb(), D), { name: 'n'.repeat(61) }));
+    await assertFails(updateDoc(doc(parentDb(), D), { name: 7 }));
+    await assertFails(updateDoc(doc(parentDb(), D), { name: 'Ok', childUid: OTHER_CHILD }));
+    await assertFails(updateDoc(doc(parentDb(), D), { osVersion: '15' }));
   });
   it('child updates its status fields', async () => {
     await seedDevice();
