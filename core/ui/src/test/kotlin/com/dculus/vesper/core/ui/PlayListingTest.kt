@@ -1,4 +1,4 @@
-package com.dculus.vesper.feature.onboarding
+package com.dculus.vesper.core.ui
 
 import android.app.Application
 import android.content.Intent

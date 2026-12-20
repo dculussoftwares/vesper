@@ -5,6 +5,7 @@
     <string name="link_back">Back</string>
     <string name="link_add_heading">Link a\nchild\'s phone</string>
     <string name="link_add_body">Install Vesper Kids on their phone first. Then scan the QR code it shows.</string>
+    <string name="link_get_kids">Get Vesper Kids on Google Play</string>
     <string name="link_add_scan_title">Scan their code</string>
     <string name="link_add_scan_subtitle">Their phone shows a QR code</string>
     <string name="link_signin_title">Sign in to\nlink a phone</string>
