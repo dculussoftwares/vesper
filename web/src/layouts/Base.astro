@@ -3,6 +3,7 @@
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer, { type Credit } from "../components/Footer.astro";
+import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import { MAKER, OPENPANEL_API_URL, OPENPANEL_CLIENT_ID, OPENPANEL_SCRIPT_URL, SITE } from "../lib/site";
 
 interface Props {
@@ -88,6 +89,7 @@ const structuredData = {
       });
     </script>
     <script is:inline src={OPENPANEL_SCRIPT_URL} defer async></script>
+    <GoogleAnalytics />
   </head>
   <body>
     <Header current={current} />

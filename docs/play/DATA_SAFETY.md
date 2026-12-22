@@ -12,7 +12,8 @@ Common to both apps
 - Users can request deletion: **Yes**, in the app (Profile, Delete account and all data) and at the web deletion page
   (https://vesper.dculus.com/delete-account).
 - Data shared with third parties: **No**. Firebase/Google acts as a processor, which Play does not count as sharing.
-- Ads / ad SDKs: **None**. No Firebase Analytics, no Crashlytics, no advertising ID.
+- Ads / ad SDKs: **None**. No Crashlytics, no advertising ID (its permission is removed from the manifest). Vesper
+  includes Firebase Analytics, off until the person opts in; Vesper Kids does not include it.
 - Data is not used for ads, marketing or profiling. Purposes: **App functionality**, plus **Account management** for
   sign-in data, plus **Analytics** for Vesper's opt-in anonymous stats (`docs/ANALYTICS.md`). Vesper Kids sends no
   analytics.
@@ -31,9 +32,9 @@ count when the person declines stats).
 | Device or other IDs | FCM token, Firebase installation ID | Yes | No | Yes | App functionality |
 | App activity | Other actions (blocks, limits, schedules set while signed in and linked) | Yes | No | Yes | App functionality |
 | App activity | App interactions (opt-in stats: screens and features used, daily screen time and unlocks, rounded) | Yes | No | Yes (asked on first start) | Analytics |
-| App activity | Installed apps (opt-in stats: packages of apps put in a block, top 5 used / blocked apps per day) | Yes | No | Yes | Analytics |
-| Device or other IDs | Random install ID for opt-in stats (not the account, Firebase or advertising ID) | Yes | No | Yes | Analytics |
-| Location | Approximate location (country and city estimated from the IP address by our self-hosted OpenPanel; the IP is not stored) | Yes | No | Yes | Analytics |
+| App activity | Installed apps (opt-in stats: packages of apps put in a block, top 5 used / blocked apps per day; to our own server only, never to Google) | Yes | No | Yes | Analytics |
+| Device or other IDs | Random install ID and Google Analytics app instance ID for opt-in stats (not the account or advertising ID) | Yes | No | Yes | Analytics |
+| Location | Approximate location (country and city estimated from the IP address by our self-hosted OpenPanel and Google Analytics; the IP is not stored) | Yes | No | Yes | Analytics |
 
 Not collected: precise location, contacts, messages, photos/videos, audio, files, calendar, health, financial info, web
 browsing history, crash logs or diagnostics, the full list of apps installed on the parent phone (only the packages

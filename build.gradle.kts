@@ -197,6 +197,7 @@ fun kotlinx.kover.gradle.plugin.dsl.KoverReportFilter.excludeFromCoverage() {
         "com.dculus.vesper.core.usage.AndroidResumeEventReader", // UsageStatsManager adapter
         "*.AppCheckInstaller", // thin Firebase SDK glue; the availability gate it relies on is unit-tested
         "*.AppCheckProviders",
+        "*.FirebaseGoogleAnalytics", // thin Firebase SDK glue; what it may send (GoogleAnalyticsEvent) is unit-tested
     )
     annotatedBy("androidx.compose.ui.tooling.preview.Preview", "javax.annotation.processing.Generated")
 }

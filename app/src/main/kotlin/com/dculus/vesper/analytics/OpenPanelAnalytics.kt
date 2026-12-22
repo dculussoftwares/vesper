@@ -21,6 +21,8 @@ import java.time.Instant
  *
  * One lock orders consent changes, queue writes and sends: once [decline] returns, no event captured before it can
  * still go out, even one that was in the middle of an upload ([sendIfAllowed]).
+ *
+ * The same events, without app names, also go to [google] under the same consent.
  */
 class OpenPanelAnalytics(
     private val store: AnalyticsStore,
@@ -30,6 +32,7 @@ class OpenPanelAnalytics(
     private val osVersion: String,
     private val superProperties: suspend () -> Map<String, Any?>,
     private val scheduleUpload: () -> Unit,
+    private val google: GoogleAnalytics = NoGoogleAnalytics,
 ) : Analytics,
     AnalyticsConsentController {
     private val mutex = Mutex()
@@ -49,6 +52,7 @@ class OpenPanelAnalytics(
             mutex.withLock {
                 if (store.consent.first() == AnalyticsConsent.GRANTED) return@withLock false
                 store.setConsent(AnalyticsConsent.GRANTED)
+                google.start()
                 true
             }
         // Awaited, so the acceptance is the first event of this install id.
@@ -61,6 +65,7 @@ class OpenPanelAnalytics(
                 val before = store.consent.first()
                 if (before == AnalyticsConsent.DECLINED) return@withLock false
                 store.setConsent(AnalyticsConsent.DECLINED)
+                google.stop()
                 contained { dropPersonalEvents() }
                 // The one thing a "no" sends: an anonymous count, with the app version and nothing else.
                 val event =
@@ -91,7 +96,21 @@ class OpenPanelAnalytics(
      */
     suspend fun finishRevocation() =
         mutex.withLock {
-            if (store.consent.first() != AnalyticsConsent.GRANTED) dropPersonalEvents()
+            val consent = store.consent.first()
+            if (consent != AnalyticsConsent.GRANTED) google.stop()
+            // Undecided is not a "no": someone asked again about a new consent text keeps their id until they answer.
+            if (consent == AnalyticsConsent.DECLINED) dropPersonalEvents()
+        }
+
+    /**
+     * Makes Google's switch match the saved answer; call it on every app start. The SDK remembers its switch on its
+     * own, so it can be wrong after an answer the process did not live to finish, or after a new consent text.
+     */
+    suspend fun syncGoogle() =
+        mutex.withLock {
+            // An answer that cannot be read counts as "not yes".
+            val consent = contained { store.consent.first() }
+            if (consent == AnalyticsConsent.GRANTED) google.start() else google.stop()
         }
 
     /** Sends [body] unless sharing is off and it is not an anonymous count; a dropped event counts as done. */
@@ -111,11 +130,9 @@ class OpenPanelAnalytics(
     ): Boolean =
         mutex.withLock {
             if (store.consent.first() != AnalyticsConsent.GRANTED) return@withLock false
-            contained {
-                queue.add(
-                    OpenPanelPayload.track(event, superProperties() + properties, store.installId(), at, osVersion),
-                )
-            } != null
+            val all = superProperties() + properties
+            google.log(event, all)
+            contained { queue.add(OpenPanelPayload.track(event, all, store.installId(), at, osVersion)) } != null
         }
 
     private suspend fun dropPersonalEvents() {

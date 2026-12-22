@@ -1,0 +1,33 @@
+---
+// Google Analytics, next to our own OpenPanel (layouts/Base.astro). Same setup as lumen.dculus.com: no banner; consent
+// mode keeps its cookies off where the law asks for consent first (EEA, UK, Switzerland; there it sends cookieless
+// pings) and keeps advertising storage off everywhere. Only the live site sends anything.
+import { ANALYTICS_HOST, GA_MEASUREMENT_ID } from "../lib/site";
+
+const consentRegions = [
+  "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT",
+  "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH",
+];
+---
+
+<script is:inline define:vars={{ host: ANALYTICS_HOST, gaId: GA_MEASUREMENT_ID, consentRegions }}>
+  if (location.hostname === host) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () {
+      window.dataLayer.push(arguments);
+    };
+    const ads = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" };
+    window.gtag("consent", "default", { ...ads, analytics_storage: "granted" });
+    window.gtag("consent", "default", { ...ads, analytics_storage: "denied", region: consentRegions });
+    window.gtag("js", new Date());
+    window.gtag("config", gaId, { allow_google_signals: false, allow_ad_personalization_signals: false });
+    const script = document.createElement("script");
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+    script.async = true;
+    document.head.append(script);
+    document.addEventListener("click", (event) => {
+      const link = event.target instanceof Element && event.target.closest("[data-track]");
+      if (link) window.gtag("event", link.dataset.track, { app: link.dataset.app, position: link.dataset.position });
+    });
+  }
+</script>
