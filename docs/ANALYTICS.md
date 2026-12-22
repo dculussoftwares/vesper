@@ -4,6 +4,10 @@ Vesper (the parent/self app) can send anonymous usage stats to our **self-hosted
 (`analytics.dculus.com`, project `vesper`). Vesper Kids never sends any. The website sends cookieless page views and
 clicks to the same project.
 
+After the same "yes", the app also sends its events to **Google Analytics** through Firebase (property `Vesper`,
+557259025), without app names. The website uses it too, with no banner: its cookies
+are off in the EEA, UK and Switzerland, and ad features are off everywhere.
+
 ## Promise (shown on the consent screen; keep the code true to it)
 
 - No usage stats are sent until the person taps **Share anonymous stats**. Undecided and "No thanks" drop every event
@@ -14,6 +18,10 @@ clicks to the same project.
   Turning stats off later in Account sends one anonymous `analytics_turned_off`, clears the queue and forgets the id.
 - Never sent: names, emails, typed text, uids, link codes, phone names, website addresses. Durations and counts are
   rounded or bucketed (`AnalyticsBuckets`). App package names only for apps in a block and the daily top 5.
+- App names never go to Google: `app_usage_daily` and `blocked_app_daily` are skipped, `package` and `apps` are removed
+  (`GoogleAnalyticsEvent`). No advertising ID, no ad signals.
+- A "yes" holds for the text it was given to. When the consent screen promises something new, raise
+  `CONSENT_TEXT_VERSION` (`AnalyticsStore`): people who said yes are asked again and nothing is sent until they answer.
 - Never sold. Once a year we share what we learn about the time we all lose to our phones (email to account holders).
 - The privacy policy (`web/src/pages/privacy.astro`) and Play Data safety (`docs/play/DATA_SAFETY.md`) describe this.
   Change all three together.
@@ -26,6 +34,8 @@ clicks to the same project.
 | Client: consent store, on-disk queue, sender, workers | `:app` `com.dculus.vesper.analytics` |
 | Consent screen (before anything else, once) | `ConsentScreen.kt`, gated in `MainActivity` |
 | Turn off / on later | Account → Preferences → Share anonymous stats |
+| Google Analytics (app) | `GoogleAnalytics.kt`; collection is off in the manifest until `grant()`, off and reset on `decline()` |
+| Google Analytics (website) | `web/src/components/GoogleAnalytics.astro`; live site only, consent mode by region |
 | Kids | binds `NoAnalytics` (`kids/.../NoAnalyticsModule.kt`); never depends on `:app` |
 | Transport | `POST https://vesper.dculus.com/_e/track` → Cloudflare Worker (`dculus-infra`, `analytics-ingest.js`) → OpenPanel |
 
@@ -71,6 +81,8 @@ Every app event carries: `app_version`, `version_code`, `android_api`, `language
 | `phone_unlinked` | | Child phone unlinked |
 | `insights_range` | `range` | Day / Week |
 | `sign_out` / `account_deleted` | | Account |
+
+In Google Analytics `screen_view` carries `screen_name` instead of `screen`.
 
 Website (`web/`, client `Website`): `screen_view` (automatic), outgoing links (GitHub etc., automatic),
 `play_cta_clicked` (`app`, `position`: header/hero/kids-section/closing/kids-hero/kids-closing),

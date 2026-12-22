@@ -36,7 +36,7 @@
     <string name="consent_title">Help us count\nthe time we lose</string>
     <string name="consent_body">Vesper is free and open source. Share anonymous stats, and once a year we\'ll share what we learn about how much time we all lose to our phones (by email, if you have an account).</string>
     <string name="consent_sent_label">What\'s sent</string>
-    <string name="consent_sent">Which features you use, plus your daily screen time and top apps, rounded. Never your name, email, messages or what you type.</string>
+    <string name="consent_sent">Which features you use, plus your daily screen time and top apps, rounded. Never your name, email, messages or what you type. It goes to our own server and to Google Analytics; app names never go to Google.</string>
     <string name="consent_never_label">Our promise</string>
     <string name="consent_never">We never sell your data. No usage stats are sent until you say yes.</string>
     <string name="consent_open_label">Check it yourself</string>

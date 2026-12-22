@@ -3,6 +3,7 @@ package com.dculus.vesper.analytics
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.dculus.vesper.core.analytics.AnalyticsConsent
@@ -20,15 +21,27 @@ class AnalyticsStore(
     private val store: DataStore<Preferences>,
     private val newId: () -> String = { UUID.randomUUID().toString() },
 ) {
+    /**
+     * A "yes" counts only for the consent text it was given to: after [CONSENT_TEXT_VERSION] goes up, the person is
+     * undecided again and is asked once more. A "no" stays a "no".
+     */
     val consent: Flow<AnalyticsConsent> =
         store.data
             .map { prefs ->
-                prefs[CONSENT]?.let { runCatching { AnalyticsConsent.valueOf(it) }.getOrNull() }
-                    ?: AnalyticsConsent.UNDECIDED
+                val saved = prefs[CONSENT]?.let { runCatching { AnalyticsConsent.valueOf(it) }.getOrNull() }
+                val outdated = (prefs[CONSENT_VERSION] ?: 1) < CONSENT_TEXT_VERSION
+                if (saved == null || (saved == AnalyticsConsent.GRANTED && outdated)) {
+                    AnalyticsConsent.UNDECIDED
+                } else {
+                    saved
+                }
             }.distinctUntilChanged()
 
     suspend fun setConsent(consent: AnalyticsConsent) {
-        store.edit { it[CONSENT] = consent.name }
+        store.edit {
+            it[CONSENT] = consent.name
+            it[CONSENT_VERSION] = CONSENT_TEXT_VERSION
+        }
     }
 
     /** A random id made the first time it is needed. It is not tied to the account, the device or Firebase. */
@@ -52,6 +65,9 @@ class AnalyticsStore(
     }
 
     private companion object {
+        /** 1: OpenPanel only. 2: Google Analytics too. Raise it when the consent screen promises something new. */
+        const val CONSENT_TEXT_VERSION = 2
+        val CONSENT_VERSION = intPreferencesKey("consentVersion")
         val CONSENT = stringPreferencesKey("consent")
         val INSTALL_ID = stringPreferencesKey("installId")
         val LAST_SUMMARY_DAY = longPreferencesKey("lastSummaryDay")

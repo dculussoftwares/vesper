@@ -1,6 +1,8 @@
 package com.dculus.vesper.analytics
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.dculus.vesper.core.analytics.AnalyticsConsent
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +38,24 @@ class OpenPanelAnalyticsTest {
     private val trackScope = CoroutineScope(trackJob + Dispatchers.IO)
     private val clock = Clock.fixed(Instant.parse("2026-12-03T10:00:00Z"), ZoneOffset.UTC)
     private var uploads = 0
+    private val googleCalls = mutableListOf<String>()
+    private val google =
+        object : GoogleAnalytics {
+            override fun start() {
+                googleCalls += "start"
+            }
+
+            override fun stop() {
+                googleCalls += "stop"
+            }
+
+            override fun log(
+                event: String,
+                properties: Map<String, Any?>,
+            ) {
+                googleCalls += event
+            }
+        }
 
     private val store by lazy {
         AnalyticsStore(
@@ -53,6 +73,7 @@ class OpenPanelAnalyticsTest {
             osVersion = "15",
             superProperties = { mapOf(AnalyticsEvents.Props.APP_VERSION to "1.0", "signed_in" to true) },
             scheduleUpload = { uploads++ },
+            google = google,
         )
     }
 
@@ -194,5 +215,48 @@ class OpenPanelAnalyticsTest {
             store.setConsent(AnalyticsConsent.DECLINED)
             analytics.finishRevocation()
             assertEquals(0, queue.size())
+        }
+
+    @Test
+    fun `google gets nothing before yes and nothing after no`() =
+        runBlocking {
+            analytics.track("screen_view")
+            settle()
+            assertTrue(googleCalls.isEmpty())
+            analytics.grant()
+            analytics.track("screen_view")
+            settle()
+            analytics.decline()
+            analytics.track("screen_view")
+            settle()
+            // The anonymous "turned off" count goes to OpenPanel only.
+            assertEquals(listOf("start", AnalyticsEvents.CONSENT_ACCEPTED, "screen_view", "stop"), googleCalls)
+        }
+
+    @Test
+    fun `a yes to the old consent text is asked again and keeps its id, an old no stays no`() =
+        runBlocking {
+            val old = PreferenceDataStoreFactory.create(scope = storeScope) { File(folder.root, "old.preferences_pb") }
+            val oldStore = AnalyticsStore(old, newId = { "new-id" })
+            old.edit {
+                it[stringPreferencesKey("consent")] = AnalyticsConsent.GRANTED.name
+                it[stringPreferencesKey("installId")] = "old-id"
+            }
+            assertEquals(AnalyticsConsent.UNDECIDED, oldStore.consent.first())
+            val asked = OpenPanelAnalytics(oldStore, queue, trackScope, clock, "15", { emptyMap() }, {}, google)
+            asked.finishRevocation()
+            asked.track("screen_view")
+            settle()
+            assertEquals(0, queue.size())
+            assertTrue(googleCalls.isEmpty())
+            asked.grant()
+            assertEquals(AnalyticsConsent.GRANTED, oldStore.consent.first())
+            assertEquals("old-id", oldStore.installId())
+
+            old.edit {
+                it.clear()
+                it[stringPreferencesKey("consent")] = AnalyticsConsent.DECLINED.name
+            }
+            assertEquals(AnalyticsConsent.DECLINED, oldStore.consent.first())
         }
 }

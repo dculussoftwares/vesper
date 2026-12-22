@@ -10,6 +10,7 @@ import com.dculus.vesper.core.analytics.AnalyticsConsentController
 import com.dculus.vesper.core.analytics.AnalyticsEvents.Props
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.sync.AuthRepository
+import com.dculus.vesper.core.sync.FirebaseAvailability
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -62,8 +63,24 @@ object AnalyticsModule {
             }
         }
 
+    /** Off in debug builds, like the OpenPanel upload, and in builds without `google-services.json`. */
     @Provides
     @Singleton
+    fun google(
+        @ApplicationContext context: Context,
+        firebase: FirebaseAvailability,
+    ): GoogleAnalytics =
+        if (BuildConfig.ANALYTICS_UPLOAD &&
+            firebase.isConfigured
+        ) {
+            FirebaseGoogleAnalytics(context)
+        } else {
+            NoGoogleAnalytics
+        }
+
+    @Provides
+    @Singleton
+    @Suppress("LongParameterList") // everything the client needs, wired once
     fun openPanel(
         @ApplicationContext context: Context,
         store: AnalyticsStore,
@@ -72,6 +89,7 @@ object AnalyticsModule {
         auth: AuthRepository,
         linked: LinkedDevicesRepository,
         clock: Clock,
+        google: GoogleAnalytics,
     ): OpenPanelAnalytics {
         val firstInstall = runCatching { packageInfo(context).firstInstallTime }.getOrDefault(0L)
         val installSource = installSource(context)
@@ -97,6 +115,7 @@ object AnalyticsModule {
                 )
             },
             scheduleUpload = scheduler::scheduleUpload,
+            google = google,
         )
     }
 

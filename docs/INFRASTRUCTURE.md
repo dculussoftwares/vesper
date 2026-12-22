@@ -106,6 +106,8 @@ Then merge: Actions creates everything else. Manual steps that have no API:
    restricted to the registered certificates). Forks: list your own debug, upload and Play App Signing fingerprints
    (fingerprints are public). The release workflow runs `scripts/ci/check-google-signin.sh` and fails before building
    when the upload key is not registered or the Google web client is missing.
+5. **Google Analytics:** Terraform has no resource for the link. In the Firebase console, *Project settings →
+   Integrations → Google Analytics*, link the project to the property `Vesper` (557259025, account Dculus Mobile Apps).
 
 If CI ever loses access, a project owner can always fix it from Cloud Shell; nothing depends on a stored credential.
 

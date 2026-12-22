@@ -10,10 +10,10 @@ import { CONTACT_EMAIL } from "../lib/site";
 >
   <section class="wrap policy-head" aria-labelledby="policy-title">
     <h1 id="policy-title">Privacy policy</h1>
-    <p class="muted">Vesper and Vesper Kids. Last updated: 4 December 2026.</p>
+    <p class="muted">Vesper and Vesper Kids. Last updated: 22 December 2026.</p>
     <ul class="short" aria-label="The short version">
-      <li>No ads, no advertising ID, never sold. The app shares anonymous stats only if you say yes; this website counts
-        visits without cookies.</li>
+      <li>No ads, no advertising ID, never sold. The app shares anonymous stats only if you say yes; this website uses
+        Google Analytics, with no advertising features.</li>
       <li>Without an account, your blocks and screen time stay on your phone (unless you share anonymous stats).</li>
       <li>A linked child's phone shares its usage only with the parent's account.</li>
       <li>Delete your account, and everything stored with it goes.</li>
@@ -66,8 +66,9 @@ import { CONTACT_EMAIL } from "../lib/site";
         They are valid for five minutes and are then deleted automatically; deletion can take up to a day after expiry.</li>
       <li><strong>Firebase SDK data:</strong> the Firebase services above process technical data needed to operate
         and secure them, such as app instance and installation identifiers, IP address, and device and app
-        attestation signals (Firebase App Check with Play Integrity). We do not use Firebase Analytics or Crashlytics
-        and do not collect advertising IDs.</li>
+        attestation signals (Firebase App Check with Play Integrity). Firebase Analytics runs only in Vesper, and only if you share
+        anonymous stats (below); Vesper Kids does not include it. We do not use Crashlytics and do not collect
+        advertising IDs.</li>
     </ul>
 
     <h2 id="anonymous-stats">Anonymous stats (only if you say yes)</h2>
@@ -81,22 +82,29 @@ import { CONTACT_EMAIL } from "../lib/site";
         unlocks and up to five most-used and most-blocked apps of the previous day. Minutes and counts are rounded.
         Each event also carries the app version, Android version, language, where the app was installed from, whether
         you are signed in and roughly how many phones you manage.</li>
-      <li><strong>How it is identified:</strong> by a random ID made on your phone. It is not your account, email,
-        Firebase ID or advertising ID, and it is deleted when you turn stats off. Your IP address is used to estimate
-        your country and city; the address itself is not stored.</li>
+      <li><strong>How it is identified:</strong> by a random ID made on your phone, and a second random ID that Google
+        Analytics makes for this app. Neither is your account, email or advertising ID, and both are reset when you turn
+        stats off. Your IP address is used to estimate your country and city; the address itself is not stored.</li>
       <li><strong>Never sent:</strong> your name, email, what you type, messages, website addresses, or anything from
         Vesper Kids. Vesper Kids never sends analytics.</li>
       <li><strong>If you say no:</strong> the app sends one anonymous "said no" count with only the app version, so we
         know how many people decline, and then nothing else.</li>
       <li><strong>Where:</strong> on our own server running the open-source OpenPanel analytics, through
-        vesper.dculus.com. No third-party analytics company receives it. The code that sends it is public in the
-        repository.</li>
+        vesper.dculus.com, and in Google Analytics (through Firebase), which processes it for us. Google also receives
+        basic device information such as your phone's model. App names are never sent to Google: which apps you use or
+        block goes only to our own server. The code that sends it is public in the repository.</li>
+      <li><strong>If you said yes before Google Analytics was added:</strong> Vesper asks you again, and sends nothing
+        until you answer.</li>
     </ul>
 
     <h2 id="this-website">This website</h2>
     <p>vesper.dculus.com counts page views, which Google Play buttons and outgoing links are clicked, the referring
-      site and the country and city (estimated from the IP address, which is not stored), using the same self-hosted OpenPanel. It sets no
-      cookies and does not follow you across sites. Google Play links tell Play which button you came from, so we can
+      site and the country and city (estimated from the IP address, which is not stored), using the same self-hosted OpenPanel, which sets no
+      cookies and does not follow you across sites.</p>
+    <p>The site also uses Google Analytics, which sets cookies (<code>_ga</code>) to tell visits apart. In the European
+      Economic Area, the United Kingdom and Switzerland those cookies are off, and Google receives only cookieless
+      signals. Advertising features are off everywhere. You can block or delete cookies in your browser.</p>
+    <p>Google Play links tell Play which button you came from, so we can
       see which parts of the page lead to installs.</p>
 
     <h2 id="permissions">Permissions</h2>
@@ -124,7 +132,7 @@ import { CONTACT_EMAIL } from "../lib/site";
 
     <h2 id="how-long-we-keep-it">How long we keep it</h2>
     <p>Anonymous stats cannot be linked to you or your account, so they are not removed with an account; turning
-      stats off stops them and deletes the random ID on your phone. Account and device data is kept until you delete it: unlinking a phone deletes that phone's data, and deleting
+      stats off stops them and resets the random IDs on your phone. Account and device data is kept until you delete it: unlinking a phone deletes that phone's data, and deleting
       your account deletes everything stored with it. Link codes stop working after five minutes and are deleted automatically, which can take up to a day. Firebase
       may keep short-lived technical logs and backups for a limited period before they are overwritten.</p>
 

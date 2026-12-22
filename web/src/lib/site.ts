@@ -28,8 +28,15 @@ export interface Faq {
 /**
  * Self-hosted OpenPanel (project `vesper`, client `Website`). The script and API are served first-party from
  * vesper.dculus.com/_e by a Cloudflare Worker (dculus-infra), which strips cookies. OpenPanel's web script sets no
- * cookies, so there is no banner. The client id is public: it ships to every browser and can only write events.
+ * cookies, so it needs no consent. The client id is public: it ships to every browser and can only write events.
  */
 export const OPENPANEL_API_URL = "/_e";
 export const OPENPANEL_SCRIPT_URL = `${OPENPANEL_API_URL}/op1.js`;
 export const OPENPANEL_CLIENT_ID = "05c9ec45-24d9-437d-8234-b96290b4da32";
+
+/**
+ * Google Analytics (property `Vesper`, web stream), on the live site only (components/GoogleAnalytics.astro). The id
+ * is public.
+ */
+export const GA_MEASUREMENT_ID = "G-XRQYTH704E";
+export const ANALYTICS_HOST = "vesper.dculus.com";
