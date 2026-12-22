@@ -159,7 +159,10 @@ jobs:
         with:
           name: release-bundles
           path: dist
-      - uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+      - name: Upload to the internal track
+        id: upload
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJson: ${{ steps.gcp.outputs.credentials_file_path }}
           packageName: com.dculus.vesper
@@ -167,6 +170,19 @@ jobs:
           mappingFile: dist/vesper-${{ github.ref_name }}-mapping.txt
           track: internal
           status: draft
+      # After a rejected review Play refuses an upload that would send changes for review by itself. Nothing was
+      # committed then, so upload again and leave the changes to be sent from Publishing overview.
+      - name: Upload again without sending changes for review
+        if: ${{ steps.upload.outcome == 'failure' }}
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJson: ${{ steps.gcp.outputs.credentials_file_path }}
+          packageName: com.dculus.vesper
+          releaseFiles: dist/vesper-${{ github.ref_name }}.aab
+          mappingFile: dist/vesper-${{ github.ref_name }}-mapping.txt
+          track: internal
+          status: draft
+          changesNotSentForReview: true
 
   # A separate job per app: a failed upload can be re-run alone (Play rejects a version code it already has).
   play-internal-kids:
@@ -195,7 +211,10 @@ jobs:
         with:
           name: release-bundles
           path: dist
-      - uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+      - name: Upload to the internal track
+        id: upload
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJson: ${{ steps.gcp.outputs.credentials_file_path }}
           packageName: com.dculus.vesper.kids
@@ -203,3 +222,16 @@ jobs:
           mappingFile: dist/vesper-kids-${{ github.ref_name }}-mapping.txt
           track: internal
           status: draft
+      # After a rejected review Play refuses an upload that would send changes for review by itself. Nothing was
+      # committed then, so upload again and leave the changes to be sent from Publishing overview.
+      - name: Upload again without sending changes for review
+        if: ${{ steps.upload.outcome == 'failure' }}
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJson: ${{ steps.gcp.outputs.credentials_file_path }}
+          packageName: com.dculus.vesper.kids
+          releaseFiles: dist/vesper-kids-${{ github.ref_name }}.aab
+          mappingFile: dist/vesper-kids-${{ github.ref_name }}-mapping.txt
+          track: internal
+          status: draft
+          changesNotSentForReview: true
