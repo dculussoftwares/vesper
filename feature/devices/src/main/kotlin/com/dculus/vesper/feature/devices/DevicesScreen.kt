@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -46,8 +47,12 @@ import com.dculus.vesper.core.ui.components.GlowCard
 import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.OnlinePill
+import com.dculus.vesper.core.ui.components.PillButton
+import com.dculus.vesper.core.ui.components.PillButtonSize
+import com.dculus.vesper.core.ui.components.PillButtonVariant
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.icons.V5Icons
+import com.dculus.vesper.core.ui.openKidsListing
 import com.dculus.vesper.core.ui.theme.V5Gradients
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -55,6 +60,7 @@ import com.dculus.vesper.core.ui.theme.fontScaledDp
 
 internal const val DEVICES_LIST_TAG = "devices_list"
 internal const val DEVICES_LINK_TAG = "devices_link"
+internal const val DEVICES_GET_KIDS_TAG = "devices_get_kids"
 internal const val DEVICES_EMPTY_TAG = "devices_empty"
 internal const val DEVICES_THIS_PHONE_TAG = "devices_this_phone"
 internal const val DEVICES_ALERT_TAG = "devices_alert"
@@ -69,7 +75,15 @@ internal fun DevicesRoute(
     viewModel: DevicesViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    DevicesScreen(state, Build.MODEL.orEmpty(), onLinkPhone, onOpenDevice, notificationsBlocked())
+    val context = LocalContext.current
+    DevicesScreen(
+        state,
+        Build.MODEL.orEmpty(),
+        onLinkPhone,
+        onOpenDevice,
+        notificationsBlocked(),
+        onGetKids = { openKidsListing(context) },
+    )
 }
 
 @Composable
@@ -79,6 +93,7 @@ internal fun DevicesScreen(
     onLinkPhone: () -> Unit,
     onOpenDevice: (String) -> Unit,
     notificationsOff: Boolean = false,
+    onGetKids: () -> Unit = {},
 ) {
     V5Screen(darkContent = false) {
         val spacing = VesperTheme.spacing
@@ -122,6 +137,15 @@ internal fun DevicesScreen(
                     style = VesperTheme.type.body.copy(lineHeight = 22.sp),
                     color = VesperTheme.colors.textSecondary,
                     modifier = Modifier.padding(horizontal = 8.dp),
+                )
+            }
+            item {
+                PillButton(
+                    text = stringResource(R.string.link_get_kids),
+                    onClick = onGetKids,
+                    variant = PillButtonVariant.Secondary,
+                    size = PillButtonSize.Sheet,
+                    modifier = Modifier.fillMaxWidth().testTag(DEVICES_GET_KIDS_TAG),
                 )
             }
         }

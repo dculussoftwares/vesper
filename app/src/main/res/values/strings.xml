@@ -3,24 +3,6 @@
     <string name="app_name">Vesper</string>
     <!-- Not shown to users: read by Play reviewers (specialUse foreground service subtype). -->
     <string name="blocking_service_use_case">Digital wellbeing app blocker: detects which app the user opens, using Usage Access, so it can show the block screen the user set up. Runs only while blocking rules are active.</string>
-    <!-- First screen of a fresh install: the phone is a parent's own, or a child's. -->
-    <string name="role_headline">Set up\nVesper</string>
-    <string name="role_body">You can change this later in the app.</string>
-    <string name="role_mine">My phone</string>
-    <string name="role_mine_hint">Block apps that distract me. I can also manage my child\'s phone from here.</string>
-    <string name="role_child">My child\'s phone</string>
-    <string name="role_child_hint">A parent controls this phone from their own Vesper app.</string>
-    <string name="role_kids_link">Child under 13? Get Vesper Kids</string>
-    <!-- In Vesper the child-phone screens say "Vesper", not "Vesper Kids": same names as :kidsmode, so these win. -->
-    <string name="kids_perms_body">Android needs these before Vesper can share app use with your parent.</string>
-    <string name="kids_perms_disclosure_title">Vesper uses the Accessibility service</string>
-    <string name="kids_home_notice_app">Vesper · now</string>
-    <string name="kids_share_log_subject">Vesper blocking log</string>
-    <string name="kids_home_blocking_off_body_stuck">%1$s\'s rules can\'t work yet. Accessibility stopped: turn Vesper off and on again in Accessibility settings.</string>
-    <string name="kids_home_restricted_body">Android stops Vesper in the background, so %1$s\'s rules may not work. Choose Unrestricted in App info.</string>
-    <string name="kids_home_keep_running_title">Keep Vesper running</string>
-    <string name="kids_home_keep_running_body">This phone may stop Vesper on its own. Let it start automatically in your phone\'s settings.</string>
-    <string name="foreground_service_description">Vesper sees which app is on your screen, so it can block the apps you choose, or the apps your parent chose on a child\'s phone. It never reads messages, passwords or typing. Nothing is sold, and it is shared only with a parent you link.</string>
     <string name="tab_home">Home</string>
     <string name="tab_block">Blocks</string>
     <string name="tab_devices">Family</string>

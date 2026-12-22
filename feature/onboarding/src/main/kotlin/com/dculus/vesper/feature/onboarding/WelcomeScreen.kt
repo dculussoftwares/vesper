@@ -42,19 +42,11 @@ import com.dculus.vesper.core.ui.theme.v5StatusBarPadding
 internal const val WELCOME_GET_STARTED_TAG = "welcome_get_started"
 internal const val WELCOME_CHILD_PHONE_TAG = "welcome_child_phone"
 internal const val WELCOME_OPEN_KIDS_TAG = "welcome_open_kids"
-internal const val WELCOME_USE_AS_CHILD_TAG = "welcome_use_as_child"
 
 @Composable
-internal fun WelcomeRoute(
-    onContinue: () -> Unit,
-    onUseAsChildPhone: (() -> Unit)? = null,
-) {
+internal fun WelcomeRoute(onContinue: () -> Unit) {
     val context = LocalContext.current
-    WelcomeScreen(
-        onContinue = onContinue,
-        onOpenKidsListing = { openKidsListing(context) },
-        onUseAsChildPhone = onUseAsChildPhone,
-    )
+    WelcomeScreen(onContinue = onContinue, onOpenKidsListing = { openKidsListing(context) })
 }
 
 @Composable
@@ -63,8 +55,6 @@ internal fun WelcomeScreen(
     onOpenKidsListing: () -> Unit,
     modifier: Modifier = Modifier,
     initialSheetVisible: Boolean = false,
-    // Set when this app can itself run as a child's phone: the sheet then offers that instead of the Kids listing.
-    onUseAsChildPhone: (() -> Unit)? = null,
 ) {
     var sheetVisible by rememberSaveable { mutableStateOf(initialSheetVisible) }
     V5Screen(darkContent = true, modifier = modifier) {
@@ -109,11 +99,7 @@ internal fun WelcomeScreen(
         }
     }
     V5BottomSheet(visible = sheetVisible, onDismiss = { sheetVisible = false }) {
-        if (onUseAsChildPhone != null) {
-            UseAsChildPhoneSheetContent(onUseAsChildPhone)
-        } else {
-            ChildPhoneSheetContent(onOpenKidsListing)
-        }
+        ChildPhoneSheetContent(onOpenKidsListing)
     }
 }
 
@@ -162,31 +148,6 @@ private fun ChildPhoneSheetContent(onOpenKidsListing: () -> Unit) {
             variant = PillButtonVariant.Primary,
             size = PillButtonSize.Sheet,
             modifier = Modifier.testTag(WELCOME_OPEN_KIDS_TAG),
-        )
-    }
-}
-
-/** This app can be the child's phone itself: the choice is made here, and can be undone later. */
-@Composable
-private fun UseAsChildPhoneSheetContent(onUseAsChildPhone: () -> Unit) {
-    val colors = VesperTheme.colors
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text(
-            stringResource(R.string.welcome_sheet_child_title),
-            style = VesperTheme.type.heading,
-            color = colors.ink,
-        )
-        Text(
-            stringResource(R.string.welcome_sheet_child_body),
-            style = VesperTheme.type.body,
-            color = colors.textSecondary,
-        )
-        PillButton(
-            text = stringResource(R.string.welcome_sheet_child_action),
-            onClick = onUseAsChildPhone,
-            variant = PillButtonVariant.Primary,
-            size = PillButtonSize.Sheet,
-            modifier = Modifier.testTag(WELCOME_USE_AS_CHILD_TAG),
         )
     }
 }

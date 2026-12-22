@@ -22,15 +22,9 @@ class ManifestAuditTest {
         """.trimIndent()
     private val kidsPermissions = listOf("android.permission.FOREGROUND_SERVICE_SPECIAL_USE")
 
-    /** :app has a child-phone mode: the monitoring flag and service are part of a compliant baseline. */
-    private fun appManifest(
-        permissions: List<String> = emptyList(),
-        application: String = "",
-    ) = manifest(kidsPermissions + permissions, kidsApplication + application)
-
     @Test
     fun `compliant app and kids manifests pass`() {
-        assertEquals(emptyList<String>(), ManifestAudit.auditManifest(appManifest(), AppRole.APP))
+        assertEquals(emptyList<String>(), ManifestAudit.auditManifest(manifest(), AppRole.APP))
         assertEquals(
             emptyList<String>(),
             ManifestAudit.auditManifest(manifest(kidsPermissions, kidsApplication), AppRole.KIDS),
@@ -45,13 +39,13 @@ class ManifestAuditTest {
                    android:value="com.google.firebase.components.ComponentRegistrar"/></service>"""
         val kids = ManifestAudit.auditManifest(manifest(kidsPermissions, kidsApplication + registrar), AppRole.KIDS)
         assertTrue(kids.single().contains("AI SDK"))
-        val app = ManifestAudit.auditManifest(appManifest(application = registrar), AppRole.APP)
+        val app = ManifestAudit.auditManifest(manifest(application = registrar), AppRole.APP)
         assertTrue(app.single().contains("AI SDK"))
     }
 
     @Test
     fun `QUERY_ALL_PACKAGES fails the audit`() {
-        val v = ManifestAudit.auditManifest(appManifest(listOf("android.permission.QUERY_ALL_PACKAGES")), AppRole.APP)
+        val v = ManifestAudit.auditManifest(manifest(listOf("android.permission.QUERY_ALL_PACKAGES")), AppRole.APP)
         assertTrue(v.single().contains("QUERY_ALL_PACKAGES"))
     }
 
@@ -74,7 +68,7 @@ class ManifestAuditTest {
     fun `app may declare only the blocking service as specialUse`() {
         assertEquals(
             emptyList<String>(),
-            ManifestAudit.auditManifest(appManifest(application = blockingService), AppRole.APP),
+            ManifestAudit.auditManifest(manifest(listOf(specialUse), blockingService), AppRole.APP),
         )
     }
 
@@ -82,12 +76,12 @@ class ManifestAuditTest {
     fun `blocking service must be specialUse with a subtype`() {
         val dataSync = blockingService.replace("specialUse", "dataSync")
         assertTrue(
-            ManifestAudit.auditManifest(appManifest(application = dataSync), AppRole.APP).any { "specialUse" in it },
+            ManifestAudit.auditManifest(manifest(application = dataSync), AppRole.APP).any { "specialUse" in it },
         )
         val noProperty =
             """<service android:name="com.dculus.vesper.core.blocking.standard.BlockingService" android:foregroundServiceType="specialUse"/>"""
         assertTrue(
-            ManifestAudit.auditManifest(appManifest(application = noProperty), AppRole.APP).any {
+            ManifestAudit.auditManifest(manifest(application = noProperty), AppRole.APP).any {
                 "PROPERTY_SPECIAL_USE" in
                     it
             },
@@ -97,7 +91,7 @@ class ManifestAuditTest {
     @Test
     fun `another foreground service next to the blocking service fails`() {
         val other = """<service android:name=".Other" android:foregroundServiceType="specialUse"/>"""
-        val v = ManifestAudit.auditManifest(appManifest(application = blockingService + other), AppRole.APP)
+        val v = ManifestAudit.auditManifest(manifest(listOf(specialUse), blockingService + other), AppRole.APP)
         assertEquals(1, v.size)
         assertTrue(".Other" !in v.single() && "other than" in v.single())
     }
@@ -105,11 +99,11 @@ class ManifestAuditTest {
     @Test
     fun `app with a foreground service or permission fails`() {
         val svc = """<service android:name=".S" android:foregroundServiceType="dataSync"/>"""
-        assertEquals(1, ManifestAudit.auditManifest(appManifest(application = svc), AppRole.APP).size)
-        val perm = appManifest(listOf("android.permission.FOREGROUND_SERVICE_DATA_SYNC"))
+        assertEquals(1, ManifestAudit.auditManifest(manifest(application = svc), AppRole.APP).size)
+        val perm = manifest(listOf("android.permission.FOREGROUND_SERVICE_DATA_SYNC"))
         assertEquals(1, ManifestAudit.auditManifest(perm, AppRole.APP).size)
         // The untyped permission is merged in by library SDKs and is not a foreground service by itself.
-        val bare = appManifest(listOf("android.permission.FOREGROUND_SERVICE"))
+        val bare = manifest(listOf("android.permission.FOREGROUND_SERVICE"))
         assertTrue(ManifestAudit.auditManifest(bare, AppRole.APP).isEmpty())
     }
 
@@ -132,10 +126,9 @@ class ManifestAuditTest {
     }
 
     @Test
-    fun `app without the monitoring flag or service fails`() {
-        val v = ManifestAudit.auditManifest(manifest(), AppRole.APP)
-        assertTrue(v.any { "isMonitoringTool" in it })
-        assertTrue(v.any { "MonitoringService" in it })
+    fun `isMonitoringTool via resource is still rejected in app`() {
+        val app = """<meta-data android:name="isMonitoringTool" android:resource="@xml/x"/>"""
+        assertTrue(ManifestAudit.auditManifest(manifest(application = app), AppRole.APP).isNotEmpty())
     }
 
     @Test

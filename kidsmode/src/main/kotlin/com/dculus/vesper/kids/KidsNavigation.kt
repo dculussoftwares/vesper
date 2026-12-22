@@ -54,7 +54,6 @@ import com.dculus.vesper.feature.onboarding.R as OnboardingR
 
 /**
  * The Kids app UI: Permissions (first run) → Link (QR) → Consent → Home. Unlinking (or being unlinked) returns to Link.
- * [onUseAsParentPhone] (the phone app only) adds "use as a parent's phone" to the Link screen, where nothing is linked.
  * Home opens Permissions again while nothing can block, and comes back to Home after it.
  */
 internal const val KIDS_BATTERY_GUIDANCE_TAG = "kids_battery_guidance"
@@ -67,7 +66,6 @@ fun KidsNavigation(
     onSetupComplete: suspend () -> Unit = {},
     navController: NavHostController = rememberNavController(),
     permissionsViewModel: (@Composable () -> PermissionsViewModel)? = null,
-    onUseAsParentPhone: (() -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     val enter = remember(density) { v5ScreenEnter(density) }
@@ -109,7 +107,6 @@ fun KidsNavigation(
             }
             composable<KidsLink> {
                 KidsLinkRoute(
-                    onUseAsParentPhone = onUseAsParentPhone,
                     onClaim = { token ->
                         navController.navigate(
                             KidsConsent(token),

@@ -5,8 +5,6 @@ import com.dculus.vesper.core.model.AppSettings
 import com.dculus.vesper.core.navigation.MainGraph
 import com.dculus.vesper.core.navigation.OnboardingGraph
 import com.dculus.vesper.core.testing.FakeSettingsRepository
-import com.dculus.vesper.role.AppRole
-import com.dculus.vesper.role.FakeRoleStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -45,41 +43,21 @@ class AppStartViewModelTest {
     fun incompleteOnboardingStartsOnboarding() {
         assertEquals(
             StartGraph.ONBOARDING,
-            AppStartViewModel(settings(false), NoAnalytics, NoAnalytics, FakeRoleStore()).startGraph.value,
+            AppStartViewModel(settings(false), NoAnalytics, NoAnalytics).startGraph.value,
         )
     }
 
     @Test
     fun completedOnboardingStartsMain() {
-        assertEquals(
-            StartGraph.MAIN,
-            AppStartViewModel(settings(true), NoAnalytics, NoAnalytics, FakeRoleStore()).startGraph.value,
-        )
+        assertEquals(StartGraph.MAIN, AppStartViewModel(settings(true), NoAnalytics, NoAnalytics).startGraph.value)
     }
 
     @Test
     fun completingOnboardingSavesTheFlagButKeepsTheStartGraph() {
         val repository = settings(false)
-        val viewModel = AppStartViewModel(repository, NoAnalytics, NoAnalytics, FakeRoleStore())
+        val viewModel = AppStartViewModel(repository, NoAnalytics, NoAnalytics)
         viewModel.completeOnboarding()
         assertEquals(true, runBlocking { repository.settings.first().onboardingComplete })
-        assertEquals(StartGraph.ONBOARDING, viewModel.startGraph.value)
-    }
-
-    @Test
-    fun aChildPhoneHasNoParentStartGraph() {
-        val roles = FakeRoleStore(AppRole.CHILD)
-        val viewModel = AppStartViewModel(settings(true), NoAnalytics, NoAnalytics, roles)
-        assertEquals(null, viewModel.startGraph.value)
-    }
-
-    @Test
-    fun switchingBackToParentReadsTheClearedSetupFlag() {
-        val roles = FakeRoleStore(AppRole.CHILD)
-        val repository = settings(true)
-        val viewModel = AppStartViewModel(repository, NoAnalytics, NoAnalytics, roles)
-        runBlocking { repository.setOnboardingComplete(false) }
-        roles.set(AppRole.PARENT)
         assertEquals(StartGraph.ONBOARDING, viewModel.startGraph.value)
     }
 }
