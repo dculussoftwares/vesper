@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Vesper Kids</string>
-    <string name="kids_link_use_as_parent">Use this as a parent\'s phone instead</string>
     <string name="kids_perms_body">Android needs these before Vesper Kids can share app use with your parent.</string>
     <string name="kids_perms_disclosure_reads">Which app is on your screen.</string>
     <string name="kids_perms_disclosure_why">To show the block screen when an app your parent blocked opens, and to share screen time with them.</string>

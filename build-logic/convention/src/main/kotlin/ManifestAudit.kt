@@ -52,52 +52,40 @@ object ManifestAudit {
         when (role) {
             AppRole.APP -> {
                 violations += auditAppForeground(fgsServices, permissions)
-                // :app can run as a child's phone (the :kidsmode module), so it is a monitoring tool too.
-                if (monitoringFlag != "child_monitoring") {
-                    violations += ":app must declare isMonitoringTool=child_monitoring (it has a child-phone mode)"
-                }
-                violations += auditMonitoringService(fgsServices, permissions)
+                if (monitoringElement != null) violations += ":app must not carry isMonitoringTool"
             }
 
             AppRole.KIDS -> {
                 if (monitoringFlag != "child_monitoring") {
                     violations += ":kids must declare isMonitoringTool=child_monitoring"
                 }
-                violations += auditMonitoringService(fgsServices, permissions)
+                val specialUse =
+                    fgsServices.filter {
+                        "specialUse" in it.attr("foregroundServiceType").orEmpty() &&
+                            it.attr("name") in MONITORING_SERVICE_NAMES
+                    }
+                if (specialUse.isEmpty()) {
+                    violations +=
+                        ":kids needs $MONITORING_SERVICE declared with foregroundServiceType=specialUse"
+                }
+                specialUse
+                    .filter { service ->
+                        service.children("property").none { it.isSubtype() }
+                    }.forEach { violations += "${it.attr("name")} lacks the $FGS_SUBTYPE_PROPERTY property" }
+                if (FGS_SPECIAL_USE !in permissions) violations += ":kids must request $FGS_SPECIAL_USE"
             }
         }
         return violations
     }
 
-    /** The child phone's `specialUse` foreground service, with its written use case (both apps carry it). */
-    private fun auditMonitoringService(
-        fgsServices: List<Element>,
-        permissions: Set<String>,
-    ): List<String> {
-        val violations = mutableListOf<String>()
-        val specialUse =
-            fgsServices.filter {
-                "specialUse" in it.attr("foregroundServiceType").orEmpty() &&
-                    it.attr("name") in MONITORING_SERVICE_NAMES
-            }
-        if (specialUse.isEmpty()) {
-            violations += "needs $MONITORING_SERVICE declared with foregroundServiceType=specialUse"
-        }
-        specialUse
-            .filter { service -> service.children("property").none { it.isSubtype() } }
-            .forEach { violations += "${it.attr("name")} lacks the $FGS_SUBTYPE_PROPERTY property" }
-        if (FGS_SPECIAL_USE !in permissions) violations += "must request $FGS_SPECIAL_USE"
-        return violations
-    }
-
-    /** The phone app declares two `specialUse` foreground services: the standard engine's and the child phone's. */
+    /** The phone app may declare exactly one foreground service: the standard engine's `specialUse` one. */
     private fun auditAppForeground(
         fgsServices: List<Element>,
         permissions: Set<String>,
     ): List<String> {
         val violations = mutableListOf<String>()
         fgsServices
-            .filterNot { it.attr("name") == BLOCKING_SERVICE || it.attr("name") in MONITORING_SERVICE_NAMES }
+            .filterNot { it.attr("name") == BLOCKING_SERVICE }
             .forEach { violations += ":app must declare no foreground service other than $BLOCKING_SERVICE" }
         fgsServices
             .filter { it.attr("name") == BLOCKING_SERVICE }
@@ -108,6 +96,7 @@ object ManifestAudit {
                 if (service.children("property").none { it.isSubtype() }) {
                     violations += "$BLOCKING_SERVICE lacks the $FGS_SUBTYPE_PROPERTY property"
                 }
+                if (FGS_SPECIAL_USE !in permissions) violations += ":app must request $FGS_SPECIAL_USE"
             }
         permissions
             .filter { it.startsWith(FGS_TYPED_PERMISSION_PREFIX) && it != FGS_SPECIAL_USE }

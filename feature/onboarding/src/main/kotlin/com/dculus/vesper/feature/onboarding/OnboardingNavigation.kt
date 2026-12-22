@@ -24,23 +24,16 @@ fun NavController.navigateToPermissions(navOptions: NavOptions? = null) = naviga
 /**
  * The onboarding graph: Welcome, SignIn, Permissions. [onFinished] runs after the last step with the toast to show
  * on the next screen ("All set, {name}" when all four permissions are on). The view-model parameters are null to
- * use Hilt (navigation tests run without it). [onUseAsChildPhone] is set by an app that can run as a child's phone:
- * Welcome then offers it in place of the Kids app's Google Play listing.
+ * use Hilt (navigation tests run without it).
  */
 fun NavGraphBuilder.onboardingGraph(
     navController: NavController,
     onFinished: (toast: String) -> Unit,
     signInViewModel: (@Composable () -> SignInViewModel)? = null,
     permissionsViewModel: (@Composable () -> PermissionsViewModel)? = null,
-    onUseAsChildPhone: (() -> Unit)? = null,
 ) {
     navigation<OnboardingGraph>(startDestination = Welcome) {
-        composable<Welcome> {
-            WelcomeRoute(
-                onContinue = { navController.navigateToSignIn(createAccount = true) },
-                onUseAsChildPhone = onUseAsChildPhone,
-            )
-        }
+        composable<Welcome> { WelcomeRoute(onContinue = { navController.navigateToSignIn(createAccount = true) }) }
         composable<SignIn> {
             SignInRoute(
                 onContinue = { navController.navigateToPermissions() },

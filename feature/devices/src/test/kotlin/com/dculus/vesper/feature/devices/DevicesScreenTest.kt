@@ -7,12 +7,14 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.dp
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -36,6 +38,7 @@ class DevicesScreenTest {
         state: DevicesUiState,
         onLink: () -> Unit = {},
         onOpen: (String) -> Unit = {},
+        onGetKids: () -> Unit = {},
     ) = composeRule.setContent {
         CompositionLocalProvider(
             LocalInspectionMode provides true,
@@ -43,7 +46,7 @@ class DevicesScreenTest {
         ) {
             CompositionLocalProvider(LocalTabBarPadding provides 82.dp) {
                 Box(Modifier.width(360.dp).height(780.dp)) {
-                    DevicesScreen(state, "Pixel 8", onLink, onOpen)
+                    DevicesScreen(state, "Pixel 8", onLink, onOpen, onGetKids = onGetKids)
                 }
             }
         }
@@ -118,6 +121,15 @@ class DevicesScreenTest {
         composeRule.onNodeWithTag(DEVICES_LINK_TAG).performClick()
         assertEquals(1, links)
         composeRule.onRoot().captureRoboImage("src/test/screenshots/DevicesEmpty.png")
+    }
+
+    @Test
+    fun offersTheVesperKidsListing() {
+        var opened = 0
+        show(DevicesUiState.Loaded(emptyList()), onGetKids = { opened++ })
+        composeRule.onNodeWithTag(DEVICES_LIST_TAG).performScrollToNode(hasTestTag(DEVICES_GET_KIDS_TAG))
+        composeRule.onNodeWithTag(DEVICES_GET_KIDS_TAG).performClick()
+        assertEquals(1, opened)
     }
 
     @Test

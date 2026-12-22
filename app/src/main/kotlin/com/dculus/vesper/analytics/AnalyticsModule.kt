@@ -10,8 +10,6 @@ import com.dculus.vesper.core.analytics.AnalyticsConsentController
 import com.dculus.vesper.core.analytics.AnalyticsEvents.Props
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.sync.AuthRepository
-import com.dculus.vesper.role.RoleGatedAnalytics
-import com.dculus.vesper.role.RoleStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -103,17 +101,10 @@ object AnalyticsModule {
     }
 
     @Provides
-    @Singleton
-    fun gated(
-        impl: OpenPanelAnalytics,
-        roles: RoleStore,
-    ): RoleGatedAnalytics = RoleGatedAnalytics(impl, impl, roles)
+    fun analytics(impl: OpenPanelAnalytics): Analytics = impl
 
     @Provides
-    fun analytics(impl: RoleGatedAnalytics): Analytics = impl
-
-    @Provides
-    fun consent(impl: RoleGatedAnalytics): AnalyticsConsentController = impl
+    fun consent(impl: OpenPanelAnalytics): AnalyticsConsentController = impl
 
     private fun packageInfo(context: Context) = context.packageManager.getPackageInfo(context.packageName, 0)
 

@@ -50,6 +50,7 @@ class AccountScreenTest {
         onOpenUrl: (String) -> Unit = {},
         onDeleteAccount: () -> Unit = {},
         showKeepRunning: Boolean = false,
+        onGetKids: (() -> Unit)? = null,
     ) = composeRule.setContent {
         Themed {
             AccountScreen(
@@ -63,6 +64,7 @@ class AccountScreenTest {
                 onSignOut,
                 onDeleteAccount,
                 showKeepRunning = showKeepRunning,
+                onGetKids = onGetKids,
             )
         }
     }
@@ -70,6 +72,14 @@ class AccountScreenTest {
     @Composable
     private fun Themed(content: @Composable () -> Unit) {
         CompositionLocalProvider(LocalInspectionMode provides true) { VesperTheme { content() } }
+    }
+
+    @Test
+    fun offersTheVesperKidsListing() {
+        var opened = 0
+        show(AccountUiState(null, allOn, EngineHealth(mode = EngineMode.STANDARD)), onGetKids = { opened++ })
+        composeRule.onNodeWithTag(ACCOUNT_GET_KIDS_TAG).performScrollTo().performClick()
+        assertEquals(1, opened)
     }
 
     @Test

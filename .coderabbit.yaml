@@ -40,7 +40,7 @@ reviews:
       instructions: |
         Google Play policy gate. Flag any of the following unless the linked story explicitly requires it:
         QUERY_ALL_PACKAGES, REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, isAccessibilityTool, any new dangerous or special permission,
-        a foreground service other than BlockingService and MonitoringService in :app, or a missing IsMonitoringTool flag / FGS specialUse property in :app or :kids.
+        a foreground service other than BlockingService in :app, isMonitoringTool or a :kidsmode dependency in :app, or a missing IsMonitoringTool flag / FGS specialUse property in :kids.
     - path: "**/*.gradle.kts"
       instructions: |
         Versions must come from gradle/libs.versions.toml; keep module build files minimal (convention plugins in build-logic).
