@@ -46,6 +46,9 @@ N of `-rcN` and 99 for a final tag, so `v0.2.0-rc1` < `v0.2.0` < `v0.2.1-rc1`.
 Terraform creates the `release` environment (`infra/github/repository.tf`): only `v*` tags may deploy to it, and the
 workflow also refuses tags that do not point at a commit on `main`. There is no approval step.
 
+After a rejected review, Play refuses uploads that send changes for review automatically. The upload jobs then retry with
+`changesNotSentForReview`: the build is on the internal track, and its changes must be sent from Publishing overview.
+
 ## Local release build
 
 Without the `VESPER_KEYSTORE_*` environment variables `./gradlew :app:bundleRelease :kids:bundleRelease` builds an
