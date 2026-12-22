@@ -1,6 +1,8 @@
 package com.dculus.vesper.analytics
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.dculus.vesper.core.analytics.AnalyticsConsent
@@ -10,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -21,6 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.io.IOException
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -271,5 +275,20 @@ class OpenPanelAnalyticsTest {
             store.setConsent(AnalyticsConsent.DECLINED)
             analytics.syncGoogle()
             assertEquals(listOf("stop", "start", "stop"), googleCalls)
+        }
+
+    @Test
+    fun `an answer that cannot be read keeps google off and does not crash the start`() =
+        runBlocking {
+            val broken =
+                object : DataStore<Preferences> {
+                    override val data = flow<Preferences> { throw IOException("unreadable") }
+
+                    override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences) =
+                        throw IOException("unreadable")
+                }
+            OpenPanelAnalytics(AnalyticsStore(broken), queue, trackScope, clock, "15", { emptyMap() }, {}, google)
+                .syncGoogle()
+            assertEquals(listOf("stop"), googleCalls)
         }
 }

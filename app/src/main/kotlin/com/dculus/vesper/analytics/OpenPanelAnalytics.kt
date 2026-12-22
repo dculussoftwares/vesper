@@ -108,7 +108,9 @@ class OpenPanelAnalytics(
      */
     suspend fun syncGoogle() =
         mutex.withLock {
-            if (store.consent.first() == AnalyticsConsent.GRANTED) google.start() else google.stop()
+            // An answer that cannot be read counts as "not yes".
+            val consent = contained { store.consent.first() }
+            if (consent == AnalyticsConsent.GRANTED) google.start() else google.stop()
         }
 
     /** Sends [body] unless sharing is off and it is not an anonymous count; a dropped event counts as done. */
