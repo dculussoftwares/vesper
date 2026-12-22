@@ -248,7 +248,8 @@ class OpenPanelAnalyticsTest {
             asked.track("screen_view")
             settle()
             assertEquals(0, queue.size())
-            assertTrue(googleCalls.isEmpty())
+            // Google is switched off, in case the yes to an older text had switched it on.
+            assertEquals(listOf("stop"), googleCalls)
             asked.grant()
             assertEquals(AnalyticsConsent.GRANTED, oldStore.consent.first())
             assertEquals("old-id", oldStore.installId())
@@ -258,5 +259,17 @@ class OpenPanelAnalyticsTest {
                 it[stringPreferencesKey("consent")] = AnalyticsConsent.DECLINED.name
             }
             assertEquals(AnalyticsConsent.DECLINED, oldStore.consent.first())
+        }
+
+    @Test
+    fun `at app start google matches the saved answer, even one that was interrupted`() =
+        runBlocking {
+            analytics.syncGoogle()
+            // The app died right after saving each answer, before Google was told.
+            store.setConsent(AnalyticsConsent.GRANTED)
+            analytics.syncGoogle()
+            store.setConsent(AnalyticsConsent.DECLINED)
+            analytics.syncGoogle()
+            assertEquals(listOf("stop", "start", "stop"), googleCalls)
         }
 }

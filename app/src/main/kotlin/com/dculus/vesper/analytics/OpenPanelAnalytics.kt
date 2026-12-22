@@ -96,11 +96,19 @@ class OpenPanelAnalytics(
      */
     suspend fun finishRevocation() =
         mutex.withLock {
+            val consent = store.consent.first()
+            if (consent != AnalyticsConsent.GRANTED) google.stop()
             // Undecided is not a "no": someone asked again about a new consent text keeps their id until they answer.
-            if (store.consent.first() == AnalyticsConsent.DECLINED) {
-                google.stop()
-                dropPersonalEvents()
-            }
+            if (consent == AnalyticsConsent.DECLINED) dropPersonalEvents()
+        }
+
+    /**
+     * Makes Google's switch match the saved answer; call it on every app start. The SDK remembers its switch on its
+     * own, so it can be wrong after an answer the process did not live to finish, or after a new consent text.
+     */
+    suspend fun syncGoogle() =
+        mutex.withLock {
+            if (store.consent.first() == AnalyticsConsent.GRANTED) google.start() else google.stop()
         }
 
     /** Sends [body] unless sharing is off and it is not an anonymous count; a dropped event counts as done. */

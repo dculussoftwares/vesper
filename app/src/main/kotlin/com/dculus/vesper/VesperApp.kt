@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.dculus.vesper.analytics.AnalyticsScheduler
+import com.dculus.vesper.analytics.OpenPanelAnalytics
 import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
 import com.dculus.vesper.core.blocking.watchdog.EngineWatchdogScheduler
@@ -46,6 +47,9 @@ class VesperApp :
     lateinit var analyticsScheduler: AnalyticsScheduler
 
     @Inject
+    lateinit var analytics: OpenPanelAnalytics
+
+    @Inject
     lateinit var watchdogScheduler: EngineWatchdogScheduler
 
     override val workManagerConfiguration: Configuration
@@ -63,6 +67,8 @@ class VesperApp :
         standardEngine.sync()
         // Every 15 minutes: bring the standby service back and say so when nothing can block.
         watchdogScheduler.schedule()
-        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { pushTokenSync.run() }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        scope.launch { analytics.syncGoogle() } // on only while sharing is on
+        scope.launch { pushTokenSync.run() }
     }
 }
