@@ -143,7 +143,8 @@ internal fun DevicesScreen(
                 PillButton(
                     text = stringResource(R.string.link_get_kids),
                     onClick = onGetKids,
-                    variant = PillButtonVariant.Secondary,
+                    // The first thing to do while no phone is linked; quiet afterwards.
+                    variant = if (devices.isEmpty()) PillButtonVariant.Primary else PillButtonVariant.Secondary,
                     size = PillButtonSize.Sheet,
                     modifier = Modifier.fillMaxWidth().testTag(DEVICES_GET_KIDS_TAG),
                 )

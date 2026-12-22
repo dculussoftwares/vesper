@@ -96,6 +96,7 @@ object ManifestAudit {
                 if (service.children("property").none { it.isSubtype() }) {
                     violations += "$BLOCKING_SERVICE lacks the $FGS_SUBTYPE_PROPERTY property"
                 }
+                if (FGS_SPECIAL_USE !in permissions) violations += ":app must request $FGS_SPECIAL_USE"
             }
         permissions
             .filter { it.startsWith(FGS_TYPED_PERMISSION_PREFIX) && it != FGS_SPECIAL_USE }

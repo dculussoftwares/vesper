@@ -89,6 +89,12 @@ class ManifestAuditTest {
     }
 
     @Test
+    fun `blocking service without the specialUse permission fails`() {
+        val v = ManifestAudit.auditManifest(manifest(application = blockingService), AppRole.APP)
+        assertTrue(v.single().contains("FOREGROUND_SERVICE_SPECIAL_USE"))
+    }
+
+    @Test
     fun `another foreground service next to the blocking service fails`() {
         val other = """<service android:name=".Other" android:foregroundServiceType="specialUse"/>"""
         val v = ManifestAudit.auditManifest(manifest(listOf(specialUse), blockingService + other), AppRole.APP)
