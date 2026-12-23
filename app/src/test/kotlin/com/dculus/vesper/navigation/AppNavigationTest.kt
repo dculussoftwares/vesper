@@ -60,6 +60,7 @@ import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeLockedAppsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.TestClock
+import com.dculus.vesper.core.testing.testStrictGate
 import com.dculus.vesper.core.ui.components.NavPlaceholderScreen
 import com.dculus.vesper.core.ui.components.SF_PLACEHOLDER_LIST_TAG
 import com.dculus.vesper.core.ui.components.V5_TAB_BAR_TAG
@@ -140,6 +141,7 @@ class AppNavigationTest {
                 FakeLinkedDevicesRepository(),
                 TestClock(),
             ),
+            testStrictGate(),
         )
 
     private val signInViewModel = SignInViewModel(FakeAuthRepository(), FakeSettingsRepository())
@@ -197,6 +199,7 @@ class AppNavigationTest {
             FakeLinkedDevicesRepository(),
             FakeAccountProfileRepository(),
             FakeSettingsRepository(),
+            testStrictGate(),
         )
     private val wizardViewModel =
         WizardViewModel(
@@ -208,6 +211,7 @@ class AppNavigationTest {
             FakeBlockRepository(),
             ParentDeviceBlocks(FakeAuthRepository(), FakeDeviceBlocksRepository()),
             Clock.systemUTC(),
+            testStrictGate(),
         )
 
     private fun launch(startGraph: StartGraph = StartGraph.MAIN) {

@@ -17,7 +17,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         UsageHourEntity::class,
         UsageTotalsEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -62,6 +62,14 @@ abstract class VesperDatabase : RoomDatabase() {
                 override fun migrate(db: SupportSQLiteDatabase) {
                     db.execSQL("ALTER TABLE usage_day ADD COLUMN lastUsedAt INTEGER NOT NULL DEFAULT 0")
                     db.execSQL("ALTER TABLE usage_day ADD COLUMN lastSessionMs INTEGER NOT NULL DEFAULT 0")
+                }
+            }
+
+        /** Adds `blocks.strictness`; every existing block stays as easy to change as before. */
+        val MIGRATION_4_5 =
+            object : Migration(4, 5) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE blocks ADD COLUMN strictness TEXT NOT NULL DEFAULT 'OFF'")
                 }
             }
     }

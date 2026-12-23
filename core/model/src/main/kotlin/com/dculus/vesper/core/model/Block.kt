@@ -53,4 +53,6 @@ data class Block(
     val source: BlockSource,
     /** CYCLE */
     val cycleScope: CycleScope = CycleScope.PER_APP,
+    /** This phone only; never sent to a child's phone. */
+    val strictness: Strictness = Strictness.OFF,
 )

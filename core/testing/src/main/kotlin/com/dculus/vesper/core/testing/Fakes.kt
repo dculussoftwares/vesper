@@ -3,6 +3,7 @@ package com.dculus.vesper.core.testing
 import com.dculus.vesper.core.data.repository.AccountProfileRepository
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.BreakRepository
+import com.dculus.vesper.core.data.repository.EmergencyUnlockRepository
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.data.repository.LockedAppsRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
@@ -11,9 +12,11 @@ import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BreakSession
 import com.dculus.vesper.core.model.DEFAULT_SCREEN_TIME_GOAL_MINS
+import com.dculus.vesper.core.model.EmergencyRequest
 import com.dculus.vesper.core.model.FocusSession
 import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.LockedApp
+import com.dculus.vesper.core.model.Strictness
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -82,10 +85,18 @@ class FakeBreakRepository(
 
     override fun observe(): Flow<BreakSession?> = session
 
-    override suspend fun start(mins: Int) {
+    private val chosen = MutableStateFlow(Strictness.OFF)
+
+    override val lastStrictness: Flow<Strictness> = chosen
+
+    override suspend fun start(
+        mins: Int,
+        strictness: Strictness,
+    ) {
         require(mins > 0) { "mins must be positive" }
         val now = clock.instant().truncatedTo(ChronoUnit.MILLIS)
-        session.value = BreakSession(now, now.plusSeconds(mins * SECONDS_PER_MINUTE), mins)
+        session.value = BreakSession(now, now.plusSeconds(mins * SECONDS_PER_MINUTE), mins, strictness)
+        chosen.value = strictness
     }
 
     override suspend fun end() {
@@ -94,6 +105,20 @@ class FakeBreakRepository(
 
     private companion object {
         const val SECONDS_PER_MINUTE = 60L
+    }
+}
+
+class FakeEmergencyUnlockRepository : EmergencyUnlockRepository {
+    private val request = MutableStateFlow<EmergencyRequest?>(null)
+
+    override fun observe(): Flow<EmergencyRequest?> = request
+
+    override suspend fun start(request: EmergencyRequest) {
+        this.request.value = request
+    }
+
+    override suspend fun clear() {
+        request.value = null
     }
 }
 

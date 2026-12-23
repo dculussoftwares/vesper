@@ -4,12 +4,15 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.MainDispatcherRule
 import com.dculus.vesper.core.testing.TestClock
+import com.dculus.vesper.core.testing.testStrictGate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -36,6 +39,7 @@ class EditBlockTest {
             blocks,
             noDeviceBlocks(),
             TestClock(),
+            testStrictGate(),
         )
     }
 
@@ -106,6 +110,7 @@ class EditBlockTest {
                     blocks,
                     noDeviceBlocks(),
                     TestClock(),
+                    testStrictGate(),
                 )
             vm.events.test {
                 vm.deleteBlock()
@@ -133,6 +138,61 @@ class EditBlockTest {
             changed.setNow(120)
             changed.next()
             assertTrue(blocks.get("n1")!!.startedAt != started)
+        }
+
+    @Test
+    fun looseningAStrictBlockWaitsForTheChallenge() =
+        runTest {
+            blocks.upsert(limitBlock().copy(strictness = Strictness.WAIT))
+            val vm = viewModel("b2")
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.strict.state.collect {} }
+            vm.setMins(120)
+            vm.next()
+            assertEquals(
+                Strictness.WAIT,
+                vm.strict.state.value
+                    ?.level,
+            )
+            assertEquals(30, blocks.get("b2")!!.limitMins)
+            vm.strict.pass()
+            assertEquals(120, blocks.get("b2")!!.limitMins)
+        }
+
+    @Test
+    fun tighteningAStrictBlockSavesAtOnce() =
+        runTest {
+            blocks.upsert(limitBlock().copy(strictness = Strictness.LOCKED))
+            val vm = viewModel("b2")
+            vm.setMins(10)
+            vm.next()
+            assertEquals(10, blocks.get("b2")!!.limitMins)
+            assertEquals(Strictness.LOCKED, blocks.get("b2")!!.strictness)
+        }
+
+    @Test
+    fun deletingAStrictBlockAsksAndKeepingItDeletesNothing() =
+        runTest {
+            blocks.upsert(limitBlock().copy(strictness = Strictness.TYPE))
+            val vm = viewModel("b2")
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.strict.state.collect {} }
+            vm.deleteBlock()
+            assertEquals(
+                Strictness.TYPE,
+                vm.strict.state.value
+                    ?.level,
+            )
+            vm.strict.cancel()
+            assertTrue(blocks.get("b2") != null)
+        }
+
+    @Test
+    fun aChildsBlockIsNeverSavedAsStrict() =
+        runTest {
+            blocks.upsert(limitBlock(target = BlockTarget.Device("d1")))
+            val vm = viewModel("b2")
+            vm.setStrictness(Strictness.LOCKED)
+            vm.next()
+            assertEquals(Strictness.OFF, blocks.get("b2")!!.strictness)
         }
 
     @Test

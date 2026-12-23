@@ -11,6 +11,7 @@ import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.MainDispatcherRule
 import com.dculus.vesper.core.testing.TestClock
+import com.dculus.vesper.core.testing.testStrictGate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -65,6 +66,7 @@ class WizardViewModelTest {
             blocks,
             noDeviceBlocks(deviceRepo),
             clock,
+            testStrictGate(),
         )
     }
 
@@ -282,6 +284,7 @@ class WizardViewModelTest {
                 blocks,
                 noDeviceBlocks(deviceRepo),
                 clock,
+                testStrictGate(),
             )
         assertFalse(vm.state.value.ready)
         vm.next()
@@ -305,6 +308,7 @@ class WizardViewModelTest {
                 blocks,
                 noDeviceBlocks(deviceRepo),
                 clock,
+                testStrictGate(),
             )
         assertEquals(WIZARD_STEP_APPS, vm.state.value.step)
         vm.pickType(BlockType.NOW)

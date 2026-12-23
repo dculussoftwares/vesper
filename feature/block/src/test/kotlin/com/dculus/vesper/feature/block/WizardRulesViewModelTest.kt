@@ -15,6 +15,7 @@ import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.MainDispatcherRule
 import com.dculus.vesper.core.testing.TestClock
+import com.dculus.vesper.core.testing.testStrictGate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -54,6 +55,7 @@ class WizardRulesViewModelTest {
         if (failingSave) FailingBlocks() else blocks,
         noDeviceBlocks(deviceRepo),
         clock,
+        testStrictGate(),
     )
 
     private fun WizardViewModel.toRules(type: BlockType) {

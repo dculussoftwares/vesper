@@ -7,6 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.dculus.vesper.core.analytics.Analytics
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.analytics.NoAnalytics
+import com.dculus.vesper.core.blocking.strict.StrictChallenge
+import com.dculus.vesper.core.blocking.strict.StrictChallengeController
+import com.dculus.vesper.core.blocking.strict.StrictGate
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.model.Block
@@ -19,6 +22,7 @@ import com.dculus.vesper.core.model.CycleScope
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.LimitPeriod
 import com.dculus.vesper.core.model.LinkedDevice
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.TimeRange
 import com.dculus.vesper.core.model.fallbackAppLabel
 import com.dculus.vesper.core.sync.ParentDeviceBlocks
@@ -152,8 +156,14 @@ class WizardViewModel
         private val blocks: BlockRepository,
         private val deviceBlocks: ParentDeviceBlocks,
         private val clock: Clock,
+        strictGate: StrictGate,
         private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
+        private val gate = strictGate
+
+        /** Asks before a strict block is deleted or saved looser. */
+        val strict: StrictChallengeController = strictGate.controller(viewModelScope)
+
         private val initialTarget: BlockTarget =
             savedStateHandle.get<String>(ARG_TARGET)?.let { BlockTarget.Device(it) } ?: BlockTarget.ThisPhone
         private val target = MutableStateFlow(initialTarget)
@@ -317,30 +327,70 @@ class WizardViewModel
             }
 
         private fun save(s: WizardUiState) {
-            val draft = s.draft
-            val now = clock.instant()
-            val info = BlockSummary.nameAndDescription(draft, s.appLabels)
             val old = original
-            val block =
-                Block(
-                    id = old?.id ?: UUID.randomUUID().toString(),
-                    target = draft.target,
-                    type = draft.type,
-                    name = info.name,
-                    apps = draft.apps,
-                    limitMins = draft.mins.takeIf { draft.type == BlockType.LIMIT },
-                    period = draft.period.takeIf { draft.type == BlockType.LIMIT },
-                    useMins = draft.use.takeIf { draft.type == BlockType.CYCLE },
-                    restMins = draft.rest.takeIf { draft.type == BlockType.CYCLE },
-                    cycleScope = draft.cycleScope.takeIf { draft.type == BlockType.CYCLE } ?: CycleScope.PER_APP,
-                    range = draft.range.takeIf { draft.type == BlockType.SCHEDULE },
-                    durationMins = draft.now.takeIf { draft.type == BlockType.NOW },
-                    startedAt = startedAtFor(draft, old, now),
-                    days = draft.days,
-                    enabled = old?.enabled ?: true,
-                    createdAt = old?.createdAt ?: now,
-                    source = old?.source ?: newSource(),
-                )
+            if (old == null || old.strictness == Strictness.OFF) {
+                write(s)
+                return
+            }
+            guarded(WizardEvent.UpdateFailed, action = { write(s) }) {
+                val current = blocks.get(old.id) ?: old
+                gate.forBlock(current, blockFor(s, current, clock.instant()))
+            }
+        }
+
+        private fun guarded(
+            failure: WizardEvent,
+            action: () -> Unit,
+            check: suspend () -> StrictChallenge?,
+        ) {
+            viewModelScope.launch {
+                try {
+                    strict.guard(check) { action() }
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") e: Exception,
+                ) {
+                    if (e is CancellationException) throw e
+                    Log.e(TAG, "Changing the block failed", e)
+                    emit(failure)
+                }
+            }
+        }
+
+        private fun blockFor(
+            s: WizardUiState,
+            old: Block?,
+            now: Instant,
+        ): Block {
+            val draft = s.draft
+            return Block(
+                id = old?.id ?: UUID.randomUUID().toString(),
+                target = draft.target,
+                type = draft.type,
+                name = BlockSummary.nameAndDescription(draft, s.appLabels).name,
+                apps = draft.apps,
+                limitMins = draft.mins.takeIf { draft.type == BlockType.LIMIT },
+                period = draft.period.takeIf { draft.type == BlockType.LIMIT },
+                useMins = draft.use.takeIf { draft.type == BlockType.CYCLE },
+                restMins = draft.rest.takeIf { draft.type == BlockType.CYCLE },
+                cycleScope = draft.cycleScope.takeIf { draft.type == BlockType.CYCLE } ?: CycleScope.PER_APP,
+                range = draft.range.takeIf { draft.type == BlockType.SCHEDULE },
+                durationMins = draft.now.takeIf { draft.type == BlockType.NOW },
+                startedAt = startedAtFor(draft, old, now),
+                days = draft.days,
+                enabled = old?.enabled ?: true,
+                createdAt = old?.createdAt ?: now,
+                source = old?.source ?: newSource(),
+                // A child's blocks are controlled by the parent, so only this phone's can be strict.
+                strictness = draft.strictness.takeIf { draft.target == BlockTarget.ThisPhone } ?: Strictness.OFF,
+            )
+        }
+
+        private fun write(s: WizardUiState) {
+            if (mutableState.value.saving) return
+            val draft = s.draft
+            val old = original
+            val block = blockFor(s, old, clock.instant())
+            val info = BlockSummary.nameAndDescription(draft, s.appLabels)
             val device = s.targets.firstOrNull { it.target == draft.target }?.device
             val deviceId = (draft.target as? BlockTarget.Device)?.deviceId
             mutableState.update { it.copy(saving = true) }
@@ -399,7 +449,17 @@ class WizardViewModel
 
         /** Deletes the block being edited (the database cascades its cycle state and app rows). */
         fun deleteBlock() {
-            val old = original ?: return
+            val old = original?.takeIf { !mutableState.value.saving } ?: return
+            if (old.strictness == Strictness.OFF) {
+                delete(old)
+            } else {
+                guarded(WizardEvent.DeleteFailed, action = { delete(old) }) {
+                    gate.forBlock(blocks.get(old.id) ?: old, null)
+                }
+            }
+        }
+
+        private fun delete(old: Block) {
             if (mutableState.value.saving) return
             mutableState.update { it.copy(saving = true) }
             viewModelScope.launch {
@@ -447,6 +507,8 @@ class WizardViewModel
         fun selectCycleEdit(edit: CycleEdit) = mutableState.update { it.copy(cycleEdit = edit) }
 
         fun setRange(range: TimeRange) = updateDraft { copy(range = range) }
+
+        fun setStrictness(strictness: Strictness) = updateDraft { copy(strictness = strictness) }
 
         /** A schedule preset card: sets the range, and Mon–Fri too for Work and School (V5_SPEC §5). */
         fun pickSchedulePreset(preset: SchedulePreset) =
@@ -517,6 +579,7 @@ private fun Block.toDraft(): BlockDraft {
         range = range ?: defaults.range,
         now = durationMins ?: defaults.now,
         days = days,
+        strictness = strictness,
     )
 }
 

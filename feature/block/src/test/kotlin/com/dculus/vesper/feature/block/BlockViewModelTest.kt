@@ -28,6 +28,7 @@ import com.dculus.vesper.core.testing.FakeLockedAppsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.MainDispatcherRule
 import com.dculus.vesper.core.testing.TestClock
+import com.dculus.vesper.core.testing.testStrictGate
 import com.dculus.vesper.core.usage.AppUsageStat
 import com.dculus.vesper.core.usage.DayUsageStats
 import com.dculus.vesper.core.usage.InstalledAppsRepository
@@ -167,6 +168,7 @@ class BlockViewModelTest {
                 usage,
                 noDeviceBlocks(),
                 noChildPhone(),
+                testStrictGate(),
             )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
         return vm
@@ -420,6 +422,7 @@ class BlockViewModelTest {
                     usage,
                     ParentDeviceBlocks(auth, pushes),
                     ChildPhone(auth, phones, CommandSender(sends), devices, clock),
+                    testStrictGate(),
                 )
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
             vm.selectTarget(BlockTarget.Device("d1"))

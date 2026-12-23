@@ -16,4 +16,6 @@ data class BlockDraft(
     val range: TimeRange = TimeRange.parse("09:00–17:00"),
     val now: Int = 60,
     val days: DaysOfWeek = DaysOfWeek.WEEKDAYS,
+    /** Used for this phone only. */
+    val strictness: Strictness = Strictness.OFF,
 )

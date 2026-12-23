@@ -4,9 +4,11 @@ import com.dculus.vesper.core.model.AppSettings
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BreakSession
+import com.dculus.vesper.core.model.EmergencyRequest
 import com.dculus.vesper.core.model.FocusSession
 import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.LockedApp
+import com.dculus.vesper.core.model.Strictness
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
 
@@ -55,10 +57,29 @@ interface BreakRepository {
      */
     fun observe(): Flow<BreakSession?>
 
-    /** Starts a break of [mins] minutes from now, replacing any current one. [mins] must be positive. */
-    suspend fun start(mins: Int)
+    /** The strictness chosen for the last break that was started; off until then. */
+    val lastStrictness: Flow<Strictness>
+
+    /**
+     * Starts a break of [mins] minutes from now, replacing any current one, and remembers [strictness] as the last
+     * choice. [mins] must be positive.
+     */
+    suspend fun start(
+        mins: Int,
+        strictness: Strictness = Strictness.OFF,
+    )
 
     suspend fun end()
+}
+
+/** The one emergency unlock that can be under way; see `emergencyState`. */
+interface EmergencyUnlockRepository {
+    fun observe(): Flow<EmergencyRequest?>
+
+    /** Replaces any other request. */
+    suspend fun start(request: EmergencyRequest)
+
+    suspend fun clear()
 }
 
 interface SettingsRepository {

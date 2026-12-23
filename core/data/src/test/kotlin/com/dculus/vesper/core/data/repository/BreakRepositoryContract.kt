@@ -5,7 +5,10 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import app.cash.turbine.test
 import com.dculus.vesper.core.data.settings.DataStoreBreakRepository
+import com.dculus.vesper.core.data.settings.DataStoreEmergencyUnlockRepository
 import com.dculus.vesper.core.model.BreakSession
+import com.dculus.vesper.core.model.EmergencyRequest
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.testing.FakeBreakRepository
 import com.dculus.vesper.core.testing.TestClock
 import kotlinx.coroutines.CoroutineScope
@@ -55,6 +58,22 @@ abstract class BreakRepositoryContract {
                 repo.end()
                 assertNull(awaitItem())
                 cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `a break keeps its strictness and the choice is remembered after it ends`() =
+        runTest {
+            repo.lastStrictness.test {
+                assertEquals(Strictness.OFF, awaitItem())
+                repo.start(15, Strictness.LOCKED)
+                assertEquals(Strictness.LOCKED, awaitItem())
+                repo.observe().test {
+                    assertEquals(Strictness.LOCKED, awaitItem()?.strictness)
+                    cancelAndIgnoreRemainingEvents()
+                }
+                repo.end()
+                expectNoEvents()
             }
         }
 
@@ -141,4 +160,28 @@ class DataStoreBreakRepositoryTest : BreakRepositoryContract() {
     }
 
     override fun close() = ds.close()
+}
+
+/** The emergency unlock survives leaving the app, so it is stored. */
+class DataStoreEmergencyUnlockRepositoryTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    @Test
+    fun `a request is stored, replaced and cleared`() =
+        runTest {
+            val ds = TempDataStore(folder)
+            val repo = DataStoreEmergencyUnlockRepository(ds.store)
+            repo.observe().test {
+                assertNull(awaitItem())
+                repo.start(EmergencyRequest("block:a", 10, 2))
+                assertEquals(EmergencyRequest("block:a", 10, 2), awaitItem())
+                repo.start(EmergencyRequest("block:b", 20, 2))
+                assertEquals(EmergencyRequest("block:b", 20, 2), awaitItem())
+                repo.clear()
+                assertNull(awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+            ds.close()
+        }
 }

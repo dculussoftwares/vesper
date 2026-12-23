@@ -5,6 +5,7 @@ import com.dculus.vesper.core.model.BlockSource
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.LimitPeriod
+import com.dculus.vesper.core.model.Strictness
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -47,6 +48,12 @@ class Converters {
 
     @TypeConverter
     fun stringToLimitPeriod(value: String?): LimitPeriod? = value?.let(LimitPeriod::valueOf)
+
+    @TypeConverter
+    fun strictnessToString(value: Strictness): String = value.name
+
+    @TypeConverter
+    fun stringToStrictness(value: String): Strictness = Strictness.valueOf(value)
 
     @TypeConverter
     fun blockSourceToString(value: BlockSource): String = value.name

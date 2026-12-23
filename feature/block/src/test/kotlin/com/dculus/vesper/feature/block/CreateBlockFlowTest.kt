@@ -14,6 +14,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.lifecycle.SavedStateHandle
 import com.dculus.vesper.core.model.AppInfo
@@ -24,6 +25,7 @@ import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeLockedAppsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.TestClock
+import com.dculus.vesper.core.testing.testStrictGate
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.usage.InstalledAppsRepository
 import kotlinx.coroutines.flow.Flow
@@ -57,6 +59,7 @@ class CreateBlockFlowTest {
                 blocks,
                 noDeviceBlocks(),
                 TestClock(),
+                testStrictGate(),
             )
         val installed =
             object : InstalledAppsRepository {
@@ -73,6 +76,7 @@ class CreateBlockFlowTest {
                 FakeUsageRepository(),
                 noDeviceBlocks(),
                 noChildPhone(),
+                testStrictGate(),
             )
         composeRule.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {
@@ -125,7 +129,8 @@ class CreateBlockFlowTest {
         composeRule.onNodeWithText("Continue with 2 apps").performClick()
         composeRule.onNodeWithTag(WIZARD_RULES_TAG).assertExists()
         onRules()
-        composeRule.onNodeWithText("Turn on block").performClick()
+        // The strictness card makes step 3 taller than the screen.
+        composeRule.onNodeWithText("Turn on block").performScrollTo().performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText(expectedName).assertExists()
         composeRule.onNodeWithText("Instagram + YouTube").assertExists()

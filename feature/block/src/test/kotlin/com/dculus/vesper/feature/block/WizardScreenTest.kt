@@ -16,6 +16,7 @@ import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.TestClock
+import com.dculus.vesper.core.testing.testStrictGate
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import org.junit.Rule
 import org.junit.Test
@@ -39,6 +40,7 @@ class WizardScreenTest {
                 FakeBlockRepository(),
                 noDeviceBlocks(),
                 TestClock(),
+                testStrictGate(),
             )
         composeRule.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {

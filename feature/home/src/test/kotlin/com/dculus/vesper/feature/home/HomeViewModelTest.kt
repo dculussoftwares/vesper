@@ -4,18 +4,26 @@ import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import com.dculus.vesper.core.analytics.Analytics
 import com.dculus.vesper.core.analytics.NoAnalytics
+import com.dculus.vesper.core.blocking.strict.StrictGate
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.BreakRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.model.AppInfo
+import com.dculus.vesper.core.model.Block
+import com.dculus.vesper.core.model.BlockSource
 import com.dculus.vesper.core.model.BlockTarget
+import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DEFAULT_SCREEN_TIME_GOAL_MINS
+import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.GoalNote
+import com.dculus.vesper.core.model.LimitPeriod
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.testing.FakeAccountProfileRepository
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeBreakRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
+import com.dculus.vesper.core.testing.testStrictGate
 import com.dculus.vesper.core.usage.DayUsageStats
 import com.dculus.vesper.core.usage.UsageAverages
 import kotlinx.coroutines.Dispatchers
@@ -76,6 +84,7 @@ class HomeViewModelTest {
         blocks: BlockRepository = env.blocks,
         settings: SettingsRepository = env.settings,
         analytics: Analytics = NoAnalytics,
+        gate: StrictGate = testStrictGate(breaks, clock),
     ) = HomeViewModel(
         breaks,
         clock,
@@ -86,6 +95,7 @@ class HomeViewModelTest {
         env.devices,
         env.profile,
         settings,
+        gate,
         analytics,
     )
 
@@ -154,6 +164,68 @@ class HomeViewModelTest {
             }
         }
 
+    @Test fun aStrictBreakIsNotEndedUntilTheChallengeIsPassed() =
+        runTest {
+            val clock = VirtualClock(testScheduler)
+            val breaks = FakeBreakRepository(clock)
+            val vm = viewModel(clock, breaks = breaks)
+            vm.startBreak(30, Strictness.WAIT)
+            testScheduler.runCurrent()
+            vm.strict.state.test {
+                assertNull(awaitItem())
+                vm.endBreak()
+                assertEquals(Strictness.WAIT, awaitItem()?.level)
+                assertEquals(Strictness.WAIT, breaks.observe().first()?.strictness)
+                vm.strict.pass()
+                testScheduler.runCurrent()
+                assertNull(awaitItem())
+                assertNull(breaks.observe().first())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test fun switchingOffAStrictBlockAsksFirstAndSwitchingItOnDoesNot() =
+        runTest {
+            val env = Env()
+            val block = strictBlock()
+            env.blocks.upsert(block)
+            val vm = viewModel(VirtualClock(testScheduler), env)
+            vm.strict.state.test {
+                assertNull(awaitItem())
+                vm.setBlockEnabled(block.id, false)
+                assertEquals(Strictness.TYPE, awaitItem()?.level)
+                assertEquals(true, env.blocks.get(block.id)?.enabled)
+                vm.strict.cancel()
+                assertNull(awaitItem())
+                env.blocks.setEnabled(block.id, false)
+                vm.setBlockEnabled(block.id, true)
+                testScheduler.runCurrent()
+                assertEquals(true, env.blocks.get(block.id)?.enabled)
+                expectNoEvents()
+            }
+        }
+
+    private fun strictBlock() =
+        Block(
+            id = "strict",
+            target = BlockTarget.ThisPhone,
+            type = BlockType.LIMIT,
+            name = "n",
+            apps = setOf("a"),
+            limitMins = 30,
+            period = LimitPeriod.DAILY,
+            useMins = null,
+            restMins = null,
+            range = null,
+            durationMins = null,
+            startedAt = null,
+            days = DaysOfWeek.ALL,
+            enabled = true,
+            createdAt = Instant.EPOCH,
+            source = BlockSource.MANUAL,
+            strictness = Strictness.TYPE,
+        )
+
     @Test fun startReportsSuccessOnlyOnceTheBreakIsStored() =
         runTest {
             val clock = VirtualClock(testScheduler)
@@ -169,7 +241,10 @@ class HomeViewModelTest {
             val clock = VirtualClock(testScheduler)
             val failing =
                 object : BreakRepository by FakeBreakRepository(clock) {
-                    override suspend fun start(mins: Int) = error("disk full")
+                    override suspend fun start(
+                        mins: Int,
+                        strictness: Strictness,
+                    ) = error("disk full")
 
                     override suspend fun end() = error("disk full")
                 }

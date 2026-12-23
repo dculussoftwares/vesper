@@ -72,7 +72,7 @@ internal class Taps {
                 ),
             onAllowUsageAccess = { log += "allowUsage" },
             onSetBlockEnabled = { id, on -> toggled += id to on },
-            onStartBreak = { started += it },
+            onStartBreak = { mins, _ -> started += mins },
             onEndBreak = { log += "endBreak" },
             onSetGoal = { goals += it },
         )

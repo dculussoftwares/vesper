@@ -87,6 +87,22 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `v4 to v5 adds strictness as off`() {
+        helper.createDatabase(TEST_DB, 4).use { db ->
+            db.execSQL(
+                "INSERT INTO blocks (id, target, type, name, days, enabled, createdAt, source) " +
+                    "VALUES ('b', 'me', 'NOW', 'n', 127, 1, 0, 'MANUAL')",
+            )
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 5, true, VesperDatabase.MIGRATION_4_5).use { db ->
+            db.query("SELECT strictness FROM blocks").use {
+                it.moveToFirst()
+                assertEquals("OFF", it.getString(0))
+            }
+        }
+    }
+
     private companion object {
         const val TEST_DB = "migration-test"
     }

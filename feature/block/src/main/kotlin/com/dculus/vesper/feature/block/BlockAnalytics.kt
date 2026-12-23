@@ -15,6 +15,7 @@ internal fun blockProperties(block: Block): Map<String, Any?> =
     mapOf(
         Props.TYPE to block.type,
         Props.TARGET to block.target.analyticsName(),
+        Props.STRICTNESS to block.strictness.name.lowercase(),
         Props.APP_COUNT to block.apps.size,
         Props.APPS to
             block.apps

@@ -75,3 +75,8 @@ fun interface BreakEndNotifier {
 fun interface MonotonicClock {
     fun elapsedMs(): Long
 }
+
+/** How many times the phone has booted: time since boot starts again with each one. */
+fun interface BootCounter {
+    fun count(): Int
+}

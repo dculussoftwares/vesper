@@ -156,4 +156,35 @@
     <string name="sf_block_days_none">No days</string>
     <!-- Placeholder rows on screens that are not built yet (NavPlaceholderScreen); removed with it. -->
     <string name="sf_placeholder_item">Placeholder row %1$d</string>
+    <!-- Strict mode: the options and the challenge before a strict block or break is loosened. -->
+    <string name="strictness_off">Off</string>
+    <string name="strictness_wait">Wait 30 seconds</string>
+    <string name="strictness_type">Type a sentence</string>
+    <string name="strictness_locked">Locked until it ends</string>
+    <string name="strictness_off_explanation">You can change it any time.</string>
+    <string name="strictness_wait_explanation">A 30 second pause before you can loosen it.</string>
+    <string name="strictness_type_explanation">Type a short sentence before you can loosen it.</string>
+    <string name="strictness_locked_explanation">No changes that loosen it while it is running. There is always an emergency unlock.</string>
+    <string name="strict_wait_title">Take a moment</string>
+    <string name="strict_wait_body">Stay on this screen. If you leave, the count starts again.</string>
+    <plurals name="strict_wait_seconds_left">
+        <item quantity="one">%1$d second left</item>
+        <item quantity="other">%1$d seconds left</item>
+    </plurals>
+    <string name="strict_wait_done">You can continue now</string>
+    <string name="strict_type_title">Type to continue</string>
+    <string name="strict_type_body">Type this sentence:</string>
+    <string name="strict_type_sentence">I want to make this change</string>
+    <string name="strict_type_placeholder">Type it here</string>
+    <string name="strict_locked_title">Locked until it ends</string>
+    <string name="strict_locked_body">You chose not to loosen this while it is running.</string>
+    <string name="strict_confirm">Make the change</string>
+    <string name="strict_keep">Keep it as it is</string>
+    <string name="strict_emergency_start">Emergency unlock (5 minute wait)</string>
+    <plurals name="strict_emergency_waiting">
+        <item quantity="one">Emergency unlock in %1$d minute. You can leave this screen.</item>
+        <item quantity="other">Emergency unlock in %1$d minutes. You can leave this screen.</item>
+    </plurals>
+    <string name="strict_emergency_ready">Emergency unlock is ready for this one change.</string>
+    <string name="strict_emergency_use">Make the change now</string>
 </resources>

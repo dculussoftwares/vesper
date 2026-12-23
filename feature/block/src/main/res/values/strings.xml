@@ -136,6 +136,8 @@
     <string name="block_wizard_range_dinner">Dinner</string>
     <string name="block_wizard_range_custom_link">Custom · Pick times</string>
     <string name="block_wizard_repeat_on">Repeat on</string>
+    <string name="block_wizard_strict">How strict?</string>
+    <string name="block_strict_tag">Strict</string>
     <string name="block_wizard_summary">Summary</string>
     <string name="block_wizard_save_failed">Couldn\'t turn on the block. Try again.</string>
     <string name="block_templates_title">Templates</string>

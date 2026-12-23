@@ -23,6 +23,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavOptions
 import androidx.navigation.compose.composable
+import com.dculus.vesper.core.blocking.strict.StrictChallengeSheet
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.navigation.Block
 import com.dculus.vesper.core.navigation.BlockWizard
@@ -175,8 +176,7 @@ internal fun BlockRoute(
                 onNewBlock = viewModel::newBlock,
                 onSelectTab = viewModel::selectTab,
                 onSetEnabled = { id, enabled ->
-                    viewModel.setBlockEnabled(id, enabled)
-                    toast.show(if (enabled) turnedOn else paused)
+                    viewModel.setBlockEnabled(id, enabled) { toast.show(if (enabled) turnedOn else paused) }
                 },
                 onEdit = viewModel::editBlock,
                 onTemplate = viewModel::useTemplate,
@@ -186,6 +186,7 @@ internal fun BlockRoute(
     Box(Modifier.fillMaxSize()) {
         BlockScreen(state, actions)
         V5ToastHost(toast)
+        StrictChallengeSheet(viewModel.strict)
     }
 }
 
@@ -268,6 +269,7 @@ internal fun BlockWizardRoute(
                 onCycleEdit = viewModel::selectCycleEdit,
                 onCycleScope = viewModel::setCycleScope,
                 onRange = viewModel::setRange,
+                onStrictness = viewModel::setStrictness,
                 onDelete = viewModel::deleteBlock,
                 onEditApps = viewModel::editApps,
                 onKeepEditing = viewModel::keepEditing,
@@ -277,6 +279,7 @@ internal fun BlockWizardRoute(
     Box(Modifier.fillMaxSize()) {
         WizardScreen(state, actions)
         V5ToastHost(toast, bottomOffset = 24.dp)
+        StrictChallengeSheet(viewModel.strict)
     }
 }
 

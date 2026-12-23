@@ -6,6 +6,7 @@ import com.dculus.vesper.core.model.BlockSource
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DaysOfWeek
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.TimeRange
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import kotlinx.coroutines.test.runTest
@@ -114,6 +115,14 @@ abstract class BlockRepositoryContract {
             repo.upsert(b)
             assertEquals(b, repo.get("b1"))
             assertNull(repo.get("missing"))
+        }
+
+    @Test
+    fun `strictness is stored with the block`() =
+        runTest {
+            val strict = block("b1").copy(strictness = Strictness.LOCKED)
+            repo.upsert(strict)
+            assertEquals(strict, repo.get("b1"))
         }
 
     @Test

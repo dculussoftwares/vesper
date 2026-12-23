@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.dculus.vesper.core.analytics.Analytics
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.analytics.NoAnalytics
+import com.dculus.vesper.core.blocking.strict.StrictChallengeController
+import com.dculus.vesper.core.blocking.strict.StrictGate
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.data.repository.LockedAppsRepository
@@ -169,8 +171,14 @@ class BlockViewModel
         usage: UsageRepository,
         private val deviceBlocks: ParentDeviceBlocks,
         private val child: ChildPhone,
+        strictGate: StrictGate,
         private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
+        private val gate = strictGate
+
+        /** Asks before a strict block of this phone is switched off. */
+        val strict: StrictChallengeController = strictGate.controller(viewModelScope)
+
         private val local = MutableStateFlow(LocalState())
         private val lockMutex = Mutex()
 
@@ -245,37 +253,60 @@ class BlockViewModel
 
         fun selectTab(tab: BlockTab) = local.update { it.copy(tab = tab) }
 
+        /** [onAllowed] runs once nothing stands in the way of the switch (at once unless the block is strict). */
         fun setBlockEnabled(
             id: String,
             enabled: Boolean,
+            onAllowed: () -> Unit = {},
         ) {
             viewModelScope.launch {
-                switchMutex.withLock {
-                    var device: String? = null
-                    try {
-                        val block = blocks.get(id) ?: return@withLock
-                        device = block.target.deviceId()
-                        if (device != null) {
-                            // The child phone enforces the Firestore copy: send the switch there first.
-                            if (!sendSwitch(device, block, enabled)) return@withLock
-                        }
-                        saveSwitch(block, enabled)
-                    } catch (
-                        @Suppress("TooGenericExceptionCaught") e: Exception,
-                    ) {
-                        if (e is CancellationException) throw e
-                        Timber.w(e, "Could not save the switch")
-                        emit(BlockEvent.SwitchFailed)
-                        return@withLock
-                    }
-                    analytics.track(
-                        AnalyticsEvents.BLOCK_TOGGLED,
-                        mapOf(
-                            AnalyticsEvents.Props.ENABLED to enabled,
-                            AnalyticsEvents.Props.TARGET to if (device != null) "child" else "self",
-                        ),
+                try {
+                    strict.guard(
+                        check = { blocks.get(id)?.let { gate.forBlock(it, it.copy(enabled = enabled)) } },
+                        action = {
+                            onAllowed()
+                            switchBlock(id, enabled)
+                        },
                     )
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") e: Exception,
+                ) {
+                    if (e is CancellationException) throw e
+                    Timber.w(e, "Could not save the switch")
+                    emit(BlockEvent.SwitchFailed)
                 }
+            }
+        }
+
+        private suspend fun switchBlock(
+            id: String,
+            enabled: Boolean,
+        ) {
+            switchMutex.withLock {
+                var device: String? = null
+                try {
+                    val block = blocks.get(id) ?: return@withLock
+                    device = block.target.deviceId()
+                    if (device != null) {
+                        // The child phone enforces the Firestore copy: send the switch there first.
+                        if (!sendSwitch(device, block, enabled)) return@withLock
+                    }
+                    saveSwitch(block, enabled)
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") e: Exception,
+                ) {
+                    if (e is CancellationException) throw e
+                    Timber.w(e, "Could not save the switch")
+                    emit(BlockEvent.SwitchFailed)
+                    return@withLock
+                }
+                analytics.track(
+                    AnalyticsEvents.BLOCK_TOGGLED,
+                    mapOf(
+                        AnalyticsEvents.Props.ENABLED to enabled,
+                        AnalyticsEvents.Props.TARGET to if (device != null) "child" else "self",
+                    ),
+                )
             }
         }
 

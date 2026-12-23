@@ -12,6 +12,7 @@ import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.CycleScope
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.LimitPeriod
+import com.dculus.vesper.core.model.Strictness
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -39,6 +40,7 @@ data class BlockEntity(
     val createdAt: Instant,
     val source: BlockSource,
     @ColumnInfo(defaultValue = "PER_APP") val cycleScope: CycleScope = CycleScope.PER_APP,
+    @ColumnInfo(defaultValue = "OFF") val strictness: Strictness = Strictness.OFF,
 )
 
 @Entity(

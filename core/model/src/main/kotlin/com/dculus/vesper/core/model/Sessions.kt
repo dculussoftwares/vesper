@@ -9,6 +9,8 @@ data class BreakSession(
     val startedAt: Instant,
     val endsAt: Instant,
     val lengthMins: Int,
+    /** What it takes to end it early; [Strictness.TYPE] is not offered for breaks. */
+    val strictness: Strictness = Strictness.OFF,
 )
 
 data class FocusSession(

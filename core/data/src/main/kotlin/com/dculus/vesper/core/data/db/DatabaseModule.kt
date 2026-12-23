@@ -23,6 +23,7 @@ internal object DatabaseModule {
                 VesperDatabase.MIGRATION_1_2,
                 VesperDatabase.MIGRATION_2_3,
                 VesperDatabase.MIGRATION_3_4,
+                VesperDatabase.MIGRATION_4_5,
             ).build()
 
     @Provides

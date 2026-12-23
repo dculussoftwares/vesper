@@ -157,8 +157,9 @@ data class Block(
     val enabled: Boolean,
     val createdAt: Instant,
     val source: BlockSource,        // MANUAL, TEMPLATE, AI
+    val strictness: Strictness,     // OFF, WAIT, TYPE, LOCKED; this phone only, never synced
 )
-data class BreakSession(val startedAt: Instant, val endsAt: Instant, val lengthMins: Int)
+data class BreakSession(val startedAt: Instant, val endsAt: Instant, val lengthMins: Int, val strictness: Strictness)
 data class Permissions(val usage: Boolean, val accessibility: Boolean, val overlay: Boolean, val notifications: Boolean)
 data class LinkedDevice(val id: String, val name: String, val model: String, val battery: Int?, val currentApp: String?,
                         val online: Boolean, val lastSeen: Instant?, val alerts: List<TamperAlert>,

@@ -28,6 +28,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dculus.vesper.core.blocking.strict.StrictChallengeSheet
 import com.dculus.vesper.core.ui.components.AppIconTile
 import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.PillButton
@@ -53,6 +54,7 @@ internal fun AlwaysAllowedRoute(
     V5BottomSheet(visible = visible, onDismiss = onDismiss) {
         AlwaysAllowedContent(apps, viewModel::setAllowed, onDismiss)
     }
+    StrictChallengeSheet(viewModel.strict)
 }
 
 /** The body of the "Always allowed apps" sheet: a search field and one switch per app. */

@@ -1,6 +1,8 @@
 package com.dculus.vesper.core.blocking.engine
 
+import android.content.Context
 import android.os.SystemClock
+import android.provider.Settings
 import com.dculus.vesper.core.blocking.evaluator.Decision
 import com.dculus.vesper.core.blocking.screen.BlockDecisionSource
 import com.dculus.vesper.core.blocking.screen.BlockPresenter
@@ -13,6 +15,7 @@ import dagger.Lazy
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -101,5 +104,10 @@ internal abstract class EngineModule {
 
         @Provides
         fun monotonic(): MonotonicClock = MonotonicClock { SystemClock.elapsedRealtime() }
+
+        @Provides
+        fun boots(
+            @ApplicationContext context: Context,
+        ): BootCounter = BootCounter { Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0) }
     }
 }

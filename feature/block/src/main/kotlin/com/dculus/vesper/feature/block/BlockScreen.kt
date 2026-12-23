@@ -51,6 +51,7 @@ import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.LimitPeriod
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.charts.TickProgress
 import com.dculus.vesper.core.ui.components.AppIconStack
@@ -343,6 +344,12 @@ private fun BlockCard(
                             style = VesperTheme.type.body.copy(fontSize = 13.sp),
                             color = c.textSecondary,
                         )
+                        if (block.strictness != Strictness.OFF) {
+                            SoftPill(
+                                stringResource(R.string.block_strict_tag),
+                                Modifier.padding(top = 4.dp),
+                            )
+                        }
                     }
                 }
                 V5Toggle(

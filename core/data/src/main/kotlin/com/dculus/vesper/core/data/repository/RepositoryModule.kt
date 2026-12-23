@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.dculus.vesper.core.data.settings.DataStoreBreakRepository
+import com.dculus.vesper.core.data.settings.DataStoreEmergencyUnlockRepository
 import com.dculus.vesper.core.data.settings.DataStoreSettingsRepository
 import dagger.Binds
 import dagger.Module
@@ -32,6 +33,9 @@ internal abstract class RepositoryModule {
 
     @Binds
     abstract fun breaks(impl: DataStoreBreakRepository): BreakRepository
+
+    @Binds
+    abstract fun emergencyUnlock(impl: DataStoreEmergencyUnlockRepository): EmergencyUnlockRepository
 
     @Binds
     abstract fun localDataWiper(impl: RoomDataStoreWiper): LocalDataWiper

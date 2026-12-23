@@ -73,11 +73,12 @@ Every app event carries: `app_version`, `version_code`, `android_api`, `language
 | `onboarding_completed` | `granted_count` | Bottom button on the permissions screen |
 | `wizard_opened` | `target` (self/child), `template` | New block wizard opened |
 | `wizard_step` | `step` (2, 3) | Wizard advanced |
-| `block_created` / `block_edited` / `block_deleted` | `type`, `target`, `app_count`, `apps`, `minutes`, `template` | Saved / deleted |
+| `block_created` / `block_edited` / `block_deleted` | `type`, `target`, `app_count`, `apps`, `minutes`, `template`, `strictness` (off/wait/type/locked) | Saved / deleted |
 | `block_toggled` | `enabled`, `target` or `screen` | Block switch |
 | `quick_lock` | `enabled`, `package`, `target` | All apps tab lock / child app lock |
 | `break_started` | `minutes` | Take a break |
 | `break_ended` | `early` | Ended early |
+| `strict_challenge` | `kind` (wait/type/locked), `outcome` (passed/abandoned/emergency) | A strict block or break asked before being loosened |
 | `link_completed` / `link_failed` | `reason` | Linking a child's phone |
 | `request_answered` | `decision` (granted/declined), `minutes` | More-time request |
 | `remote_lock` | `enabled` | Lock / unlock all apps on a child phone |

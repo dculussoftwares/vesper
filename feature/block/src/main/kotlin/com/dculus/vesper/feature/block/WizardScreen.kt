@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.dculus.vesper.core.model.BlockDraft
+import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.CycleScope
 import com.dculus.vesper.core.model.DaysOfWeek
@@ -67,6 +68,7 @@ import com.dculus.vesper.core.model.LimitPeriod
 import com.dculus.vesper.core.model.RulerReadout
 import com.dculus.vesper.core.model.RulerScale
 import com.dculus.vesper.core.model.RulerScales
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.TimeRange
 import com.dculus.vesper.core.model.rulerReadout
 import com.dculus.vesper.core.model.v5Duration
@@ -83,6 +85,7 @@ import com.dculus.vesper.core.ui.components.SegmentedPillSize
 import com.dculus.vesper.core.ui.components.SegmentedPillStyle
 import com.dculus.vesper.core.ui.components.StatusTag
 import com.dculus.vesper.core.ui.components.StatusTagKind
+import com.dculus.vesper.core.ui.components.StrictnessPicker
 import com.dculus.vesper.core.ui.components.TargetTag
 import com.dculus.vesper.core.ui.components.TickRuler
 import com.dculus.vesper.core.ui.components.TickRulerColors
@@ -137,6 +140,7 @@ data class WizardActions(
     val onCycleEdit: (CycleEdit) -> Unit = {},
     val onCycleScope: (CycleScope) -> Unit = {},
     val onRange: (TimeRange) -> Unit = {},
+    val onStrictness: (Strictness) -> Unit = {},
     val onDelete: () -> Unit = {},
     val onEditApps: () -> Unit = {},
     val onKeepEditing: () -> Unit = {},
@@ -710,6 +714,7 @@ private fun RulesStep(
                 }
             }
         }
+        if (draft.target == BlockTarget.ThisPhone) StrictCard(draft.strictness, actions.onStrictness)
         V5Card(Modifier.fillMaxWidth(), radius = 30.dp) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -733,6 +738,23 @@ private fun RulesStep(
             loading = state.saving,
         )
         if (state.editing && !state.saving) DeleteButton(onClick = onDelete)
+    }
+}
+
+@Composable
+private fun StrictCard(
+    selected: Strictness,
+    onSelect: (Strictness) -> Unit,
+) {
+    V5Card(Modifier.fillMaxWidth(), radius = 30.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                stringResource(R.string.block_wizard_strict),
+                style = VesperTheme.type.label.copy(fontSize = 15.sp),
+                color = VesperTheme.colors.ink,
+            )
+            StrictnessPicker(Strictness.entries, selected, onSelect)
+        }
     }
 }
 

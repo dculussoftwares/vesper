@@ -48,6 +48,9 @@ object AnalyticsEvents {
     const val BREAK_STARTED = "break_started"
     const val BREAK_ENDED = "break_ended"
 
+    /** A strict block or break asked before it was loosened, and how that ended. */
+    const val STRICT_CHALLENGE = "strict_challenge"
+
     // Family
     const val LINK_COMPLETED = "link_completed"
     const val LINK_FAILED = "link_failed"
@@ -107,5 +110,8 @@ object AnalyticsEvents {
 
         /** Our own stack frames, `;` separated. */
         const val FRAMES = "frames"
+
+        const val STRICTNESS = "strictness"
+        const val OUTCOME = "outcome"
     }
 }

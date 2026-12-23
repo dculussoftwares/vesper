@@ -28,7 +28,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dculus.vesper.core.blocking.strict.StrictChallengeSheet
 import com.dculus.vesper.core.model.RulerScales
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.SectionHeader
@@ -62,7 +64,7 @@ internal class HomeActions(
     val destinations: HomeDestinations,
     val onAllowUsageAccess: () -> Unit,
     val onSetBlockEnabled: (id: String, enabled: Boolean) -> Unit,
-    val onStartBreak: (mins: Int) -> Unit,
+    val onStartBreak: (mins: Int, strictness: Strictness) -> Unit,
     val onEndBreak: () -> Unit,
     val onSetGoal: (mins: Int) -> Unit,
 )
@@ -73,6 +75,7 @@ internal fun HomeRoute(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
+    val lastBreakStrictness = viewModel.lastBreakStrictness.collectAsStateWithLifecycle().value
     // Kept as State (not read here): only the break tile reads it, once per second.
     val breakState: State<BreakUi> = viewModel.breakUi.collectAsStateWithLifecycle()
     val breakUi = remember(breakState) { { breakState.value } }
@@ -130,8 +133,9 @@ internal fun HomeRoute(
             onSetGoal = viewModel::setGoal,
         )
     Box(Modifier.fillMaxSize()) {
-        HomeScreen(state = state, breakUi = breakUi, actions = actions)
+        HomeScreen(state = state, breakUi = breakUi, actions = actions, lastBreakStrictness = lastBreakStrictness)
         V5ToastHost(toast)
+        StrictChallengeSheet(viewModel.strict)
     }
 }
 
@@ -144,7 +148,10 @@ internal fun HomeScreen(
     state: HomeUiState,
     breakUi: () -> BreakUi,
     actions: HomeActions,
+    lastBreakStrictness: Strictness = Strictness.OFF,
 ) {
+    // Null until picked in this visit: the last choice.
+    var strictness by rememberSaveable { mutableStateOf<Strictness?>(null) }
     var sheetVisible by rememberSaveable { mutableStateOf(false) }
     var mins by rememberSaveable { mutableIntStateOf(DEFAULT_BREAK_MINS) }
     var goalSheetVisible by rememberSaveable { mutableStateOf(false) }
@@ -222,11 +229,13 @@ internal fun HomeScreen(
             BreakSheetContent(
                 mins = mins,
                 onMinsChange = { mins = it },
+                strictness = strictness ?: lastBreakStrictness,
+                onStrictnessChange = { strictness = it },
                 onStart = {
                     // A second tap while the sheet slides out must not start the break twice.
                     if (sheetVisible) {
                         sheetVisible = false
-                        actions.onStartBreak(mins)
+                        actions.onStartBreak(mins, strictness ?: lastBreakStrictness)
                     }
                 },
             )

@@ -6,13 +6,17 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.dculus.vesper.core.data.repository.BreakRepository
+import com.dculus.vesper.core.data.repository.EmergencyUnlockRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.model.AppSettings
 import com.dculus.vesper.core.model.BreakSession
 import com.dculus.vesper.core.model.DEFAULT_SCREEN_TIME_GOAL_MINS
+import com.dculus.vesper.core.model.EmergencyRequest
 import com.dculus.vesper.core.model.FocusSession
+import com.dculus.vesper.core.model.Strictness
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -29,6 +33,11 @@ private object Keys {
     val breakStartedAt = longPreferencesKey("breakSession.startedAt")
     val breakEndsAt = longPreferencesKey("breakSession.endsAt")
     val breakLengthMins = intPreferencesKey("breakSession.lengthMins")
+    val breakStrictness = stringPreferencesKey("breakSession.strictness")
+    val lastBreakStrictness = stringPreferencesKey("lastBreakStrictness")
+    val emergencySubject = stringPreferencesKey("emergency.subject")
+    val emergencyStartedElapsed = longPreferencesKey("emergency.startedElapsed")
+    val emergencyBootCount = intPreferencesKey("emergency.bootCount")
     val focusStartedAt = longPreferencesKey("focusSession.startedAt")
     val focusEndsAt = longPreferencesKey("focusSession.endsAt")
     val focusLengthMins = intPreferencesKey("focusSession.lengthMins")
@@ -36,6 +45,10 @@ private object Keys {
     val screenTimeGoalMins = intPreferencesKey("screenTimeGoalMins")
     val alwaysAllowedApps = stringSetPreferencesKey("alwaysAllowedApps")
 }
+
+/** An unknown or missing name (never written by this app) reads as off. */
+private fun Preferences.strictness(key: Preferences.Key<String>): Strictness =
+    Strictness.entries.firstOrNull { it.name == this[key] } ?: Strictness.OFF
 
 /** A session is only present when all three of its fields are stored. */
 private fun <T> Preferences.session(
@@ -153,16 +166,26 @@ internal class DataStoreBreakRepository
         override fun observe(): Flow<BreakSession?> =
             store.data
                 .map { prefs ->
-                    prefs.session(Keys.breakStartedAt, Keys.breakEndsAt, Keys.breakLengthMins, ::BreakSession)
+                    prefs.session(Keys.breakStartedAt, Keys.breakEndsAt, Keys.breakLengthMins) { start, end, mins ->
+                        BreakSession(start, end, mins, prefs.strictness(Keys.breakStrictness))
+                    }
                 }.distinctUntilChanged()
 
-        override suspend fun start(mins: Int) {
+        override val lastStrictness: Flow<Strictness> =
+            store.data.map { it.strictness(Keys.lastBreakStrictness) }.distinctUntilChanged()
+
+        override suspend fun start(
+            mins: Int,
+            strictness: Strictness,
+        ) {
             require(mins > 0) { "mins must be positive" }
             val now = clock.instant()
             store.edit { prefs ->
                 prefs[Keys.breakStartedAt] = now.toEpochMilli()
                 prefs[Keys.breakEndsAt] = now.plusSeconds(mins * SECONDS_PER_MINUTE).toEpochMilli()
                 prefs[Keys.breakLengthMins] = mins
+                prefs[Keys.breakStrictness] = strictness.name
+                prefs[Keys.lastBreakStrictness] = strictness.name
             }
         }
 
@@ -171,10 +194,46 @@ internal class DataStoreBreakRepository
                 prefs.remove(Keys.breakStartedAt)
                 prefs.remove(Keys.breakEndsAt)
                 prefs.remove(Keys.breakLengthMins)
+                prefs.remove(Keys.breakStrictness)
             }
         }
 
         private companion object {
             const val SECONDS_PER_MINUTE = 60L
+        }
+    }
+
+internal class DataStoreEmergencyUnlockRepository
+    @Inject
+    constructor(
+        private val store: DataStore<Preferences>,
+    ) : EmergencyUnlockRepository {
+        override fun observe(): Flow<EmergencyRequest?> =
+            store.data
+                .map { prefs ->
+                    val subject = prefs[Keys.emergencySubject]
+                    val started = prefs[Keys.emergencyStartedElapsed]
+                    val boot = prefs[Keys.emergencyBootCount]
+                    if (subject == null || started == null || boot == null) {
+                        null
+                    } else {
+                        EmergencyRequest(subject, started, boot)
+                    }
+                }.distinctUntilChanged()
+
+        override suspend fun start(request: EmergencyRequest) {
+            store.edit { prefs ->
+                prefs[Keys.emergencySubject] = request.subject
+                prefs[Keys.emergencyStartedElapsed] = request.startedElapsedMs
+                prefs[Keys.emergencyBootCount] = request.bootCount
+            }
+        }
+
+        override suspend fun clear() {
+            store.edit { prefs ->
+                prefs.remove(Keys.emergencySubject)
+                prefs.remove(Keys.emergencyStartedElapsed)
+                prefs.remove(Keys.emergencyBootCount)
+            }
         }
     }

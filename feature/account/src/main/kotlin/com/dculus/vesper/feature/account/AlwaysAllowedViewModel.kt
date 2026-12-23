@@ -3,6 +3,8 @@ package com.dculus.vesper.feature.account
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dculus.vesper.core.blocking.engine.BlockAllowlistProvider
+import com.dculus.vesper.core.blocking.strict.StrictChallengeController
+import com.dculus.vesper.core.blocking.strict.StrictGate
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.usage.InstalledAppsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,7 +32,13 @@ class AlwaysAllowedViewModel
         installed: InstalledAppsRepository,
         allowlist: BlockAllowlistProvider,
         private val settings: SettingsRepository,
+        strictGate: StrictGate,
     ) : ViewModel() {
+        private val gate = strictGate
+
+        /** Asks before an app is let through a running strict break. */
+        val strict: StrictChallengeController = strictGate.controller(viewModelScope)
+
         /** The apps to choose from, A to Z; null while loading. Apps that are never blocked are left out. */
         internal val apps: StateFlow<List<AllowedAppUi>?> =
             combine(
@@ -49,7 +57,13 @@ class AlwaysAllowedViewModel
             pkg: String,
             allowed: Boolean,
         ) {
-            viewModelScope.launch { settings.setAppAlwaysAllowed(pkg, allowed) }
+            viewModelScope.launch {
+                strict.guard(
+                    // Taking an app off the list only tightens.
+                    check = { if (allowed) gate.forAllowingApp(pkg) else null },
+                    action = { settings.setAppAlwaysAllowed(pkg, allowed) },
+                )
+            }
         }
 
         private companion object {

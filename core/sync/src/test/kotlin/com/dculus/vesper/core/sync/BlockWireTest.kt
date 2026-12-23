@@ -7,6 +7,7 @@ import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.CycleScope
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.LimitPeriod
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.TimeRange
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -58,6 +59,16 @@ class BlockWireTest {
         for (block in blocks) {
             assertEquals(block.copy(target = BlockTarget.ThisPhone), roundTrip(block))
         }
+    }
+
+    /** Strict mode is this phone's own: a child's phone, old or new, never hears of it. */
+    @Test
+    fun strictnessIsNeverSentAndNotNeeded() {
+        val block = base(BlockType.LIMIT).copy(limitMins = 30, period = LimitPeriod.DAILY)
+        for (strictness in Strictness.entries) {
+            assertEquals(block.toWire(), block.copy(strictness = strictness).toWire())
+        }
+        assertEquals(Strictness.OFF, roundTrip(block.copy(strictness = Strictness.LOCKED))?.strictness)
     }
 
     @Test

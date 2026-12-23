@@ -29,10 +29,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dculus.vesper.core.model.RulerScales
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.v5BigValue
 import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonVariant
+import com.dculus.vesper.core.ui.components.StrictnessPicker
 import com.dculus.vesper.core.ui.components.TickRuler
 import com.dculus.vesper.core.ui.components.TickRulerColors
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -41,6 +43,9 @@ internal const val BREAK_START_TAG = "home_break_start"
 
 /** Preset lengths of the break sheet (prototype `breakPresets`: 15 min / 30 min / 1h / 1h 30m). */
 internal val BREAK_PRESETS = listOf(15, 30, 60, 90)
+
+/** Typing a sentence is offered for blocks only. */
+private val BREAK_STRICTNESS = listOf(Strictness.OFF, Strictness.WAIT, Strictness.LOCKED)
 
 /**
  * Body of the v5 "Take a break" sheet (`06-take-a-break-sheet.png`): title and subtitle, the big value with its unit,
@@ -53,6 +58,8 @@ internal fun BreakSheetContent(
     onMinsChange: (Int) -> Unit,
     onStart: () -> Unit,
     modifier: Modifier = Modifier,
+    strictness: Strictness = Strictness.OFF,
+    onStrictnessChange: (Strictness) -> Unit = {},
 ) {
     val colors = VesperTheme.colors
     val type = VesperTheme.type
@@ -97,6 +104,10 @@ internal fun BreakSheetContent(
                     modifier = Modifier.weight(1f),
                 )
             }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.break_sheet_strict), style = type.label, color = colors.ink)
+            StrictnessPicker(BREAK_STRICTNESS, strictness, onStrictnessChange)
         }
         PillButton(
             text = stringResource(R.string.break_sheet_start, length),

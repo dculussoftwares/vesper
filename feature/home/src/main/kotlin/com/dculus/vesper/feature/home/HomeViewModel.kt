@@ -7,6 +7,8 @@ import com.dculus.vesper.core.analytics.Analytics
 import com.dculus.vesper.core.analytics.AnalyticsBuckets
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.analytics.NoAnalytics
+import com.dculus.vesper.core.blocking.strict.StrictChallengeController
+import com.dculus.vesper.core.blocking.strict.StrictGate
 import com.dculus.vesper.core.data.repository.AccountProfileRepository
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.BreakRepository
@@ -14,6 +16,7 @@ import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.DEFAULT_SCREEN_TIME_GOAL_MINS
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.fallbackAppLabel
 import com.dculus.vesper.core.usage.HOURS_PER_DAY
 import com.dculus.vesper.core.usage.InstalledAppsRepository
@@ -81,8 +84,22 @@ class HomeViewModel
         linkedDevices: LinkedDevicesRepository,
         profile: AccountProfileRepository,
         private val settings: SettingsRepository,
+        strictGate: StrictGate,
         private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
+        private val gate = strictGate
+
+        /** Asks before a strict block or break is loosened. */
+        val strict: StrictChallengeController = strictGate.controller(viewModelScope)
+
+        /** The strictness picked for the last break. */
+        internal val lastBreakStrictness: StateFlow<Strictness> =
+            breaks.lastStrictness.stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
+                Strictness.OFF,
+            )
+
         private val accessGranted = MutableStateFlow(usageAccess.isGranted())
 
         /** Emits now, then at the start of every minute (the header clock and the current LED column). */
@@ -227,13 +244,23 @@ class HomeViewModel
         ) {
             viewModelScope.launch {
                 runStored(null, HomeEvent.BlockToggleFailed) {
-                    blocks.setEnabled(id, enabled)
-                    analytics.track(
-                        AnalyticsEvents.BLOCK_TOGGLED,
-                        mapOf(AnalyticsEvents.Props.ENABLED to enabled, AnalyticsEvents.Props.SCREEN to "home"),
+                    strict.guard(
+                        check = { blocks.get(id)?.let { gate.forBlock(it, it.copy(enabled = enabled)) } },
+                        action = { switchBlock(id, enabled) },
                     )
                 }
             }
+        }
+
+        private suspend fun switchBlock(
+            id: String,
+            enabled: Boolean,
+        ) = runStored(null, HomeEvent.BlockToggleFailed) {
+            blocks.setEnabled(id, enabled)
+            analytics.track(
+                AnalyticsEvents.BLOCK_TOGGLED,
+                mapOf(AnalyticsEvents.Props.ENABLED to enabled, AnalyticsEvents.Props.SCREEN to "home"),
+            )
         }
 
         /** Stores the daily screen-time goal; the gauge follows the stored value. */
@@ -287,10 +314,13 @@ class HomeViewModel
         internal val events: Flow<HomeEvent> = eventChannel.receiveAsFlow()
 
         /** Starts a break and reports [HomeEvent.BreakStarted] only once it is stored. */
-        fun startBreak(mins: Int) {
+        fun startBreak(
+            mins: Int,
+            strictness: Strictness = Strictness.OFF,
+        ) {
             viewModelScope.launch {
                 runStored(HomeEvent.BreakStarted(mins), HomeEvent.BreakFailed) {
-                    breaks.start(mins)
+                    breaks.start(mins, strictness)
                     analytics.track(
                         AnalyticsEvents.BREAK_STARTED,
                         mapOf(AnalyticsEvents.Props.MINUTES to AnalyticsBuckets.nearest5(mins.toLong())),
@@ -300,9 +330,17 @@ class HomeViewModel
         }
 
         fun endBreak() {
+            viewModelScope.launch {
+                runStored(null, HomeEvent.BreakFailed) {
+                    strict.guard(check = gate::forEndingBreak, action = ::stopBreak)
+                }
+            }
+        }
+
+        private suspend fun stopBreak() {
             // Tapped "Tap to end early" (a break that runs out ends by itself and sends nothing).
             analytics.track(AnalyticsEvents.BREAK_ENDED, mapOf(AnalyticsEvents.Props.EARLY to true))
-            viewModelScope.launch { runStored(HomeEvent.BreakEnded, HomeEvent.BreakFailed) { breaks.end() } }
+            runStored(HomeEvent.BreakEnded, HomeEvent.BreakFailed) { breaks.end() }
         }
 
         private suspend fun runStored(
