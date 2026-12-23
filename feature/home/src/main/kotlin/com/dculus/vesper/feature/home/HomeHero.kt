@@ -361,7 +361,7 @@ private fun TileHeader(
             Modifier.size(34.dp).background(Color.White.copy(alpha = 0.25f), CircleShape),
             contentAlignment = Alignment.Center,
         ) { icon() }
-        Text(label, style = VesperTheme.type.label, color = VesperTheme.colors.onGradient, maxLines = 1)
+        Text(label, style = VesperTheme.type.label, color = VesperTheme.colors.onGradient, maxLines = 2)
     }
 }
 

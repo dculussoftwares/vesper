@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="devices_title">परिवार</string>
     <string name="devices_subtitle">आपके मैनेज किए जाने वाले फ़ोन</string>
     <string name="link_back">वापस</string>
@@ -49,7 +49,8 @@
     <string name="remote_dots_description">आज हर घंटे का स्क्रीन टाइम</string>
     <string name="remote_attention_title">आपका ध्यान चाहिए</string>
     <string name="remote_attention_sub">पहले इनका जवाब दें</string>
-    <plurals name="remote_protection_body">
+    <!-- Only shown when at least one permission is missing, so never for 0. -->
+    <plurals name="remote_protection_body" tools:ignore="ImpliedQuantity">
         <item quantity="one">इसके वापस चालू होने तक ब्लॉक रुके हुए हैं।</item>
         <item quantity="other">इनके वापस चालू होने तक ब्लॉक रुके हुए हैं।</item>
     </plurals>

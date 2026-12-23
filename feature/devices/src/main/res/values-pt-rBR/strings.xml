@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="devices_title">Família</string>
     <string name="devices_subtitle">Celulares que você gerencia</string>
     <string name="link_back">Voltar</string>
@@ -52,7 +52,8 @@
     <string name="remote_dots_description">Tempo de tela por hora de hoje</string>
     <string name="remote_attention_title">Precisa da sua atenção</string>
     <string name="remote_attention_sub">Responda estes primeiro</string>
-    <plurals name="remote_protection_body">
+    <!-- Only shown when at least one permission is missing, so never for 0. -->
+    <plurals name="remote_protection_body" tools:ignore="ImpliedQuantity">
         <item quantity="one">Os bloqueios ficam pausados até isto ser reativado.</item>
         <item quantity="many">Os bloqueios ficam pausados até estes itens serem reativados.</item>
         <item quantity="other">Os bloqueios ficam pausados até estes itens serem reativados.</item>
@@ -103,7 +104,7 @@
     <string name="remote_unlock_title">Desbloquear apps</string>
     <string name="remote_unlock_sub">Está tudo bloqueado agora</string>
     <string name="remote_focus_on">Foco ativado</string>
-    <string name="remote_focus_left">Resta %1$s · toque para parar</string>
+    <string name="remote_focus_left">Restam %1$s · toque para parar</string>
     <string name="remote_new_block">Novo bloqueio</string>
     <string name="remote_block_toggle">Bloqueio %1$s</string>
     <string name="remote_lock_toggle">Bloquear %1$s</string>

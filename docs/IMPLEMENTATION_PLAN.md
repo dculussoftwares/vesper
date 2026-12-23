@@ -127,7 +127,13 @@ M1 ──┬── M2 ───────────────────�
 - **Tokens:** never hard-code colours or radii in features; use `VesperTheme.colors / .type / .shapes / .spacing`.
 - **State:** each screen has `XxxRoute` (wires the ViewModel) and a stateless `XxxScreen(state, onEvent)` that previews and tests use.
 - **Time:** inject `java.time.Clock` (or a `TimeSource` interface) everywhere; never call `System.currentTimeMillis()` in logic.
-- **Strings with numbers:** use the formatters in `:core:model` (`formatMinutes`, `dialLabel`, `mmss`, `hms`), ported from the prototype.
+- **Strings with numbers, times and days:** `:core:model` returns data (`durationParts`, `daysText`, `BlockSummary`);
+  `core/ui/.../text/` words it from resources in the viewer's language and 12/24-hour setting. Never build a sentence
+  in code.
+- **Languages:** both apps ship in English, Hindi (`values-hi`), Latin American Spanish (`values-b+es+419`), Brazilian
+  Portuguese (`values-pt-rBR`) and Indonesian (`values-in`). A new or changed string changes in all five; lint fails on
+  a missing one. The list for Android's per-app language setting is `APP_LOCALES` in `AndroidConventionPlugins.kt`. The
+  texts are machine translated until a native speaker has read them.
 - **Logging:** `Timber`. Never log package names of user apps at INFO level or above in release builds.
 - **Privacy:** usage data stays on the device, except for a child phone's status/usage sent to the linked parent. AI receives only the typed sentence.
 

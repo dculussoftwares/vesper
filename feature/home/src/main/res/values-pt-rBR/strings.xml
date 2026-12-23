@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Header -->
     <string name="home_greeting">Oi</string>
     <string name="home_greeting_named">Oi, %1$s</string>
@@ -21,7 +21,8 @@
     <string name="goal_toast_saved">Meta salva</string>
     <string name="goal_toast_failed">Não foi possível salvar a meta. Tente de novo.</string>
     <string name="home_blocked_label">Bloqueios</string>
-    <plurals name="home_blocked_unit">
+    <!-- The number is drawn beside this word, so it is not in it. -->
+    <plurals name="home_blocked_unit" tools:ignore="ImpliedQuantity">
         <item quantity="one">vez</item>
         <item quantity="many">de vezes</item>
         <item quantity="other">vezes</item>

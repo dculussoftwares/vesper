@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Header -->
     <string name="home_greeting">नमस्ते</string>
@@ -22,7 +22,8 @@
     <string name="goal_toast_saved">लक्ष्य सेव हो गया</string>
     <string name="goal_toast_failed">लक्ष्य सेव नहीं हो सका। फिर से कोशिश करें।</string>
     <string name="home_blocked_label">ब्लॉक किए</string>
-    <plurals name="home_blocked_unit">
+    <!-- The number is drawn beside this word, so it is not in it. -->
+    <plurals name="home_blocked_unit" tools:ignore="ImpliedQuantity">
         <item quantity="one">बार</item>
         <item quantity="other">बार</item>
     </plurals>

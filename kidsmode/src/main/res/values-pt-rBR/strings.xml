@@ -63,7 +63,7 @@
     <string name="kids_home_keep_running_body">Este celular pode parar o Vesper Kids por conta própria. Permita que ele inicie automaticamente nas configurações do celular.</string>
     <string name="kids_home_keep_running_open">Abrir configurações</string>
     <string name="kids_family_daily">Limite diário: %1$s de tempo de tela</string>
-    <string name="kids_family_left">Resta %1$s hoje</string>
+    <string name="kids_family_left">Restam %1$s hoje</string>
     <string name="kids_family_used_up">O tempo de tela de hoje acabou.</string>
     <string name="kids_family_bedtime">Hora de dormir: %1$s às %2$s</string>
     <plurals name="kids_family_bonus">

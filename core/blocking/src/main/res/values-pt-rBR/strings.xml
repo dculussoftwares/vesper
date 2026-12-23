@@ -60,9 +60,9 @@
     <string name="usage_warning_half">Metade do seu tempo em %1$s já foi</string>
     <string name="usage_warning_one_min">Resta 1 min em %1$s</string>
     <string name="usage_warning_final">Bloqueio de %1$s em 3 segundos</string>
-    <string name="app_timer_left">Resta %1$s</string>
+    <string name="app_timer_left">Restam %1$s</string>
     <string name="app_timer_app">" · %1$s"</string>
-    <string name="app_timer_a11y">Resta %1$s em %2$s</string>
+    <string name="app_timer_a11y">Restam %1$s em %2$s</string>
 
     <!-- Accessibility disclosure -->
     <string name="perms_disclosure_title">Acesso de Acessibilidade</string>

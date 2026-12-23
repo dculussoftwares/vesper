@@ -53,7 +53,7 @@
     <string name="widget_screen_time_description">Tempo de tela hoje: %1$s de uma meta de %2$s</string>
     <string name="widget_no_access">Permita o acesso ao uso para ver o tempo de tela</string>
     <string name="widget_no_limits">Nenhum limite de tempo hoje</string>
-    <string name="widget_time_left">Resta %1$s</string>
+    <string name="widget_time_left">Restam %1$s</string>
     <string name="widget_used_up">Esgotado</string>
     <plurals name="widget_apps_more">
         <item quantity="one">%1$s e mais %2$d</item>
@@ -66,6 +66,6 @@
     <string name="tile_label">Fazer um intervalo</string>
     <string name="tile_until">Até %1$s</string>
     <string name="widget_preview_goal">da meta de 3h</string>
-    <string name="widget_preview_row_one">Instagram · Resta 12 min</string>
-    <string name="widget_preview_row_two">YouTube · Resta 45 min</string>
+    <string name="widget_preview_row_one">Instagram · Restam 12 min</string>
+    <string name="widget_preview_row_two">YouTube · Restam 45 min</string>
 </resources>

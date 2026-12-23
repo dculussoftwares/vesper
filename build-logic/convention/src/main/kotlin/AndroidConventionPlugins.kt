@@ -1,8 +1,16 @@
 import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+
+/**
+ * The languages both apps are translated into, as resource folder names. Text that libraries bring along in any other
+ * language is left out. A new language needs a folder in every module that has strings, and a line here.
+ */
+private val APP_LOCALES = listOf("en", "hi", "b+es+419", "pt-rBR", "in")
+private val PSEUDO_LOCALES = listOf("en-rXA", "ar-rXB")
 
 class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) =
@@ -14,6 +22,14 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             configureDevBuild()
             extensions.configure<ApplicationExtension> {
                 defaultConfig.targetSdk = TARGET_SDK
+                // Lists the languages below in Android's per-app language setting (Android 13+).
+                androidResources.generateLocaleConfig = true
+                androidResources.localeFilters += APP_LOCALES
+            }
+            extensions.configure<ApplicationAndroidComponentsExtension> {
+                onVariants(selector().withBuildType("debug")) {
+                    it.androidResources.localeFilters.addAll(PSEUDO_LOCALES)
+                }
             }
             dependencies {
                 add("testImplementation", libs.library("junit4"))

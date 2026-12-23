@@ -56,7 +56,7 @@
     <string name="block_template_bedtime_desc">Semua kecuali telepon, %1$s.</string>
     <string name="block_template_code_cycle">SKL</string>
     <string name="block_template_code_schedule">JAM</string>
-    <string name="block_template_code_limit">BTS</string>
+    <string name="block_template_code_limit">LIM</string>
     <string name="block_template_pause_name">Pikir dulu</string>
     <string name="block_template_pause_desc">Jeda 10 dtk sebelum aplikasi sosial terbuka.</string>
     <string name="block_template_code_pause">JDA</string>

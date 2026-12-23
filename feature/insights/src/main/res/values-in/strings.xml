@@ -8,7 +8,7 @@
     <string name="insights_unit_hours">j</string>
     <string name="insights_unit_minutes">m</string>
     <string name="insights_avg_per_hour">%1$dm/jam</string>
-    <string name="insights_avg_chip">Rata² %1$s</string>
+    <string name="insights_avg_chip">Rata-rata %1$s</string>
     <string name="insights_hero_description">%1$s: %2$s</string>
     <string name="insights_chart_day">Waktu layar per jam dalam sehari, rata-rata %1$s</string>
     <string name="insights_chart_week">Waktu layar per hari selama 7 hari terakhir, hari ini paling akhir, rata-rata %1$s</string>

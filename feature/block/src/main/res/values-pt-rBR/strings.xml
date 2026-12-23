@@ -67,7 +67,7 @@
     <string name="block_template_code_limit">LIM</string>
     <string name="block_template_pause_name">Pense antes</string>
     <string name="block_template_pause_desc">Uma pausa de 10 s antes de abrir redes sociais.</string>
-    <string name="block_template_code_pause">PAU</string>
+    <string name="block_template_code_pause">PSA</string>
 
     <!-- Block wizard -->
     <string name="block_wizard_back">Voltar</string>
