@@ -195,3 +195,55 @@ internal fun ProtectionPill(
         )
     }
 }
+
+@Composable
+internal fun agoText(mins: Long): String =
+    when {
+        mins < 1 -> stringResource(R.string.remote_ago_now)
+        mins < 60 -> stringResource(R.string.remote_ago_min, mins)
+        mins < 24 * 60 -> stringResource(R.string.remote_ago_hour, mins / 60)
+        else -> stringResource(R.string.remote_ago_day, mins / (24 * 60))
+    }
+
+@Composable
+internal fun RequestCard(
+    request: RemoteRequestCard,
+    deviceName: String,
+    actions: RemoteActions,
+) {
+    val c = VesperTheme.colors
+    val options =
+        listOf(
+            stringResource(R.string.remote_request_15) to 15,
+            stringResource(R.string.remote_request_30) to 30,
+            stringResource(R.string.remote_request_60) to 60,
+            stringResource(R.string.remote_request_no) to 0,
+        )
+    V5Card(Modifier.fillMaxWidth().testTag(REMOTE_REQUEST_TAG), radius = 30.dp, padding = 16.dp) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                StatusTag(StatusTagKind.Request)
+                Text(
+                    agoText(request.agoMins),
+                    style = VesperTheme.type.body.copy(fontSize = 13.sp),
+                    color = c.textSecondary,
+                )
+            }
+            Text(
+                stringResource(R.string.remote_request_body, deviceName, request.minutes, request.app),
+                style = VesperTheme.type.body.copy(fontSize = 16.sp, lineHeight = 22.sp),
+                color = c.ink,
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                options.forEach { (label, mins) ->
+                    CompactPill(
+                        label,
+                        onClick = { actions.onDecide(request, mins) },
+                        modifier = Modifier.weight(1f),
+                        dark = mins > 0,
+                    )
+                }
+            }
+        }
+    }
+}
