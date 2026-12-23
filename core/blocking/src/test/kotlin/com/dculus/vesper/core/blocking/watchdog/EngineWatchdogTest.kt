@@ -85,6 +85,7 @@ class EngineWatchdogTest {
             override var lastPostedAtMillis: Long? = null
         }
     private var restarts = 0
+    private var upkeeps = 0
 
     private fun host(notifies: Boolean) =
         object : WatchdogHost {
@@ -92,6 +93,10 @@ class EngineWatchdogTest {
 
             override fun restart() {
                 restarts++
+            }
+
+            override suspend fun housekeeping() {
+                upkeeps++
             }
         }
 
@@ -101,6 +106,7 @@ class EngineWatchdogTest {
         runTest {
             assertEquals(WatchdogProblem.NOTHING_CAN_BLOCK, watchdog.run(host(true)))
             assertEquals(1, restarts)
+            assertEquals(1, upkeeps)
             assertEquals(listOf(WatchdogProblem.NOTHING_CAN_BLOCK), posted)
         }
 

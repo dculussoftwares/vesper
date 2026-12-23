@@ -72,6 +72,9 @@ interface WatchdogHost {
 
     /** Starts the standard engine's service (phone) or the monitoring service (Kids), best effort. */
     fun restart()
+
+    /** Periodic upkeep the host has no other place for; runs on every check, so it limits its own rate. */
+    suspend fun housekeeping() = Unit
 }
 
 /**
@@ -98,6 +101,7 @@ class EngineWatchdog
             val problem = watchdogProblem(rules.hasActiveRules(), mode, p.accessibilityStuck, p.backgroundRestricted)
             BlockingLog.log("Watchdog", "mode $mode, problem $problem")
             if (host.notifiesPerson) report(problem)
+            host.housekeeping()
             return problem
         }
 

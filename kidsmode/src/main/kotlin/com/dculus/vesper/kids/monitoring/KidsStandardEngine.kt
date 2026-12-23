@@ -57,15 +57,21 @@ class KidsStandardEngine
         }
     }
 
-/** Restarts the monitoring service for the watchdog; the parent is alerted by the permission watcher, not here. */
+/**
+ * Restarts the monitoring service for the watchdog (the parent is alerted by the permission watcher, not here) and
+ * drops old block events.
+ */
 class KidsWatchdogHost
     @Inject
     constructor(
         private val launcher: MonitoringLauncher,
+        private val pruner: BlockEventPruner,
     ) : WatchdogHost {
         override val notifiesPerson: Boolean = false
 
         override fun restart() = launcher.sync()
+
+        override suspend fun housekeeping() = pruner.pruneIfDue()
     }
 
 /** The standard engine's host here is the monitoring service: starting it (again) is a [MonitoringLauncher.sync]. */
