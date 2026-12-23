@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">नया वर्शन तैयार है</string>
+    <string name="update_body">नए सुधार और फ़ीचर पाने के लिए अभी अपडेट करें। आप ऐप इस्तेमाल करते रहें, यह बैकग्राउंड में डाउनलोड होगा।</string>
+    <string name="update_action">अपडेट करें</string>
+    <string name="update_later">अभी नहीं</string>
+    <string name="update_downloaded_title">अपडेट डाउनलोड हो गया</string>
+    <string name="update_downloaded_body">इंस्टॉल पूरा करने के लिए रीस्टार्ट करें। बस एक पल लगेगा।</string>
+    <string name="update_restart">रीस्टार्ट करें</string>
+</resources>

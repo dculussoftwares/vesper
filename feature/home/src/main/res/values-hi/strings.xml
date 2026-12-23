@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Header -->
+    <string name="home_greeting">नमस्ते</string>
+    <string name="home_greeting_named">नमस्ते, %1$s</string>
+    <string name="home_avatar_description">अकाउंट</string>
+    <string name="home_bell_description">अलर्ट</string>
+    <string name="home_bell_badge_description">ध्यान देने की ज़रूरत है</string>
+
+    <!-- Hero -->
+    <string name="home_hero_title">आज का स्क्रीन टाइम</string>
+    <string name="home_goal_under">%2$s के लक्ष्य से %1$d मिनट कम</string>
+    <string name="home_goal_over">%2$s के लक्ष्य से %1$d मिनट ज़्यादा</string>
+    <string name="home_dots_description">आज हर घंटे का स्क्रीन टाइम</string>
+    <string name="home_goal_change">अपना रोज़ का लक्ष्य बदलें</string>
+
+    <!-- Daily goal sheet -->
+    <string name="goal_sheet_title">रोज़ का स्क्रीन टाइम लक्ष्य</string>
+    <string name="goal_sheet_ruler">रोज़ का लक्ष्य</string>
+    <string name="goal_sheet_save">लक्ष्य सेव करें</string>
+    <string name="goal_toast_saved">लक्ष्य सेव हो गया</string>
+    <string name="goal_toast_failed">लक्ष्य सेव नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="home_blocked_label">ब्लॉक किए</string>
+    <plurals name="home_blocked_unit">
+        <item quantity="one">बार</item>
+        <item quantity="other">बार</item>
+    </plurals>
+    <string name="home_blocked_caption">आज रोके गए ऐप</string>
+    <plurals name="home_blocked_description">
+        <item quantity="one">%1$d बार ब्लॉक किया। आज रोके गए ऐप। इनसाइट्स खोलता है।</item>
+        <item quantity="other">%1$d बार ब्लॉक किया। आज रोके गए ऐप। इनसाइट्स खोलता है।</item>
+    </plurals>
+    <string name="home_most_used_label">सबसे ज़्यादा</string>
+    <string name="home_most_used_unit">मिनट</string>
+    <string name="home_most_used_description">सबसे ज़्यादा इस्तेमाल: %1$s, %2$d मिनट। इनसाइट्स खोलता है।</string>
+
+    <!-- Tiles -->
+    <string name="home_block_apps_title">ऐप\nब्लॉक करें</string>
+    <string name="home_active_blocks">चालू ब्लॉक</string>
+    <plurals name="home_active_blocks_count">
+        <item quantity="one">इस फ़ोन पर %1$d</item>
+        <item quantity="other">इस फ़ोन पर %1$d</item>
+    </plurals>
+    <plurals name="home_block_apps_description">
+        <item quantity="one">ऐप ब्लॉक करें। चालू ब्लॉक, इस फ़ोन पर %1$d।</item>
+        <item quantity="other">ऐप ब्लॉक करें। चालू ब्लॉक, इस फ़ोन पर %1$d।</item>
+    </plurals>
+    <string name="break_tile_idle_title">ब्रेक\nलें</string>
+    <string name="break_tile_running_title">ब्रेक\nजारी</string>
+    <string name="break_tile_end_early">पहले खत्म करने के लिए टैप करें</string>
+    <string name="break_tile_idle_description">ब्रेक लें</string>
+
+    <!-- Child card -->
+    <string name="home_child_today">आज</string>
+    <string name="home_child_using_now">अभी इस्तेमाल में</string>
+    <string name="home_child_battery">बैटरी</string>
+    <string name="home_child_request">%2$s पर %1$d और मिनट चाहिए</string>
+    <string name="home_child_review">देखें</string>
+    <string name="home_link_child">बच्चे का फ़ोन लिंक करें</string>
+
+    <!-- Stats card and active blocks -->
+    <string name="home_stat_launches">खोले गए</string>
+    <string name="home_stat_unlocks">अनलॉक</string>
+    <string name="home_gauge_over">▲ %2$s के औसत से %1$s ज़्यादा</string>
+    <string name="home_gauge_under">▼ %2$s के औसत से %1$s कम</string>
+    <string name="home_gauge_on_avg">%1$s के औसत पर</string>
+    <string name="home_gauge_no_avg">पूरे एक दिन के बाद औसत दिखेगा</string>
+    <string name="home_usage_off_title">इस्तेमाल से जुड़े डेटा का ऐक्सेस बंद है</string>
+    <string name="home_usage_off_body">अपना स्क्रीन टाइम और लिमिट पूरी होना जानने के लिए इसकी अनुमति दें।</string>
+    <string name="home_usage_allow">इस्तेमाल से जुड़े डेटा का ऐक्सेस दें</string>
+    <string name="home_blocks_title">चालू ब्लॉक · यह फ़ोन</string>
+    <string name="home_blocks_manage">मैनेज करें</string>
+    <string name="home_blocks_empty_title">अभी कोई ब्लॉक नहीं</string>
+    <string name="home_blocks_empty_body">इस फ़ोन के लिए शुरू करने को \"नया ब्लॉक\" पर टैप करें।</string>
+
+    <!-- Take a break sheet -->
+    <string name="break_sheet_title">ब्रेक लें</string>
+    <string name="break_sheet_subtitle">कॉल, मैसेज, अलार्म और हमेशा चालू रहने वाले ऐप को छोड़कर हर ऐप लॉक हो जाता है।</string>
+    <string name="break_sheet_strict">सख्त ब्रेक</string>
+    <string name="break_sheet_ruler">ब्रेक की अवधि</string>
+    <string name="break_sheet_start">%1$s का ब्रेक शुरू करें</string>
+
+    <!-- Toasts -->
+    <string name="break_toast_started">ब्रेक शुरू: %1$s</string>
+    <string name="break_toast_ended">ब्रेक खत्म</string>
+    <string name="break_toast_failed">ब्रेक सेव नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="home_toast_block_failed">ब्लॉक अपडेट नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="home_family_title">परिवार</string>
+    <string name="home_family_sub">किसी फ़ोन को देखने और उसके नियम बदलने के लिए उस पर टैप करें</string>
+    <string name="home_stats_title">आज</string>
+    <string name="home_stats_sub">आम दिनों के मुकाबले आज</string>
+    <string name="home_date_pattern">EEEE, d MMMM</string>
+</resources>

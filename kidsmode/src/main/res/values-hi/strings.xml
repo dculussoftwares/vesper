@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kids_perms_body">Vesper Kids के आपके माता-पिता के साथ ऐप का इस्तेमाल शेयर कर पाने से पहले Android को ये चाहिए।</string>
+    <string name="kids_perms_disclosure_reads">आपकी स्क्रीन पर कौन-सा ऐप है।</string>
+    <string name="kids_perms_disclosure_why">आपके माता-पिता का ब्लॉक किया हुआ ऐप खुलने पर ब्लॉक स्क्रीन दिखाने के लिए, और उनके साथ स्क्रीन टाइम शेयर करने के लिए।</string>
+    <string name="kids_perms_disclosure_never">मैसेज, पासवर्ड या टाइपिंग पढ़ना। जानकारी कभी बेची नहीं जाती। सिर्फ़ आपके लिंक किए हुए माता-पिता के साथ शेयर होता है।</string>
+    <string name="kids_perms_disclosure_title">Vesper Kids सुलभता सेवा का इस्तेमाल करता है</string>
+    <string name="kids_battery_strong">इस फ़ोन पर ज़रूर करें: इसके बिना Android बैकग्राउंड में ब्लॉक करना रोक सकता है।</string>
+    <string name="foreground_service_description">Vesper Kids देखता है कि आपकी स्क्रीन पर कौन-सा ऐप है, ताकि आपके माता-पिता के चुने हुए ऐप ब्लॉक कर सके। यह मैसेज, पासवर्ड या टाइपिंग कभी नहीं पढ़ता। कुछ भी बेचा नहीं जाता, और यह सिर्फ़ आपके लिंक किए हुए माता-पिता के साथ शेयर होता है।</string>
+    <!-- Link (show code) and consent -->
+    <string name="kids_link_title">यह अपने\nमाता-पिता को दिखाएँ</string>
+    <string name="kids_link_subtitle">वे इसे अपने फ़ोन से स्कैन करेंगे।</string>
+    <string name="kids_link_expires">कोड %1$s में खत्म होगा</string>
+    <string name="kids_link_qr_description">माता-पिता के स्कैन करने के लिए QR कोड</string>
+    <string name="kids_link_failed">कोड नहीं मिल सका। कनेक्शन देखें और फिर से कोशिश करें।</string>
+    <string name="kids_link_retry">फिर से कोशिश करें</string>
+    <string name="kids_consent_heading">%1$s को यह फ़ोन\nमैनेज करने दें?</string>
+    <string name="kids_consent_match">देखें कि %1$s के फ़ोन पर यही दिख रहा है</string>
+    <string name="kids_consent_can_do">%1$s को इन कामों की अनुमति मिलेगी</string>
+    <string-array name="kids_consent_list">
+        <item>स्क्रीन टाइम और कौन-सा ऐप खुला है, यह देखना</item>
+        <item>ऐप ब्लॉक करना और टाइम लिमिट लगाना</item>
+        <item>रोज़ की लिमिट और सोने का समय तय करना</item>
+        <item>पढ़ाई के समय फ़ोन लॉक करना</item>
+        <item>और समय माँगने के आपके अनुरोधों का जवाब देना</item>
+    </string-array>
+    <string name="kids_consent_note">आप इस ऐप से कभी भी अनलिंक कर सकते हैं। ऐसा करने पर %1$s को सूचना मिलेगी।</string>
+    <string name="kids_consent_allow">अनुमति दें और लिंक करें</string>
+    <string name="kids_consent_cancel">अभी नहीं</string>
+    <string name="kids_linked_toast">%1$s से लिंक हो गया</string>
+    <string name="kids_parent_fallback">आपके माता-पिता</string>
+    <!-- Block screen: ask for more time -->
+    <string name="kids_ask_button">%1$s से और समय माँगें</string>
+    <string name="kids_ask_how_much">और कितना?</string>
+    <string name="kids_ask_sent">%1$s को अनुरोध भेजा गया</string>
+    <string name="kids_ask_sent_hint">जवाब आने पर आपको सूचना मिलेगी।</string>
+    <string name="kids_consent_expired">इस कोड का समय खत्म हो गया है या यह पहले ही इस्तेमाल हो चुका है। अपने माता-पिता को नया QR कोड दिखाएँ।</string>
+    <string name="kids_consent_new_code">नया कोड दिखाएँ</string>
+    <string name="kids_consent_network">सर्वर तक नहीं पहुँच सके। कनेक्शन देखें और फिर से कोशिश करें।</string>
+    <string name="kids_consent_failed">कुछ गड़बड़ हो गई। फिर से कोशिश करें।</string>
+    <!-- Home -->
+    <string name="kids_home_notice_app">Vesper Kids · अभी</string>
+    <string name="kids_home_notice_title">यह फ़ोन %1$s के मैनेजमेंट में है</string>
+    <string name="kids_home_notice_body">स्क्रीन टाइम और ऐप का इस्तेमाल %1$s के साथ शेयर होता है।</string>
+    <string name="kids_home_today">आज</string>
+    <string name="kids_home_rules">%1$s के बनाए नियम</string>
+    <string name="kids_home_locked">%1$s ने अभी इस फ़ोन पर कुछ ऐप लॉक किए हैं।</string>
+    <string name="kids_home_no_rules">%1$s ने अभी तक कोई नियम नहीं बनाया है।</string>
+    <string name="kids_home_unlink">%1$s से अनलिंक करें</string>
+    <string name="kids_share_log">ब्लॉकिंग लॉग शेयर करें</string>
+    <string name="kids_share_log_subject">Vesper Kids ब्लॉकिंग लॉग</string>
+    <string name="kids_share_log_empty">अभी कोई ब्लॉकिंग लॉग नहीं है। कोई ब्लॉक किया हुआ ऐप खोलें, फिर दोबारा कोशिश करें।</string>
+    <string name="kids_share_log_chooser">ब्लॉकिंग लॉग शेयर करें</string>
+    <string name="kids_home_blocking_off_title">इस फ़ोन पर ब्लॉक करना बंद है</string>
+    <string name="kids_home_blocking_off_body">%1$s के नियम अभी काम नहीं कर सकते। इस्तेमाल से जुड़े डेटा का ऐक्सेस, \"दूसरे ऐप्लिकेशन के ऊपर दिखाएं\" और सूचनाएं, या सुलभता चालू करें।</string>
+    <string name="kids_home_blocking_off_turn_on">चालू करें</string>
+    <string name="kids_home_blocking_off_body_stuck">%1$s के नियम अभी काम नहीं कर सकते। सुलभता सेवा रुक गई है: सुलभता सेटिंग में Vesper Kids को बंद करके फिर चालू करें।</string>
+    <string name="kids_home_restricted_title">बैकग्राउंड इस्तेमाल पर पाबंदी है</string>
+    <string name="kids_home_restricted_body">Android बैकग्राउंड में Vesper Kids को रोक देता है, इसलिए हो सकता है कि %1$s के नियम काम न करें। ऐप्लिकेशन की जानकारी में \"कोई पाबंदी नहीं\" चुनें।</string>
+    <string name="kids_home_restricted_open">ऐप्लिकेशन की जानकारी खोलें</string>
+    <string name="kids_home_keep_running_title">Vesper Kids को चालू रखें</string>
+    <string name="kids_home_keep_running_body">यह फ़ोन Vesper Kids को अपने आप रोक सकता है। अपने फ़ोन की सेटिंग में इसे अपने आप शुरू होने दें।</string>
+    <string name="kids_home_keep_running_open">सेटिंग खोलें</string>
+    <string name="kids_family_daily">रोज़ की लिमिट: %1$s स्क्रीन टाइम</string>
+    <string name="kids_family_left">आज %1$s बाकी</string>
+    <string name="kids_family_used_up">आज का स्क्रीन टाइम खत्म हो गया है।</string>
+    <string name="kids_family_bedtime">सोने का समय: %1$s से %2$s</string>
+    <plurals name="kids_family_bonus">
+        <item quantity="one">%1$s ने आज आपको %2$d एक्स्ट्रा मिनट दिया</item>
+        <item quantity="other">%1$s ने आज आपको %2$d एक्स्ट्रा मिनट दिए</item>
+    </plurals>
+    <plurals name="kids_family_app_bonus">
+        <item quantity="one">%1$s ने आपको %3$s पर %2$d एक्स्ट्रा मिनट दिया</item>
+        <item quantity="other">%1$s ने आपको %3$s पर %2$d एक्स्ट्रा मिनट दिए</item>
+    </plurals>
+    <string name="kids_family_app_bonus_until">%1$s तक खुला</string>
+    <string name="kids_rule_limit_daily">रोज़ %1$d मिनट</string>
+    <string name="kids_rule_limit_hourly">हर घंटे %1$d मिनट</string>
+    <string name="kids_rule_cycle">%1$d मिनट इस्तेमाल · %2$d मिनट आराम</string>
+    <string name="kids_rule_schedule">%1$s · %2$s–%3$s</string>
+    <string name="kids_rule_now">फ़ोकस सेशन · %1$d मिनट</string>
+    <string name="kids_unlink_title">%1$s से अनलिंक करें?</string>
+    <string name="kids_unlink_body">%1$s को बता दिया जाएगा। इस फ़ोन पर ब्लॉक करना और स्क्रीन टाइम शेयर करना बंद हो जाएगा।</string>
+    <string name="kids_unlink_confirm">अनलिंक करें</string>
+    <string name="kids_unlink_keep">लिंक रहने दें</string>
+    <string name="kids_unlinked_toast">अनलिंक हो गया। %1$s को सूचना दे दी गई है।</string>
+    <string name="kids_unlink_network">सर्वर तक नहीं पहुँच सके। कनेक्शन देखें और फिर से कोशिश करें।</string>
+    <string name="kids_unlink_failed">अनलिंक नहीं हो सका। फिर से कोशिश करें।</string>
+    <!-- Reminders and answers from the parent -->
+    <string name="kids_remind_channel">माता-पिता के रिमाइंडर</string>
+    <string name="kids_remind_title_accessibility">%1$s ने आपसे सुलभता फिर चालू करने को कहा है</string>
+    <string name="kids_remind_title_usage">%1$s ने आपसे इस्तेमाल से जुड़े डेटा का ऐक्सेस फिर चालू करने को कहा है</string>
+    <string name="kids_remind_title_overlay">%1$s ने आपसे \"दूसरे ऐप्लिकेशन के ऊपर दिखाएं\" फिर चालू करने को कहा है</string>
+    <string name="kids_remind_title_notifications">%1$s ने आपसे सूचनाएं फिर चालू करने को कहा है</string>
+    <string name="kids_remind_title_other">%1$s ने आपसे एक अनुमति फिर चालू करने को कहा है</string>
+    <string name="kids_remind_text">इसके वापस चालू होने तक इस फ़ोन पर ब्लॉक करना रुका हुआ है।</string>
+    <string name="kids_answer_channel">माता-पिता के जवाब</string>
+    <plurals name="kids_answer_approved_title">
+        <item quantity="one">%1$s ने आपको %2$d और मिनट दिया</item>
+        <item quantity="other">%1$s ने आपको %2$d और मिनट दिए</item>
+    </plurals>
+    <string name="kids_answer_approved_text">%1$s फिर से खुल गया है।</string>
+    <string name="kids_answer_denied_title">%1$s ने अभी के लिए मना किया</string>
+    <string name="kids_answer_denied_text">%1$s पर कोई एक्स्ट्रा टाइम नहीं।</string>
+    <!-- Persistent monitoring notification -->
+    <string name="kids_managed_by">%1$s के फ़ोन से मैनेज हो रहा है</string>
+    <string name="kids_monitoring_channel">माता-पिता के मैनेजमेंट में</string>
+    <string name="kids_monitoring_channel_description">जब तक यह फ़ोन माता-पिता से लिंक है, यह हमेशा दिखता है।</string>
+
+    <!-- Block screen overrides: every rule here comes from the parent -->
+    <string name="block_reason_manual_lock">आपके माता-पिता ने यह ऐप लॉक किया है।</string>
+    <plurals name="block_cycle_rule">
+        <item quantity="one">आपके माता-पिता का नियम: %1$d मिनट खुला, फिर %2$d मिनट लॉक। आप अपना %3$d मिनट इस्तेमाल कर चुके हैं।</item>
+        <item quantity="other">आपके माता-पिता का नियम: %1$d मिनट खुला, फिर %2$d मिनट लॉक। आप अपने %3$d मिनट इस्तेमाल कर चुके हैं।</item>
+    </plurals>
+</resources>

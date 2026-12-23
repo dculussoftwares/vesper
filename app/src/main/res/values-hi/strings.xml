@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_home">होम</string>
+    <string name="tab_block">ब्लॉक</string>
+    <string name="tab_devices">परिवार</string>
+    <string name="tab_insights">इनसाइट्स</string>
+    <!-- Push notifications -->
+    <string name="push_channel_name">अनुरोध</string>
+    <string name="push_protection_channel_name">सुरक्षा अलर्ट</string>
+    <string name="push_restored_accessibility">%1$s: सुलभता फिर से चालू है</string>
+    <string name="push_restored_usage">%1$s: इस्तेमाल से जुड़े डेटा का ऐक्सेस फिर से चालू है</string>
+    <string name="push_restored_overlay">%1$s: दूसरे ऐप्लिकेशन के ऊपर दिखाना फिर से चालू है</string>
+    <string name="push_restored_notifications">%1$s: सूचनाएं फिर से चालू हैं</string>
+    <string name="push_restored_other">%1$s: एक अनुमति फिर से चालू है</string>
+    <string name="push_restored_text">आपको कुछ करने की ज़रूरत नहीं।</string>
+    <string name="push_offline_title">%1$s ऑफ़लाइन है</string>
+    <string name="push_offline_text">एक दिन से कोई रिपोर्ट नहीं आई है। फ़ोन वापस ऑनलाइन होने पर बदलाव लागू होंगे।</string>
+    <string name="push_request_title">%1$s</string>
+    <plurals name="push_request_text">
+        <item quantity="one">%2$s पर %1$d और मिनट?</item>
+        <item quantity="other">%2$s पर %1$d और मिनट?</item>
+    </plurals>
+    <string name="push_request_approve">%1$s दें</string>
+    <string name="push_request_deny">नहीं</string>
+    <!-- Tamper alerts -->
+    <string name="push_alert_accessibility">%1$s पर सुलभता बंद की गई</string>
+    <string name="push_alert_usage">%1$s पर इस्तेमाल से जुड़े डेटा का ऐक्सेस बंद किया गया</string>
+    <string name="push_alert_overlay">%1$s पर दूसरे ऐप्लिकेशन के ऊपर दिखाना बंद किया गया</string>
+    <string name="push_alert_notifications">%1$s पर सूचनाएं बंद की गईं</string>
+    <string name="push_alert_other">%1$s पर एक अनुमति बंद की गई</string>
+    <string name="push_alert_text">इसके वापस चालू होने तक इस फ़ोन पर ब्लॉक करना रुका हुआ है।</string>
+    <string name="push_unlinked_title">%1$s अनलिंक हुआ</string>
+    <string name="push_unlinked_text">यह फ़ोन अब आपके अकाउंट से मैनेज नहीं होता।</string>
+
+    <!-- Analytics consent -->
+    <string name="consent_title">फ़ोन में खोया समय\nगिनने में मदद करें</string>
+    <string name="consent_body">Vesper मुफ़्त और ओपन सोर्स है। गुमनाम आँकड़े शेयर करें, और साल में एक बार हम बताएँगे कि हम सबका कितना समय फ़ोन में चला जाता है (अकाउंट होने पर, ईमेल से)।</string>
+    <string name="consent_sent_label">क्या भेजा जाता है</string>
+    <string name="consent_sent">आप कौन-से फ़ीचर इस्तेमाल करते हैं, साथ में आपका रोज़ का स्क्रीन टाइम और सबसे ज़्यादा इस्तेमाल होने वाले ऐप (राउंड करके), और क्रैश रिपोर्ट। आपका नाम, ईमेल, मैसेज या आपका टाइप किया हुआ कुछ भी कभी नहीं भेजा जाता। यह हमारे अपने सर्वर और Google Analytics पर जाता है; ऐप के नाम और क्रैश रिपोर्ट Google को कभी नहीं जातीं।</string>
+    <string name="consent_never_label">हमारा वादा</string>
+    <string name="consent_never">हम आपका डेटा कभी नहीं बेचते। आपके हाँ कहने तक इस्तेमाल के कोई आँकड़े नहीं भेजे जाते।</string>
+    <string name="consent_open_label">खुद जाँचें</string>
+    <string name="consent_open">इसे भेजने वाला कोड, बाकी Vesper की तरह, सबके लिए खुला है।</string>
+    <string name="consent_share">गुमनाम आँकड़े शेयर करें</string>
+    <string name="consent_decline">नहीं, धन्यवाद</string>
+    <string name="consent_footer">अगर आप मना करते हैं, तो हम सिर्फ़ यह गिनते हैं कि किसी ने मना किया। अकाउंट में इसे कभी भी बदलें।</string>
+
+    <!-- Widget and Quick Settings tile -->
+    <string name="widget_description">स्क्रीन टाइम, लिमिट और ब्रेक लें</string>
+    <string name="widget_today">आज</string>
+    <string name="widget_goal">लक्ष्य %1$s</string>
+    <string name="widget_screen_time_description">आज का स्क्रीन टाइम: %1$s, लक्ष्य %2$s</string>
+    <string name="widget_no_access">स्क्रीन टाइम देखने के लिए इस्तेमाल से जुड़े डेटा का ऐक्सेस दें</string>
+    <string name="widget_no_limits">आज कोई टाइम लिमिट नहीं</string>
+    <string name="widget_time_left">%1$s बाकी</string>
+    <string name="widget_used_up">खत्म</string>
+    <plurals name="widget_apps_more">
+        <item quantity="one">%1$s और %2$d अन्य</item>
+        <item quantity="other">%1$s और %2$d अन्य</item>
+    </plurals>
+    <string name="widget_limit_description">%1$s: %2$s</string>
+    <string name="widget_take_break">ब्रेक लें</string>
+    <string name="widget_break_until">%1$s तक ब्रेक</string>
+    <string name="tile_label">ब्रेक लें</string>
+    <string name="tile_until">%1$s तक</string>
+    <string name="widget_preview_goal">लक्ष्य 3 घं</string>
+    <string name="widget_preview_row_one">Instagram · 12 मिनट बाकी</string>
+    <string name="widget_preview_row_two">YouTube · 45 मिनट बाकी</string>
+</resources>

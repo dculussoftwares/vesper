@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="foreground_service_description">Vesper देखता है कि आपकी स्क्रीन पर कौन-सा ऐप है, ताकि आपके चुने हुए ऐप ब्लॉक कर सके। यह मैसेज, पासवर्ड या टाइपिंग कभी नहीं पढ़ता। कुछ भी शेयर या बेचा नहीं जाता, और जब तक आप किसी बच्चे का डिवाइस लिंक नहीं करते, सब कुछ इसी फ़ोन पर रहता है।</string>
+
+    <!-- Blocking service notification -->
+    <string name="blocking_service_channel_name">ब्लॉक करना चालू है</string>
+    <string name="blocking_service_title">Vesper चालू है</string>
+    <string name="blocking_service_text_accessibility">सुलभता से ब्लॉक हो रहा है</string>
+    <string name="blocking_service_text_standard">इस्तेमाल से जुड़े डेटा के ऐक्सेस से ब्लॉक हो रहा है</string>
+    <string name="blocking_service_text_standby">तैयार है</string>
+
+    <!-- Watchdog notice -->
+    <string name="watchdog_channel_name">ब्लॉक करने में दिक्कत</string>
+    <string name="watchdog_title">Vesper अभी ब्लॉक नहीं कर पा रहा है</string>
+    <string name="watchdog_text_stuck">सुलभता सेवा रुक गई है। सुलभता सेटिंग में Vesper को बंद करके फिर चालू करें।</string>
+    <string name="watchdog_text_restricted">बैटरी के इस्तेमाल पर पाबंदी लगी है, इसलिए Android बैकग्राउंड में Vesper को रोक देता है। इसे ऐप्लिकेशन की जानकारी में बदलें।</string>
+    <string name="watchdog_text_nothing">इस्तेमाल से जुड़े डेटा का ऐक्सेस और \"दूसरे ऐप्लिकेशन के ऊपर दिखाएं\", या सुलभता चालू करें।</string>
+
+    <!-- Break over -->
+    <string name="break_channel_name">ब्रेक</string>
+    <string name="break_over_title">ब्रेक खत्म</string>
+    <string name="break_over_text">आपका ब्रेक पूरा हो गया है।</string>
+
+    <!-- Block screen -->
+    <string name="block_resting">%1$s आराम पर है</string>
+    <string name="block_opens_again_in">फिर खुलेगा</string>
+    <plurals name="block_cycle_rule">
+        <item quantity="one">आपका नियम: %1$d मिनट खुला, फिर %2$d मिनट लॉक। आप अपना %3$d मिनट इस्तेमाल कर चुके हैं।</item>
+        <item quantity="other">आपका नियम: %1$d मिनट खुला, फिर %2$d मिनट लॉक। आप अपने %3$d मिनट इस्तेमाल कर चुके हैं।</item>
+    </plurals>
+    <string name="block_close_app">%1$s बंद करें</string>
+    <string name="block_go_home">होम स्क्रीन पर जाएँ</string>
+    <string name="block_until">%1$s तक</string>
+
+    <string name="block_reason_break">आप ब्रेक पर हैं।</string>
+    <string name="block_reason_focus">फ़ोकस सेशन चल रहा है।</string>
+    <string name="block_reason_now">अभी लॉक है।</string>
+    <string name="block_reason_limit_daily">आज की लिमिट खत्म हो गई है।</string>
+    <string name="block_reason_limit_hourly">इस घंटे की लिमिट खत्म हो गई है।</string>
+    <string name="block_reason_cycle_rest">आराम का समय।</string>
+    <string name="block_reason_schedule">आपके तय समय से बाहर।</string>
+    <string name="block_reason_manual_lock">आपने यह ऐप लॉक किया है।</string>
+    <string name="block_reason_all_locked">अभी सब कुछ लॉक है</string>
+    <string name="block_reason_bedtime">सोने का समय हो गया है।</string>
+    <string name="block_reason_total_limit">आज का स्क्रीन टाइम खत्म हो गया है।</string>
+    <string name="block_reason_pause">खोलने से पहले ज़रा ठहरें।</string>
+
+    <!-- Pause before opening -->
+    <string name="pause_title">एक गहरी साँस लें</string>
+    <string name="pause_question">क्या अब भी %1$s खोलना है?</string>
+    <string name="pause_dont_open">न खोलें</string>
+    <string name="pause_open">%1$s खोलें</string>
+    <plurals name="pause_countdown_started">
+        <item quantity="one">उलटी गिनती शुरू, %1$d सेकंड।</item>
+        <item quantity="other">उलटी गिनती शुरू, %1$d सेकंड।</item>
+    </plurals>
+    <string name="pause_countdown_done">उलटी गिनती पूरी।</string>
+    <string name="usage_warning_half">%1$s का आधा समय इस्तेमाल हो गया</string>
+    <string name="usage_warning_one_min">%1$s पर 1 मिनट बाकी</string>
+    <string name="usage_warning_final">3 सेकंड में लॉक: %1$s</string>
+    <string name="app_timer_left">%1$s बाकी</string>
+    <string name="app_timer_app">" · %1$s"</string>
+    <string name="app_timer_a11y">%2$s पर %1$s बाकी</string>
+
+    <!-- Accessibility disclosure and restricted settings -->
+    <string name="perms_disclosure_title">सुलभता का ऐक्सेस</string>
+    <string name="perms_disclosure_reads_label">यह क्या पढ़ता है</string>
+    <string name="perms_disclosure_reads">स्क्रीन पर कौन-सा ऐप है।</string>
+    <string name="perms_disclosure_why_label">क्यों</string>
+    <string name="perms_disclosure_why">ऐप खुलते ही उसे ब्लॉक करने के लिए।</string>
+    <string name="perms_disclosure_never_label">कभी नहीं</string>
+    <string name="perms_disclosure_never">आपके मैसेज, पासवर्ड या टाइपिंग। इससे मिली जानकारी कभी बेची नहीं जाती।</string>
+    <string name="perms_disclosure_footer">Android की सेटिंग में इसे कभी भी बंद करें।</string>
+    <string name="perms_disclosure_privacy">निजता नीति</string>
+    <string name="perms_disclosure_agree">सहमत हूँ, सेटिंग खोलें</string>
+    <string name="perms_disclosure_no">नहीं, धन्यवाद</string>
+    <string name="perms_restricted_title">पाबंदी वाली सेटिंग को अनुमति दें</string>
+    <string name="perms_restricted_body">ऐप्लिकेशन की जानकारी → ⋮ → पाबंदी वाली सेटिंग को अनुमति दें</string>
+    <string name="perms_restricted_open_app_info">ऐप्लिकेशन की जानकारी खोलें</string>
+    <string name="perms_restricted_open_accessibility">सुलभता सेटिंग खोलें</string>
+    <string name="perms_disclosure_save_failed">आपकी पसंद सेव नहीं हो सकी। फिर से कोशिश करें।</string>
+</resources>

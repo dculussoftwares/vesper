@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Weekdays, Monday first -->
+    <string name="sf_day_mon">सो</string>
+    <string name="sf_day_tue">मं</string>
+    <string name="sf_day_wed">बु</string>
+    <string name="sf_day_thu">गु</string>
+    <string name="sf_day_fri">शु</string>
+    <string name="sf_day_sat">श</string>
+    <string name="sf_day_sun">र</string>
+    <string name="sf_password_show_description">पासवर्ड दिखाएँ</string>
+    <string name="sf_password_hide_description">पासवर्ड छिपाएँ</string>
+    <string name="sf_loading">लोड हो रहा है</string>
+    <string name="v5_toggle_on">चालू</string>
+    <string name="v5_toggle_off">बंद</string>
+    <string name="v5_password_show">दिखाएँ</string>
+    <string name="v5_password_hide">छिपाएँ</string>
+    <string name="v5_tag_protection_off">सुरक्षा बंद</string>
+    <string name="v5_tag_request">अनुरोध</string>
+    <string name="v5_online">ऑनलाइन</string>
+    <string name="v5_offline">ऑफ़लाइन</string>
+    <string name="v5_ruler_drag_to_set">सेट करने के लिए खिसकाएँ</string>
+    <string name="v5_unit_min">मिनट</string>
+    <string name="sf_battery_title">%1$s को चालू रखें</string>
+    <string name="sf_battery_intro">बैटरी बचाने के लिए आपका फ़ोन बैकग्राउंड में %1$s को रोक सकता है, जिससे आपके ब्लॉक रुक जाते हैं। अपने फ़ोन के लिए ये तरीके अपनाएँ।</string>
+    <string name="sf_battery_open_settings">बैटरी सेटिंग खोलें</string>
+    <string name="sf_battery_unrestricted">Android पहले से %1$s को बिना बैटरी पाबंदी के चलने देता है। नीचे के तरीके आपके फ़ोन बनाने वाली कंपनी की अपनी सेटिंग के लिए हैं, जिन्हें Android हमारे लिए जाँच नहीं सकता।</string>
+    <string name="sf_battery_restricted">पहला काम अभी बाकी है: Android अब भी %1$s के बैटरी इस्तेमाल पर पाबंदी लगा रहा है।</string>
+    <string name="sf_battery_open_guide">dontkillmyapp.com पर अपने फ़ोन के तरीके देखें</string>
+    <!-- Battery steps per phone maker -->
+    <string-array name="sf_battery_steps_xiaomi_legacy">
+        <item>Security (सुरक्षा) ऐप खोलें, फिर अनुमतियाँ, फिर ऑटोस्टार्ट, और %1$s को चालू करें।</item>
+        <item>Security (सुरक्षा) खोलें, फिर बैटरी, फिर ऐप बैटरी सेवर, %1$s चुनें और \"कोई पाबंदी नहीं\" चुनें।</item>
+        <item>हाल ही में इस्तेमाल किए गए ऐप में %1$s को लॉक करें, ताकि वह हटे नहीं।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_xiaomi">
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन, फिर ऐप्लिकेशन मैनेज करें, फिर %1$s।</item>
+        <item>ऑटोस्टार्ट चालू करें।</item>
+        <item>बैटरी सेवर पर टैप करें और \"कोई पाबंदी नहीं\" चुनें।</item>
+        <item>हाल ही में इस्तेमाल किए गए ऐप में %1$s को लॉक करें, ताकि वह हटे नहीं।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_oppo_legacy">
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन, फिर ऐप्लिकेशन मैनेजमेंट, फिर %1$s।</item>
+        <item>बैटरी के इस्तेमाल पर टैप करें और बैकग्राउंड गतिविधि की अनुमति दें (पुराने वर्शन में इसे \"बैकग्राउंड में चलाएँ\" कहते हैं)।</item>
+        <item>ऑटो लॉन्च (अपने आप शुरू होने की अनुमति) चालू करें। अगर न मिले, तो सेटिंग खोलें, फिर ऐप्लिकेशन, फिर ऑटो लॉन्च।</item>
+        <item>हाल ही में इस्तेमाल किए गए ऐप में %1$s को लॉक करें, ताकि वह हटे नहीं।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_oppo">
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन, फिर ऐप्लिकेशन मैनेजमेंट, फिर %1$s। कुछ वर्शन में यह सेटिंग, फिर बैटरी में होता है।</item>
+        <item>बैटरी के इस्तेमाल पर टैप करें और \"बैकग्राउंड गतिविधि की अनुमति दें\" चालू करें।</item>
+        <item>\"ऑटो लॉन्च की अनुमति दें\" चालू करें।</item>
+        <item>हाल ही में इस्तेमाल किए गए ऐप में %1$s को लॉक करें, ताकि वह हटे नहीं।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_oneplus_oxygen">
+        <item>सेटिंग खोलें, फिर बैटरी, फिर बैटरी ऑप्टिमाइज़ेशन।</item>
+        <item>सभी ऐप्लिकेशन पर टैप करें, %1$s चुनें और \"ऑप्टिमाइज़ न करें\" चुनें।</item>
+        <item>तीन बिंदु वाले मेन्यू पर टैप करें, फिर ऐडवांस ऑप्टिमाइज़ेशन, और डीप ऑप्टिमाइज़ेशन और अडैप्टिव बैटरी बंद करें।</item>
+        <item>हाल ही में इस्तेमाल किए गए ऐप में %1$s को लॉक करें, ताकि वह हटे नहीं।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_vivo_legacy">
+        <item>i Manager खोलें, फिर ऐप मैनेजर, फिर ऑटोस्टार्ट मैनेजर, और %1$s को अनुमति दें।</item>
+        <item>सेटिंग खोलें, फिर बैटरी, फिर बैकग्राउंड में ज़्यादा बिजली खर्च, और %1$s को अनुमति दें।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_vivo">
+        <item>सेटिंग खोलें, फिर बैटरी, फिर बैकग्राउंड में बिजली खर्च।</item>
+        <item>%1$s चुनें और बैकग्राउंड में ज़्यादा बिजली खर्च की अनुमति दें।</item>
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन, फिर ऑटोस्टार्ट, और %1$s को अनुमति दें। कुछ वर्शन में यह सेटिंग, फिर और सेटिंग, फिर ऐप्लिकेशन में होता है।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_samsung_legacy">
+        <item>सेटिंग खोलें, फिर डिवाइस केयर, फिर बैटरी।</item>
+        <item>तीन बिंदु वाले मेन्यू पर टैप करें, फिर सेटिंग, और \"इस्तेमाल न होने वाले ऐप्स को स्लीप करें\" बंद करें।</item>
+        <item>स्लीपिंग ऐप्स खोलें और %1$s को हटाएँ।</item>
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन, फिर %1$s, फिर बैटरी, फिर बैटरी ऑप्टिमाइज़ेशन, फिर सभी ऐप्लिकेशन, और \"ऑप्टिमाइज़ न करें\" चुनें।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_samsung_oneui">
+        <item>सेटिंग खोलें, फिर बैटरी और डिवाइस केयर, फिर बैटरी, फिर बैकग्राउंड इस्तेमाल की लिमिट।</item>
+        <item>\"इस्तेमाल न होने वाले ऐप्स को स्लीप करें\" बंद करें, और स्लीपिंग ऐप्स और डीप स्लीपिंग ऐप्स से %1$s को हटाएँ।</item>
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन, फिर %1$s, फिर बैटरी, और \"कोई पाबंदी नहीं\" चुनें।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_samsung">
+        <item>सेटिंग खोलें, फिर बैटरी, फिर बैकग्राउंड इस्तेमाल की लिमिट।</item>
+        <item>स्लीपिंग ऐप्स और डीप स्लीपिंग ऐप्स से %1$s को हटाएँ।</item>
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन, फिर %1$s, फिर बैटरी, और \"कोई पाबंदी नहीं\" चुनें।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_huawei">
+        <item>सेटिंग खोलें, फिर बैटरी, फिर ऐप लॉन्च।</item>
+        <item>%1$s के लिए \"अपने आप मैनेज करें\" बंद करें।</item>
+        <item>ऑटो-लॉन्च, सेकेंडरी लॉन्च और \"बैकग्राउंड में चलाएँ\" चालू करें।</item>
+        <item>अगर सेटिंग, फिर बैटरी, फिर बैटरी ऑप्टिमाइज़ेशन में %1$s दिखे, तो उसे \"अनुमति न दें\" पर सेट करें।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_google_legacy">
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन, फिर %1$s, फिर ऐडवांस, फिर बैटरी।</item>
+        <item>बैटरी ऑप्टिमाइज़ेशन पर टैप करें, सूची को सभी ऐप्लिकेशन पर बदलें, %1$s चुनें और \"ऑप्टिमाइज़ न करें\" चुनें।</item>
+        <item>पक्का करें कि %1$s के लिए बैकग्राउंड पाबंदी बंद हो।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_google">
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन, फिर %1$s।</item>
+        <item>ऐप्लिकेशन के इस्तेमाल में हुआ बैटरी खर्च पर टैप करें (कुछ वर्शन में इसे बैटरी कहते हैं)।</item>
+        <item>\"कोई पाबंदी नहीं\" चुनें।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_motorola_legacy">
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन और सूचनाएं, फिर %1$s, फिर ऐडवांस, फिर बैटरी।</item>
+        <item>अगर बैकग्राउंड पाबंदी चालू है, तो हटाएँ पर टैप करें।</item>
+        <item>बैटरी ऑप्टिमाइज़ेशन पर टैप करें, सूची को सभी ऐप्लिकेशन पर बदलें, %1$s चुनें और \"ऑप्टिमाइज़ न करें\" चुनें।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_motorola">
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन, फिर %1$s।</item>
+        <item>ऐप्लिकेशन के इस्तेमाल में हुआ बैटरी खर्च पर टैप करें और \"कोई पाबंदी नहीं\" चुनें।</item>
+        <item>अगर %1$s फिर भी रुक जाता है, तो सेटिंग खोलें, फिर बैटरी, और अडैप्टिव बैटरी बंद करें।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_transsion">
+        <item>Phone Master ऐप खोलें, फिर टूलबॉक्स, फिर ऑटो-स्टार्ट मैनेजमेंट, और %1$s को अनुमति दें।</item>
+        <item>सेटिंग खोलें, फिर Battery Lab (या बैटरी), और %1$s के लिए पावर सेविंग मैनेजमेंट बंद करें।</item>
+        <item>हाल ही में इस्तेमाल किए गए ऐप में %1$s को लॉक करें, ताकि वह हटे नहीं।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_sony">
+        <item>सेटिंग खोलें, फिर बैटरी, तीन बिंदु वाले मेन्यू पर टैप करें और बैटरी ऑप्टिमाइज़ेशन चुनें।</item>
+        <item>ऐप्लिकेशन खोलें, %1$s चुनें और \"ऑप्टिमाइज़ न करें\" चुनें।</item>
+        <item>अगर STAMINA मोड चालू है (पुराने Xperia फ़ोन), तो उसे बंद करें या %1$s को छूट वाले ऐप में रखें।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_asus">
+        <item>Mobile Manager खोलें, फिर PowerMaster, फिर सेटिंग (या बैटरी बचाने के विकल्प)।</item>
+        <item>\"Clean up in suspend\" और \"Auto-deny apps from auto starting\" बंद करें।</item>
+        <item>सेटिंग खोलें, फिर ऐप्लिकेशन, फिर %1$s, फिर बैटरी, और \"कोई पाबंदी नहीं\" चुनें।</item>
+    </string-array>
+    <string-array name="sf_battery_steps_default">
+        <item>नीचे दी गई बैटरी सेटिंग खोलें।</item>
+        <item>%1$s ढूँढें और \"ऑप्टिमाइज़ न करें\" या \"कोई पाबंदी नहीं\" चुनें।</item>
+        <item>अगर आपके फ़ोन में ऑटोस्टार्ट या बैकग्राउंड गतिविधि की सेटिंग है, तो %1$s के लिए उसकी अनुमति दें।</item>
+    </string-array>
+    <!-- Block row detail lines -->
+    <string name="sf_block_detail_cycle">%1$s चालू, %2$s बंद · %3$s</string>
+    <string name="sf_block_detail_limit_daily">%1$s रोज़ · %2$s</string>
+    <string name="sf_block_detail_limit_hourly">%1$s हर घंटे · %2$s</string>
+    <string name="sf_block_detail_schedule">%1$s · %2$s · %3$s</string>
+    <string name="sf_block_detail_now">%1$s · %2$s</string>
+    <string name="sf_block_detail_pause">%1$d सेकंड पॉज़ · %2$s</string>
+    <plurals name="sf_block_detail_apps_many">
+        <item quantity="one">%1$d ऐप</item>
+        <item quantity="other">%1$d ऐप्स</item>
+    </plurals>
+    <string name="sf_block_detail_apps_none">कोई ऐप नहीं</string>
+    <string name="sf_block_days_every_day">हर दिन</string>
+    <string name="sf_block_days_weekdays">सोम–शुक्र</string>
+    <string name="sf_block_days_weekends">शनि–रवि</string>
+    <string name="sf_block_days_none">कोई दिन नहीं</string>
+    <string name="sf_placeholder_item">प्लेसहोल्डर पंक्ति %1$d</string>
+    <!-- Strict mode -->
+    <string name="strictness_off">बंद</string>
+    <string name="strictness_wait">30 सेकंड रुकें</string>
+    <string name="strictness_type">एक वाक्य टाइप करें</string>
+    <string name="strictness_locked">खत्म होने तक लॉक</string>
+    <string name="strictness_off_explanation">आप इसे कभी भी बदल सकते हैं।</string>
+    <string name="strictness_wait_explanation">इसमें ढील देने से पहले 30 सेकंड का इंतज़ार।</string>
+    <string name="strictness_type_explanation">इसमें ढील देने से पहले एक छोटा वाक्य टाइप करें।</string>
+    <string name="strictness_locked_explanation">चलते समय ढील देने वाला कोई बदलाव नहीं। आपातकालीन अनलॉक हमेशा मौजूद रहता है।</string>
+    <string name="strict_wait_title">एक पल ठहरें</string>
+    <string name="strict_wait_body">इसी स्क्रीन पर रहें। बाहर गए तो गिनती फिर से शुरू होगी।</string>
+    <plurals name="strict_wait_seconds_left">
+        <item quantity="one">%1$d सेकंड बाकी</item>
+        <item quantity="other">%1$d सेकंड बाकी</item>
+    </plurals>
+    <string name="strict_wait_done">अब आप आगे बढ़ सकते हैं</string>
+    <string name="strict_type_title">आगे बढ़ने के लिए टाइप करें</string>
+    <string name="strict_type_body">यह वाक्य टाइप करें:</string>
+    <string name="strict_type_sentence">मुझे यह बदलाव करना है</string>
+    <string name="strict_type_placeholder">यहाँ टाइप करें</string>
+    <string name="strict_locked_title">खत्म होने तक लॉक</string>
+    <string name="strict_locked_body">आपने चुना था कि इसके चलते समय इसमें ढील नहीं दी जाएगी।</string>
+    <string name="strict_confirm">बदलाव करें</string>
+    <string name="strict_keep">जैसा है वैसा रहने दें</string>
+    <string name="strict_emergency_start">आपातकालीन अनलॉक (5 मिनट इंतज़ार)</string>
+    <plurals name="strict_emergency_waiting">
+        <item quantity="one">%1$d मिनट में आपातकालीन अनलॉक। आप इस स्क्रीन से जा सकते हैं।</item>
+        <item quantity="other">%1$d मिनट में आपातकालीन अनलॉक। आप इस स्क्रीन से जा सकते हैं।</item>
+    </plurals>
+    <string name="strict_emergency_ready">इस एक बदलाव के लिए आपातकालीन अनलॉक तैयार है।</string>
+    <string name="strict_emergency_use">अभी बदलाव करें</string>
+    <string name="sf_category_social">सोशल</string>
+    <string name="sf_category_games">गेम</string>
+    <string name="sf_category_video">वीडियो</string>
+    <string name="sf_category_social_apps">सोशल ऐप्स</string>
+    <string name="sf_category_game_apps">गेम ऐप्स</string>
+    <string name="sf_category_video_apps">वीडियो ऐप्स</string>
+    <string name="sf_category_apps_pair">%1$s और %2$s</string>
+    <plurals name="sf_category_apps_more">
+        <item quantity="one">%1$s और %2$d अन्य</item>
+        <item quantity="other">%1$s और %2$d अन्य</item>
+    </plurals>
+    <!-- Durations -->
+    <string name="sf_duration_m">%1$d मि</string>
+    <string name="sf_duration_h">%1$d घं</string>
+    <string name="sf_duration_h_m">%1$d घं %2$d मि</string>
+    <string name="sf_duration_short_h_m">%1$dघं%2$d</string>
+    <string name="sf_duration_min">%1$d मिनट</string>
+    <string name="sf_duration_spaced_h">%1$d घं</string>
+    <string name="sf_duration_spaced_h_min">%1$d घं %2$d मिनट</string>
+    <string name="sf_time_range">%1$s–%2$s</string>
+    <string name="sf_list_two">%1$s, %2$s</string>
+    <string name="sf_days_inline_every_day">हर दिन</string>
+    <string name="sf_days_inline_weekdays">सोम–शुक्र</string>
+    <string name="sf_days_inline_weekends">वीकेंड</string>
+    <string name="sf_days_inline_none">कोई दिन नहीं</string>
+    <!-- Names a new block gets -->
+    <string name="sf_block_name_limit">टाइम लिमिट</string>
+    <string name="sf_block_name_cycle">इस्तेमाल, फिर आराम</string>
+    <string name="sf_block_name_schedule">शेड्यूल वाला ब्लॉक</string>
+    <string name="sf_block_name_now">झटपट ब्लॉक</string>
+    <string name="sf_block_name_pause">खोलने से पहले पॉज़</string>
+    <!-- Summary sentences of a new block -->
+    <string name="sf_summary_apps_these">इन ऐप्स</string>
+    <string name="sf_summary_apps_two">%1$s और %2$s</string>
+    <plurals name="sf_summary_apps_more">
+        <item quantity="one">%1$s, %2$s और %3$d अन्य</item>
+        <item quantity="other">%1$s, %2$s और %3$d अन्य</item>
+    </plurals>
+    <plurals name="sf_summary_limit_daily">
+        <item quantity="one">%1$s के लिए रोज़ %2$s की लिमिट, %3$s। उसके बाद आधी रात तक लॉक।</item>
+        <item quantity="other">%1$s के लिए रोज़ %2$s की लिमिट, %3$s। उसके बाद आधी रात तक लॉक।</item>
+    </plurals>
+    <plurals name="sf_summary_limit_hourly">
+        <item quantity="one">%1$s के लिए हर घंटे %2$s की लिमिट, %3$s। उसके बाद अगले घंटे तक लॉक।</item>
+        <item quantity="other">%1$s के लिए हर घंटे %2$s की लिमिट, %3$s। उसके बाद अगले घंटे तक लॉक।</item>
+    </plurals>
+    <plurals name="sf_summary_cycle">
+        <item quantity="one">%1$s के लिए: %2$d मिनट खुला, फिर %3$s के लिए लॉक। दोहराव: %4$s।</item>
+        <item quantity="other">%1$s के लिए: %2$d मिनट खुला, फिर %3$s के लिए लॉक। दोहराव: %4$s।</item>
+    </plurals>
+    <plurals name="sf_summary_schedule">
+        <item quantity="one">%2$s से %3$s तक %1$s पर ब्लॉक, %4$s।</item>
+        <item quantity="other">%2$s से %3$s तक %1$s पर ब्लॉक, %4$s।</item>
+    </plurals>
+    <plurals name="sf_summary_now">
+        <item quantity="one">अगले %2$s तक %1$s पर ब्लॉक।</item>
+        <item quantity="other">अगले %2$s तक %1$s पर ब्लॉक।</item>
+    </plurals>
+    <plurals name="sf_summary_pause">
+        <item quantity="one">%1$s को खोलने पर हर बार %2$d सेकंड का पॉज़ दिखेगा, %3$s।</item>
+        <item quantity="other">%1$s को खोलने पर हर बार %2$d सेकंड का पॉज़ दिखेगा, %3$s।</item>
+    </plurals>
+    <string name="sf_unit_hours">घं</string>
+</resources>

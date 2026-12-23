@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="block_title">ब्लॉक</string>
+
+    <string name="block_my_phone">मेरा फ़ोन</string>
+    <string name="block_new_block">नया ब्लॉक</string>
+    <string name="block_new_block_on">फ़ोन: %1$s</string>
+
+    <plurals name="block_count">
+        <item quantity="one">%2$d में से %1$d ब्लॉक चालू</item>
+        <item quantity="other">%2$d में से %1$d ब्लॉक चालू</item>
+    </plurals>
+    <string name="block_type_limit">रोज़ की लिमिट</string>
+    <string name="block_type_cycle">इस्तेमाल, फिर लॉक</string>
+    <string name="block_type_schedule">तय घंटों में ब्लॉक</string>
+    <string name="block_type_now">अभी ब्लॉक</string>
+    <string name="block_type_pause">खोलने से पहले पॉज़</string>
+    <string name="block_rule_pause">%1$d सेकंड पॉज़, %2$s</string>
+    <string name="block_rule_limit">रोज़ %1$s</string>
+    <string name="block_rule_limit_hourly">हर घंटे %1$s</string>
+    <string name="block_rule_cycle">%1$d मिनट खुला, फिर %2$s लॉक</string>
+    <string name="block_rule_schedule">%1$s, %2$s</string>
+    <string name="block_rule_now">%1$s तक</string>
+    <string name="block_rule_now_for">%1$s के लिए</string>
+    <string name="block_used_today">आज %1$s इस्तेमाल</string>
+    <string name="block_used_cycle">%2$d में से %1$d मिनट इस्तेमाल</string>
+    <string name="block_max_cycle">%1$d मिनट</string>
+    <string name="block_progress_description">%2$s में से %1$s</string>
+    <string name="block_toast_paused">ब्लॉक रोक दिया गया</string>
+    <string name="block_toast_on">ब्लॉक चालू है</string>
+    <string name="block_toast_child_unreachable">%1$s से संपर्क नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="block_toast_child_offline">%1$s ऑफ़लाइन है। वापस ऑनलाइन होने पर यह लागू होगा।</string>
+    <string name="block_toast_child_switch_failed">%1$s पर ब्लॉक नहीं बदला जा सका। फिर से कोशिश करें।</string>
+    <string name="block_toast_switch_failed">ब्लॉक नहीं बदला जा सका। फिर से कोशिश करें।</string>
+    <string name="block_toast_lock_failed">लॉक नहीं बदला जा सका। फिर से कोशिश करें।</string>
+    <string name="block_edit_description">%1$s में बदलाव करें</string>
+
+    <string name="block_tab_blocks">ब्लॉक</string>
+    <string name="block_tab_all_apps">सभी ऐप</string>
+    <string name="block_search_apps">ऐप खोजें</string>
+    <string name="block_search_no_match">“%1$s” से मिलता कोई ऐप नहीं।</string>
+
+    <plurals name="block_app_line">
+        <item quantity="one">%1$s · %2$d बार खुला</item>
+        <item quantity="other">%1$s · %2$d बार खुला</item>
+    </plurals>
+    <string name="block_app_lock">लॉक करें</string>
+    <string name="block_app_locked">लॉक है</string>
+    <string name="block_app_lock_description">%1$s लॉक करें</string>
+    <string name="block_app_unlock_description">%1$s अनलॉक करें</string>
+
+    <string name="block_empty_title">अभी कोई ब्लॉक नहीं</string>
+
+    <string name="block_template_mindful_name">सोच-समझकर स्क्रोलिंग</string>
+    <string name="block_template_mindful_desc">हर बार 10 मिनट, फिर 30 मिनट लॉक।</string>
+    <string name="block_template_study_name">पढ़ाई का समय</string>
+    <string name="block_template_study_desc">स्कूल के दिनों में %1$s सोशल ऐप्स लॉक।</string>
+    <string name="block_template_social_name">सोशल लिमिट</string>
+    <string name="block_template_social_desc">सभी सोशल ऐप्स मिलाकर रोज़ 30 मिनट।</string>
+    <string name="block_template_bedtime_name">सोने का समय</string>
+    <string name="block_template_bedtime_desc">कॉल के अलावा सब कुछ, %1$s।</string>
+    <string name="block_template_code_cycle">चक्र</string>
+    <string name="block_template_code_schedule">घंटे</string>
+    <string name="block_template_code_limit">लिमिट</string>
+    <string name="block_template_pause_name">पहले सोचें</string>
+    <string name="block_template_pause_desc">सोशल ऐप्स खुलने से पहले 10 सेकंड का पॉज़।</string>
+    <string name="block_template_code_pause">पॉज़</string>
+
+    <!-- Block wizard -->
+    <string name="block_wizard_back">वापस</string>
+    <string name="block_wizard_step_hint">चरण %1$d/3 · फ़ोन बदलने के लिए हरे टैग पर टैप करें</string>
+    <string name="block_wizard_step1_title">यह क्या करे?</string>
+    <string name="block_wizard_close">बंद करें</string>
+    <string name="block_wizard_link_first">पहले बच्चे का फ़ोन लिंक करें</string>
+    <string name="block_wizard_type_limit_name">टाइम लिमिट</string>
+    <string name="block_wizard_type_limit_desc">रोज़ का तय समय, फिर लॉक</string>
+    <string name="block_wizard_type_cycle_name">इस्तेमाल, फिर लॉक</string>
+    <string name="block_wizard_type_cycle_desc">थोड़ी देर खुला, फिर आराम</string>
+    <string name="block_wizard_type_schedule_name">तय घंटों में ब्लॉक</string>
+    <string name="block_wizard_type_schedule_desc">स्कूल, काम या सोने का समय</string>
+    <string name="block_wizard_type_now_name">अभी ब्लॉक करें</string>
+    <string name="block_wizard_type_now_desc">इन्हें तुरंत लॉक करें</string>
+    <string name="block_wizard_type_pause_name">खोलने से पहले पॉज़</string>
+    <string name="block_wizard_type_pause_desc">हर बार खोलने पर थोड़ा ठहराव।</string>
+    <string name="block_wizard_pause_unit">सेकंड</string>
+    <string name="block_wizard_pause_chip">%1$d सेकंड</string>
+    <string name="block_wizard_sub_pause">खुलने से पहले का पॉज़</string>
+    <string name="block_wizard_step2_title">कौन-से ऐप?</string>
+    <string name="block_wizard_cta_continue">जारी रखें</string>
+    <plurals name="block_wizard_cta_continue_apps">
+        <item quantity="one">%1$d ऐप के साथ आगे बढ़ें</item>
+        <item quantity="other">%1$d ऐप्स के साथ आगे बढ़ें</item>
+    </plurals>
+    <string name="block_wizard_cta_turn_on">ब्लॉक चालू करें</string>
+    <string name="block_wizard_cta_save">बदलाव सेव करें</string>
+    <string name="block_wizard_saved_changes">बदलाव सेव हुए · %1$s</string>
+    <string name="block_delete_action">ब्लॉक मिटाएँ</string>
+    <string name="block_delete_title">यह ब्लॉक मिटाएँ?</string>
+    <string name="block_delete_body">इसके ऐप पर अब इसकी कोई लिमिट नहीं रहेगी। इसे वापस नहीं लाया जा सकता।</string>
+    <string name="block_delete_confirm">मिटाएँ</string>
+    <string name="block_delete_keep">रहने दें</string>
+    <string name="block_deleted">ब्लॉक मिटा दिया गया</string>
+    <string name="block_delete_failed">ब्लॉक मिटाया नहीं जा सका। फिर से कोशिश करें।</string>
+    <string name="block_wizard_update_failed">बदलाव सेव नहीं हो सके। फिर से कोशिश करें।</string>
+    <string name="block_wizard_pick_one_app">कम से कम एक ऐप चुनें</string>
+    <string name="block_wizard_apps_row_title">ऐप्स</string>
+    <plurals name="block_wizard_apps_row_count">
+        <item quantity="one">%1$d ऐप</item>
+        <item quantity="other">%1$d ऐप्स</item>
+    </plurals>
+    <string name="block_discard_title">अपने बदलाव छोड़ दें?</string>
+    <string name="block_discard_body">ब्लॉक की मौजूदा सेटिंग बनी रहेंगी।</string>
+    <string name="block_discard_confirm">छोड़ दें</string>
+    <string name="block_discard_keep">बदलाव जारी रखें</string>
+    <string name="block_wizard_step3_title">नियम तय करें</string>
+    <string name="block_wizard_change">बदलें</string>
+    <string name="block_wizard_period_day">हर दिन</string>
+    <string name="block_wizard_period_hour">हर घंटे</string>
+    <string name="block_wizard_range_work">काम</string>
+    <string name="block_wizard_range_night">रात</string>
+    <string name="block_wizard_picker_start">कब से</string>
+    <string name="block_wizard_picker_end">कब तक</string>
+    <string name="block_wizard_picker_next">आगे</string>
+    <string name="block_wizard_picker_set">सेट करें</string>
+    <string name="block_wizard_picker_cancel">रद्द करें</string>
+    <string name="block_wizard_picker_same_time">शुरू और खत्म होने का समय अलग होना चाहिए</string>
+    <string name="block_wizard_sent">ब्लॉक %1$s पर भेजा गया</string>
+    <string name="block_wizard_seg_use">%1$d मि इस्तेमाल</string>
+    <string name="block_wizard_seg_rest">फिर %1$s लॉक</string>
+    <string name="block_wizard_scope_per_app">हर ऐप अलग</string>
+    <string name="block_wizard_scope_total">सभी ऐप मिलाकर</string>
+    <string name="block_wizard_sub_limit">रोज़ की अनुमति</string>
+    <string name="block_wizard_sub_limit_hour">हर घंटे की अनुमति</string>
+    <string name="block_wizard_sub_use">लॉक होने से पहले खुला</string>
+    <string name="block_wizard_sub_rest">लॉक, फिर दोबारा खुलेगा</string>
+    <string name="block_wizard_sub_now">अभी से ब्लॉक</string>
+    <string name="block_wizard_ruler_limit">अनुमति वाले मिनट</string>
+    <string name="block_wizard_ruler_use">लॉक होने से पहले खुले रहने के मिनट</string>
+    <string name="block_wizard_ruler_rest">लॉक रहने के मिनट</string>
+    <string name="block_wizard_ruler_now">अभी से ब्लॉक रहने के मिनट</string>
+    <string name="block_wizard_blocked_from">ब्लॉक का समय</string>
+    <string name="block_wizard_range_school">स्कूल</string>
+    <string name="block_wizard_range_dinner">रात का खाना</string>
+    <string name="block_wizard_range_custom_link">कस्टम · समय चुनें</string>
+    <string name="block_wizard_repeat_on">किन दिनों दोहराएँ</string>
+    <string name="block_wizard_strict">कितनी सख्ती?</string>
+    <string name="block_strict_tag">सख्त</string>
+    <string name="block_wizard_summary">सार</string>
+    <string name="block_wizard_save_failed">ब्लॉक चालू नहीं हो सका। फिर से कोशिश करें।</string>
+    <string name="block_templates_title">टेम्पलेट</string>
+    <string name="block_templates_sub">पहले से बने ब्लॉक से शुरू करें</string>
+    <string name="block_list_title">आपके ब्लॉक</string>
+    <string name="block_apps_title">इंस्टॉल किए गए ऐप</string>
+    <string name="block_all_apps_sub">किसी ऐप को तब तक लॉक करें जब तक आप बंद न करें</string>
+    <plurals name="block_category_apps">
+        <item quantity="one">%1$d ऐप</item>
+        <item quantity="other">%1$d ऐप्स</item>
+    </plurals>
+    <string name="block_category_none">अभी कोई नहीं; नए ऐप जुड़ते रहेंगे</string>
+    <string name="block_category_hint">इसमें आने वाले नए ऐप अपने आप जुड़ जाते हैं।</string>
+    <string name="block_category_shared_limit">टाइम लिमिट आपके चुने हुए सभी ऐप में बँटती है।</string>
+    <string name="block_category_selected_by">%1$s के साथ चुनाव हुआ</string>
+    <string name="block_category_covered">%1$s का चुनाव %2$s के साथ हुआ है। इसे हटाने के लिए %2$s बंद करें।</string>
+    <string name="block_wizard_apps_row_detail">%1$s · %2$s</string>
+</resources>
