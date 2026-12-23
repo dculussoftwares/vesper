@@ -142,6 +142,10 @@ interface BlockEventDao {
         from: Instant,
         to: Instant,
     ): Flow<List<BlockEventEntity>>
+
+    /** Drops every event strictly before [at] (uses the index on `at`). */
+    @Query("DELETE FROM block_events WHERE at < :at")
+    suspend fun deleteBefore(at: Instant)
 }
 
 @Suppress("TooManyFunctions")

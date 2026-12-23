@@ -10,6 +10,16 @@ internal sealed interface InsightsEvent {
 
     data object NextDay : InsightsEvent
 
+    data object PreviousWeek : InsightsEvent
+
+    data object NextWeek : InsightsEvent
+
+    data class SetWeeklyNotification(
+        val on: Boolean,
+    ) : InsightsEvent
+
+    data object OpenNotificationSettings : InsightsEvent
+
     data class SelectMetric(
         val metric: InsightsMetric,
     ) : InsightsEvent

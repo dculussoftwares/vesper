@@ -5,9 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.dculus.vesper.core.analytics.Analytics
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.analytics.NoAnalytics
+import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.usage.DayUsageStats
 import com.dculus.vesper.core.usage.InstalledAppsRepository
 import com.dculus.vesper.core.usage.UsageRepository
+import com.dculus.vesper.core.usage.WeeklyReport
+import com.dculus.vesper.core.usage.WeeklyReports
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -18,6 +21,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -34,6 +39,9 @@ import javax.inject.Inject
 internal data class InsightsUiState(
     val range: InsightsRange = InsightsRange.Day,
     val dayOffset: Int = 0,
+    /** 0 is the last 7 days, -1 the seven before them, and so on. */
+    val weekOffset: Int = 0,
+    /** Day range: the day shown. Week range: the last day of the chart. */
     val date: LocalDate,
     val metric: InsightsMetric = InsightsMetric.ScreenTime,
     val loading: Boolean = true,
@@ -42,10 +50,21 @@ internal data class InsightsUiState(
     /** The "Unlocks" and "Blocked" tiles always show today. */
     val unlocksToday: Int = 0,
     val blockedToday: Int = 0,
+    /** The report card; null in the Day range. */
+    val week: WeekSummary? = null,
+    val weeklyNotification: Boolean = false,
 ) {
-    val canStepBack: Boolean get() = canStepBack(dayOffset)
-    val canStepForward: Boolean get() = canStepForward(dayOffset)
+    val canStepBack: Boolean
+        get() = if (range == InsightsRange.Day) canStepBack(dayOffset) else canStepBackWeek(weekOffset)
+    val canStepForward: Boolean
+        get() = canStepForward(if (range == InsightsRange.Day) dayOffset else weekOffset)
 }
+
+/** The weekly report with the names of the apps it lists. */
+internal data class WeekSummary(
+    val report: WeeklyReport,
+    val appLabels: Map<String, String>,
+)
 
 /** The usage a screen state is built from: one entry for a day, [WEEK_DAYS] (oldest first, today last) for a week. */
 private data class Source(
@@ -53,6 +72,7 @@ private data class Source(
     val offset: Int,
     val date: LocalDate,
     val days: List<DayUsageStats?>,
+    val report: WeeklyReport? = null,
 )
 
 @HiltViewModel
@@ -63,10 +83,16 @@ internal class InsightsViewModel
         private val usage: UsageRepository,
         installedApps: InstalledAppsRepository,
         private val clock: Clock,
+        private val reports: WeeklyReports,
+        private val settings: SettingsRepository,
+        private val summaryStore: WeeklySummaryStore,
+        private val summaryScheduler: WeeklySummaryScheduler,
+        requests: InsightsRequests,
         private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val range = MutableStateFlow(InsightsRange.Day)
         private val dayOffset = MutableStateFlow(0)
+        private val weekOffset = MutableStateFlow(0)
         private val metric = MutableStateFlow(InsightsMetric.ScreenTime)
 
         private fun today(): LocalDate = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
@@ -87,20 +113,40 @@ internal class InsightsViewModel
             }.distinctUntilChanged()
 
         private val source: Flow<Source> =
-            combine(range, dayOffset, localDate, ::Triple).flatMapLatest { (range, offset, now) ->
-                when (range) {
-                    InsightsRange.Day -> {
-                        val date = now.plusDays(offset.toLong())
-                        val one: Flow<DayUsageStats?> = if (offset == 0) usage.today() else usage.day(date)
-                        one.map { Source(range, offset, date, listOf(it)) }
-                    }
-
-                    InsightsRange.Week -> {
-                        val past = (WEEK_DAYS - 1 downTo 1).map { usage.day(now.minusDays(it.toLong())) }
-                        combine(past + usage.today()) { it.toList() }.map { Source(range, 0, now, it) }
+            combine(range, dayOffset, weekOffset, localDate) { range, day, week, now ->
+                Triple(range, if (range == InsightsRange.Day) day else week, now)
+            }.distinctUntilChanged()
+                .flatMapLatest { (range, offset, now) ->
+                    when (range) {
+                        InsightsRange.Day -> daySource(offset, now)
+                        InsightsRange.Week -> weekSource(offset, now)
                     }
                 }
+
+        private fun daySource(
+            offset: Int,
+            now: LocalDate,
+        ): Flow<Source> {
+            val date = now.plusDays(offset.toLong())
+            val one: Flow<DayUsageStats?> = if (offset == 0) usage.today() else usage.day(date)
+            return one.map { Source(InsightsRange.Day, offset, date, listOf(it)) }
+        }
+
+        private fun weekSource(
+            offset: Int,
+            now: LocalDate,
+        ): Flow<Source> {
+            val end = now.plusDays(offset.toLong() * WEEK_DAYS)
+            val days =
+                (WEEK_DAYS - 1 downTo 0).map { ago ->
+                    val date = end.minusDays(ago.toLong())
+                    if (date == now) usage.today() else usage.day(date)
+                }
+            val report = settings.screenTimeGoalMins.flatMapLatest { reports.observe(now, -offset, it) }
+            return combine(combine(days) { it.toList() }, report) { week, summary ->
+                Source(InsightsRange.Week, offset, end, week, summary)
             }
+        }
 
         init {
             // Fills the cache of past days (no-op without usage access, skips days already cached).
@@ -116,9 +162,21 @@ internal class InsightsViewModel
                     Timber.w(e, "Insights backfill failed")
                 }
             }
+            viewModelScope.launch {
+                // Puts the job back if it went missing (cleared storage, a failed enqueue); no-op when it's there.
+                if (summaryStore.enabled.first()) summaryScheduler.schedule()
+            }
+            viewModelScope.launch {
+                // A tapped weekly notification: show the week it talks about.
+                requests.week.filter { it }.collect {
+                    weekOffset.value = 0
+                    range.value = InsightsRange.Week
+                    requests.consumed()
+                }
+            }
         }
 
-        val state: StateFlow<InsightsUiState> =
+        private val content: Flow<InsightsUiState> =
             combine(
                 source,
                 metric,
@@ -143,10 +201,30 @@ internal class InsightsViewModel
                         }
 
                         else -> {
-                            buildWeek(src.days, metric, weekAxisLabels(src.date), labelOf)
+                            buildWeek(src.days, metric, weekAxisLabels(src.date), src.offset == 0, labelOf)
                         }
                     }
-                InsightsUiState(src.range, src.offset, src.date, metric, loading = false, day, unlocks, blocked)
+                val isDay = src.range == InsightsRange.Day
+                InsightsUiState(
+                    range = src.range,
+                    dayOffset = if (isDay) src.offset else dayOffset.value,
+                    weekOffset = if (isDay) weekOffset.value else src.offset,
+                    date = src.date,
+                    metric = metric,
+                    loading = false,
+                    day = day,
+                    unlocksToday = unlocks,
+                    blockedToday = blocked,
+                    week =
+                        src.report?.let { report ->
+                            WeekSummary(report, report.topApps.associate { it.pkg to labelOf(it.pkg) })
+                        },
+                )
+            }
+
+        val state: StateFlow<InsightsUiState> =
+            combine(content, summaryStore.enabled.onStart { emit(false) }) { state, weekly ->
+                state.copy(weeklyNotification = weekly)
             }.stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
@@ -167,6 +245,17 @@ internal class InsightsViewModel
         fun previousDay() = dayOffset.update { if (canStepBack(it)) it - 1 else it }
 
         fun nextDay() = dayOffset.update { if (canStepForward(it)) it + 1 else it }
+
+        fun previousWeek() = weekOffset.update { if (canStepBackWeek(it)) it - 1 else it }
+
+        fun nextWeek() = weekOffset.update { if (canStepForward(it)) it + 1 else it }
+
+        fun setWeeklyNotification(on: Boolean) {
+            viewModelScope.launch {
+                summaryStore.setEnabled(on)
+                if (on) summaryScheduler.schedule() else summaryScheduler.cancel()
+            }
+        }
 
         fun selectMetric(value: InsightsMetric) {
             metric.value = value

@@ -9,7 +9,7 @@ import dagger.assisted.AssistedInject
 import timber.log.Timber
 import kotlin.coroutines.cancellation.CancellationException
 
-/** Caches the missing complete days of the last week (daily at ~00:15 and once on app start). */
+/** Prunes old history and caches the missing recent days (daily at ~00:15 and once on app start). */
 @HiltWorker
 class UsageCacheWorker
     @AssistedInject

@@ -43,4 +43,59 @@
     <string name="insights_apps_title">Apps</string>
     <string name="insights_apps_sub">What took the most of your time</string>
     <string name="insights_apps_sub_opens">What you opened the most</string>
+    <!-- Weeks -->
+    <string name="insights_label_past_week">Daily average that week</string>
+    <string name="insights_chart_past_week">Screen time by day for the week shown, average %1$s</string>
+    <string name="insights_previous_week">Previous week</string>
+    <string name="insights_next_week">Next week</string>
+    <string name="insights_last_seven_days">Last 7 days</string>
+    <plurals name="insights_weeks_ago">
+        <item quantity="one">%d week ago</item>
+        <item quantity="other">%d weeks ago</item>
+    </plurals>
+    <string name="insights_date_range">%1$s – %2$s</string>
+    <string name="insights_week_card_heading">%1$s · %2$s</string>
+    <string name="insights_empty_week_title">No data for this week</string>
+    <string name="insights_empty_week_body">Nothing was recorded on these days.</string>
+    <!-- Weekly report card -->
+    <string name="insights_week_card_title">This week</string>
+    <string name="insights_week_card_title_past">That week</string>
+    <string name="insights_week_less">%1$s less than last week</string>
+    <string name="insights_week_more">%1$s more than last week</string>
+    <string name="insights_week_same">About the same as last week</string>
+    <string name="insights_week_less_past">%1$s less than the week before</string>
+    <string name="insights_week_more_past">%1$s more than the week before</string>
+    <string name="insights_week_same_past">About the same as the week before</string>
+    <string name="insights_week_not_enough">Not enough days to compare yet</string>
+    <string name="insights_week_not_enough_body">Both weeks need data for at least %1$d days.</string>
+    <string name="insights_week_averages">Daily average %1$s, was %2$s</string>
+    <string name="insights_week_average">Daily average %1$s</string>
+    <plurals name="insights_week_streak">
+        <item quantity="one">%d day under your goal in a row</item>
+        <item quantity="other">%d days under your goal in a row</item>
+    </plurals>
+    <plurals name="insights_week_under_goal">
+        <item quantity="one">Under your goal on %1$d of %2$d day with data</item>
+        <item quantity="other">Under your goal on %1$d of %2$d days with data</item>
+    </plurals>
+    <string name="insights_week_goal">Your goal is %1$s a day.</string>
+    <string name="insights_week_goal_past">Compared with your current goal of %1$s a day.</string>
+    <string name="insights_week_best_day">Best day: %1$s, %2$s</string>
+    <plurals name="insights_week_blocks">
+        <item quantity="one">Your blocks stepped in %d time</item>
+        <item quantity="other">Your blocks stepped in %d times</item>
+    </plurals>
+    <string name="insights_week_top_apps">Most used, per day</string>
+    <string name="insights_week_app_less">%1$s less</string>
+    <string name="insights_week_app_more">%1$s more</string>
+    <string name="insights_week_app_same">About the same</string>
+    <!-- Weekly notification -->
+    <string name="insights_weekly_switch">Weekly summary notification</string>
+    <string name="insights_weekly_switch_sub">Monday morning, when there is enough data to compare.</string>
+    <string name="insights_weekly_blocked">Notifications are off for Vesper, so the summary can\'t be shown.</string>
+    <string name="insights_weekly_open_settings">Open notification settings</string>
+    <string name="insights_weekly_channel">Weekly summary</string>
+    <string name="insights_notification_less">Your week: %1$s less than last week</string>
+    <string name="insights_notification_more">Your week: %1$s more than last week</string>
+    <string name="insights_notification_same">Your week: about the same as last week</string>
 </resources>

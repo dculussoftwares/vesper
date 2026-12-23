@@ -31,6 +31,9 @@ internal abstract class UsageModule {
     abstract fun usageCache(impl: RoomUsageCache): UsageCache
 
     @Binds
+    abstract fun weeklyReports(impl: RoomWeeklyReports): WeeklyReports
+
+    @Binds
     abstract fun usageRepository(impl: DefaultUsageRepository): UsageRepository
 
     companion object {

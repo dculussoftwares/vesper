@@ -2,6 +2,10 @@
 
 package com.dculus.vesper.feature.insights
 
+import com.dculus.vesper.core.usage.BestDay
+import com.dculus.vesper.core.usage.WeekApp
+import com.dculus.vesper.core.usage.WeekComparison
+import com.dculus.vesper.core.usage.WeeklyReport
 import java.time.LocalDate
 
 private val PreviewApps =
@@ -62,5 +66,42 @@ internal fun previewInsightsState(
         day = if (empty) null else day,
         unlocksToday = 41,
         blockedToday = 23,
+        week = if (range == InsightsRange.Week) previewWeekSummary(date) else null,
+    )
+}
+
+internal fun previewWeekSummary(
+    today: LocalDate = LocalDate.of(2026, 10, 8),
+    comparable: Boolean = true,
+): WeekSummary {
+    val end = today.minusDays(1)
+    return WeekSummary(
+        report =
+            WeeklyReport(
+                start = end.minusDays(WEEK_DAYS - 1L),
+                end = end,
+                daysWithData = if (comparable) 7 else 2,
+                previousDaysWithData = if (comparable) 7 else 0,
+                avgMins = 172,
+                previousAvgMins = if (comparable) 302 else null,
+                comparison = if (comparable) WeekComparison.Less(130) else null,
+                goalMins = 180,
+                daysUnderGoal = if (comparable) 4 else 1,
+                streak = if (comparable) 3 else 1,
+                bestDay = BestDay(end.minusDays(2), 65),
+                topApps =
+                    listOf(
+                        WeekApp("com.example.instagram", 48, if (comparable) -22 else null),
+                        WeekApp("com.example.youtube", 36, if (comparable) 9 else null),
+                        WeekApp("com.example.reddit", 21, if (comparable) 0 else null),
+                    ),
+                blocksFired = 23,
+            ),
+        appLabels =
+            mapOf(
+                "com.example.instagram" to "Instagram",
+                "com.example.youtube" to "YouTube",
+                "com.example.reddit" to "Reddit",
+            ),
     )
 }

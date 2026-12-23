@@ -71,11 +71,17 @@ class InsightsModelTest {
     }
 
     @Test
-    fun `stepper bounds are today and minus six`() {
+    fun `stepper bounds are today and the ninety stored days`() {
         assertFalse(canStepForward(0))
         assertTrue(canStepForward(-1))
-        assertTrue(canStepBack(-5))
-        assertFalse(canStepBack(-6))
+        assertTrue(canStepBack(-89))
+        assertFalse(canStepBack(-90))
+    }
+
+    @Test
+    fun `week stepper reaches the thirteenth week back and no further`() {
+        assertTrue(canStepBackWeek(-11))
+        assertFalse(canStepBackWeek(-12))
     }
 
     private fun dayStats(
@@ -119,8 +125,9 @@ class InsightsModelTest {
         val week = buildWeek(days, InsightsMetric.ScreenTime, listOf("M")) { it }
         assertEquals(listOf(60, 0, 180, 240, 300, 360, 420), week.values)
         assertEquals(420, week.chartMax)
-        assertEquals(1560 / 7f, week.average)
-        assertEquals(223, week.heroMins)
+        // Six days have data: the missing one is not a day without screen time.
+        assertEquals(1560 / 6f, week.average)
+        assertEquals(260, week.heroMins)
         assertEquals(6, week.highlightIndex)
         val top = week.apps.single()
         assertEquals(60, top.value)

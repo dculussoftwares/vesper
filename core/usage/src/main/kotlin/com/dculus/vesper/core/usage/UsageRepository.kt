@@ -37,11 +37,20 @@ interface UsageRepository {
     /** Blocks that fired today (local day), live. */
     fun blockedToday(): Flow<Int>
 
-    /** Caches every missing complete day of the window from the system. No-op without usage access. */
+    /**
+     * Drops history older than [HISTORY_DAYS] complete days (cached usage and block events), then caches the missing
+     * complete days the system still remembers ([SYSTEM_BACKFILL_DAYS]). Only the second part needs usage access.
+     */
     suspend fun backfill()
 
     companion object {
         const val REFRESH_INTERVAL_MILLIS = 60_000L
+
+        /** How many complete days before today are kept on the phone. Not the averaging window. */
+        const val HISTORY_DAYS = 90
+
+        /** How far back the system's usage events reach reliably: older days are never asked for. */
+        const val SYSTEM_BACKFILL_DAYS = 7
     }
 }
 
@@ -97,7 +106,7 @@ class DefaultUsageRepository
         override fun averages(): Flow<UsageAverages> =
             dates().flatMapLatest { (today, _) ->
                 cache
-                    .observeTotals(today.minusDays(WINDOW), today.minusDays(1))
+                    .observeTotals(today.minusDays(AVERAGE_WINDOW), today.minusDays(1))
                     .map(UsageAverages::of)
             }
 
@@ -110,9 +119,10 @@ class DefaultUsageRepository
             }
 
         override suspend fun backfill() {
-            if (!usageAccess.isGranted()) return
             val today = currentDate()
-            val from = today.minusDays(WINDOW)
+            prune(today)
+            if (!usageAccess.isGranted()) return
+            val from = today.minusDays(UsageRepository.SYSTEM_BACKFILL_DAYS.toLong())
             val to = today.minusDays(1)
             val cached = cache.cachedDates(from, to)
             generateSequence(from) { it.plusDays(1) }
@@ -123,10 +133,15 @@ class DefaultUsageRepository
                     // Days the system no longer remembers come back empty: not "data", so not cached.
                     if (stats.totalMillis > 0 || stats.unlocks > 0) cache.store(stats)
                 }
-            cache.prune(from)
+        }
+
+        private suspend fun prune(today: LocalDate) {
+            val oldest = today.minusDays(UsageRepository.HISTORY_DAYS.toLong())
+            cache.prune(oldest)
+            blockEvents.deleteBefore(oldest.atStartOfDay(zone).toInstant())
         }
 
         private companion object {
-            const val WINDOW = UsageAverages.AVERAGE_WINDOW_DAYS.toLong()
+            const val AVERAGE_WINDOW = UsageAverages.AVERAGE_WINDOW_DAYS.toLong()
         }
     }

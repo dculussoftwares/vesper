@@ -44,7 +44,6 @@ import com.dculus.vesper.core.ui.components.GlowCard
 import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.Numeral
-import com.dculus.vesper.core.ui.components.RoundIconButton
 import com.dculus.vesper.core.ui.components.SectionHeader
 import com.dculus.vesper.core.ui.components.SegmentedPill
 import com.dculus.vesper.core.ui.components.SegmentedPillSize
@@ -59,14 +58,43 @@ import java.util.Date
 @Composable
 internal fun InsightsRoute(viewModel: InsightsViewModel = hiltViewModel()) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
+    val notifications = rememberNotificationAccess { viewModel.setWeeklyNotification(true) }
     InsightsScreen(
         state = state,
+        notificationsBlocked = notifications.blocked && (state.weeklyNotification || notifications.refused),
         onEvent = { event ->
             when (event) {
-                is InsightsEvent.SelectRange -> viewModel.selectRange(event.range)
-                InsightsEvent.PreviousDay -> viewModel.previousDay()
-                InsightsEvent.NextDay -> viewModel.nextDay()
-                is InsightsEvent.SelectMetric -> viewModel.selectMetric(event.metric)
+                is InsightsEvent.SelectRange -> {
+                    viewModel.selectRange(event.range)
+                }
+
+                InsightsEvent.PreviousDay -> {
+                    viewModel.previousDay()
+                }
+
+                InsightsEvent.NextDay -> {
+                    viewModel.nextDay()
+                }
+
+                InsightsEvent.PreviousWeek -> {
+                    viewModel.previousWeek()
+                }
+
+                InsightsEvent.NextWeek -> {
+                    viewModel.nextWeek()
+                }
+
+                is InsightsEvent.SetWeeklyNotification -> {
+                    if (event.on) notifications.enable() else viewModel.setWeeklyNotification(false)
+                }
+
+                InsightsEvent.OpenNotificationSettings -> {
+                    notifications.openSettings()
+                }
+
+                is InsightsEvent.SelectMetric -> {
+                    viewModel.selectMetric(event.metric)
+                }
             }
         },
     )
@@ -80,6 +108,7 @@ internal fun InsightsScreen(
     state: InsightsUiState,
     onEvent: (InsightsEvent) -> Unit,
     modifier: Modifier = Modifier,
+    notificationsBlocked: Boolean = false,
 ) {
     V5Screen(darkContent = false, modifier = modifier) {
         Column(
@@ -93,6 +122,8 @@ internal fun InsightsScreen(
             Header(state.range) { onEvent(InsightsEvent.SelectRange(it)) }
             if (state.range == InsightsRange.Day) {
                 DayStepper(state, { onEvent(InsightsEvent.PreviousDay) }, { onEvent(InsightsEvent.NextDay) })
+            } else {
+                WeekStepper(state, { onEvent(InsightsEvent.PreviousWeek) }, { onEvent(InsightsEvent.NextWeek) })
             }
             val day = state.day
             when {
@@ -101,12 +132,23 @@ internal fun InsightsScreen(
                 }
 
                 day == null -> {
-                    EmptyDay()
+                    EmptyDay(state.range)
                 }
 
                 else -> {
-                    HeroCard(day, isToday = state.dayOffset == 0)
+                    HeroCard(day, isToday = state.dayOffset == 0, isCurrentWeek = state.weekOffset == 0)
                 }
+            }
+            val week = state.week
+            if (!state.loading && state.range == InsightsRange.Week && week != null) {
+                WeeklyCard(
+                    week = week,
+                    current = state.weekOffset == 0,
+                    notificationOn = state.weeklyNotification,
+                    notificationsBlocked = notificationsBlocked,
+                    onNotification = { onEvent(InsightsEvent.SetWeeklyNotification(it)) },
+                    onOpenSettings = { onEvent(InsightsEvent.OpenNotificationSettings) },
+                )
             }
             if (!state.loading) {
                 SectionHeader(
@@ -160,59 +202,17 @@ private fun Header(
     }
 }
 
-/** Previous/next day with the weekday and date between. */
-@Composable
-private fun DayStepper(
-    state: InsightsUiState,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-) {
-    val title =
-        when (val t = dayTitle(state.dayOffset, state.date)) {
-            DayTitle.Today -> stringResource(R.string.insights_day_today)
-            DayTitle.Yesterday -> stringResource(R.string.insights_day_yesterday)
-            is DayTitle.Weekday -> t.name
-        }
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RoundIconButton(
-            V5Icons.back,
-            stringResource(R.string.insights_previous_day),
-            onPrevious,
-            enabled = state.canStepBack,
-        )
-        Column(
-            Modifier.semantics(mergeDescendants = true) {},
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(title, style = VesperTheme.type.label, color = VesperTheme.colors.ink)
-            Text(
-                dayDateLabel(state.date),
-                style = VesperTheme.type.body,
-                color = VesperTheme.colors.textSecondary,
-            )
-        }
-        RoundIconButton(
-            V5Icons.arrow,
-            stringResource(R.string.insights_next_day),
-            onNext,
-            enabled = state.canStepForward,
-        )
-    }
-}
-
 @Composable
 private fun HeroCard(
     day: InsightsDay,
     isToday: Boolean,
+    isCurrentWeek: Boolean,
 ) {
     val colors = VesperTheme.colors
     val label =
         when {
-            day.range == InsightsRange.Week -> stringResource(R.string.insights_label_week)
+            day.range == InsightsRange.Week && isCurrentWeek -> stringResource(R.string.insights_label_week)
+            day.range == InsightsRange.Week -> stringResource(R.string.insights_label_past_week)
             isToday -> stringResource(R.string.insights_label_today)
             else -> stringResource(R.string.insights_metric_screen_time)
         }
@@ -280,7 +280,11 @@ private fun HeroCard(
                 }
             val chartDescription =
                 stringResource(
-                    if (day.range == InsightsRange.Day) R.string.insights_chart_day else R.string.insights_chart_week,
+                    when {
+                        day.range == InsightsRange.Day -> R.string.insights_chart_day
+                        isCurrentWeek -> R.string.insights_chart_week
+                        else -> R.string.insights_chart_past_week
+                    },
                     averageLabel,
                 )
             SmoothAreaChart(
@@ -423,16 +427,17 @@ private fun lastUsedText(app: RankedApp): String? {
 }
 
 @Composable
-private fun EmptyDay() {
+private fun EmptyDay(range: InsightsRange) {
+    val isDay = range == InsightsRange.Day
     V5Card(Modifier.fillMaxWidth(), radius = 34.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                stringResource(R.string.insights_empty_title),
+                stringResource(if (isDay) R.string.insights_empty_title else R.string.insights_empty_week_title),
                 style = VesperTheme.type.bodyL,
                 color = VesperTheme.colors.ink,
             )
             Text(
-                stringResource(R.string.insights_empty_body),
+                stringResource(if (isDay) R.string.insights_empty_body else R.string.insights_empty_week_body),
                 style = VesperTheme.type.body,
                 color = VesperTheme.colors.textSecondary,
             )

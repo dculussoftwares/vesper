@@ -1,12 +1,16 @@
 package com.dculus.vesper.feature.insights
 
+import com.dculus.vesper.core.usage.UsageRepository
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
-/** How far back the stepper goes: today (0) to -6. */
-internal const val OLDEST_DAY_OFFSET = -6
+/** How far back the day stepper goes: today (0) and the stored history. */
+internal const val OLDEST_DAY_OFFSET = -UsageRepository.HISTORY_DAYS
+
+/** How far back the week stepper goes: every week that still has its seven days stored. */
+internal const val OLDEST_WEEK_OFFSET = -((UsageRepository.HISTORY_DAYS + 1) / WEEK_DAYS - 1)
 
 /** Title of the day stepper; the weekday name is locale-formatted, the other two are string resources. */
 internal sealed interface DayTitle {
@@ -39,3 +43,11 @@ internal fun dayDateLabel(
 internal fun canStepBack(offset: Int): Boolean = offset > OLDEST_DAY_OFFSET
 
 internal fun canStepForward(offset: Int): Boolean = offset < 0
+
+internal fun canStepBackWeek(offset: Int): Boolean = offset > OLDEST_WEEK_OFFSET
+
+/** "16 Dec". */
+internal fun shortDate(
+    date: LocalDate,
+    locale: Locale = Locale.getDefault(),
+): String = DateTimeFormatter.ofPattern("d MMM", locale).format(date)

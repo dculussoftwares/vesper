@@ -147,24 +147,27 @@ internal fun aggregateApps(days: List<DayUsageStats?>): List<AppUsageStat> =
         }
 
 /**
- * The last 7 days, oldest first with today last ([days] has [WEEK_DAYS] entries, null for days not cached): bar =
- * the day's minutes, hero and average line = the mean of the 7 days, apps = 7-day totals.
+ * Seven days, oldest first ([days] has [WEEK_DAYS] entries, null for days not cached): bar = the day's minutes,
+ * hero and average line = the mean of the days that have data (a missing day is not a day without screen time),
+ * apps = 7-day totals. [endsToday] highlights the last bar.
  */
 internal fun buildWeek(
     days: List<DayUsageStats?>,
     metric: InsightsMetric,
     axisLabels: List<String>,
+    endsToday: Boolean = true,
     labelOf: (String) -> String,
 ): InsightsDay {
     val values = days.map { it?.totalMins ?: 0 }
-    val average = values.sum().toFloat() / WEEK_DAYS
+    val counted = days.count { !it.hasNoData() }
+    val average = values.sum().toFloat() / maxOf(counted, 1)
     return InsightsDay(
         range = InsightsRange.Week,
         heroMins = Math.round(average),
         values = values,
         chartMax = maxOf(WEEK_CHART_MIN_MAX, values.maxOrNull() ?: 0),
         average = average,
-        highlightIndex = days.lastIndex,
+        highlightIndex = if (endsToday) days.lastIndex else null,
         axisLabels = axisLabels,
         apps = rankApps(aggregateApps(days), metric, labelOf).take(TOP_APPS),
     )

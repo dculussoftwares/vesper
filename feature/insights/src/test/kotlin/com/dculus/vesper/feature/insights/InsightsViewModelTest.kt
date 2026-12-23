@@ -2,6 +2,7 @@ package com.dculus.vesper.feature.insights
 
 import app.cash.turbine.test
 import com.dculus.vesper.core.model.AppInfo
+import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.usage.AppUsageStat
 import com.dculus.vesper.core.usage.DayUsageStats
 import com.dculus.vesper.core.usage.InstalledAppsRepository
@@ -72,6 +73,14 @@ class InsightsViewModelTest {
         hourlyUnlocks = List(24) { 0 },
     )
 
+    private val reports = FakeReports()
+    private val store = FakeStore()
+    private val scheduler = FakeScheduler()
+    private val requests = InsightsRequests()
+
+    private fun viewModel(usage: UsageRepository) =
+        InsightsViewModel(usage, installed, clock, reports, FakeSettingsRepository(), store, scheduler, requests)
+
     @Before
     fun setUp() = Dispatchers.setMain(StandardTestDispatcher())
 
@@ -86,7 +95,7 @@ class InsightsViewModelTest {
                     MutableStateFlow(stats(today, 30)),
                     mutableMapOf(today.minusDays(1) to stats(today.minusDays(1), 90)),
                 )
-            val vm = InsightsViewModel(usage, installed, clock)
+            val vm = viewModel(usage)
             vm.state.test {
                 var s = awaitItem()
                 while (s.loading || s.day == null) s = awaitItem()
@@ -112,7 +121,7 @@ class InsightsViewModelTest {
                 while (s.dayOffset != -2) s = awaitItem()
                 assertNull(s.day)
 
-                repeat(10) { vm.previousDay() }
+                repeat(100) { vm.previousDay() }
                 testScheduler.runCurrent()
                 val oldest = expectMostRecentItem()
                 assertEquals(OLDEST_DAY_OFFSET, oldest.dayOffset)
@@ -128,7 +137,7 @@ class InsightsViewModelTest {
     fun `next day never goes past today`() =
         runTest {
             val usage = FakeUsage(MutableStateFlow(stats(today, 5)), mutableMapOf())
-            val vm = InsightsViewModel(usage, installed, clock)
+            val vm = viewModel(usage)
             vm.nextDay()
             testScheduler.runCurrent()
             assertEquals(1, usage.backfills)
@@ -143,7 +152,7 @@ class InsightsViewModelTest {
         runTest {
             val cached = (1..6).associate { today.minusDays(it.toLong()) to stats(today.minusDays(it.toLong()), 60) }
             val usage = FakeUsage(MutableStateFlow(stats(today, 30)), cached.toMutableMap())
-            val vm = InsightsViewModel(usage, installed, clock)
+            val vm = viewModel(usage)
             vm.state.test {
                 var s = awaitItem()
                 vm.selectRange(InsightsRange.Week)
@@ -155,6 +164,66 @@ class InsightsViewModelTest {
                 assertEquals(390, week.apps.single().value)
                 assertEquals(2, s.unlocksToday)
                 assertEquals(4, s.blockedToday)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `week stepping goes back through the stored history with the matching report`() =
+        runTest {
+            val usage = FakeUsage(MutableStateFlow(stats(today, 30)), mutableMapOf())
+            usage.cached[today.minusDays(7)] = stats(today.minusDays(7), 80)
+            val vm = viewModel(usage)
+            vm.state.test {
+                vm.selectRange(InsightsRange.Week)
+                vm.previousWeek()
+                testScheduler.runCurrent()
+                var s = expectMostRecentItem()
+                assertEquals(-1, s.weekOffset)
+                assertEquals(today.minusDays(7), s.date)
+                assertEquals(80, s.day!!.heroMins)
+                assertNull(s.day!!.highlightIndex)
+                assertEquals(1, reports.requested.last())
+                assertEquals(true, s.canStepForward)
+
+                repeat(20) { vm.previousWeek() }
+                testScheduler.runCurrent()
+                s = expectMostRecentItem()
+                assertEquals(OLDEST_WEEK_OFFSET, s.weekOffset)
+                assertEquals(false, s.canStepBack)
+                assertNull(s.day)
+                assertNotNull(s.week)
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
+    fun `the weekly notification is off until switched on, and the switch books or cancels the job`() =
+        runTest {
+            val vm = viewModel(FakeUsage(MutableStateFlow(stats(today, 30)), mutableMapOf()))
+            testScheduler.runCurrent()
+            assertEquals(0, scheduler.scheduled)
+
+            vm.setWeeklyNotification(true)
+            testScheduler.runCurrent()
+            assertEquals(true, store.enabled.value)
+            assertEquals(1, scheduler.scheduled)
+
+            vm.setWeeklyNotification(false)
+            testScheduler.runCurrent()
+            assertEquals(false, store.enabled.value)
+            assertEquals(1, scheduler.cancelled)
+        }
+
+    @Test
+    fun `a tapped notification opens the current week once`() =
+        runTest {
+            val vm = viewModel(FakeUsage(MutableStateFlow(stats(today, 30)), mutableMapOf()))
+            requests.openWeek()
+            vm.state.test {
+                testScheduler.runCurrent()
+                assertEquals(InsightsRange.Week, expectMostRecentItem().range)
+                assertEquals(false, requests.week.value)
                 cancelAndIgnoreRemainingEvents()
             }
         }

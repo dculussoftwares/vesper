@@ -199,4 +199,53 @@ class DefaultUsageRepositoryTest {
 
             assertEquals(2, repository.blockedToday().first())
         }
+
+    @Test
+    fun `backfill keeps ninety complete days of usage and block events, even without usage access`() =
+        runTest {
+            access.granted = false
+            val cache = RoomUsageCache(db.usageDao())
+            cache.store(stats(today.minusDays(90), 60))
+            cache.store(stats(today.minusDays(91), 60))
+            val dao = db.blockEventDao()
+            val oldest = today.minusDays(90).atStartOfDay(ZoneOffset.UTC).toInstant()
+            dao.insert(BlockEventEntity(pkg = "a", blockId = null, reason = "r", at = oldest.minusSeconds(1)))
+            dao.insert(BlockEventEntity(pkg = "a", blockId = null, reason = "r", at = oldest))
+
+            repository.backfill()
+
+            assertEquals(60, repository.day(today.minusDays(90)).first()?.totalMins)
+            assertNull(repository.day(today.minusDays(91)).first())
+            assertEquals(1, dao.observeCountBetween(Instant.EPOCH, clock.instant()).first())
+        }
+
+    @Test
+    fun `backfill never asks the system for days it cannot remember`() =
+        runTest {
+            repository.backfill()
+
+            assertEquals(today.minusDays(7), dataSource.queried.min())
+            assertEquals(UsageRepository.SYSTEM_BACKFILL_DAYS, dataSource.queried.size)
+        }
+
+    @Test
+    fun `weekly report reads the stored history`() =
+        runTest {
+            val cache = RoomUsageCache(db.usageDao())
+            (1L..14L).forEach { cache.store(stats(today.minusDays(it), if (it <= 7) 60 else 120)) }
+            db.blockEventDao().insert(
+                BlockEventEntity(pkg = "a", blockId = null, reason = "r", at = clock.instant().minusSeconds(86_400)),
+            )
+            db.blockEventDao().insert(
+                BlockEventEntity(pkg = "a", blockId = null, reason = "r", at = clock.instant()),
+            )
+
+            val reports = RoomWeeklyReports(db.usageDao(), db.blockEventDao()).apply { zoneProvider = { zone } }
+            val report = reports.observe(today, 0, 90).first()
+
+            assertEquals(WeekComparison.Less(60), report.comparison)
+            assertEquals(7, report.streak)
+            assertEquals(listOf("a", "b"), report.topApps.map { it.pkg })
+            assertEquals(1, report.blocksFired)
+        }
 }

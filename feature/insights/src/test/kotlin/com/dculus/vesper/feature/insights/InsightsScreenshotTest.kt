@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -42,6 +43,22 @@ class InsightsScreenshotTest {
     @Test fun opens() = shot("InsightsOpens", previewInsightsState(InsightsRange.Day, InsightsMetric.Opens))
 
     @Test fun emptyDay() = shot("InsightsEmptyDay", previewInsightsState(InsightsRange.Day, offset = -3, empty = true))
+
+    @Test
+    fun weekCardSwitchAndWeekStepper() {
+        val events = mutableListOf<InsightsEvent>()
+        composeRule.setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                InsightsScreen(state = previewInsightsState(InsightsRange.Week), onEvent = { events += it })
+            }
+        }
+        composeRule.onNodeWithText("2h 10m less than last week").assertExists()
+        composeRule.onNodeWithText("3 days under your goal in a row").assertExists()
+        composeRule.onNodeWithContentDescription("Next week").assertIsNotEnabled()
+        composeRule.onNodeWithContentDescription("Previous week").performClick()
+        composeRule.onNodeWithText("Weekly summary notification").performScrollTo().performClick()
+        assertEquals(listOf(InsightsEvent.PreviousWeek, InsightsEvent.SetWeeklyNotification(true)), events)
+    }
 
     @Test
     fun nextIsDisabledOnTodayAndRangeAndMetricSelect() {
