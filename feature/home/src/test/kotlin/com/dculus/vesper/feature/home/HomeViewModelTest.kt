@@ -2,8 +2,11 @@ package com.dculus.vesper.feature.home
 
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.NoAnalytics
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.BreakRepository
+import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.model.AppInfo
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.DEFAULT_SCREEN_TIME_GOAL_MINS
@@ -17,6 +20,7 @@ import com.dculus.vesper.core.usage.DayUsageStats
 import com.dculus.vesper.core.usage.UsageAverages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.advanceTimeBy
@@ -70,6 +74,8 @@ class HomeViewModelTest {
         env: Env = Env(),
         breaks: BreakRepository = FakeBreakRepository(clock),
         blocks: BlockRepository = env.blocks,
+        settings: SettingsRepository = env.settings,
+        analytics: Analytics = NoAnalytics,
     ) = HomeViewModel(
         breaks,
         clock,
@@ -79,7 +85,8 @@ class HomeViewModelTest {
         env.installed,
         env.devices,
         env.profile,
-        env.settings,
+        settings,
+        analytics,
     )
 
     @Before fun setUp() = Dispatchers.setMain(StandardTestDispatcher())
@@ -207,6 +214,55 @@ class HomeViewModelTest {
                 testScheduler.runCurrent()
                 assertEquals(11, assertIs<GaugeUi.Ready>(latest(testScheduler).gauge).currentHour)
             }
+        }
+
+    private class RecordingAnalytics : Analytics {
+        val events = mutableListOf<Pair<String, Map<String, Any?>>>()
+
+        override fun track(
+            event: String,
+            properties: Map<String, Any?>,
+        ) {
+            events += event to properties
+        }
+    }
+
+    @Test fun savingAGoalStoresItReportsItAndUpdatesTheGauge() =
+        runTest {
+            val env = Env(usage = FakeUsage(typicalDay()))
+            val analytics = RecordingAnalytics()
+            val vm = viewModel(VirtualClock(testScheduler), env, analytics = analytics)
+            vm.state.test {
+                latest(testScheduler)
+                vm.events.test {
+                    vm.setGoal(120)
+                    assertEquals(HomeEvent.GoalSaved, awaitItem())
+                }
+                val gauge = assertIs<GaugeUi.Ready>(latest(testScheduler).gauge)
+                assertEquals(120, gauge.goalMins)
+                assertEquals(GoalNote.Over(27), gauge.goalNote)
+            }
+            assertEquals(120, env.settings.screenTimeGoalMins.first())
+            assertEquals(
+                listOf<Pair<String, Map<String, Any?>>>("goal_changed" to mapOf("minutes" to 120L)),
+                analytics.events,
+            )
+        }
+
+    @Test fun aGoalThatCannotBeStoredIsReportedAndNotTracked() =
+        runTest {
+            val env = Env()
+            val failing =
+                object : SettingsRepository by env.settings {
+                    override suspend fun setScreenTimeGoalMins(mins: Int) = error("disk full")
+                }
+            val analytics = RecordingAnalytics()
+            val vm = viewModel(VirtualClock(testScheduler), env, settings = failing, analytics = analytics)
+            vm.events.test {
+                vm.setGoal(120)
+                assertEquals(HomeEvent.GoalFailed, awaitItem())
+            }
+            assertTrue(analytics.events.isEmpty())
         }
 
     @Test fun goalFollowsTheSetting() =

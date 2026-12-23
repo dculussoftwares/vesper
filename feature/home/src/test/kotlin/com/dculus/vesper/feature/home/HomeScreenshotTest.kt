@@ -47,6 +47,15 @@ class HomeScreenshotTest {
         composeRule.onRoot().captureRoboImage("src/test/screenshots/BreakSheet.png")
     }
 
+    @Test fun goalSheetContent() {
+        show {
+            Box(Modifier.width(360.dp).background(VesperTheme.colors.surfaceRaised).padding(18.dp)) {
+                GoalSheetContent(mins = 180, onMinsChange = {}, onSave = {})
+            }
+        }
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/GoalSheet.png")
+    }
+
     @Test fun startButtonStaysReachableOnAShortScreen() {
         val started = mutableListOf<Int>()
         show {

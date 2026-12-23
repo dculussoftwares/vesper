@@ -55,6 +55,7 @@ internal fun blockRows(vararg blocks: Block) =
 internal class Taps {
     val log = mutableListOf<String>()
     val started = mutableListOf<Int>()
+    val goals = mutableListOf<Int>()
     val toggled = mutableListOf<Pair<String, Boolean>>()
 
     fun actions() =
@@ -73,5 +74,6 @@ internal class Taps {
             onSetBlockEnabled = { id, on -> toggled += id to on },
             onStartBreak = { started += it },
             onEndBreak = { log += "endBreak" },
+            onSetGoal = { goals += it },
         )
 }

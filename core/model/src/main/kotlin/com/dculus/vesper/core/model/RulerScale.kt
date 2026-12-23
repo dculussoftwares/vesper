@@ -80,4 +80,7 @@ object RulerScales {
     val Rest = RulerScale(min = 5, max = 180, step = 5)
     val Now = RulerScale(min = 15, max = 480, step = 15)
     val Break = RulerScale(min = 5, max = 120, step = 5)
+
+    /** The daily screen-time goal. */
+    val Goal = RulerScale(min = 30, max = 480, step = 15)
 }

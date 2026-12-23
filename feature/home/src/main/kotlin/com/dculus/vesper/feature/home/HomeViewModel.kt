@@ -59,6 +59,11 @@ internal sealed interface HomeEvent {
 
     /** A block's switch could not be stored. */
     data object BlockToggleFailed : HomeEvent
+
+    /** The daily screen-time goal was stored (toast "Goal saved"). */
+    data object GoalSaved : HomeEvent
+
+    data object GoalFailed : HomeEvent
 }
 
 @Suppress("LongParameterList", "TooManyFunctions") // One repository per card on the dashboard.
@@ -75,7 +80,7 @@ class HomeViewModel
         installedApps: InstalledAppsRepository,
         linkedDevices: LinkedDevicesRepository,
         profile: AccountProfileRepository,
-        settings: SettingsRepository,
+        private val settings: SettingsRepository,
         private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val accessGranted = MutableStateFlow(usageAccess.isGranted())
@@ -226,6 +231,19 @@ class HomeViewModel
                     analytics.track(
                         AnalyticsEvents.BLOCK_TOGGLED,
                         mapOf(AnalyticsEvents.Props.ENABLED to enabled, AnalyticsEvents.Props.SCREEN to "home"),
+                    )
+                }
+            }
+        }
+
+        /** Stores the daily screen-time goal; the gauge follows the stored value. */
+        fun setGoal(mins: Int) {
+            viewModelScope.launch {
+                runStored(HomeEvent.GoalSaved, HomeEvent.GoalFailed) {
+                    settings.setScreenTimeGoalMins(mins)
+                    analytics.track(
+                        AnalyticsEvents.GOAL_CHANGED,
+                        mapOf(AnalyticsEvents.Props.MINUTES to AnalyticsBuckets.nearest5(mins.toLong())),
                     )
                 }
             }

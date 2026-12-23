@@ -56,6 +56,7 @@ object AnalyticsEvents {
 
     // Insights and account
     const val INSIGHTS_RANGE = "insights_range"
+    const val GOAL_CHANGED = "goal_changed"
     const val SIGN_OUT = "sign_out"
     const val ACCOUNT_DELETED = "account_deleted"
 

@@ -28,6 +28,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dculus.vesper.core.model.RulerScales
 import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.SectionHeader
@@ -63,6 +64,7 @@ internal class HomeActions(
     val onSetBlockEnabled: (id: String, enabled: Boolean) -> Unit,
     val onStartBreak: (mins: Int) -> Unit,
     val onEndBreak: () -> Unit,
+    val onSetGoal: (mins: Int) -> Unit,
 )
 
 @Composable
@@ -99,6 +101,14 @@ internal fun HomeRoute(
                     HomeEvent.BlockToggleFailed -> {
                         resources.getString(R.string.home_toast_block_failed)
                     }
+
+                    HomeEvent.GoalSaved -> {
+                        resources.getString(R.string.goal_toast_saved)
+                    }
+
+                    HomeEvent.GoalFailed -> {
+                        resources.getString(R.string.goal_toast_failed)
+                    }
                 },
             )
         }
@@ -117,6 +127,7 @@ internal fun HomeRoute(
             onSetBlockEnabled = viewModel::setBlockEnabled,
             onStartBreak = viewModel::startBreak,
             onEndBreak = viewModel::endBreak,
+            onSetGoal = viewModel::setGoal,
         )
     Box(Modifier.fillMaxSize()) {
         HomeScreen(state = state, breakUi = breakUi, actions = actions)
@@ -136,6 +147,8 @@ internal fun HomeScreen(
 ) {
     var sheetVisible by rememberSaveable { mutableStateOf(false) }
     var mins by rememberSaveable { mutableIntStateOf(DEFAULT_BREAK_MINS) }
+    var goalSheetVisible by rememberSaveable { mutableStateOf(false) }
+    var goalMins by rememberSaveable { mutableIntStateOf(RulerScales.Goal.min) }
     val destinations = actions.destinations
     V5Screen(darkContent = false) {
         LazyColumn(
@@ -162,7 +175,16 @@ internal fun HomeScreen(
                 )
             }
             item(key = "hero") {
-                HomeHero(state.gauge, destinations.onOpenInsights, actions.onAllowUsageAccess)
+                HomeHero(
+                    gauge = state.gauge,
+                    onOpenInsights = destinations.onOpenInsights,
+                    onAllowUsageAccess = actions.onAllowUsageAccess,
+                    onChangeGoal = { current ->
+                        // A stored goal the ruler cannot show (range or step) starts at the nearest one it can.
+                        goalMins = RulerScales.Goal.snap(current)
+                        goalSheetVisible = true
+                    },
+                )
             }
             item(key = "tiles") {
                 HomeTiles(
@@ -205,6 +227,19 @@ internal fun HomeScreen(
                     if (sheetVisible) {
                         sheetVisible = false
                         actions.onStartBreak(mins)
+                    }
+                },
+            )
+        }
+        V5BottomSheet(visible = goalSheetVisible, onDismiss = { goalSheetVisible = false }) {
+            GoalSheetContent(
+                mins = goalMins,
+                onMinsChange = { goalMins = it },
+                onSave = {
+                    // As above: one save per opened sheet.
+                    if (goalSheetVisible) {
+                        goalSheetVisible = false
+                        actions.onSetGoal(goalMins)
                     }
                 },
             )

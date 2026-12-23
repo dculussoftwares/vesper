@@ -80,6 +80,7 @@ Every app event carries: `app_version`, `version_code`, `android_api`, `language
 | `reminder_sent` | | Permission reminder to a child phone |
 | `phone_unlinked` | | Child phone unlinked |
 | `insights_range` | `range` | Day / Week |
+| `goal_changed` | `minutes` (rounded) | Daily screen-time goal saved on Home |
 | `sign_out` / `account_deleted` | | Account |
 
 In Google Analytics `screen_view` carries `screen_name` instead of `screen`.

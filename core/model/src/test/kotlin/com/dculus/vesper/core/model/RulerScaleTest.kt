@@ -13,6 +13,7 @@ class RulerScaleTest {
             "rest" to RulerScales.Rest,
             "now" to RulerScales.Now,
             "break" to RulerScales.Break,
+            "goal" to RulerScales.Goal,
         )
 
     @Test
@@ -22,6 +23,7 @@ class RulerScaleTest {
         assertEquals(RulerScale(5, 180, 5), RulerScales.Rest)
         assertEquals(RulerScale(15, 480, 15), RulerScales.Now)
         assertEquals(RulerScale(5, 120, 5), RulerScales.Break)
+        assertEquals(RulerScale(30, 480, 15), RulerScales.Goal)
     }
 
     @Test
@@ -177,6 +179,16 @@ class RulerScaleTest {
         assertEquals(35, RulerScales.Rest.stepCount)
         assertEquals(31, RulerScales.Now.stepCount)
         assertEquals(23, RulerScales.Break.stepCount)
+    }
+
+    @Test
+    fun storedGoalsOutsideTheRulerSnapOntoIt() {
+        val s = RulerScales.Goal
+        assertEquals(30, s.snap(1))
+        assertEquals(480, s.snap(1_440))
+        assertEquals(195, s.snap(200))
+        assertEquals(210, s.snap(203))
+        assertEquals(180, s.snap(180))
     }
 
     @Test

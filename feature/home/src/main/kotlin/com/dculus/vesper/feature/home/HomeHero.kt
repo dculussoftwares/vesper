@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dculus.vesper.core.model.GoalNote
@@ -58,6 +59,9 @@ internal const val HOME_HERO_TAG = "home_hero"
 internal const val HOME_BLOCKED_TILE_TAG = "home_blocked_tile"
 internal const val HOME_MOST_USED_TILE_TAG = "home_most_used_tile"
 internal const val HOME_ALLOW_USAGE_TAG = "home_allow_usage"
+internal const val HOME_GOAL_TAG = "home_goal"
+
+private const val GOAL_PILL_ALPHA = 0.18f
 
 /** Hero chart: an hour peaks at 20 min of use. */
 private const val AREA_CHART_MAX_MINS = 20
@@ -157,6 +161,7 @@ internal fun HomeHero(
     gauge: GaugeUi,
     onOpenInsights: () -> Unit,
     onAllowUsageAccess: () -> Unit,
+    onChangeGoal: (currentMins: Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     GlowCard(
@@ -176,7 +181,7 @@ internal fun HomeHero(
                 color = VesperTheme.colors.onGradient,
             )
             when (gauge) {
-                is GaugeUi.Ready -> HeroReady(gauge, onOpenInsights)
+                is GaugeUi.Ready -> HeroReady(gauge, onOpenInsights, onChangeGoal)
                 GaugeUi.NoAccess -> HeroNoAccess(onAllowUsageAccess)
             }
         }
@@ -187,6 +192,7 @@ internal fun HomeHero(
 private fun HeroReady(
     gauge: GaugeUi.Ready,
     onOpenInsights: () -> Unit,
+    onChangeGoal: (currentMins: Int) -> Unit,
 ) {
     val white = VesperTheme.colors.onGradient
     val note = goalNoteText(gauge)
@@ -203,12 +209,7 @@ private fun HeroReady(
                 color = white,
             )
         }
-        Text(
-            note,
-            style = VesperTheme.type.bodyL.copy(fontSize = 15.sp),
-            color = white,
-            textAlign = TextAlign.Center,
-        )
+        GoalLine(note, onClick = { onChangeGoal(gauge.goalMins) })
         SmoothAreaChart(
             values = gauge.hourlyMins,
             max = AREA_CHART_MAX_MINS,
@@ -220,6 +221,52 @@ private fun HeroReady(
         Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             BlockedTile(gauge.blocked, onOpenInsights, Modifier.weight(1f))
             MostUsedTile(gauge.mostUsed, onOpenInsights, Modifier.weight(1f))
+        }
+    }
+}
+
+/**
+ * The goal note as a button: a faint pill is the cue that it can be changed. The touch target is taller than the
+ * pill. TalkBack reads the note itself, then "double tap to change your daily goal".
+ */
+@Composable
+private fun GoalLine(
+    note: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val white = VesperTheme.colors.onGradient
+    Box(
+        modifier
+            .testTag(HOME_GOAL_TAG)
+            .heightIn(min = VesperTheme.spacing.minTouchTarget)
+            .clip(VesperTheme.shapes.pill)
+            .clickable(
+                onClickLabel = stringResource(R.string.home_goal_change),
+                role = Role.Button,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            note,
+            style = VesperTheme.type.bodyL.copy(fontSize = 15.sp),
+            color = white,
+            textAlign = TextAlign.Center,
+            modifier =
+                Modifier
+                    .background(white.copy(alpha = GOAL_PILL_ALPHA), VesperTheme.shapes.pill)
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun GoalLinePreview() {
+    VesperTheme {
+        Box(Modifier.background(V5Gradients.brand.adaptive).padding(12.dp)) {
+            GoalLine("27 min under your 3h goal", onClick = {})
         }
     }
 }

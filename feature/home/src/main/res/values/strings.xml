@@ -14,6 +14,14 @@
     <string name="home_goal_under">%1$d min under your %2$s goal</string>
     <string name="home_goal_over">%1$d min over your %2$s goal</string>
     <string name="home_dots_description">Screen time per hour of today</string>
+    <string name="home_goal_change">Change your daily goal</string>
+
+    <!-- Daily goal sheet -->
+    <string name="goal_sheet_title">Daily screen-time goal</string>
+    <string name="goal_sheet_ruler">Daily goal</string>
+    <string name="goal_sheet_save">Save goal</string>
+    <string name="goal_toast_saved">Goal saved</string>
+    <string name="goal_toast_failed">Couldn\'t save the goal. Try again.</string>
     <string name="home_blocked_label">Blocked</string>
     <string name="home_blocked_unit">times</string>
     <string name="home_blocked_caption">Apps stopped today</string>

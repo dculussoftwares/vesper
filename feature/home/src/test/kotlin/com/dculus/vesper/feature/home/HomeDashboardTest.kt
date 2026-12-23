@@ -2,10 +2,21 @@ package com.dculus.vesper.feature.home
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertRangeInfoEquals
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -14,6 +25,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
@@ -129,6 +142,52 @@ class HomeDashboardTest {
     @Test fun overTheGoalSaysSo() {
         show(homeState(gauge = readyGauge(totalMins = 190)))
         composeRule.onNodeWithText("10 min over your 3h goal").assertExists()
+    }
+
+    @Test fun goalLineIsAButtonThatKeepsItsTextAndNamesTheAction() {
+        show(homeState())
+        composeRule
+            .onNodeWithTag(HOME_GOAL_TAG)
+            .assertHasClickAction()
+            .assertHeightIsAtLeast(48.dp)
+            .assertTextEquals("27 min under your 3h goal")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
+            .assert(
+                SemanticsMatcher("click label") {
+                    it.config.getOrNull(SemanticsActions.OnClick)?.label == "Change your daily goal"
+                },
+            )
+    }
+
+    @Test fun goalSheetStartsAtTheCurrentGoalAndSavesTheChosenOne() {
+        show(homeState(gauge = readyGauge(goalMins = 120)))
+        composeRule.onNodeWithText("Daily screen-time goal").assertDoesNotExist()
+        composeRule.onNodeWithTag(HOME_GOAL_TAG).performClick()
+        composeRule.onNodeWithText("Daily screen-time goal").assertExists()
+        composeRule
+            .onNodeWithContentDescription("Daily goal")
+            .assertRangeInfoEquals(ProgressBarRangeInfo(120f, 30f..480f, 29))
+            .performSemanticsAction(SemanticsActions.SetProgress) { it(240f) }
+        composeRule.onNodeWithTag(GOAL_SAVE_TAG).performClick()
+        composeRule.waitForIdle()
+        assertEquals(listOf(240), taps.goals)
+        composeRule.onNodeWithText("Daily screen-time goal").assertDoesNotExist()
+    }
+
+    @Test fun goalSheetSnapsAStoredGoalTheRulerCannotShow() {
+        show(homeState(gauge = readyGauge(goalMins = 1_000)))
+        composeRule.onNodeWithTag(HOME_GOAL_TAG).performClick()
+        composeRule.onNodeWithTag(GOAL_SAVE_TAG).performClick()
+        composeRule.waitForIdle()
+        assertEquals(listOf(480), taps.goals)
+    }
+
+    @Test fun heroFollowsANewGoal() {
+        var state by mutableStateOf(homeState())
+        composeRule.setContent { Themed { HomeScreen(state, { BreakUi.Idle }, taps.actions()) } }
+        composeRule.onNodeWithText("27 min under your 3h goal").assertExists()
+        state = homeState(gauge = readyGauge(goalMins = 120))
+        composeRule.onNodeWithText("33 min over your 2h goal").assertExists()
     }
 
     @Test fun heroTilesOpenInsights() {
