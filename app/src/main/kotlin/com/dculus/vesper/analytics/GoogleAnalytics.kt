@@ -69,7 +69,7 @@ object GoogleAnalyticsEvent {
     private const val MAX_VALUE_LENGTH = 100
     private const val SCREEN_NAME = "screen_name"
     private val APP_NAME_EVENTS = setOf(AnalyticsEvents.APP_USAGE_DAILY, AnalyticsEvents.BLOCKED_APP_DAILY)
-    private val APP_NAME_PROPS = setOf(Props.PACKAGE, Props.APPS)
+    private val APP_NAME_PROPS = setOf(Props.PACKAGE, Props.APPS, Props.CATEGORIES)
 
     /** The parameters to log (Long or String values), or null when the whole event must not be sent. */
     fun params(

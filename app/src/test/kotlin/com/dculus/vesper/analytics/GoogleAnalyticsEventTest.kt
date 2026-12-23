@@ -15,7 +15,12 @@ class GoogleAnalyticsEventTest {
             mapOf<String, Any>(Props.APP_COUNT to 2L),
             GoogleAnalyticsEvent.params(
                 AnalyticsEvents.BLOCK_CREATED,
-                mapOf(Props.APPS to "com.a,com.b", Props.PACKAGE to "com.a", Props.APP_COUNT to 2),
+                mapOf(
+                    Props.APPS to "com.a,com.b",
+                    Props.PACKAGE to "com.a",
+                    Props.CATEGORIES to "social",
+                    Props.APP_COUNT to 2,
+                ),
             ),
         )
     }
