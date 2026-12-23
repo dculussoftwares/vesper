@@ -15,6 +15,7 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.dculus.vesper.core.blocking.evaluator.BlockReason
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import java.time.Clock
 
@@ -47,14 +48,26 @@ internal class BlockOverlayWindow(
         savedStateController.performAttach()
         savedStateController.performRestore(null)
         lifecycleRegistry.currentState = Lifecycle.State.RESUMED
-        val root = BackAwareFrame(surface.windowContext, ::goHome)
+        val root = BackAwareFrame(surface.windowContext, ::back)
         val composeView = ComposeView(surface.windowContext)
         root.addView(composeView)
         root.setViewTreeLifecycleOwner(this)
         root.setViewTreeSavedStateRegistryOwner(this)
         composeView.setContent {
             VesperTheme {
-                BlockHost(request, decisionSource, clock, extras, onGoHome = ::goHome, onAllow = ::finish)
+                BlockHost(
+                    request,
+                    decisionSource,
+                    clock,
+                    extras,
+                    onGoHome = ::goHome,
+                    onAllow = ::finish,
+                    // Started while this window is still up, which is what lets a background start through.
+                    onOpenApp = {
+                        surface.openApp(request.pkg)
+                        finish()
+                    },
+                )
             }
         }
         val params =
@@ -94,6 +107,12 @@ internal class BlockOverlayWindow(
     private fun finish() {
         remove()
         onFinished()
+    }
+
+    /** Back on the pause screen is "Don't open". */
+    private fun back() {
+        if (request.decision.reason == BlockReason.PAUSE) decisionSource.answerPause(request.pkg, false)
+        goHome()
     }
 
     private fun goHome() {

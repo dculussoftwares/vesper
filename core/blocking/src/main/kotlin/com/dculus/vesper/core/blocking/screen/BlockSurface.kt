@@ -22,6 +22,26 @@ internal interface BlockSurface {
 
     /** Moves the blocked app out of the way. False when nothing happened (the caller keeps the block window up). */
     fun goHome(): Boolean
+
+    /** Brings [pkg] to the front, as its launcher icon would. False when it could not be started. */
+    fun openApp(pkg: String): Boolean = windowContext.openApp(pkg)
+}
+
+/** Starts [pkg] the way the launcher does: its running task comes forward, otherwise it opens fresh. */
+internal fun Context.openApp(pkg: String): Boolean {
+    val intent =
+        packageManager.getLaunchIntentForPackage(pkg)
+            ?: return false.also { BlockingLog.log("Surface", "no launch intent for $pkg") }
+    return try {
+        startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (e: ActivityNotFoundException) {
+        BlockingLog.log("Surface", "app start failed: ${e.message}")
+        false
+    } catch (e: SecurityException) {
+        BlockingLog.log("Surface", "app start refused: ${e.message}")
+        false
+    }
 }
 
 internal class AccessibilitySurface(

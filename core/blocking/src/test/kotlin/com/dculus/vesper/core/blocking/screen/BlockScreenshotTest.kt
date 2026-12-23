@@ -50,4 +50,22 @@ class BlockScreenshotTest {
 
     @Test
     fun schedule() = shot("BlockSchedule", BlockReason.SCHEDULE, BlockTimeLine.Until("18:30"))
+
+    @Test
+    fun pauseCounting() = pauseShot("PauseCounting", secondsLeft = 7)
+
+    @Test
+    fun pauseDone() = pauseShot("PauseDone", secondsLeft = 0)
+
+    private fun pauseShot(
+        name: String,
+        secondsLeft: Int,
+    ) {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                PauseScreen("com.instagram.android", "Instagram", 10, secondsLeft, onDontOpen = {}, onOpen = {})
+            }
+        }
+        composeRule.onRoot().captureRoboImage("src/test/screenshots/$name.png")
+    }
 }

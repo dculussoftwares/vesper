@@ -371,9 +371,22 @@ bar width relative to the top app.
 | Kids | Kids home, kids permissions + disclosure, blocked overlay "Ask for more time" (15/30/60 → "Request sent"), unlinked state, blocked reasons for non-cycle types | M13-06 |
 | Home | Shipped Home items v5 doesn't show (e.g. average marker, launches/unlocks stats, per-block toggles) | M13-08 |
 | Cleanup | Remove v2 tokens/components/fonts, move `core.ui.v5` → final package, light root theme, docs | M13-07 |
+| Pause before opening | A fifth block type (this phone only) and its full-screen pause, see below | (no story) |
 
 M13 stories have no v5 mock-ups: use v5 components and patterns, keep shipped copy, and put screenshots in the PR for
 design sign-off.
+
+**Pause before opening.** No new visual style.
+- Wizard step 1: fifth type tile "Pause before opening" / "A short pause each time you open it." (hidden when the
+  target is a child's phone). Step 3: rule card with the readout "{10} sec" / "pause before it opens" and a glass
+  `SegmentedPill` "5 sec / 10 sec / 20 sec / 30 sec", then the usual "Repeat on", "How strict?" and "Summary" cards
+  ("A {10} sec pause shows each time you open {apps}, {days}.").
+- Blocks tab: type label "Pause before opening", rule sentence "{10} sec pause, {days}"; template "Think first" /
+  "A 10 sec pause before social apps open." (this phone only). Home: "{10} sec pause · {apps}".
+- Pause screen (the blocked-app layout, `blocked` gradient): app icon that slowly "breathes" (still when animations
+  are removed) · "Take a breath" · countdown numeral; then "Do you still want to open {app}?" · `White` "Don't open"
+  · text "Open {app}". Back means "Don't open". The countdown starts over if the screen goes to the background or off.
+  TalkBack hears the start and the end of the countdown only.
 
 ## 8. Open questions (defaults used until answered)
 1. **Goal editing.** v5 shows "3h goal" but no way to change it. Default: fixed 3 h; an editor is a later story.

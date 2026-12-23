@@ -128,4 +128,16 @@ class WizardScreenshotTest {
                 draft = BlockDraft(type = BlockType.NOW, apps = twoApps, now = 90),
             ),
         )
+
+    @Test
+    fun rulesPause() =
+        shot(
+            "WizardRulesPause",
+            WizardUiState(
+                ready = true,
+                step = WIZARD_STEP_RULES,
+                apps = catalog,
+                draft = BlockDraft(type = BlockType.PAUSE, apps = twoApps, days = DaysOfWeek.ALL),
+            ),
+        )
 }

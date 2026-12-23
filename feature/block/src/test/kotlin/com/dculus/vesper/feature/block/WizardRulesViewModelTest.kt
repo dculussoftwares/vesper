@@ -65,6 +65,23 @@ class WizardRulesViewModelTest {
     }
 
     @Test
+    fun aPauseBlockSavesItsSeconds() =
+        runTest {
+            val vm = viewModel()
+            vm.toRules(BlockType.PAUSE)
+            vm.setPauseSecs(20)
+            assertEquals(
+                "A 20 sec pause shows each time you open Instagram and YouTube, Mon–Fri.",
+                vm.state.value.summary,
+            )
+            vm.next()
+            val saved = blocks.observeByTarget(BlockTarget.ThisPhone).first().single()
+            assertEquals(BlockType.PAUSE, saved.type)
+            assertEquals(20, saved.pauseSecs)
+            assertNull(saved.limitMins)
+        }
+
+    @Test
     fun summaryFollowsTheDraft() {
         val vm = viewModel()
         vm.toRules(BlockType.LIMIT)

@@ -25,6 +25,7 @@ import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.TimeRange
 import com.dculus.vesper.core.model.fallbackAppLabel
+import com.dculus.vesper.core.model.isFor
 import com.dculus.vesper.core.sync.ParentDeviceBlocks
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -242,7 +243,7 @@ class WizardViewModel
             apps: List<TargetApp>,
         ): WizardUiState {
             val installed = apps.mapTo(hashSetOf()) { it.pkg }
-            val prefill = template?.prefill(initialTarget, installed)
+            val prefill = template?.takeIf { it.type.isFor(initialTarget) }?.prefill(initialTarget, installed)
             if (prefill != null) {
                 return current.copy(ready = true, apps = apps, draft = prefill.draft, step = prefill.startStep)
             }
@@ -262,7 +263,13 @@ class WizardViewModel
                     val apps =
                         template?.prefill(newTarget, installed)?.draft?.apps
                             ?: BlockDraft().apps.filterTo(linkedSetOf()) { it in installed }
-                    s.copy(draft = s.draft.copy(target = newTarget, apps = apps))
+                    val draft = s.draft.copy(target = newTarget, apps = apps)
+                    if (draft.type.isFor(newTarget)) {
+                        s.copy(draft = draft)
+                    } else {
+                        // The chosen type does not exist there: back to choosing one.
+                        s.copy(draft = draft.copy(type = BlockDraft().type), step = WIZARD_STEP_TYPE)
+                    }
                 }
                 target.value = newTarget
             }
@@ -270,6 +277,7 @@ class WizardViewModel
 
         /** Picking a type only selects it; "Continue" moves on to the apps. */
         fun pickType(type: BlockType) {
+            if (!type.isFor(mutableState.value.draft.target)) return
             mutableState.update { it.copy(draft = it.draft.copy(type = type), cycleEdit = CycleEdit.USE) }
         }
 
@@ -382,6 +390,7 @@ class WizardViewModel
                 source = old?.source ?: newSource(),
                 // A child's blocks are controlled by the parent, so only this phone's can be strict.
                 strictness = draft.strictness.takeIf { draft.target == BlockTarget.ThisPhone } ?: Strictness.OFF,
+                pauseSecs = draft.pauseSecs.takeIf { draft.type == BlockType.PAUSE },
             )
         }
 
@@ -486,6 +495,8 @@ class WizardViewModel
 
         fun setNow(mins: Int) = updateDraft { copy(now = mins) }
 
+        fun setPauseSecs(secs: Int) = updateDraft { copy(pauseSecs = secs) }
+
         /** Sets the value of the half of the cycle dial that is being edited. */
         fun setCycleValue(mins: Int) =
             mutableState.update {
@@ -580,6 +591,7 @@ private fun Block.toDraft(): BlockDraft {
         now = durationMins ?: defaults.now,
         days = days,
         strictness = strictness,
+        pauseSecs = pauseSecs ?: defaults.pauseSecs,
     )
 }
 

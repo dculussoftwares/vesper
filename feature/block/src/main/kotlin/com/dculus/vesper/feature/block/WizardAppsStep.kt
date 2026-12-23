@@ -60,7 +60,7 @@ internal fun AppsStep(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding =
-                PaddingValues(start = ScreenPadding, end = ScreenPadding, bottom = AppsCtaClearance),
+                PaddingValues(start = ScreenPadding, end = ScreenPadding, bottom = CtaClearance),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             item(key = "search") {
@@ -102,8 +102,8 @@ internal fun AppsStep(
     }
 }
 
-/** Bottom padding of the apps grid so the last row scrolls clear of the floating CTA. */
-private val AppsCtaClearance = 88.dp
+/** Bottom padding of a list under a floating CTA, so its last row scrolls clear of it. */
+internal val CtaClearance = 88.dp
 
 private const val APP_COLUMNS = 3
 

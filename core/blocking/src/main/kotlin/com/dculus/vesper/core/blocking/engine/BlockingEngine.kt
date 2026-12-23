@@ -104,6 +104,7 @@ class BlockingEngine
         private val monotonic: MonotonicClock,
         @EngineDispatcher private val dispatcher: CoroutineDispatcher,
         private val familyRules: Optional<FamilyRulesSource>,
+        private val passes: PausePasses,
     ) : EngineRunner,
         ActiveRules {
         /** An uninterrupted stay of [pkg] in front. [counting] is false while it is being blocked. */
@@ -244,6 +245,7 @@ class BlockingEngine
                 cachedAllowlist = null
                 cycleCache.clear()
                 unsaved.clear()
+                passes.clear()
             }
         }
 
@@ -421,6 +423,7 @@ class BlockingEngine
             inputs: EngineInputs,
         ): Long {
             val now = clock.instant()
+            passes.onForeground(pkg)
             if (timerPkg != null && timerPkg != pkg) hideTimer()
             val current = switchSession(pkg, now, inputs)
             if (pkg == null || current == null) {
@@ -524,7 +527,8 @@ class BlockingEngine
             )
             shown = key
             presenter.show(current.pkg, decision)
-            if (unchanged) return
+            // A pause is not a block that fired: it must not show up in the "blocked" numbers.
+            if (unchanged || decision.reason == BlockReason.PAUSE) return
             // Not cancellable: an input change right now must not drop the record of a block that was shown.
             withContext(NonCancellable) {
                 try {
@@ -666,6 +670,7 @@ class BlockingEngine
                 family = inputs.family,
                 totalUsedMs =
                     if (inputs.family.limits.dailyMins == null || pkg in allowlist) 0L else usage.totalTodayMs(zoned),
+                pausePassed = passes.covers(pkg),
             )
         }
 

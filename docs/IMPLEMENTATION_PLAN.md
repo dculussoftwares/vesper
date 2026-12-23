@@ -136,7 +136,7 @@ M1 ──┬── M2 ───────────────────�
 ## 6. Domain model (source of truth: `:core:model`)
 
 ```kotlin
-enum class BlockType { LIMIT, CYCLE, SCHEDULE, NOW }
+enum class BlockType { LIMIT, CYCLE, SCHEDULE, NOW, PAUSE }
 enum class LimitPeriod { DAILY, HOURLY }
 sealed interface BlockTarget { data object ThisPhone : BlockTarget; data class Device(val deviceId: String) : BlockTarget }
 
@@ -158,6 +158,7 @@ data class Block(
     val createdAt: Instant,
     val source: BlockSource,        // MANUAL, TEMPLATE, AI
     val strictness: Strictness,     // OFF, WAIT, TYPE, LOCKED; this phone only, never synced
+    val pauseSecs: Int?,            // PAUSE: 5, 10, 20 or 30
 )
 data class BreakSession(val startedAt: Instant, val endsAt: Instant, val lengthMins: Int, val strictness: Strictness)
 data class Permissions(val usage: Boolean, val accessibility: Boolean, val overlay: Boolean, val notifications: Boolean)
@@ -165,6 +166,17 @@ data class LinkedDevice(val id: String, val name: String, val model: String, val
                         val online: Boolean, val lastSeen: Instant?, val alerts: List<TamperAlert>,
                         val requests: List<UnlockRequest>, val focusEndsAt: Instant?)
 ```
+
+**Pause before opening (`PAUSE`)** does not forbid an app: each time it is opened, a countdown (`pauseSecs`, default
+10) shows first, then "Don't open" (home screen) or "Open {app}". This phone only: the wizard hides it for a child's
+phone, it is not on the wire, and Kids drops such a document.
+- The evaluator asks it last: any real block wins, and always-allowed and allowlisted apps are never paused.
+- "Open" grants a pass in memory (`PausePasses`), which silences the pause and nothing else (it is not a
+  `TemporaryAllowance`). It ends once the app has been away from the front for more than 1 minute, or when it is first
+  left 15 minutes or more after the pass began. It never ends while the app is in front.
+- A pause writes no `block_events` row (it is not a block that fired) and has no budget or warnings.
+- Strict mode: fewer seconds, fewer apps or days, switched off or deleted count as loosening. A pause is "in force" all
+  day on its days.
 
 Dial configs (from the prototype `DIALS`):
 

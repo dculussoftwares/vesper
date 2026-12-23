@@ -2,6 +2,7 @@ package com.dculus.vesper.core.blocking.evaluator
 
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockType
+import com.dculus.vesper.core.model.DEFAULT_PAUSE_SECONDS
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.LimitPeriod
 import com.dculus.vesper.core.model.TimeRange
@@ -45,9 +46,23 @@ object RuleEvaluator {
         if (ctx.pkg in ctx.allowlist) return Decision.Allow
         if (ctx.allowances.any { it.pkg == ctx.pkg && it.until > now }) return Decision.Allow
         // Candidates are listed in tie-break priority; the strictly latest `until` wins.
-        return candidates(ctx).fold(null as Decision.Block?) { best, c ->
-            if (best == null || isLater(c.until, best.until)) c else best
-        } ?: Decision.Allow
+        val block =
+            candidates(ctx).fold(null as Decision.Block?) { best, c ->
+                if (best == null || isLater(c.until, best.until)) c else best
+            }
+        // The pause has the lowest priority: it is only asked when nothing blocks the app.
+        return block ?: pause(ctx) ?: Decision.Allow
+    }
+
+    private fun pause(ctx: EvaluationContext): Decision.Block? {
+        if (ctx.pausePassed || ctx.pkg in ctx.userAllowed) return null
+        val block =
+            ctx.blocks
+                .filter { it.enabled && it.type == BlockType.PAUSE && ctx.pkg in it.apps }
+                .filter { ctx.now.dayOfWeek in it.days }
+                .maxByOrNull { it.pauseSecs ?: DEFAULT_PAUSE_SECONDS }
+                ?: return null
+        return Decision.Block(BlockReason.PAUSE, block.id, null, block.pauseSecs ?: DEFAULT_PAUSE_SECONDS)
     }
 
     /** The earliest instant after `now` at which the decision for the app could change, or null if never. */
@@ -233,9 +248,15 @@ object RuleEvaluator {
             val match =
                 when (block.type) {
                     BlockType.NOW -> nowBlock(ctx, block)
+
                     BlockType.LIMIT -> limitBlock(ctx, block)
+
                     BlockType.CYCLE -> cycleBlock(ctx, block)
+
                     BlockType.SCHEDULE -> scheduleBlock(ctx, block)
+
+                    // Not a block: see [pause].
+                    BlockType.PAUSE -> null
                 }
             if (match != null) out += match
         }
@@ -370,9 +391,15 @@ object RuleEvaluator {
     ): List<Instant?> =
         when (block.type) {
             BlockType.NOW -> listOf(block.startedAt, nowEnd(block))
+
             BlockType.SCHEDULE -> block.range?.let { windowBoundaries(ctx.now, it, block.days) }.orEmpty()
+
             BlockType.LIMIT -> limitChangeTimes(ctx, block)
+
             BlockType.CYCLE -> cycleChangeTimes(ctx, block)
+
+            // Which days have a pause only changes at midnight.
+            BlockType.PAUSE -> listOf(periodEnd(ctx.now, LimitPeriod.DAILY))
         }
 
     private fun windowBoundaries(

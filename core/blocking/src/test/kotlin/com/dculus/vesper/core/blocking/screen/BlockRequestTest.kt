@@ -33,6 +33,12 @@ class BlockRequestTest {
     }
 
     @Test
+    fun `a pause keeps its seconds`() {
+        val request = BlockRequest("com.example", null, Decision.Block(BlockReason.PAUSE, "p", null, 20))
+        assertEquals(request, BlockRequest.from(request.toIntent(context)))
+    }
+
+    @Test
     fun `manual lock without end keeps a null end`() {
         val request = BlockRequest("com.example", null, Decision.Block(BlockReason.MANUAL_LOCK, null, null))
         assertEquals(request, BlockRequest.from(request.toIntent(context)))

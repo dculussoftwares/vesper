@@ -45,7 +45,7 @@ fun blockProgress(
             BlockProgress(minOf(used, useMins), useMins)
         }
 
-        BlockType.SCHEDULE, BlockType.NOW -> {
+        BlockType.SCHEDULE, BlockType.NOW, BlockType.PAUSE -> {
             null
         }
     }

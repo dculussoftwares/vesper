@@ -50,8 +50,10 @@ import androidx.compose.ui.unit.sp
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
+import com.dculus.vesper.core.model.DEFAULT_PAUSE_SECONDS
 import com.dculus.vesper.core.model.LimitPeriod
 import com.dculus.vesper.core.model.Strictness
+import com.dculus.vesper.core.model.isFor
 import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.charts.TickProgress
 import com.dculus.vesper.core.ui.components.AppIconStack
@@ -200,7 +202,8 @@ fun BlockScreen(
                 }
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(BlockTemplate.entries, key = { it.id }) { t -> TemplateCard(t) { actions.onTemplate(t) } }
+                        val templates = BlockTemplate.entries.filter { it.type.isFor(state.selected) }
+                        items(templates, key = { it.id }) { t -> TemplateCard(t) { actions.onTemplate(t) } }
                     }
                 }
             }
@@ -402,6 +405,7 @@ private fun typeLabel(type: BlockType): Int =
         BlockType.CYCLE -> R.string.block_type_cycle
         BlockType.SCHEDULE -> R.string.block_type_schedule
         BlockType.NOW -> R.string.block_type_now
+        BlockType.PAUSE -> R.string.block_type_pause
     }
 
 @Composable
@@ -439,6 +443,10 @@ internal fun ruleSentence(
             } else {
                 stringResource(R.string.block_rule_now_for, v5Duration(block.durationMins ?: 0))
             }
+        }
+
+        BlockType.PAUSE -> {
+            stringResource(R.string.block_rule_pause, block.pauseSecs ?: DEFAULT_PAUSE_SECONDS, daysText(block))
         }
     }
 
@@ -494,12 +502,17 @@ private fun TemplateCard(
                 stringResource(R.string.block_template_bedtime_name) to
                     stringResource(R.string.block_template_bedtime_desc)
             }
+
+            BlockTemplate.PAUSE -> {
+                stringResource(R.string.block_template_pause_name) to stringResource(R.string.block_template_pause_desc)
+            }
         }
     val code =
         stringResource(
             when (template.type) {
                 BlockType.CYCLE -> R.string.block_template_code_cycle
                 BlockType.LIMIT -> R.string.block_template_code_limit
+                BlockType.PAUSE -> R.string.block_template_code_pause
                 else -> R.string.block_template_code_schedule
             },
         )
@@ -523,6 +536,7 @@ private fun BlockType.tint(c: com.dculus.vesper.core.ui.theme.V5Colors): Color =
         BlockType.CYCLE -> c.green
         BlockType.SCHEDULE -> c.green
         BlockType.NOW -> c.ink
+        BlockType.PAUSE -> c.green
     }
 
 @Preview(widthDp = 390, heightDp = 844)

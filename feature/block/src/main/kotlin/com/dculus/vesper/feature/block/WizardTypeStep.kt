@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
@@ -34,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dculus.vesper.core.model.BlockType
+import com.dculus.vesper.core.model.isFor
 import com.dculus.vesper.core.ui.components.GlowCard
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.V5Card
@@ -52,6 +54,7 @@ private fun BlockType.nameRes(): Int =
         BlockType.CYCLE -> R.string.block_wizard_type_cycle_name
         BlockType.SCHEDULE -> R.string.block_wizard_type_schedule_name
         BlockType.NOW -> R.string.block_wizard_type_now_name
+        BlockType.PAUSE -> R.string.block_wizard_type_pause_name
     }
 
 private fun BlockType.descRes(): Int =
@@ -60,6 +63,7 @@ private fun BlockType.descRes(): Int =
         BlockType.CYCLE -> R.string.block_wizard_type_cycle_desc
         BlockType.SCHEDULE -> R.string.block_wizard_type_schedule_desc
         BlockType.NOW -> R.string.block_wizard_type_now_desc
+        BlockType.PAUSE -> R.string.block_wizard_type_pause_desc
     }
 
 @Composable
@@ -67,32 +71,42 @@ internal fun TypeStep(
     state: WizardUiState,
     actions: WizardActions,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        // The selection ring is drawn 6 dp outside its tile: keep room for it inside the list's clip.
-        contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 6.dp, bottom = 40.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        items(WizardTypes.chunked(2), key = { it.first().name }) { pair ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                pair.forEach { type ->
-                    TypeTile(
-                        type = type,
-                        selected = type == state.draft.type,
-                        onClick = { actions.onPickType(type) },
-                        modifier = Modifier.weight(1f),
-                    )
+    // Five tiles do not fit a phone: the CTA floats over them so it is always on screen, as on the apps step.
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            // The selection ring is drawn 6 dp outside its tile: keep room for it inside the list's clip.
+            contentPadding =
+                PaddingValues(start = ScreenPadding, end = ScreenPadding, top = 6.dp, bottom = CtaClearance),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            val types = WizardTypes.filter { it.isFor(state.draft.target) }
+            items(types.chunked(2), key = { it.first().name }) { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    pair.forEach { type ->
+                        TypeTile(
+                            type = type,
+                            selected = type == state.draft.type,
+                            onClick = { actions.onPickType(type) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    // A last tile alone keeps the size of the others.
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
-        item {
-            PillButton(
-                text = ctaLabel(state),
-                onClick = actions.onNext,
-                modifier = Modifier.padding(top = 8.dp).fillMaxWidth().testTag(WIZARD_CTA_TAG),
-                enabled = state.ready,
-            )
-        }
+        PillButton(
+            text = ctaLabel(state),
+            onClick = actions.onNext,
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = ScreenPadding, vertical = 8.dp)
+                    .fillMaxWidth()
+                    .testTag(WIZARD_CTA_TAG),
+            enabled = state.ready,
+        )
     }
 }
 

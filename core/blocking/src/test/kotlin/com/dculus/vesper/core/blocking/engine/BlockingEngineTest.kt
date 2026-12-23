@@ -172,6 +172,7 @@ class BlockingEngineTest {
         var breakEnds = 0
         val usage = ForegroundTimingUsage()
         val family = MutableStateFlow(FamilyRules())
+        val passes = PausePasses { scope.testScheduler.currentTime }
         val engine =
             BlockingEngine(
                 tracker,
@@ -194,6 +195,7 @@ class BlockingEngineTest {
                 { scope.testScheduler.currentTime },
                 StandardTestDispatcher(scope.testScheduler),
                 Optional.of(FamilyRulesSource { family }),
+                passes,
             )
 
         fun open(pkg: String) = tracker.onWindowStateChanged(pkg, "$pkg.Main")
@@ -278,6 +280,63 @@ class BlockingEngineTest {
             r.pass(60_000)
             assertEquals(2, r.presenter.shown.size)
             assertEquals(2, r.events.size)
+            r.engine.stop()
+        }
+
+    @Test fun pauseShowsWithoutABlockEventAndAPassLetsTheVisitThrough() =
+        runTest {
+            val r = rig(this)
+            r.blocks.upsert(block("pause", BlockType.PAUSE).copy(pauseSecs = 5))
+            r.engine.start()
+            r.open(APP)
+            r.pass(1_000)
+            val (pkg, decision) = r.presenter.shown.single()
+            assertEquals(APP, pkg)
+            assertEquals(Decision.Block(BlockReason.PAUSE, "pause", null, 5), decision)
+            assertTrue(r.events.isEmpty(), "a pause is not a block that fired")
+
+            // The pause screen goes home; "Open" grants the pass before the app comes to the front.
+            r.open(LAUNCHER)
+            r.pass(5_000)
+            r.passes.grant(APP)
+            r.open(APP)
+            r.pass(60_000)
+            // A quick reply elsewhere, then back.
+            r.open(OTHER)
+            r.pass(30_000)
+            r.open(APP)
+            r.pass(1_000)
+            assertEquals(1, r.presenter.shown.size)
+
+            r.open(OTHER)
+            r.pass(61_000)
+            r.open(APP)
+            r.pass(1_000)
+            assertEquals(2, r.presenter.shown.size)
+            assertTrue(r.events.isEmpty())
+            r.engine.stop()
+        }
+
+    @Test fun aPassDoesNotLiftARealBlock() =
+        runTest {
+            val r = rig(this)
+            r.blocks.upsert(block("pause", BlockType.PAUSE).copy(pauseSecs = 5))
+            r.engine.start()
+            r.open(LAUNCHER)
+            r.passes.grant(APP)
+            r.open(APP)
+            r.pass(1_000)
+            assertTrue(r.presenter.shown.isEmpty())
+
+            r.blocks.upsert(block("now", BlockType.NOW, durationMins = 10, startedAt = r.clock.instant()))
+            r.pass(1_000)
+            assertEquals(
+                BlockReason.NOW,
+                r.presenter.shown
+                    .single()
+                    .second.reason,
+            )
+            assertEquals(1, r.events.size)
             r.engine.stop()
         }
 

@@ -8,6 +8,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import kotlin.test.assertTrue
 
 /**
  * Harness for future migrations: create the DB at an old version from its exported schema, then
@@ -99,6 +100,23 @@ class MigrationTest {
             db.query("SELECT strictness FROM blocks").use {
                 it.moveToFirst()
                 assertEquals("OFF", it.getString(0))
+            }
+        }
+    }
+
+    @Test
+    fun `v5 to v6 adds pauseSecs as null and keeps the block`() {
+        helper.createDatabase(TEST_DB, 5).use { db ->
+            db.execSQL(
+                "INSERT INTO blocks (id, target, type, name, days, enabled, createdAt, source) " +
+                    "VALUES ('b', 'me', 'NOW', 'n', 127, 1, 0, 'MANUAL')",
+            )
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 6, true, VesperDatabase.MIGRATION_5_6).use { db ->
+            db.query("SELECT name, pauseSecs FROM blocks").use {
+                it.moveToFirst()
+                assertEquals("n", it.getString(0))
+                assertTrue(it.isNull(1))
             }
         }
     }

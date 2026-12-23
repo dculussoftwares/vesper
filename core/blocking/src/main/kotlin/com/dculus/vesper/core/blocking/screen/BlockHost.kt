@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.dculus.vesper.core.blocking.evaluator.BlockReason
 import com.dculus.vesper.core.blocking.evaluator.Decision
 import kotlinx.coroutines.delay
 import java.time.Clock
@@ -28,6 +29,7 @@ internal fun BlockHost(
     extras: BlockScreenExtras?,
     onGoHome: () -> Unit,
     onAllow: () -> Unit,
+    onOpenApp: () -> Unit,
 ) {
     var decision by remember(request) { mutableStateOf<Decision>(request.decision) }
     var now by remember(request) { mutableStateOf(clock.instant()) }
@@ -40,7 +42,8 @@ internal fun BlockHost(
         while (true) {
             now = clock.instant()
             decision = decisionSource.current(request.pkg, request.decision, now)
-            if (decision is Decision.Allow) {
+            // A block that ends with only a pause left is over: the pause comes when the app is opened.
+            if (decision is Decision.Allow || (decision.isPause() && !request.decision.isPause())) {
                 allow()
                 return@LaunchedEffect
             }
@@ -48,6 +51,20 @@ internal fun BlockHost(
         }
     }
     val block = decision as? Decision.Block ?: return
+    if (block.isPause()) {
+        PauseHost(
+            request = request,
+            onDontOpen = {
+                decisionSource.answerPause(request.pkg, false)
+                onGoHome()
+            },
+            onOpen = {
+                decisionSource.answerPause(request.pkg, true)
+                onOpenApp()
+            },
+        )
+        return
+    }
     BlockScreen(
         pkg = request.pkg,
         appLabel = request.appLabel,
@@ -58,3 +75,5 @@ internal fun BlockHost(
         extraActions = { extras?.Content(request.pkg, block, Modifier) },
     )
 }
+
+private fun Decision.isPause(): Boolean = this is Decision.Block && reason == BlockReason.PAUSE

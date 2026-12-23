@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.dculus.vesper.core.model.BlockDraft
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.LimitPeriod
+import com.dculus.vesper.core.model.PAUSE_SECONDS
 import com.dculus.vesper.core.model.RulerReadout
 import com.dculus.vesper.core.model.RulerScale
 import com.dculus.vesper.core.model.RulerScales
@@ -67,6 +68,8 @@ internal fun RuleCard(
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (draft.type == BlockType.SCHEDULE) {
                 SchedulePicker(draft.range, actions.onPreset, actions.onRange)
+            } else if (draft.type == BlockType.PAUSE) {
+                PausePicker(draft.pauseSecs, actions.onPauseSecs)
             } else {
                 val cycleUse = state.cycleEdit == CycleEdit.USE
                 if (draft.type == BlockType.CYCLE) {
@@ -91,6 +94,27 @@ internal fun RuleCard(
                 RulerBlock(rulerSpec(draft, cycleUse), onChange)
             }
         }
+    }
+}
+
+/** The length of the pause: the big readout and one chip per choice. */
+@Composable
+private fun PausePicker(
+    secs: Int,
+    onSelect: (Int) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        RulerReadoutText(
+            RulerReadout(secs.toString(), stringResource(R.string.block_wizard_pause_unit)),
+            R.string.block_wizard_sub_pause,
+        )
+        SegmentedPill(
+            options = PAUSE_SECONDS.map { stringResource(R.string.block_wizard_pause_chip, it) },
+            selectedIndex = PAUSE_SECONDS.indexOf(secs),
+            onSelect = { onSelect(PAUSE_SECONDS[it]) },
+            style = SegmentedPillStyle.Glass,
+            size = SegmentedPillSize.Medium,
+        )
     }
 }
 

@@ -18,4 +18,5 @@ data class BlockDraft(
     val days: DaysOfWeek = DaysOfWeek.WEEKDAYS,
     /** Used for this phone only. */
     val strictness: Strictness = Strictness.OFF,
+    val pauseSecs: Int = DEFAULT_PAUSE_SECONDS,
 )

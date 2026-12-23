@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,6 +55,7 @@ fun reasonRes(reason: BlockReason): Int =
         BlockReason.ALL_LOCKED -> R.string.block_reason_all_locked
         BlockReason.BEDTIME -> R.string.block_reason_bedtime
         BlockReason.TOTAL_LIMIT -> R.string.block_reason_total_limit
+        BlockReason.PAUSE -> R.string.block_reason_pause
     }
 
 /** Minutes of a cycle rule ("use, then lock"), for the rule line of a rest block. */
@@ -90,10 +92,60 @@ fun BlockScreen(
     extraActions: @Composable () -> Unit = {},
 ) {
     val name = appLabel?.takeIf { it.isNotBlank() } ?: pkg.substringAfterLast('.')
+    BlockScaffold(
+        modifier = modifier,
+        top = {
+            val colors = VesperTheme.colors
+            val type = VesperTheme.type
+            AppIconTile(
+                pkg = pkg,
+                size = 76.dp,
+                label = appLabel,
+                modifier = Modifier.shadow(16.dp, RoundedCornerShape(26.dp), clip = false, spotColor = colors.ink),
+            )
+            Text(
+                text = stringResource(R.string.block_resting, name),
+                style = type.headline,
+                color = colors.onGradient,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 22.dp),
+            )
+            TimeLine(timeLine)
+            val ruleText =
+                if (reason == BlockReason.CYCLE_REST && cycleRule != null) {
+                    stringResource(R.string.block_cycle_rule, cycleRule.use, cycleRule.rest, cycleRule.use)
+                } else {
+                    stringResource(reasonRes(reason))
+                }
+            Text(
+                text = ruleText,
+                style = type.body.copy(fontWeight = FontWeight.Medium),
+                color = colors.onGradient,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 300.dp).padding(top = 26.dp),
+            )
+        },
+        bottom = {
+            PillButton(
+                text = stringResource(R.string.block_close_app, name),
+                onClick = onGoHome,
+                variant = PillButtonVariant.White,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            extraActions()
+        },
+    )
+}
+
+/** The layout of the block and pause screens: [top] starts under the status bar, [bottom] sits at the bottom. */
+@Composable
+internal fun BlockScaffold(
+    top: @Composable ColumnScope.() -> Unit,
+    modifier: Modifier = Modifier,
+    bottom: @Composable ColumnScope.() -> Unit,
+) {
     V5Screen(darkContent = true, modifier = modifier, background = V5Gradients.blocked.adaptive) {
         Box(gradientGrain)
-        val colors = VesperTheme.colors
-        val type = VesperTheme.type
         // Scrolls when the window is short (landscape, large text); otherwise the button stays at the bottom.
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val minHeight = maxHeight
@@ -109,48 +161,12 @@ fun BlockScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AppIconTile(
-                        pkg = pkg,
-                        size = 76.dp,
-                        label = appLabel,
-                        modifier =
-                            Modifier.shadow(16.dp, RoundedCornerShape(26.dp), clip = false, spotColor = colors.ink),
-                    )
-                    Text(
-                        text = stringResource(R.string.block_resting, name),
-                        style = type.headline,
-                        color = colors.onGradient,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 22.dp),
-                    )
-                    TimeLine(timeLine)
-                    val ruleText =
-                        if (reason == BlockReason.CYCLE_REST && cycleRule != null) {
-                            stringResource(R.string.block_cycle_rule, cycleRule.use, cycleRule.rest, cycleRule.use)
-                        } else {
-                            stringResource(reasonRes(reason))
-                        }
-                    Text(
-                        text = ruleText,
-                        style = type.body.copy(fontWeight = FontWeight.Medium),
-                        color = colors.onGradient,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.widthIn(max = 300.dp).padding(top = 26.dp),
-                    )
-                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, content = top)
                 Column(
                     modifier = Modifier.padding(top = VesperTheme.spacing.gap22),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    PillButton(
-                        text = stringResource(R.string.block_close_app, name),
-                        onClick = onGoHome,
-                        variant = PillButtonVariant.White,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    extraActions()
-                }
+                    content = bottom,
+                )
             }
         }
     }

@@ -106,6 +106,10 @@ object BlockSummary {
             BlockType.NOW -> {
                 "$apps are blocked for the next ${v5Duration(draft.now)}."
             }
+
+            BlockType.PAUSE -> {
+                "A ${draft.pauseSecs} sec pause shows each time you open $apps, $days."
+            }
         }
     }
 
@@ -131,6 +135,10 @@ object BlockSummary {
 
             BlockType.NOW -> {
                 "Lock $apps for the next ${durationLabel(draft.now)}."
+            }
+
+            BlockType.PAUSE -> {
+                "Pause ${draft.pauseSecs} sec before opening $apps, $days."
             }
         }
     }
@@ -164,6 +172,10 @@ object BlockSummary {
 
             BlockType.NOW -> {
                 BlockNameAndDescription("Quick block", "Next ${durationLabel(draft.now)} · $apps")
+            }
+
+            BlockType.PAUSE -> {
+                BlockNameAndDescription("Pause before opening", "${draft.pauseSecs} sec pause · $apps")
             }
         }
     }

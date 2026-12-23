@@ -2,7 +2,13 @@ package com.dculus.vesper.core.model
 
 import java.time.Instant
 
-enum class BlockType { LIMIT, CYCLE, SCHEDULE, NOW }
+/** [PAUSE] does not forbid an app: a short pause shows each time it is opened. This phone only. */
+enum class BlockType { LIMIT, CYCLE, SCHEDULE, NOW, PAUSE }
+
+/** The pause lengths a [BlockType.PAUSE] block can have, in seconds. */
+val PAUSE_SECONDS = listOf(5, 10, 20, 30)
+
+const val DEFAULT_PAUSE_SECONDS = 10
 
 enum class LimitPeriod { DAILY, HOURLY }
 
@@ -24,6 +30,9 @@ sealed interface BlockTarget {
         val deviceId: String,
     ) : BlockTarget
 }
+
+/** A pause is only for the person's own phone: a child's phone knows nothing of it. */
+fun BlockType.isFor(target: BlockTarget): Boolean = this != BlockType.PAUSE || target == BlockTarget.ThisPhone
 
 data class Block(
     val id: String,
@@ -55,4 +64,6 @@ data class Block(
     val cycleScope: CycleScope = CycleScope.PER_APP,
     /** This phone only; never sent to a child's phone. */
     val strictness: Strictness = Strictness.OFF,
+    /** PAUSE */
+    val pauseSecs: Int? = null,
 )

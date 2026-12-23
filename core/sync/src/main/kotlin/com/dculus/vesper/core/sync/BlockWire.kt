@@ -83,9 +83,15 @@ internal fun parseWireBlock(
 private fun Block.hasFieldsOfItsType(): Boolean =
     when (type) {
         BlockType.LIMIT -> limitMins != null && period != null
+
         BlockType.CYCLE -> useMins != null && restMins != null
+
         BlockType.SCHEDULE -> range != null
+
         BlockType.NOW -> durationMins != null && startedAt != null
+
+        // A pause is for the person's own phone: a parent never sends one, and a child phone never enforces one.
+        BlockType.PAUSE -> false
     }
 
 @Suppress("ReturnCount")

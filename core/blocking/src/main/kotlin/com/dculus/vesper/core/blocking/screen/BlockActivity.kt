@@ -40,6 +40,7 @@ data class BlockRequest(
             .putExtra(EXTRA_BLOCK_ID, decision.blockId)
             .putExtra(EXTRA_UNTIL, decision.until?.toEpochMilli() ?: NO_END)
             .putExtra(EXTRA_TOKEN, token)
+            .putExtra(EXTRA_PAUSE_SECS, decision.pauseSecs ?: NO_PAUSE)
 
     companion object {
         private const val EXTRA_PKG = "pkg"
@@ -48,7 +49,9 @@ data class BlockRequest(
         private const val EXTRA_BLOCK_ID = "blockId"
         private const val EXTRA_UNTIL = "untilMs"
         private const val EXTRA_TOKEN = "token"
+        private const val EXTRA_PAUSE_SECS = "pauseSecs"
         private const val NO_END = -1L
+        private const val NO_PAUSE = 0
 
         fun from(intent: Intent?): BlockRequest? {
             val pkg = intent?.getStringExtra(EXTRA_PKG)
@@ -61,7 +64,12 @@ data class BlockRequest(
             return BlockRequest(
                 pkg,
                 intent.getStringExtra(EXTRA_LABEL),
-                Decision.Block(reason, intent.getStringExtra(EXTRA_BLOCK_ID), until),
+                Decision.Block(
+                    reason,
+                    intent.getStringExtra(EXTRA_BLOCK_ID),
+                    until,
+                    intent.getIntExtra(EXTRA_PAUSE_SECS, NO_PAUSE).takeIf { it != NO_PAUSE },
+                ),
                 intent.getLongExtra(EXTRA_TOKEN, 0L),
             )
         }
@@ -156,7 +164,11 @@ class BlockActivity : ComponentActivity() {
     @Composable
     private fun Content() {
         val current = request ?: return
-        BackHandler { goHome() }
+        BackHandler {
+            // Back on the pause screen is "Don't open".
+            if (current.decision.reason == BlockReason.PAUSE) decisionSource.answerPause(current.pkg, false)
+            goHome()
+        }
         BlockHost(
             request = current,
             decisionSource = decisionSource,
@@ -164,6 +176,10 @@ class BlockActivity : ComponentActivity() {
             extras = extras.orElse(null),
             onGoHome = ::goHome,
             onAllow = ::finishAndRemoveTask,
+            onOpenApp = {
+                openApp(current.pkg)
+                finishAndRemoveTask()
+            },
         )
     }
 

@@ -263,6 +263,7 @@ internal fun BlockWizardRoute(
                 onPeriod = viewModel::setPeriod,
                 onMins = viewModel::setMins,
                 onNow = viewModel::setNow,
+                onPauseSecs = viewModel::setPauseSecs,
                 onPreset = viewModel::pickSchedulePreset,
                 onDays = viewModel::setDays,
                 onCycleValue = viewModel::setCycleValue,

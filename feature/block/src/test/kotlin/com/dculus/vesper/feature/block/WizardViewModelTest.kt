@@ -153,6 +153,21 @@ class WizardViewModelTest {
         }
 
     @Test
+    fun aChildsPhoneHasNoPause() =
+        kotlinx.coroutines.test.runTest {
+            devices.devices.value = listOf(device())
+            val vm = viewModel()
+            vm.pickType(BlockType.PAUSE)
+            vm.next()
+            vm.flipTarget()
+            // Back to choosing a type, and the pause cannot be picked again there.
+            assertEquals(BlockType.LIMIT, vm.state.value.draft.type)
+            assertEquals(WIZARD_STEP_TYPE, vm.state.value.step)
+            vm.pickType(BlockType.PAUSE)
+            assertEquals(BlockType.LIMIT, vm.state.value.draft.type)
+        }
+
+    @Test
     fun togglingAppsAddsAndRemovesThem() {
         val vm = viewModel()
         vm.toggleApp(pkg("reddit"))

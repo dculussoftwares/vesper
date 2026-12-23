@@ -90,6 +90,7 @@ data class WizardActions(
     val onPeriod: (LimitPeriod) -> Unit = {},
     val onMins: (Int) -> Unit = {},
     val onNow: (Int) -> Unit = {},
+    val onPauseSecs: (Int) -> Unit = {},
     val onPreset: (SchedulePreset) -> Unit = {},
     val onDays: (DaysOfWeek) -> Unit = {},
     val onCycleValue: (Int) -> Unit = {},

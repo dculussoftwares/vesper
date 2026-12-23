@@ -41,6 +41,8 @@ data class BlockEntity(
     val source: BlockSource,
     @ColumnInfo(defaultValue = "PER_APP") val cycleScope: CycleScope = CycleScope.PER_APP,
     @ColumnInfo(defaultValue = "OFF") val strictness: Strictness = Strictness.OFF,
+    /** Seconds of a "pause before opening" block; null for every other type. */
+    val pauseSecs: Int? = null,
 )
 
 @Entity(

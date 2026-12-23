@@ -43,6 +43,18 @@
     <string name="block_reason_all_locked">Everything is locked now</string>
     <string name="block_reason_bedtime">It\'s bedtime.</string>
     <string name="block_reason_total_limit">Today\'s screen time is used up.</string>
+    <string name="block_reason_pause">A pause before you open it.</string>
+
+    <!-- "Pause before opening" screen -->
+    <string name="pause_title">Take a breath</string>
+    <string name="pause_question">Do you still want to open %1$s?</string>
+    <string name="pause_dont_open">Don\'t open</string>
+    <string name="pause_open">Open %1$s</string>
+    <plurals name="pause_countdown_started">
+        <item quantity="one">Countdown started, %1$d second.</item>
+        <item quantity="other">Countdown started, %1$d seconds.</item>
+    </plurals>
+    <string name="pause_countdown_done">Countdown finished.</string>
     <string name="usage_warning_half">Half your time on %1$s is used</string>
     <string name="usage_warning_one_min">1 min left on %1$s</string>
     <string name="usage_warning_final">%1$s locks in 3 seconds</string>

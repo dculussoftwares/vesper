@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockType
+import com.dculus.vesper.core.model.DEFAULT_PAUSE_SECONDS
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.LimitPeriod
 import com.dculus.vesper.core.model.dialLabel
@@ -50,6 +51,10 @@ fun blockDetail(
 
         BlockType.NOW -> {
             stringResource(R.string.sf_block_detail_now, durationLabel(b.durationMins ?: 0), apps)
+        }
+
+        BlockType.PAUSE -> {
+            stringResource(R.string.sf_block_detail_pause, b.pauseSecs ?: DEFAULT_PAUSE_SECONDS, apps)
         }
     }
 }

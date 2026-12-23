@@ -51,6 +51,9 @@ object AnalyticsEvents {
     /** A strict block or break asked before it was loosened, and how that ended. */
     const val STRICT_CHALLENGE = "strict_challenge"
 
+    /** The "pause before opening" screen was answered. No app name. */
+    const val PAUSE_SHOWN_RESULT = "pause_shown_result"
+
     // Home screen widget and Quick Settings tile
     const val WIDGET_ADDED = "widget_added"
     const val WIDGET_BREAK_TAPPED = "widget_break_tapped"
@@ -118,5 +121,6 @@ object AnalyticsEvents {
 
         const val STRICTNESS = "strictness"
         const val OUTCOME = "outcome"
+        const val RESULT = "result"
     }
 }

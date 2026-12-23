@@ -73,7 +73,8 @@ Every app event carries: `app_version`, `version_code`, `android_api`, `language
 | `onboarding_completed` | `granted_count` | Bottom button on the permissions screen |
 | `wizard_opened` | `target` (self/child), `template` | New block wizard opened |
 | `wizard_step` | `step` (2, 3) | Wizard advanced |
-| `block_created` / `block_edited` / `block_deleted` | `type`, `target`, `app_count`, `apps`, `minutes`, `template`, `strictness` (off/wait/type/locked) | Saved / deleted |
+| `block_created` / `block_edited` / `block_deleted` | `type`, `target`, `app_count`, `apps`, `minutes`, `template`, `strictness` (off/wait/type/locked); `type` includes `PAUSE` (pause before opening, no `minutes`) | Saved / deleted |
+| `pause_shown_result` | `result` (opened/left); no app name | "Pause before opening" screen answered: "Open" or "Don't open" (Back counts as left) |
 | `block_toggled` | `enabled`, `target` or `screen` | Block switch |
 | `quick_lock` | `enabled`, `package`, `target` | All apps tab lock / child app lock |
 | `break_started` | `minutes` | Take a break |

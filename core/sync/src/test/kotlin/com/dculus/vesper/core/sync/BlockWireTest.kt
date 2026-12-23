@@ -100,6 +100,14 @@ class BlockWireTest {
     }
 
     @Test
+    fun aPauseStaysOnThisPhone() {
+        val pause = base(BlockType.PAUSE).copy(pauseSecs = 10)
+        // No new key on the wire, and a child phone would not enforce the document if it got one.
+        assertEquals(base(BlockType.PAUSE).toWire(), pause.toWire())
+        assertNull(roundTrip(pause))
+    }
+
+    @Test
     fun aDocumentMissingItsTypeFieldsIsIgnored() {
         assertNull(parseWireBlock("x", base(BlockType.LIMIT).toWire()))
         assertNull(parseWireBlock("x", base(BlockType.NOW).copy(durationMins = 5).toWire()))

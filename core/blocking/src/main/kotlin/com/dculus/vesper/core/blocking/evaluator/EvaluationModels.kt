@@ -47,6 +47,9 @@ enum class BlockReason {
     ALL_LOCKED,
     BEDTIME,
     TOTAL_LIMIT,
+
+    /** Not a block: the "pause before opening" screen. It gives way to every other reason. */
+    PAUSE,
 }
 
 /** The id the daily total limit goes by in warnings and budgets; it is not a block. */
@@ -77,6 +80,8 @@ sealed interface Decision {
         val reason: BlockReason,
         val blockId: String?,
         val until: Instant?,
+        /** Length of the countdown of a [BlockReason.PAUSE]; null for every other reason. */
+        val pauseSecs: Int? = null,
     ) : Decision
 }
 
@@ -107,4 +112,6 @@ data class EvaluationContext(
     val family: FamilyRules = FamilyRules(),
     /** Screen time of the whole phone today, counted as the child sees it; only needed with a daily limit. */
     val totalUsedMs: Long = 0,
+    /** The person already went past the pause for this visit. It silences [BlockReason.PAUSE] and nothing else. */
+    val pausePassed: Boolean = false,
 )

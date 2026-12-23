@@ -39,6 +39,7 @@ fun Block.toEntity(): BlockEntity =
         source = source,
         cycleScope = cycleScope,
         strictness = strictness,
+        pauseSecs = pauseSecs,
     )
 
 fun Block.toAppEntities(): List<BlockAppEntity> = apps.map { BlockAppEntity(blockId = id, pkg = it) }
@@ -63,6 +64,7 @@ fun BlockWithApps.toModel(): Block =
         source = block.source,
         cycleScope = block.cycleScope,
         strictness = block.strictness,
+        pauseSecs = block.pauseSecs,
     )
 
 fun LockedApp.toEntity(): LockedAppEntity = LockedAppEntity(pkg = pkg, target = target.toKey(), since = since)

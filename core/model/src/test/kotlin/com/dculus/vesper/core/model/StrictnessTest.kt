@@ -29,6 +29,7 @@ class StrictnessTest {
             createdAt = now,
             source = BlockSource.MANUAL,
             strictness = Strictness.WAIT,
+            pauseSecs = 10.takeIf { type == BlockType.PAUSE },
         )
 
     private fun loosens(
@@ -66,6 +67,15 @@ class StrictnessTest {
         for (from in BlockType.entries) {
             for (to in BlockType.entries - from) assertTrue(isLoosening(block(from), block(to)), "$from to $to")
         }
+    }
+
+    @Test
+    fun `pauses loosen with fewer seconds or fewer days`() {
+        val old = block(BlockType.PAUSE)
+        assertTrue(loosens(old) { copy(pauseSecs = 5) })
+        assertFalse(loosens(old) { copy(pauseSecs = 30) })
+        assertTrue(loosens(old) { copy(days = DaysOfWeek.of(DayOfWeek.MONDAY)) })
+        assertFalse(loosens(old) { copy(days = DaysOfWeek.ALL) })
     }
 
     @Test

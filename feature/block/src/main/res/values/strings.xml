@@ -11,6 +11,8 @@
     <string name="block_type_cycle">Use, then lock</string>
     <string name="block_type_schedule">Blocked during hours</string>
     <string name="block_type_now">Blocked now</string>
+    <string name="block_type_pause">Pause before opening</string>
+    <string name="block_rule_pause">%1$d sec pause, %2$s</string>
     <string name="block_rule_limit">%1$s a day</string>
     <!-- v5-extra: M13-03 (hourly limits) -->
     <string name="block_rule_limit_hourly">%1$s an hour</string>
@@ -61,6 +63,9 @@
     <string name="block_template_code_cycle">CYC</string>
     <string name="block_template_code_schedule">HRS</string>
     <string name="block_template_code_limit">LIM</string>
+    <string name="block_template_pause_name">Think first</string>
+    <string name="block_template_pause_desc">A 10 sec pause before social apps open.</string>
+    <string name="block_template_code_pause">PAU</string>
 
     <!-- Block wizard -->
     <string name="block_wizard_back">Back</string>
@@ -76,6 +81,11 @@
     <string name="block_wizard_type_schedule_desc">School, work or bedtime</string>
     <string name="block_wizard_type_now_name">Block now</string>
     <string name="block_wizard_type_now_desc">Lock them right away</string>
+    <string name="block_wizard_type_pause_name">Pause before opening</string>
+    <string name="block_wizard_type_pause_desc">A short pause each time you open it.</string>
+    <string name="block_wizard_pause_unit">sec</string>
+    <string name="block_wizard_pause_chip">%1$d sec</string>
+    <string name="block_wizard_sub_pause">pause before it opens</string>
     <string name="block_wizard_step2_title">Which apps?</string>
     <string name="block_wizard_cta_continue">Continue</string>
     <plurals name="block_wizard_cta_continue_apps">

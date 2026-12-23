@@ -3,6 +3,8 @@ package com.dculus.vesper.core.blocking.engine
 import android.content.Context
 import android.os.SystemClock
 import android.provider.Settings
+import com.dculus.vesper.core.analytics.Analytics
+import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.blocking.evaluator.Decision
 import com.dculus.vesper.core.blocking.screen.BlockDecisionSource
 import com.dculus.vesper.core.blocking.screen.BlockPresenter
@@ -39,7 +41,21 @@ class EngineBlockDecisionSource
         private val engine: Lazy<BlockingEngine>,
         private val fallback: TimeBasedBlockDecisionSource,
         private val blocks: BlockRepository,
+        private val passes: PausePasses,
+        private val analytics: Analytics,
     ) : BlockDecisionSource {
+        override fun answerPause(
+            pkg: String,
+            opened: Boolean,
+        ) {
+            // Granted before the app is brought to the front, so the engine already lets it through there.
+            if (opened) passes.grant(pkg)
+            analytics.track(
+                AnalyticsEvents.PAUSE_SHOWN_RESULT,
+                mapOf(AnalyticsEvents.Props.RESULT to if (opened) "opened" else "left"),
+            )
+        }
+
         override suspend fun cycleRule(blockId: String?): CycleRuleMins? {
             val block = blockId?.let { blocks.get(it) }
             val use = block?.useMins

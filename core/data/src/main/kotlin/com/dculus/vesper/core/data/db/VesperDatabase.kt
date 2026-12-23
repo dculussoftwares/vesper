@@ -17,7 +17,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         UsageHourEntity::class,
         UsageTotalsEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -70,6 +70,14 @@ abstract class VesperDatabase : RoomDatabase() {
             object : Migration(4, 5) {
                 override fun migrate(db: SupportSQLiteDatabase) {
                     db.execSQL("ALTER TABLE blocks ADD COLUMN strictness TEXT NOT NULL DEFAULT 'OFF'")
+                }
+            }
+
+        /** Adds `blocks.pauseSecs`, used only by "pause before opening" blocks; older blocks have none. */
+        val MIGRATION_5_6 =
+            object : Migration(5, 6) {
+                override fun migrate(db: SupportSQLiteDatabase) {
+                    db.execSQL("ALTER TABLE blocks ADD COLUMN pauseSecs INTEGER")
                 }
             }
     }

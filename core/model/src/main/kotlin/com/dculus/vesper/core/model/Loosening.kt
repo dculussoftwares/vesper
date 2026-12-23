@@ -42,6 +42,11 @@ private fun rulesLoosened(
             val end = old.nowEndsAt()
             end != null && new.nowEndsAt()?.let { it < end } != false
         }
+
+        BlockType.PAUSE -> {
+            // A shorter pause asks less of the person; so does a day without one.
+            raised(new.pauseSecs, old.pauseSecs) || daysRemoved(old, new)
+        }
     }
 
 private fun limitLoosened(

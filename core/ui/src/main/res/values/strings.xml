@@ -148,6 +148,7 @@
     <string name="sf_block_detail_limit_hourly">%1$s an hour · %2$s</string>
     <string name="sf_block_detail_schedule">%1$s · %2$s · %3$s</string>
     <string name="sf_block_detail_now">%1$s · %2$s</string>
+    <string name="sf_block_detail_pause">%1$d sec pause · %2$s</string>
     <string name="sf_block_detail_apps_many">%1$d apps</string>
     <string name="sf_block_detail_apps_none">No apps</string>
     <string name="sf_block_days_every_day">Every day</string>

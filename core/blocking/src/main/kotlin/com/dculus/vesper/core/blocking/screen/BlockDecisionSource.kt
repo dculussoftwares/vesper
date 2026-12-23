@@ -25,6 +25,12 @@ fun interface BlockDecisionSource {
 
     /** Use / rest minutes of cycle block [blockId], for the rule line of a rest screen; null when unknown. */
     suspend fun cycleRule(blockId: String?): CycleRuleMins? = null
+
+    /** The person answered the pause of [pkg]; [opened] lets it through for this visit. */
+    fun answerPause(
+        pkg: String,
+        opened: Boolean,
+    ) = Unit
 }
 
 /** Default: the block holds until its end time; nothing else is known here. */
