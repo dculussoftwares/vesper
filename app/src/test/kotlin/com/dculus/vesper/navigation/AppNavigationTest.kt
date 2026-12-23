@@ -49,6 +49,7 @@ import com.dculus.vesper.core.sync.FakeAuthRepository
 import com.dculus.vesper.core.sync.FakeCommandRepository
 import com.dculus.vesper.core.sync.FakeDeviceBlocksRepository
 import com.dculus.vesper.core.sync.FakeDeviceUnlinkRepository
+import com.dculus.vesper.core.sync.FakeFamilyLimitsRepository
 import com.dculus.vesper.core.sync.FakeLinkHandshakeRepository
 import com.dculus.vesper.core.sync.FakeRemoteDeviceRepository
 import com.dculus.vesper.core.sync.FakeRequestDecisionRepository
@@ -78,6 +79,7 @@ import com.dculus.vesper.feature.block.TargetApp
 import com.dculus.vesper.feature.block.TargetAppsProvider
 import com.dculus.vesper.feature.block.WizardViewModel
 import com.dculus.vesper.feature.devices.DevicesViewModel
+import com.dculus.vesper.feature.devices.FamilyLimitsViewModel
 import com.dculus.vesper.feature.devices.LinkAddViewModel
 import com.dculus.vesper.feature.devices.LinkConfirmViewModel
 import com.dculus.vesper.feature.devices.RemoteDeviceViewModel
@@ -172,6 +174,16 @@ class AppNavigationTest {
             FakeAuthRepository(),
             Clock.systemUTC(),
         )
+    private val familyLimitsViewModel =
+        FamilyLimitsViewModel(
+            SavedStateHandle(mapOf("deviceId" to "device")),
+            FakeLinkedDevicesRepository(),
+            FakeFamilyLimitsRepository(),
+            FakeRemoteDeviceRepository(),
+            CommandSender(FakeCommandRepository()),
+            FakeAuthRepository(),
+            Clock.systemUTC(),
+        )
     private val accountAuth = FakeAuthRepository()
     private val accountViewModel =
         AccountViewModel(
@@ -232,6 +244,7 @@ class AppNavigationTest {
                     linkConfirmViewModel = { linkConfirmViewModel },
                     devicesViewModel = { devicesViewModel },
                     remoteDeviceViewModel = { remoteDeviceViewModel },
+                    familyLimitsViewModel = { familyLimitsViewModel },
                 )
             }
         }

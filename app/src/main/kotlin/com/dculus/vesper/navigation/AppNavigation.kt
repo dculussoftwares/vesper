@@ -52,6 +52,7 @@ import com.dculus.vesper.feature.block.finishBlockWizard
 import com.dculus.vesper.feature.block.navigateToBlockEditor
 import com.dculus.vesper.feature.block.navigateToBlockWizard
 import com.dculus.vesper.feature.devices.DevicesViewModel
+import com.dculus.vesper.feature.devices.FamilyLimitsViewModel
 import com.dculus.vesper.feature.devices.LinkAddViewModel
 import com.dculus.vesper.feature.devices.LinkConfirmViewModel
 import com.dculus.vesper.feature.devices.RemoteDeviceViewModel
@@ -95,6 +96,7 @@ fun VesperNavigation(
     linkConfirmViewModel: (@Composable () -> LinkConfirmViewModel)? = null,
     devicesViewModel: (@Composable () -> DevicesViewModel)? = null,
     remoteDeviceViewModel: (@Composable () -> RemoteDeviceViewModel)? = null,
+    familyLimitsViewModel: (@Composable () -> FamilyLimitsViewModel)? = null,
     onScreen: (String) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
@@ -140,6 +142,7 @@ fun VesperNavigation(
                     linkConfirmViewModel,
                     devicesViewModel,
                     remoteDeviceViewModel,
+                    familyLimitsViewModel,
                     toast::show,
                 )
             }
@@ -201,6 +204,7 @@ private fun AppNavHost(
     linkConfirmViewModel: (@Composable () -> LinkConfirmViewModel)?,
     devicesViewModel: (@Composable () -> DevicesViewModel)?,
     remoteDeviceViewModel: (@Composable () -> RemoteDeviceViewModel)?,
+    familyLimitsViewModel: (@Composable () -> FamilyLimitsViewModel)?,
     showToast: (String) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -301,6 +305,7 @@ private fun AppNavHost(
                 onNewBlock = { navController.navigateToBlockWizard(target = it) },
                 onMessage = showToast,
                 viewModelProvider = remoteDeviceViewModel,
+                familyViewModelProvider = familyLimitsViewModel,
             )
         }
     }
