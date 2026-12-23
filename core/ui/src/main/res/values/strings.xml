@@ -188,4 +188,15 @@
     </plurals>
     <string name="strict_emergency_ready">Emergency unlock is ready for this one change.</string>
     <string name="strict_emergency_use">Make the change now</string>
+    <string name="sf_category_social">Social</string>
+    <string name="sf_category_games">Games</string>
+    <string name="sf_category_video">Video</string>
+    <string name="sf_category_social_apps">Social apps</string>
+    <string name="sf_category_game_apps">Game apps</string>
+    <string name="sf_category_video_apps">Video apps</string>
+    <string name="sf_category_apps_pair">%1$s and %2$s</string>
+    <plurals name="sf_category_apps_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
 </resources>

@@ -12,6 +12,8 @@ import com.dculus.vesper.core.blocking.evaluator.CycleKey
 import com.dculus.vesper.core.blocking.evaluator.CycleState
 import com.dculus.vesper.core.blocking.evaluator.Decision
 import com.dculus.vesper.core.blocking.screen.BlockPresenter
+import com.dculus.vesper.core.data.repository.CategoryApps
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.Bedtime
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockSource
@@ -27,6 +29,7 @@ import com.dculus.vesper.core.model.LimitPeriod
 import com.dculus.vesper.core.model.TimeRange
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeBreakRepository
+import com.dculus.vesper.core.testing.FakeCategoryApps
 import com.dculus.vesper.core.testing.FakeLockedAppsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -162,7 +165,8 @@ class BlockingEngineTest {
     ) {
         val clock = VirtualClock(scope)
         val tracker = ForegroundAppTracker(FakeEnv())
-        val blocks = FakeBlockRepository()
+        val categories = FakeCategoryApps()
+        val blocks = FakeBlockRepository(categories)
         val locked = FakeLockedAppsRepository(clock)
         val breaks = FakeBreakRepository(clock)
         val settings = FakeSettingsRepository()
@@ -280,6 +284,58 @@ class BlockingEngineTest {
             r.pass(60_000)
             assertEquals(2, r.presenter.shown.size)
             assertEquals(2, r.events.size)
+            r.engine.stop()
+        }
+
+    @Test fun aNewlyInstalledGameIsBlockedWithoutAnEdit() =
+        runTest {
+            val r = rig(this)
+            r.blocks.upsert(
+                block("games", BlockType.NOW, apps = emptySet(), durationMins = 60, startedAt = r.clock.instant())
+                    .copy(categories = setOf(AppCategory.GAMES)),
+            )
+            r.engine.start()
+            r.open(APP)
+            r.pass(1_000)
+            assertTrue(r.presenter.shown.isEmpty())
+
+            // Installed while it is already in front.
+            r.categories.apps.value = CategoryApps(mapOf(AppCategory.GAMES to setOf(APP)))
+            r.pass(1_000)
+            assertEquals(
+                APP,
+                r.presenter.shown
+                    .single()
+                    .first,
+            )
+            r.engine.stop()
+        }
+
+    @Test fun theAppsOfACategoryShareOneLimit() =
+        runTest {
+            val r = rig(this)
+            r.categories.apps.value = CategoryApps(mapOf(AppCategory.SOCIAL to setOf(APP, OTHER)))
+            r.blocks.upsert(
+                block("limit", BlockType.LIMIT, apps = emptySet(), limitMins = 1, period = LimitPeriod.DAILY)
+                    .copy(categories = setOf(AppCategory.SOCIAL)),
+            )
+            r.engine.start()
+            r.open(APP)
+            r.pass(40_000)
+            r.open(OTHER)
+            r.pass(30_000)
+            assertEquals(
+                OTHER,
+                r.presenter.shown
+                    .first()
+                    .first,
+            )
+            assertEquals(
+                BlockReason.LIMIT_DAILY,
+                r.presenter.shown
+                    .first()
+                    .second.reason,
+            )
             r.engine.stop()
         }
 

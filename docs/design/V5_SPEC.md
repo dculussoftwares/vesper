@@ -372,6 +372,7 @@ bar width relative to the top app.
 | Home | Shipped Home items v5 doesn't show (e.g. average marker, launches/unlocks stats, per-block toggles) | M13-08 |
 | Cleanup | Remove v2 tokens/components/fonts, move `core.ui.v5` → final package, light root theme, docs | M13-07 |
 | Pause before opening | A fifth block type (this phone only) and its full-screen pause, see below | (no story) |
+| App categories | "Social", "Games" and "Video" above the app grid (this phone only), see below | (no story) |
 
 M13 stories have no v5 mock-ups: use v5 components and patterns, keep shipped copy, and put screenshots in the PR for
 design sign-off.
@@ -387,6 +388,15 @@ design sign-off.
   are removed) · "Take a breath" · countdown numeral; then "Do you still want to open {app}?" · `White` "Don't open"
   · text "Open {app}". Back means "Don't open". The countdown starts over if the screen goes to the background or off.
   TalkBack hears the start and the end of the countdown only.
+
+**App categories.** No new visual style.
+- Wizard step 2, above the grid (this phone only): three equal cards "Social" / "Games" / "Video", each with "{n}
+  apps" or "none yet; new ones are added"; selected has the 2 dp ink ring of a selected app tile. Below them "New apps
+  in it are added automatically.", plus for a time limit "The time limit is shared by all the apps you choose."
+- Covered apps show as selected with a small category name; a tap says "{app} is chosen with {category}. Turn off
+  {category} to remove it." TalkBack reads "Chosen with {category}".
+- Block cards, Home rows, the widget, the summary and the edit screen's "Apps" row name the block "Social apps",
+  "Social apps and Game apps" or "Social apps and {n} more".
 
 ## 8. Open questions (defaults used until answered)
 1. **Goal editing.** v5 shows "3h goal" but no way to change it. Default: fixed 3 h; an editor is a later story.

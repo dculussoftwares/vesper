@@ -24,9 +24,9 @@ internal class BlockState(
         now: ZonedDateTime,
     ): Boolean =
         try {
-            val used = if (block.type == BlockType.LIMIT) usage.usage(block.apps, now) else emptyMap()
+            val used = if (block.type == BlockType.LIMIT) usage.usage(block.allApps, now) else emptyMap()
             val states = cycleStates(block)
-            block.apps.any { pkg ->
+            block.allApps.any { pkg ->
                 val context =
                     EvaluationContext(
                         now = now,
@@ -49,7 +49,7 @@ internal class BlockState(
     private suspend fun cycleStates(block: Block): Map<CycleKey, CycleState> {
         if (block.type != BlockType.CYCLE) return emptyMap()
         val states = mutableMapOf<CycleKey, CycleState>()
-        block.apps
+        block.allApps
             .map(block::cycleKey)
             .distinct()
             .forEach { key -> cycles.load(key)?.let { states[key] = it } }

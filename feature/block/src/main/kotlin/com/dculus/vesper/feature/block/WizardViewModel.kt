@@ -12,6 +12,7 @@ import com.dculus.vesper.core.blocking.strict.StrictChallengeController
 import com.dculus.vesper.core.blocking.strict.StrictGate
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockDraft
 import com.dculus.vesper.core.model.BlockSource
@@ -79,7 +80,19 @@ data class WizardUiState(
     /** True while "Discard your changes?" is shown (back or close with unsaved edits). */
     val confirmDiscard: Boolean = false,
 ) {
-    val selectedCount: Int get() = draft.apps.size
+    /** Apps of this phone that a chosen category covers; they cannot be unticked one by one. */
+    val coveredApps: Set<String>
+        get() =
+            if (draft.target != BlockTarget.ThisPhone) {
+                emptySet()
+            } else {
+                apps.filter { it.category in draft.categories }.mapTo(linkedSetOf()) { it.pkg }
+            }
+
+    val selectedCount: Int get() = (draft.apps + coveredApps).size
+
+    /** Whether the apps step is done: an app, or a category (which may have no app yet). */
+    val hasSelection: Boolean get() = draft.apps.isNotEmpty() || draft.categories.isNotEmpty()
 
     /** Display names of the selected apps, in selection order. */
     val appLabels: List<String>
@@ -111,6 +124,12 @@ sealed interface WizardEvent {
 
     /** Continue was pressed on step 2 with no app selected. */
     data object PickAtLeastOneApp : WizardEvent
+
+    /** A covered app was tapped: only [category] can take it out. */
+    data class CoveredByCategory(
+        val category: AppCategory,
+        val appLabel: String,
+    ) : WizardEvent
 
     /** The target tag was tapped but no child phone is linked: toast "Link a child's phone first". */
     data object NoLinkedPhone : WizardEvent
@@ -263,7 +282,12 @@ class WizardViewModel
                     val apps =
                         template?.prefill(newTarget, installed)?.draft?.apps
                             ?: BlockDraft().apps.filterTo(linkedSetOf()) { it in installed }
-                    val draft = s.draft.copy(target = newTarget, apps = apps)
+                    // A child's phone knows nothing of categories.
+                    val categories =
+                        s.draft.categories
+                            .takeIf { newTarget == BlockTarget.ThisPhone }
+                            .orEmpty()
+                    val draft = s.draft.copy(target = newTarget, apps = apps, categories = categories)
                     if (draft.type.isFor(newTarget)) {
                         s.copy(draft = draft)
                     } else {
@@ -294,11 +318,26 @@ class WizardViewModel
         }
 
         fun toggleApp(pkg: String) {
+            val current = mutableState.value
+            if (pkg in current.coveredApps) {
+                val app = current.apps.first { it.pkg == pkg }
+                emit(WizardEvent.CoveredByCategory(checkNotNull(app.category), app.label))
+                return
+            }
             mutableState.update { s ->
                 val apps = if (pkg in s.draft.apps) s.draft.apps - pkg else s.draft.apps + pkg
                 s.copy(draft = s.draft.copy(apps = apps))
             }
         }
+
+        /** A category card. Categories are only for this phone. */
+        fun toggleCategory(category: AppCategory) =
+            mutableState.update { s ->
+                if (s.draft.target != BlockTarget.ThisPhone) return@update s
+                val chosen = s.draft.categories
+                val categories = if (category in chosen) chosen - category else chosen + category
+                s.copy(draft = s.draft.copy(categories = categories))
+            }
 
         /** The CTA: steps 1 and 2 advance (step 2 needs an app); step 3 saves the block and turns it on. */
         fun next() {
@@ -308,7 +347,7 @@ class WizardViewModel
                     Unit
                 }
 
-                s.step >= WIZARD_STEP_APPS && s.draft.apps.isEmpty() -> {
+                s.step >= WIZARD_STEP_APPS && !s.hasSelection -> {
                     emit(WizardEvent.PickAtLeastOneApp)
                 }
 
@@ -391,6 +430,7 @@ class WizardViewModel
                 // A child's blocks are controlled by the parent, so only this phone's can be strict.
                 strictness = draft.strictness.takeIf { draft.target == BlockTarget.ThisPhone } ?: Strictness.OFF,
                 pauseSecs = draft.pauseSecs.takeIf { draft.type == BlockType.PAUSE },
+                categories = draft.categories.takeIf { draft.target == BlockTarget.ThisPhone }.orEmpty(),
             )
         }
 
@@ -592,6 +632,7 @@ private fun Block.toDraft(): BlockDraft {
         days = days,
         strictness = strictness,
         pauseSecs = pauseSecs ?: defaults.pauseSecs,
+        categories = categories,
     )
 }
 

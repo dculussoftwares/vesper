@@ -2,6 +2,7 @@ package com.dculus.vesper.core.data.repository
 
 import androidx.room.Room
 import com.dculus.vesper.core.data.db.VesperDatabase
+import kotlinx.coroutines.flow.flowOf
 import org.robolectric.RuntimeEnvironment
 import java.time.Clock
 
@@ -19,7 +20,7 @@ class RoomBlockRepositoryTest : BlockRepositoryContract() {
 
     override fun create(): BlockRepository {
         holder = InMemoryDb()
-        return RoomBlockRepository(holder.db.blockDao())
+        return RoomBlockRepository(holder.db.blockDao()) { flowOf(CategoryApps()) }
     }
 
     override fun close() = holder.db.close()

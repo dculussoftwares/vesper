@@ -31,18 +31,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dculus.vesper.core.model.AppCategory
+import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.ui.components.AppIconTile
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.V5TextField
+import com.dculus.vesper.core.ui.components.categoryName
 import com.dculus.vesper.core.ui.icons.V5Icons
 import com.dculus.vesper.core.ui.theme.VesperTheme
 
@@ -55,6 +61,7 @@ internal fun AppsStep(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val shownApps = remember(state.apps, query) { state.apps.filter { matchesSearch(it.label, query) } }
+    val covered = state.coveredApps
     // The CTA floats over the grid so it stays reachable however far the list is scrolled.
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -71,6 +78,9 @@ internal fun AppsStep(
                     modifier = Modifier.padding(bottom = 4.dp).testTag(APPS_SEARCH_TAG),
                 )
             }
+            if (state.draft.target == BlockTarget.ThisPhone) {
+                item(key = "categories") { CategoryRow(state, actions.onToggleCategory) }
+            }
             if (shownApps.isEmpty() && query.isNotBlank()) {
                 item(key = "no_match") { NoAppsMatch(query.trim()) }
             }
@@ -79,7 +89,8 @@ internal fun AppsStep(
                     row.forEach { app ->
                         AppTile(
                             app = app,
-                            selected = app.pkg in state.draft.apps,
+                            selected = app.pkg in state.draft.apps || app.pkg in covered,
+                            coveredBy = app.category.takeIf { app.pkg in covered },
                             onToggle = { actions.onToggleApp(app.pkg) },
                             modifier = Modifier.weight(1f),
                         )
@@ -97,7 +108,7 @@ internal fun AppsStep(
                     .padding(horizontal = ScreenPadding, vertical = 8.dp)
                     .fillMaxWidth()
                     .testTag(WIZARD_CTA_TAG),
-            enabled = state.ready && state.selectedCount > 0,
+            enabled = state.ready && state.hasSelection,
         )
     }
 }
@@ -112,11 +123,14 @@ private const val APP_COLUMNS = 3
 private fun AppTile(
     app: TargetApp,
     selected: Boolean,
+    coveredBy: AppCategory?,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val c = VesperTheme.colors
     val shape = RoundedCornerShape(AppTileRadius)
+    val note = coveredBy?.let { categoryName(LocalResources.current, it) }
+    val noteState = note?.let { stringResource(R.string.block_category_selected_by, it) }
     Box(
         modifier =
             modifier
@@ -125,6 +139,7 @@ private fun AppTile(
                 .background(c.surface)
                 .then(if (selected) Modifier.border(2.dp, c.ink, shape) else Modifier)
                 .testTag(wizardAppTag(app.pkg))
+                .then(if (noteState != null) Modifier.semantics { stateDescription = noteState } else Modifier)
                 .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onToggle() }),
         contentAlignment = Alignment.Center,
     ) {
@@ -142,6 +157,15 @@ private fun AppTile(
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )
+            if (note != null) {
+                Text(
+                    note,
+                    style = VesperTheme.type.body.copy(fontSize = 12.sp),
+                    color = c.textSecondary,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
         if (selected) {
             Box(

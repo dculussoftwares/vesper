@@ -87,6 +87,8 @@ internal fun paddedMmss(ms: Long): String {
 internal data class HomeBlockUi(
     val block: Block,
     val appLabels: List<String>,
+    /** Apps that can be shown as icons. */
+    val iconApps: List<String> = block.apps.toList(),
 )
 
 /** Everything on Home except the break tile. */
@@ -104,7 +106,7 @@ internal data class HomeUiState(
         get() =
             blocks
                 .filter { it.block.enabled }
-                .flatMap { it.block.apps }
+                .flatMap { it.iconApps }
                 .distinct()
                 .take(TILTED_APPS)
 

@@ -22,6 +22,11 @@ internal fun blockProperties(block: Block): Map<String, Any?> =
                 .sorted()
                 .take(MAX_APPS)
                 .joinToString(","),
+        Props.CATEGORIES to
+            block.categories
+                .sorted()
+                .joinToString(",") { it.name.lowercase() }
+                .ifEmpty { null },
         Props.MINUTES to
             (block.limitMins ?: block.useMins ?: block.durationMins)?.let { AnalyticsBuckets.nearest5(it.toLong()) },
     )

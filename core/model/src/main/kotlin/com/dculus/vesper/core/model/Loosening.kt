@@ -18,6 +18,8 @@ fun isLoosening(
         (old.enabled && !new.enabled) ||
         new.target != old.target ||
         !new.apps.containsAll(old.apps) ||
+        // Apps joining a category (categoryApps) are not the person's change, so only the choice is compared.
+        !new.categories.containsAll(old.categories) ||
         new.type != old.type ||
         rulesLoosened(old, new)
 

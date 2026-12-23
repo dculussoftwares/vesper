@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.dculus.vesper.core.model.BlockSummary
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.CycleScope
@@ -37,6 +38,7 @@ import com.dculus.vesper.core.ui.components.SegmentedPill
 import com.dculus.vesper.core.ui.components.SegmentedPillSize
 import com.dculus.vesper.core.ui.components.StrictnessPicker
 import com.dculus.vesper.core.ui.components.V5Card
+import com.dculus.vesper.core.ui.components.categoryAppsText
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import java.time.DayOfWeek
 
@@ -64,12 +66,15 @@ private fun AppsRow(
                     color = VesperTheme.colors.ink,
                 )
                 Text(
-                    pluralStringResource(
-                        R.plurals.block_wizard_apps_row_count,
-                        state.selectedCount,
-                        state.selectedCount,
-                    ) +
-                        " · " + state.appLabels.joinToString(),
+                    if (state.draft.categories.isNotEmpty()) {
+                        chosenCategoriesText(state)
+                    } else {
+                        pluralStringResource(
+                            R.plurals.block_wizard_apps_row_count,
+                            state.selectedCount,
+                            state.selectedCount,
+                        ) + " · " + state.appLabels.joinToString()
+                    },
                     style = VesperTheme.type.body,
                     color = VesperTheme.colors.textSecondary,
                     maxLines = 2,
@@ -165,7 +170,11 @@ internal fun RulesStep(
                     color = VesperTheme.colors.textSecondary,
                 )
                 Text(
-                    state.summary,
+                    if (state.draft.categories.isEmpty()) {
+                        state.summary
+                    } else {
+                        BlockSummary.sentenceV5(state.draft, listOf(chosenCategoriesText(state)))
+                    },
                     style = VesperTheme.type.body.copy(fontSize = 19.sp, lineHeight = 26.sp),
                     color = VesperTheme.colors.ink,
                     modifier = Modifier.testTag(WIZARD_SUMMARY_TAG),
@@ -199,3 +208,7 @@ private fun StrictCard(
         }
     }
 }
+
+@Composable
+private fun chosenCategoriesText(state: WizardUiState): String =
+    categoryAppsText(state.draft.categories, (state.draft.apps - state.coveredApps).size)

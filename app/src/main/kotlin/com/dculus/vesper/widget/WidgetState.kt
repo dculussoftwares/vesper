@@ -1,6 +1,7 @@
 package com.dculus.vesper.widget
 
 import com.dculus.vesper.core.blocking.evaluator.AppUsageSnapshot
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.BreakSession
@@ -19,12 +20,16 @@ internal data class ScreenTimeUi(
     val goalMins: Int,
 )
 
-/** One time-limit block: [appLabel] and [moreApps] name it, [leftMins] is 0 once it is used up. */
+/**
+ * One time-limit block: [appLabel] and [moreApps] name it, [leftMins] is 0 once it is used up. A block with
+ * [categories] is named by those instead, and [moreApps] counts the apps chosen besides them.
+ */
 internal data class LimitRowUi(
     val blockId: String,
     val appLabel: String,
     val moreApps: Int,
     val leftMins: Int,
+    val categories: Set<AppCategory> = emptySet(),
 )
 
 internal data class WidgetState(
@@ -60,7 +65,7 @@ internal fun limitsToday(
 ): List<Block> =
     blocks.filter {
         it.type == BlockType.LIMIT && it.enabled && it.limitMins != null && it.period != null &&
-            it.apps.isNotEmpty() && now.dayOfWeek in it.days
+            (it.allApps.isNotEmpty() || it.categories.isNotEmpty()) && now.dayOfWeek in it.days
     }
 
 /** Pure: what the widget shows. */
@@ -75,11 +80,13 @@ private fun limitRows(inputs: WidgetInputs): List<LimitRowUi> =
     limitsToday(inputs.blocks, inputs.now)
         .map { block ->
             val labels =
-                block.apps
-                    .map { inputs.appLabels[it] ?: fallbackAppLabel(it) }
-                    .sortedBy { it.lowercase() }
+                if (block.categories.isEmpty()) {
+                    block.apps.map { inputs.appLabels[it] ?: fallbackAppLabel(it) }.sortedBy { it.lowercase() }
+                } else {
+                    emptyList()
+                }
             val usedMs =
-                block.apps.sumOf { pkg ->
+                block.allApps.sumOf { pkg ->
                     val used = inputs.usage[pkg]
                     when (block.period) {
                         LimitPeriod.HOURLY -> used?.thisHourMs
@@ -90,8 +97,10 @@ private fun limitRows(inputs: WidgetInputs): List<LimitRowUi> =
             leftMs to
                 LimitRowUi(
                     blockId = block.id,
-                    appLabel = labels.first(),
-                    moreApps = labels.size - 1,
+                    appLabel = labels.firstOrNull().orEmpty(),
+                    moreApps =
+                        if (block.categories.isEmpty()) labels.size - 1 else (block.apps - block.categoryApps).size,
+                    categories = block.categories,
                     // Rounded up: "0 min left" is only ever shown as "Used up".
                     leftMins = ((leftMs + MILLIS_PER_MINUTE - 1) / MILLIS_PER_MINUTE).toInt(),
                 )

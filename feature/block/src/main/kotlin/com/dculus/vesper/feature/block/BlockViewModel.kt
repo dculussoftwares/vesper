@@ -63,6 +63,8 @@ data class BlockRowUi(
     val appLabels: List<String>,
     /** Today's usage against the allowance of a limit or cycle block; null for the other types. */
     val progress: BlockProgress? = null,
+    /** Apps whose icons the card shows. */
+    val iconApps: List<String> = block.apps.toList(),
 )
 
 /** One row of the All apps tab. [locked] is a manual lock (indefinite) on the selected target. */
@@ -551,7 +553,13 @@ class BlockViewModel
                 tab = l.tab,
                 blocks =
                     blocksByTarget[selected].orEmpty().map { b ->
-                        BlockRowUi(b, b.apps.map { labels[it] ?: fallbackAppLabel(it) }, blockProgress(b, todayMins))
+                        BlockRowUi(
+                            block = b,
+                            appLabels = b.apps.map { labels[it] ?: fallbackAppLabel(it) },
+                            progress = blockProgress(b, todayMins),
+                            // Of a category only what is installed: a removed app has no icon.
+                            iconApps = (b.apps + b.categoryApps.filter { it in labels }).toList(),
+                        )
                     },
                 apps =
                     (shown + lockedOnly)

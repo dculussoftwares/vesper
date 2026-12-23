@@ -34,6 +34,7 @@ interface BlockDao {
     suspend fun upsert(
         block: BlockEntity,
         apps: List<BlockAppEntity>,
+        categoryApps: Set<String> = emptySet(),
     ) {
         // A changed cycle rule (or type) must start from a clean state, not from the old rest timers and usage.
         val old = cycleRuleOf(block.id)
@@ -43,8 +44,25 @@ interface BlockDao {
         deleteApps(block.id)
         insertApps(apps)
         // Cycle state of apps dropped from the block must not resurface if they are re-added later.
-        deleteCycleStateOfRemovedApps(block.id)
+        if (categoryApps.isEmpty()) {
+            deleteCycleStateOfRemovedApps(block.id)
+        } else {
+            // The apps of a category are not in block_apps: a save must not end their running rest.
+            val covered = apps.mapTo(HashSet()) { it.pkg } + categoryApps + CYCLE_TOTAL_PKG
+            cycleStatePkgs(block.id)
+                .filter { it !in covered }
+                .forEach { deleteCycleStateOf(block.id, it) }
+        }
     }
+
+    @Query("SELECT pkg FROM cycle_state WHERE blockId = :blockId")
+    suspend fun cycleStatePkgs(blockId: String): List<String>
+
+    @Query("DELETE FROM cycle_state WHERE blockId = :blockId AND pkg = :pkg")
+    suspend fun deleteCycleStateOf(
+        blockId: String,
+        pkg: String,
+    )
 
     @Query(
         "SELECT type || ':' || IFNULL(useMins, '') || ':' || IFNULL(restMins, '') || ':' || cycleScope " +

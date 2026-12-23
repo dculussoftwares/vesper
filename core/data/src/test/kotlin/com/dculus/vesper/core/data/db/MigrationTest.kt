@@ -121,6 +121,28 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun `v6 to v7 adds no categories and keeps the block and its apps`() {
+        helper.createDatabase(TEST_DB, 6).use { db ->
+            db.execSQL(
+                "INSERT INTO blocks (id, target, type, name, days, enabled, createdAt, source) " +
+                    "VALUES ('b', 'me', 'NOW', 'n', 127, 1, 0, 'MANUAL')",
+            )
+            db.execSQL("INSERT INTO block_apps (blockId, pkg) VALUES ('b', 'a')")
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 7, true, VesperDatabase.MIGRATION_6_7).use { db ->
+            db.query("SELECT name, categories FROM blocks").use {
+                it.moveToFirst()
+                assertEquals("n", it.getString(0))
+                assertEquals("", it.getString(1))
+            }
+            db.query("SELECT COUNT(*) FROM block_apps").use {
+                it.moveToFirst()
+                assertEquals(1, it.getInt(0))
+            }
+        }
+    }
+
     private companion object {
         const val TEST_DB = "migration-test"
     }

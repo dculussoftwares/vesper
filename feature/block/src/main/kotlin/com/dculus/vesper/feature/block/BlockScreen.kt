@@ -68,6 +68,7 @@ import com.dculus.vesper.core.ui.components.SoftPill
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.components.V5TextField
 import com.dculus.vesper.core.ui.components.V5Toggle
+import com.dculus.vesper.core.ui.components.categoryAppsText
 import com.dculus.vesper.core.ui.icons.V5Icons
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -310,7 +311,12 @@ private fun BlockCard(
 ) {
     val c = VesperTheme.colors
     val block = row.block
-    val title = blockTitle(row.appLabels)
+    val title =
+        if (block.categories.isEmpty()) {
+            blockTitle(row.appLabels)
+        } else {
+            categoryAppsText(block.categories, (block.apps - block.categoryApps).size)
+        }
     val editLabel = stringResource(R.string.block_edit_description, title)
     V5Card(
         modifier = Modifier.fillMaxWidth().alpha(if (block.enabled) 1f else 0.6f).testTag(blockRowTag(block.id)),
@@ -329,7 +335,7 @@ private fun BlockCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AppIconStack(
-                        pkgs = block.apps.toList(),
+                        pkgs = row.iconApps,
                         size = 38.dp,
                         labels = block.apps.zip(row.appLabels).toMap(),
                         modifier = Modifier.padding(start = 8.dp),

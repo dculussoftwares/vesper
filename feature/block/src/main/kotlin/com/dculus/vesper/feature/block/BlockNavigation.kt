@@ -29,6 +29,7 @@ import com.dculus.vesper.core.navigation.Block
 import com.dculus.vesper.core.navigation.BlockWizard
 import com.dculus.vesper.core.ui.components.ToastController
 import com.dculus.vesper.core.ui.components.V5ToastHost
+import com.dculus.vesper.core.ui.components.categoryName
 import kotlinx.coroutines.flow.MutableStateFlow
 
 fun NavController.navigateToBlock(navOptions: NavOptions? = null) = navigate(Block, navOptions)
@@ -218,6 +219,16 @@ internal fun BlockWizardRoute(
                     toast.show(pickOneApp)
                 }
 
+                is WizardEvent.CoveredByCategory -> {
+                    toast.show(
+                        resources.getString(
+                            R.string.block_category_covered,
+                            event.appLabel,
+                            categoryName(resources, event.category),
+                        ),
+                    )
+                }
+
                 WizardEvent.NoLinkedPhone -> {
                     toast.show(linkFirst)
                 }
@@ -258,6 +269,7 @@ internal fun BlockWizardRoute(
                 onClose = viewModel::close,
                 onPickType = viewModel::pickType,
                 onToggleApp = viewModel::toggleApp,
+                onToggleCategory = viewModel::toggleCategory,
                 onNext = viewModel::next,
                 onFlipTarget = viewModel::flipTarget,
                 onPeriod = viewModel::setPeriod,

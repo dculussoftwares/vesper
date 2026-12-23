@@ -46,7 +46,7 @@ class WidgetStateLoader
                 val now = ZonedDateTime.ofInstant(clock.instant(), clock.zone)
                 val all = blocks.observeByTarget(BlockTarget.ThisPhone).first()
                 val screenTime = screenTime()
-                val pkgs = if (screenTime == null) emptySet() else limitsToday(all, now).flatMap { it.apps }.toSet()
+                val pkgs = if (screenTime == null) emptySet() else limitsToday(all, now).flatMap { it.allApps }.toSet()
                 widgetState(
                     WidgetInputs(
                         now = now,

@@ -1,6 +1,7 @@
 package com.dculus.vesper.core.data.db
 
 import androidx.room.TypeConverter
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.BlockSource
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DaysOfWeek
@@ -36,6 +37,14 @@ class Converters {
 
     @TypeConverter
     fun intToDays(value: Int): DaysOfWeek = DaysOfWeek(value)
+
+    /** Comma separated names; a name this version does not know is dropped. */
+    @TypeConverter
+    fun categoriesToString(value: Set<AppCategory>): String = value.sorted().joinToString(",") { it.name }
+
+    @TypeConverter
+    fun stringToCategories(value: String): Set<AppCategory> =
+        value.split(",").mapNotNullTo(linkedSetOf()) { name -> AppCategory.entries.firstOrNull { it.name == name } }
 
     @TypeConverter
     fun blockTypeToString(value: BlockType): String = value.name

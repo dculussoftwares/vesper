@@ -64,6 +64,8 @@ data class Permissions(
 data class AppInfo(
     val pkg: String,
     val label: String,
+    /** Only known for apps of this phone. */
+    val category: AppCategory? = null,
 )
 
 data class DayUsage(

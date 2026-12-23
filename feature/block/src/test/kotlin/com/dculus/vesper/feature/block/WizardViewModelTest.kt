@@ -2,6 +2,7 @@ package com.dculus.vesper.feature.block
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DaysOfWeek
@@ -16,6 +17,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -175,6 +177,74 @@ class WizardViewModelTest {
         vm.toggleApp(pkg("instagram"))
         assertEquals(setOf(pkg("youtube"), pkg("reddit")), vm.state.value.draft.apps)
     }
+
+    private fun categorised() =
+        listOf(
+            TargetApp(pkg("instagram"), "Instagram", 0, AppCategory.SOCIAL),
+            TargetApp(pkg("reddit"), "Reddit", 0, AppCategory.SOCIAL),
+            TargetApp(pkg("chrome"), "Chrome", 0),
+        )
+
+    @Test
+    fun aCategoryCoversItsAppsAndTheyCannotBeUnticked() =
+        kotlinx.coroutines.test.runTest {
+            apps.apps.value = categorised()
+            val vm = viewModel()
+            vm.toggleCategory(AppCategory.SOCIAL)
+            assertEquals(setOf(pkg("instagram"), pkg("reddit")), vm.state.value.coveredApps)
+            assertEquals(2, vm.state.value.selectedCount)
+            vm.events.test {
+                vm.toggleApp(pkg("reddit"))
+                assertEquals(WizardEvent.CoveredByCategory(AppCategory.SOCIAL, "Reddit"), awaitItem())
+            }
+            assertEquals(setOf(pkg("instagram")), vm.state.value.draft.apps)
+
+            vm.toggleCategory(AppCategory.SOCIAL)
+            assertTrue(
+                vm.state.value.coveredApps
+                    .isEmpty(),
+            )
+            assertEquals(1, vm.state.value.selectedCount)
+        }
+
+    @Test
+    fun aCategoryWithNoAppsYetCanBeSavedAlone() =
+        kotlinx.coroutines.test.runTest {
+            apps.apps.value = listOf(TargetApp(pkg("chrome"), "Chrome", 0))
+            val vm = viewModel()
+            vm.next()
+            vm.toggleCategory(AppCategory.GAMES)
+            assertTrue(vm.state.value.hasSelection)
+            vm.next()
+            assertEquals(WIZARD_STEP_RULES, vm.state.value.step)
+            vm.next()
+            val saved = blocks.observeByTarget(BlockTarget.ThisPhone).first().single()
+            assertEquals(setOf(AppCategory.GAMES), saved.categories)
+            assertTrue(saved.apps.isEmpty())
+        }
+
+    @Test
+    fun aChildsPhoneGetsNoCategories() =
+        kotlinx.coroutines.test.runTest {
+            devices.devices.value = listOf(device())
+            apps.apps.value = categorised()
+            val vm = viewModel()
+            vm.toggleCategory(AppCategory.SOCIAL)
+            vm.flipTarget()
+            assertTrue(
+                vm.state.value.draft.categories
+                    .isEmpty(),
+            )
+            vm.toggleCategory(AppCategory.SOCIAL)
+            assertTrue(
+                vm.state.value.draft.categories
+                    .isEmpty(),
+            )
+            assertTrue(
+                vm.state.value.coveredApps
+                    .isEmpty(),
+            )
+        }
 
     @Test
     fun continueAdvancesStepByStepAndStopsAtTheRules() {

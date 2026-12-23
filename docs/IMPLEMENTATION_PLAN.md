@@ -145,7 +145,7 @@ data class Block(
     val target: BlockTarget,
     val type: BlockType,
     val name: String,
-    val apps: Set<String>,          // package names
+    val apps: Set<String>,          // package names chosen one by one
     val limitMins: Int?,            // LIMIT
     val period: LimitPeriod?,       // LIMIT
     val useMins: Int?,              // CYCLE
@@ -159,7 +159,9 @@ data class Block(
     val source: BlockSource,        // MANUAL, TEMPLATE, AI
     val strictness: Strictness,     // OFF, WAIT, TYPE, LOCKED; this phone only, never synced
     val pauseSecs: Int?,            // PAUSE: 5, 10, 20 or 30
-)
+    val categories: Set<AppCategory>, // SOCIAL, GAMES, VIDEO; this phone only, never synced
+    val categoryApps: Set<String>,  // what the categories stand for now; filled in on read, never stored
+)                                   // enforcement uses allApps = apps + categoryApps
 data class BreakSession(val startedAt: Instant, val endsAt: Instant, val lengthMins: Int, val strictness: Strictness)
 data class Permissions(val usage: Boolean, val accessibility: Boolean, val overlay: Boolean, val notifications: Boolean)
 data class LinkedDevice(val id: String, val name: String, val model: String, val battery: Int?, val currentApp: String?,
@@ -177,6 +179,19 @@ phone, it is not on the wire, and Kids drops such a document.
 - A pause writes no `block_events` row (it is not a block that fired) and has no budget or warnings.
 - Strict mode: fewer seconds, fewer apps or days, switched off or deleted count as loosening. A pause is "in force" all
   day on its days.
+
+**App categories** let a block on this phone cover "Social", "Games" or "Video", apps installed later included.
+- An app's category is the built-in map (`KnownApps.categories`) or else what it declares to Android
+  (`ApplicationInfo.category`, or the old "is a game" flag). Only launchable apps count; home screens and the
+  never-blocked allowlist are left out. No network lookup and no new permission.
+- One place turns categories into packages: `BlockRepository` (`withCategoryApps`), fed by `InstalledCategoryApps`,
+  which follows the existing package-change broadcast. Engine, widget, lists and StrictGate read `Block.allApps`.
+- A removed app stays a member (remembered in the settings DataStore), so uninstalling neither refunds a shared limit
+  nor lets a reinstall slip through.
+- Counting is the same as for apps chosen one by one: a limit is shared by all of them; "use, then lock" is per app or
+  total, as chosen.
+- Strict mode: removing a category is loosening, adding one is not; an app joining is not a change by the person.
+- A child's phone has no categories: the wizard hides them and nothing about them is on the wire.
 
 Dial configs (from the prototype `DIALS`):
 

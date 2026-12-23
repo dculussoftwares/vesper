@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.CycleScope
 import com.dculus.vesper.core.model.DaysOfWeek
@@ -85,6 +86,7 @@ data class WizardActions(
     val onClose: () -> Unit = {},
     val onPickType: (BlockType) -> Unit = {},
     val onToggleApp: (String) -> Unit = {},
+    val onToggleCategory: (AppCategory) -> Unit = {},
     val onNext: () -> Unit = {},
     val onFlipTarget: () -> Unit = {},
     val onPeriod: (LimitPeriod) -> Unit = {},
@@ -219,8 +221,10 @@ internal fun ctaLabel(state: WizardUiState): String =
         }
 
         WIZARD_STEP_APPS -> {
-            if (state.selectedCount == 0) {
+            if (!state.hasSelection) {
                 stringResource(R.string.block_wizard_pick_one_app)
+            } else if (state.selectedCount == 0) {
+                stringResource(R.string.block_wizard_cta_continue)
             } else {
                 pluralStringResource(R.plurals.block_wizard_cta_continue_apps, state.selectedCount, state.selectedCount)
             }

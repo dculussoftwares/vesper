@@ -29,6 +29,9 @@ internal abstract class RepositoryModule {
     abstract fun blocks(impl: RoomBlockRepository): BlockRepository
 
     @Binds
+    abstract fun categoryMemory(impl: DataStoreCategoryMemory): CategoryMemory
+
+    @Binds
     abstract fun lockedApps(impl: RoomLockedAppsRepository): LockedAppsRepository
 
     @Binds

@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.sync
 
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockSource
 import com.dculus.vesper.core.model.BlockTarget
@@ -59,6 +60,14 @@ class BlockWireTest {
         for (block in blocks) {
             assertEquals(block.copy(target = BlockTarget.ThisPhone), roundTrip(block))
         }
+    }
+
+    /** Categories are this phone's own: nothing about them goes to a child's phone. */
+    @Test
+    fun categoriesAreNeverSent() {
+        val block = base(BlockType.LIMIT).copy(limitMins = 30, period = LimitPeriod.DAILY)
+        val withCategory = block.copy(categories = setOf(AppCategory.GAMES), categoryApps = setOf("com.game"))
+        assertEquals(block.toWire(), withCategory.toWire())
     }
 
     /** Strict mode is this phone's own: a child's phone, old or new, never hears of it. */

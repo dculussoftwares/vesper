@@ -4,11 +4,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.AppInfo
+import com.dculus.vesper.core.model.appCategory
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
@@ -67,11 +70,39 @@ class PackageManagerInstalledAppsRepository
                     @Suppress("DEPRECATION")
                     pm.queryIntentActivities(intent, 0)
                 }
+            // Home screens are never part of a category, whatever they declare.
+            val homes =
+                pm
+                    .queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+                    .mapNotNullTo(HashSet()) { it.activityInfo?.packageName }
+            val categories =
+                resolved.associate {
+                    val pkg = it.activityInfo.packageName
+                    pkg to appCategory(pkg, it.activityInfo.applicationInfo?.declaredCategory())
+                }
             return toSortedApps(
                 entries = resolved.map { it.activityInfo.packageName to it.loadLabel(pm).toString() },
                 excluded = OwnPackages,
-            )
+            ).map { app ->
+                if (app.pkg in homes) app else app.copy(category = categories[app.pkg])
+            }
         }
+    }
+
+/** What an app says it is (Android 8+), or the older "is a game" flag. */
+internal fun ApplicationInfo.declaredCategory(): AppCategory? =
+    when {
+        category == ApplicationInfo.CATEGORY_GAME -> AppCategory.GAMES
+
+        category == ApplicationInfo.CATEGORY_SOCIAL -> AppCategory.SOCIAL
+
+        category == ApplicationInfo.CATEGORY_VIDEO -> AppCategory.VIDEO
+
+        @Suppress("DEPRECATION")
+        (flags and ApplicationInfo.FLAG_IS_GAME != 0)
+        -> AppCategory.GAMES
+
+        else -> null
     }
 
 /** Dedupes by package, drops [excluded] packages and sorts by label using the locale's collation. */

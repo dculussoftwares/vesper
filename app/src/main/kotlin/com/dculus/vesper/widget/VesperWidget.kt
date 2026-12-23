@@ -47,6 +47,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.dculus.vesper.R
 import com.dculus.vesper.core.model.v5Duration
+import com.dculus.vesper.core.ui.components.categoryAppsText
 import com.dculus.vesper.core.ui.theme.V5Colors
 import com.dculus.vesper.navigation.LaunchSource
 import com.dculus.vesper.navigation.openAppIntent
@@ -234,7 +235,9 @@ private fun LimitsColumn(
 private fun LimitRow(row: LimitRowUi) {
     val context = LocalContext.current
     val name =
-        if (row.moreApps == 0) {
+        if (row.categories.isNotEmpty()) {
+            categoryAppsText(context.resources, row.categories, row.moreApps)
+        } else if (row.moreApps == 0) {
             row.appLabel
         } else {
             context.resources.getQuantityString(R.plurals.widget_apps_more, row.moreApps, row.appLabel, row.moreApps)

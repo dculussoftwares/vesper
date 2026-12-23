@@ -167,7 +167,13 @@ class HomeViewModel
                 installedApps.observeLaunchableApps(),
             ) { list, installed ->
                 val labels = installed.associate { it.pkg to it.label }
-                list.map { b -> HomeBlockUi(b, b.apps.map { labels[it] ?: fallbackAppLabel(it) }) }
+                list.map { b ->
+                    HomeBlockUi(
+                        block = b,
+                        appLabels = b.apps.map { labels[it] ?: fallbackAppLabel(it) },
+                        iconApps = (b.apps + b.categoryApps.filter { it in labels }).toList(),
+                    )
+                }
             }
 
         /** The dashboard: header, gauge card, this phone's blocks and the linked phones. */

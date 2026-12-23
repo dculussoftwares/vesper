@@ -12,6 +12,7 @@ import com.dculus.vesper.core.blocking.screen.BlockScreenLauncher
 import com.dculus.vesper.core.blocking.screen.CycleRuleMins
 import com.dculus.vesper.core.blocking.screen.TimeBasedBlockDecisionSource
 import com.dculus.vesper.core.data.repository.BlockRepository
+import com.dculus.vesper.core.data.repository.CategoryAppsSource
 import dagger.Binds
 import dagger.BindsOptionalOf
 import dagger.Lazy
@@ -97,6 +98,9 @@ internal abstract class EngineModule {
 
     @Binds
     abstract fun allowlist(impl: AndroidBlockAllowlistProvider): BlockAllowlistProvider
+
+    @Binds
+    abstract fun categoryApps(impl: InstalledCategoryApps): CategoryAppsSource
 
     @Binds
     abstract fun cycleStore(impl: RoomCycleStateStore): CycleStateStore

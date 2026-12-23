@@ -21,9 +21,10 @@ fun blockDetail(
     appLabels: List<String>,
 ): String {
     val apps =
-        when (appLabels.size) {
-            0 -> stringResource(R.string.sf_block_detail_apps_none)
-            1, 2 -> appLabels.joinToString(", ")
+        when {
+            b.categories.isNotEmpty() -> categoryAppsText(b.categories, (b.apps - b.categoryApps).size)
+            appLabels.isEmpty() -> stringResource(R.string.sf_block_detail_apps_none)
+            appLabels.size <= 2 -> appLabels.joinToString(", ")
             else -> stringResource(R.string.sf_block_detail_apps_many, appLabels.size)
         }
     return when (b.type) {

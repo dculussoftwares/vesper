@@ -58,7 +58,7 @@ object RuleEvaluator {
         if (ctx.pausePassed || ctx.pkg in ctx.userAllowed) return null
         val block =
             ctx.blocks
-                .filter { it.enabled && it.type == BlockType.PAUSE && ctx.pkg in it.apps }
+                .filter { it.enabled && it.type == BlockType.PAUSE && ctx.pkg in it.allApps }
                 .filter { ctx.now.dayOfWeek in it.days }
                 .maxByOrNull { it.pauseSecs ?: DEFAULT_PAUSE_SECONDS }
                 ?: return null
@@ -79,7 +79,7 @@ object RuleEvaluator {
             times += ctx.breakSession?.endsAt
             times += ctx.focusSession?.endsAt
         }
-        ctx.blocks.filter { it.enabled && ctx.pkg in it.apps }.forEach { times += blockChangeTimes(ctx, it) }
+        ctx.blocks.filter { it.enabled && ctx.pkg in it.allApps }.forEach { times += blockChangeTimes(ctx, it) }
         times += familyChangeTimes(ctx)
         return times.filterNotNull().filter { it > now }.minOrNull()
     }
@@ -93,7 +93,7 @@ object RuleEvaluator {
         if (ctx.pkg in ctx.allowlist || isLocked(ctx)) return emptyList()
         val blockWarnings =
             ctx.blocks
-                .filter { it.enabled && ctx.pkg in it.apps }
+                .filter { it.enabled && ctx.pkg in it.allApps }
                 .mapNotNull { block ->
                     val (total, remaining) = budget(ctx, block) ?: return@mapNotNull null
                     warningKind(total, remaining)?.let { UsageWarning(block.id, it, remaining) }
@@ -127,7 +127,7 @@ object RuleEvaluator {
         if (ctx.pkg in ctx.allowlist || isLocked(ctx)) return null
         val blockBudgets =
             ctx.blocks
-                .filter { it.enabled && ctx.pkg in it.apps }
+                .filter { it.enabled && ctx.pkg in it.allApps }
                 .mapNotNull { block -> budget(ctx, block)?.let { (total, left) -> AppBudget(block.id, total, left) } }
         val total = totalBudget(ctx)?.let { (total, left) -> AppBudget(FAMILY_TOTAL_ID, total, left) }
         return (blockBudgets + listOfNotNull(total)).minByOrNull { it.remainingMs }
@@ -244,7 +244,7 @@ object RuleEvaluator {
         if (ctx.pkg !in ctx.userAllowed) out += everyAppCandidates(ctx)
         out += familyCandidates(ctx)
         for (block in ctx.blocks) {
-            if (!block.enabled || ctx.pkg !in block.apps) continue
+            if (!block.enabled || ctx.pkg !in block.allApps) continue
             val match =
                 when (block.type) {
                     BlockType.NOW -> nowBlock(ctx, block)
@@ -311,7 +311,7 @@ object RuleEvaluator {
         block: Block,
         period: LimitPeriod,
     ): Long =
-        block.apps.sumOf { app ->
+        block.allApps.sumOf { app ->
             val u = ctx.usage[app]
             when (period) {
                 LimitPeriod.DAILY -> u?.todayMs ?: 0L

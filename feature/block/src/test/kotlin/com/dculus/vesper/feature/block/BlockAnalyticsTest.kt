@@ -1,6 +1,7 @@
 package com.dculus.vesper.feature.block
 
 import com.dculus.vesper.core.analytics.AnalyticsEvents.Props
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import org.junit.Assert.assertEquals
@@ -23,6 +24,17 @@ class BlockAnalyticsTest {
         // The limit wins over the other lengths, then use, then duration.
         assertEquals(20L, blockProperties(cycleBlock().copy(limitMins = 22, durationMins = 90))[Props.MINUTES])
         assertEquals(10L, blockProperties(cycleBlock().copy(durationMins = 90))[Props.MINUTES])
+    }
+
+    @Test
+    fun `categories are sent by name and their apps are not`() {
+        val block =
+            limitBlock().copy(categories = setOf(AppCategory.VIDEO, AppCategory.SOCIAL), categoryApps = setOf("p"))
+        val props = blockProperties(block)
+        assertEquals("social,video", props[Props.CATEGORIES])
+        assertEquals(2, props[Props.APP_COUNT])
+        assertEquals(block.apps.sorted().joinToString(","), props[Props.APPS])
+        assertEquals(null, blockProperties(limitBlock())[Props.CATEGORIES])
     }
 
     @Test

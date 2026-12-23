@@ -5,6 +5,7 @@ import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.blocking.engine.MonotonicClock
 import com.dculus.vesper.core.blocking.evaluator.CycleKey
 import com.dculus.vesper.core.blocking.evaluator.CycleState
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockSource
 import com.dculus.vesper.core.model.BlockTarget
@@ -92,6 +93,24 @@ class StrictGateTest {
             assertEquals(Strictness.WAIT, gate.forBlock(limit, null)?.level)
             usage.usedMs["a"] = Duration.ofMinutes(30).toMillis()
             assertEquals(Strictness.LOCKED, gate.forBlock(limit, null)?.level)
+        }
+
+    @Test
+    fun `taking a category out asks, adding one or a newly installed app does not`() =
+        runTest {
+            val games = limit.copy(categories = setOf(AppCategory.GAMES), categoryApps = setOf("game"))
+            assertEquals(Strictness.WAIT, gate.forBlock(games, games.copy(categories = emptySet()))?.level)
+            assertNull(gate.forBlock(games, games.copy(categories = setOf(AppCategory.GAMES, AppCategory.VIDEO))))
+            // As the wizard saves it: without the packages, which it never chose.
+            assertNull(gate.forBlock(games, games.copy(categoryApps = emptySet())))
+        }
+
+    @Test
+    fun `time spent in a category's apps counts towards a locked limit`() =
+        runTest {
+            val games = limit.copy(categories = setOf(AppCategory.GAMES), categoryApps = setOf("game"))
+            usage.usedMs["game"] = Duration.ofMinutes(30).toMillis()
+            assertEquals(Strictness.LOCKED, gate.forBlock(games, null)?.level)
         }
 
     @Test

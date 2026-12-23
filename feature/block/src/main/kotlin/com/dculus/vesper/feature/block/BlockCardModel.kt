@@ -30,7 +30,7 @@ fun blockProgress(
 ): BlockProgress? {
     return when (block.type) {
         BlockType.LIMIT -> {
-            val used = block.apps.sumOf { todayMins[it] ?: 0 }
+            val used = block.allApps.sumOf { todayMins[it] ?: 0 }
             block.limitMins?.takeIf { block.period != LimitPeriod.HOURLY }?.let { BlockProgress(used, it) }
         }
 
@@ -38,9 +38,9 @@ fun blockProgress(
             val useMins = block.useMins ?: return null
             val used =
                 if (block.cycleScope == CycleScope.TOTAL) {
-                    block.apps.sumOf { todayMins[it] ?: 0 }
+                    block.allApps.sumOf { todayMins[it] ?: 0 }
                 } else {
-                    block.apps.maxOfOrNull { todayMins[it] ?: 0 } ?: 0
+                    block.allApps.maxOfOrNull { todayMins[it] ?: 0 } ?: 0
                 }
             BlockProgress(minOf(used, useMins), useMins)
         }

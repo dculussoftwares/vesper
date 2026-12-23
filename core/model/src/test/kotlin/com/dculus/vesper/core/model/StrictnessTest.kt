@@ -51,6 +51,20 @@ class StrictnessTest {
     }
 
     @Test
+    fun `removing a category loosens, adding one or gaining an app does not`() {
+        for (type in BlockType.entries) {
+            val old = block(type).copy(categories = setOf(AppCategory.GAMES))
+            assertTrue(loosens(old) { copy(categories = emptySet()) })
+            assertTrue(loosens(old) { copy(categories = setOf(AppCategory.SOCIAL)) })
+            assertFalse(loosens(old) { copy(categories = categories + AppCategory.SOCIAL) })
+            // What the repository fills in is not the person's change, in either direction.
+            val installed = old.copy(categoryApps = setOf("game"))
+            assertFalse(isLoosening(installed, old))
+            assertFalse(isLoosening(old, installed))
+        }
+    }
+
+    @Test
     fun `tightening never loosens`() {
         for (type in BlockType.entries) {
             val old = block(type)

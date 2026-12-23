@@ -99,6 +99,7 @@ object AnalyticsEvents {
 
         /** Comma-separated packages of the apps in a block (at most 10). */
         const val APPS = "apps"
+        const val CATEGORIES = "categories"
         const val TEMPLATE = "template"
         const val EARLY = "early"
         const val REASON = "reason"

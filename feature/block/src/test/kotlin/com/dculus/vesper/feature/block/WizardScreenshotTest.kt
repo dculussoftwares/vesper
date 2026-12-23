@@ -4,10 +4,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.BlockDraft
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.TimeRange
+import com.dculus.vesper.core.model.appCategory
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
@@ -36,7 +38,7 @@ class WizardScreenshotTest {
             "com.whatsapp" to "WhatsApp",
             "com.netflix.mediaclient" to "Netflix",
             "com.example.games" to "Games",
-        ).map { (pkg, label) -> TargetApp(pkg, label, 0) }
+        ).map { (pkg, label) -> TargetApp(pkg, label, 0, appCategory(pkg, null)) }
 
     private fun shot(
         name: String,
@@ -69,7 +71,11 @@ class WizardScreenshotTest {
                 ready = true,
                 step = WIZARD_STEP_APPS,
                 apps = catalog,
-                draft = BlockDraft(apps = linkedSetOf("com.instagram.android", "com.zhiliaoapp.musically")),
+                draft =
+                    BlockDraft(
+                        apps = linkedSetOf("com.instagram.android", "com.zhiliaoapp.musically"),
+                        categories = setOf(AppCategory.SOCIAL),
+                    ),
             ),
         )
 

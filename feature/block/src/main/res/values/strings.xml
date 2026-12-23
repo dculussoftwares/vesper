@@ -155,4 +155,13 @@
     <string name="block_list_title">Your blocks</string>
     <string name="block_apps_title">Installed apps</string>
     <string name="block_all_apps_sub">Lock an app until you turn it off</string>
+    <plurals name="block_category_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="block_category_none">none yet; new ones are added</string>
+    <string name="block_category_hint">New apps in it are added automatically.</string>
+    <string name="block_category_shared_limit">The time limit is shared by all the apps you choose.</string>
+    <string name="block_category_selected_by">Chosen with %1$s</string>
+    <string name="block_category_covered">%1$s is chosen with %2$s. Turn off %2$s to remove it.</string>
 </resources>

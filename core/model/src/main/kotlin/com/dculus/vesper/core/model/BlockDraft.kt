@@ -19,4 +19,6 @@ data class BlockDraft(
     /** Used for this phone only. */
     val strictness: Strictness = Strictness.OFF,
     val pauseSecs: Int = DEFAULT_PAUSE_SECONDS,
+    /** Used for this phone only. */
+    val categories: Set<AppCategory> = emptySet(),
 )

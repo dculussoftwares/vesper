@@ -3,10 +3,13 @@ package com.dculus.vesper.core.testing
 import com.dculus.vesper.core.data.repository.AccountProfileRepository
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.BreakRepository
+import com.dculus.vesper.core.data.repository.CategoryApps
+import com.dculus.vesper.core.data.repository.CategoryAppsSource
 import com.dculus.vesper.core.data.repository.EmergencyUnlockRepository
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.data.repository.LockedAppsRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
+import com.dculus.vesper.core.data.repository.withCategoryApps
 import com.dculus.vesper.core.model.AppSettings
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockTarget
@@ -20,24 +23,41 @@ import com.dculus.vesper.core.model.Strictness
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import java.time.Clock
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 
+/** The category apps a test sets through [apps]. */
+class FakeCategoryApps(
+    initial: CategoryApps = CategoryApps(),
+) : CategoryAppsSource {
+    val apps = MutableStateFlow(initial)
+
+    override fun observe(): Flow<CategoryApps> = apps
+}
+
 /** In-memory [BlockRepository]; behaviour is pinned to the Room implementation by a shared contract test. */
-class FakeBlockRepository : BlockRepository {
+class FakeBlockRepository(
+    private val categoryApps: CategoryAppsSource = FakeCategoryApps(),
+) : BlockRepository {
     private val blocks = MutableStateFlow<Map<String, Block>>(emptyMap())
 
     override fun observeByTarget(target: BlockTarget): Flow<List<Block>> =
         blocks
             .map { all -> all.values.filter { it.target == target }.sortedBy { it.createdAt } }
             .distinctUntilChanged()
+            .withCategoryApps(categoryApps)
 
-    override fun observe(id: String): Flow<Block?> = blocks.map { it[id] }.distinctUntilChanged()
+    override fun observe(id: String): Flow<Block?> =
+        blocks
+            .map { listOfNotNull(it[id]) }
+            .withCategoryApps(categoryApps)
+            .map { it.firstOrNull() }
 
-    override suspend fun get(id: String): Block? = blocks.value[id]
+    override suspend fun get(id: String): Block? = observe(id).first()
 
     override suspend fun upsert(block: Block) = blocks.update { it + (block.id to block) }
 

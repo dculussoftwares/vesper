@@ -39,7 +39,7 @@ data class Block(
     val target: BlockTarget,
     val type: BlockType,
     val name: String,
-    /** Package names. */
+    /** Package names chosen one by one. What the block covers is [allApps]. */
     val apps: Set<String>,
     /** LIMIT */
     val limitMins: Int?,
@@ -66,4 +66,14 @@ data class Block(
     val strictness: Strictness = Strictness.OFF,
     /** PAUSE */
     val pauseSecs: Int? = null,
-)
+    /** This phone only; never sent to a child's phone. */
+    val categories: Set<AppCategory> = emptySet(),
+    /**
+     * The packages [categories] stand for on this phone, filled in by the repository when a block is read; never
+     * stored. An app that was removed stays in it, so removing and reinstalling it frees nothing.
+     */
+    val categoryApps: Set<String> = emptySet(),
+) {
+    /** Every package the block covers: [apps] and those of its [categories]. */
+    val allApps: Set<String> by lazy { if (categoryApps.isEmpty()) apps else apps + categoryApps }
+}

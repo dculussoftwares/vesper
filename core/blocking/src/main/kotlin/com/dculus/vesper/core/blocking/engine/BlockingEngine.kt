@@ -551,7 +551,7 @@ class BlockingEngine
             val tracked =
                 (inputs.family.limits.dailyMins != null && ctx.pkg !in ctx.allowlist) ||
                     inputs.lockedApps.any { it.pkg == ctx.pkg } ||
-                    inputs.blocks.any { it.enabled && ctx.pkg in it.apps }
+                    inputs.blocks.any { it.enabled && ctx.pkg in it.allApps }
             val capped = if (tracked) minOf(next ?: MAX_IDLE_MS, MAX_IDLE_MS) else next
             return capped?.coerceAtLeast(1L) ?: Long.MAX_VALUE
         }
@@ -601,7 +601,7 @@ class BlockingEngine
             val ids = inputs.blocks.mapTo(hashSetOf()) { it.id }
             cycleRules.keys.retainAll(ids)
             cycleCache.keys.removeAll { key ->
-                inputs.blocks.none { it.id == key.blockId && (key.pkg == CYCLE_TOTAL_PKG || key.pkg in it.apps) }
+                inputs.blocks.none { it.id == key.blockId && (key.pkg == CYCLE_TOTAL_PKG || key.pkg in it.allApps) }
             }
         }
 
@@ -617,9 +617,9 @@ class BlockingEngine
             val delta = Duration.between(from, to).toMillis()
             during.blocks
                 .filter { b ->
-                    b.enabled && b.type == BlockType.CYCLE && pkg in b.apps &&
+                    b.enabled && b.type == BlockType.CYCLE && pkg in b.allApps &&
                         // A block edited to another cycle rule meanwhile must not be charged under the old one.
-                        current.blocks.any { it.id == b.id && pkg in it.apps && it.sameCycleRule(b) }
+                        current.blocks.any { it.id == b.id && pkg in it.allApps && it.sameCycleRule(b) }
                 }.forEach { block ->
                     try {
                         val key = block.cycleKey(pkg)
@@ -646,14 +646,14 @@ class BlockingEngine
             allowlist: Set<String>,
         ): EvaluationContext {
             val zoned = now.atZone(clock.zone)
-            val tracked = inputs.blocks.filter { it.enabled && pkg in it.apps }
+            val tracked = inputs.blocks.filter { it.enabled && pkg in it.allApps }
             val cycles = HashMap<CycleKey, CycleState>()
             for (block in tracked.filter { it.type == BlockType.CYCLE }) {
                 val key = block.cycleKey(pkg)
                 val state = cycleCache[key] ?: cycleStore.load(key)?.also { cycleCache[key] = it }
                 if (state != null) cycles[key] = state
             }
-            val pkgs = tracked.filter { it.type == BlockType.LIMIT }.flatMapTo(HashSet()) { it.apps }
+            val pkgs = tracked.filter { it.type == BlockType.LIMIT }.flatMapTo(HashSet()) { it.allApps }
             return EvaluationContext(
                 now = zoned,
                 pkg = pkg,

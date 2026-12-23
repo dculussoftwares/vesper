@@ -1,5 +1,7 @@
 package com.dculus.vesper.feature.block
 
+import com.dculus.vesper.core.data.repository.CategoryAppsSource
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.sync.ParentDeviceBlocks
 import com.dculus.vesper.core.usage.InstalledAppsRepository
@@ -18,6 +20,8 @@ data class TargetApp(
     val pkg: String,
     val label: String,
     val todayMins: Int,
+    /** The category a block can cover this app with; null on a child's phone. */
+    val category: AppCategory? = null,
 )
 
 /** The apps a block can cover on a target. */
@@ -36,15 +40,22 @@ class DefaultTargetAppsProvider
         private val usage: UsageRepository,
         private val deviceBlocks: ParentDeviceBlocks,
         private val child: ChildPhone,
+        private val categories: CategoryAppsSource,
     ) : TargetAppsProvider {
         override fun apps(target: BlockTarget): Flow<List<TargetApp>> =
             when (target) {
                 BlockTarget.ThisPhone -> {
                     val collator = Collator.getInstance()
-                    combine(installedApps.observeLaunchableApps(), usage.today()) { installed, today ->
+                    combine(
+                        installedApps.observeLaunchableApps(),
+                        usage.today(),
+                        categories.observe(),
+                    ) { installed, today, byCategory ->
                         val minsByPkg = today.apps.associate { it.pkg to it.mins }
+                        val categoryOf =
+                            byCategory.installed.flatMap { (category, pkgs) -> pkgs.map { it to category } }.toMap()
                         installed
-                            .map { TargetApp(it.pkg, it.label, minsByPkg[it.pkg] ?: 0) }
+                            .map { TargetApp(it.pkg, it.label, minsByPkg[it.pkg] ?: 0, categoryOf[it.pkg]) }
                             .sortedWith(compareBy(collator) { it.label })
                     }
                 }

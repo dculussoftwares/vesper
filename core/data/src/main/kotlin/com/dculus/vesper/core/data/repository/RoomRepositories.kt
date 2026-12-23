@@ -19,15 +19,32 @@ internal class RoomBlockRepository
     @Inject
     constructor(
         private val dao: BlockDao,
+        private val categoryApps: CategoryAppsSource,
     ) : BlockRepository {
         override fun observeByTarget(target: BlockTarget): Flow<List<Block>> =
-            dao.observeByTarget(target.toKey()).map { rows -> rows.map { it.toModel() } }
+            dao
+                .observeByTarget(target.toKey())
+                .map { rows -> rows.map { it.toModel() } }
+                .withCategoryApps(categoryApps)
 
-        override fun observe(id: String): Flow<Block?> = dao.observe(id).map { it?.toModel() }
+        override fun observe(id: String): Flow<Block?> =
+            dao
+                .observe(id)
+                .map { row -> listOfNotNull(row?.toModel()) }
+                .withCategoryApps(categoryApps)
+                .map { it.firstOrNull() }
 
         override suspend fun get(id: String): Block? = observe(id).first()
 
-        override suspend fun upsert(block: Block) = dao.upsert(block.toEntity(), block.toAppEntities())
+        override suspend fun upsert(block: Block) {
+            val covered =
+                if (block.categories.isEmpty()) {
+                    emptySet()
+                } else {
+                    block.resolvedWith(categoryApps.observe().first()).categoryApps
+                }
+            dao.upsert(block.toEntity(), block.toAppEntities(), covered)
+        }
 
         override suspend fun setEnabled(
             id: String,

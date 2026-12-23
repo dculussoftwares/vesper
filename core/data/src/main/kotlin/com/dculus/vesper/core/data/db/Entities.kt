@@ -7,6 +7,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.BlockSource
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.CycleScope
@@ -43,6 +44,8 @@ data class BlockEntity(
     @ColumnInfo(defaultValue = "OFF") val strictness: Strictness = Strictness.OFF,
     /** Seconds of a "pause before opening" block; null for every other type. */
     val pauseSecs: Int? = null,
+    /** The app categories the block covers. */
+    @ColumnInfo(defaultValue = "") val categories: Set<AppCategory> = emptySet(),
 )
 
 @Entity(
