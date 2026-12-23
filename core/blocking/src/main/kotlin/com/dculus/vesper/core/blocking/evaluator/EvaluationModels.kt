@@ -4,6 +4,7 @@ import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BreakSession
 import com.dculus.vesper.core.model.CYCLE_TOTAL_PKG
 import com.dculus.vesper.core.model.CycleScope
+import com.dculus.vesper.core.model.FamilyRules
 import com.dculus.vesper.core.model.FocusSession
 import com.dculus.vesper.core.model.LockedApp
 import com.dculus.vesper.core.model.TemporaryAllowance
@@ -34,7 +35,22 @@ data class CycleState(
     val lockedUntil: Instant? = null,
 )
 
-enum class BlockReason { BREAK, FOCUS, NOW, LIMIT_DAILY, LIMIT_HOURLY, CYCLE_REST, SCHEDULE, MANUAL_LOCK, ALL_LOCKED }
+enum class BlockReason {
+    BREAK,
+    FOCUS,
+    NOW,
+    LIMIT_DAILY,
+    LIMIT_HOURLY,
+    CYCLE_REST,
+    SCHEDULE,
+    MANUAL_LOCK,
+    ALL_LOCKED,
+    BEDTIME,
+    TOTAL_LIMIT,
+}
+
+/** The id the daily total limit goes by in warnings and budgets; it is not a block. */
+const val FAMILY_TOTAL_ID = "family:total"
 
 /** How far into its budget a limit or use-then-lock block is, least to most urgent. [FINAL] is 3 s before the block. */
 enum class WarningKind { HALF, ONE_MIN, FINAL }
@@ -84,4 +100,11 @@ data class EvaluationContext(
      * app still applies, so this is not a way round a limit.
      */
     val userAllowed: Set<String> = emptySet(),
+    /**
+     * The parent's limits for the whole phone (a linked child only). Bedtime and the daily total spare only
+     * [allowlist]; an allowance (an approved request or app bonus) opens the app through both.
+     */
+    val family: FamilyRules = FamilyRules(),
+    /** Screen time of the whole phone today, counted as the child sees it; only needed with a daily limit. */
+    val totalUsedMs: Long = 0,
 )

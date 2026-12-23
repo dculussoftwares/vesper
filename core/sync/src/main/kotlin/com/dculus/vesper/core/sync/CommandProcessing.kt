@@ -8,6 +8,12 @@ import java.time.Clock
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 
+/** Which command is being run: its id and the server time it was created (null when unknown). */
+data class CommandContext(
+    val id: String,
+    val createdAtMillis: Long?,
+)
+
 /** Runs one kind of command on the child. Handlers plug in through a Hilt multibinding (M8-03, M8-05). */
 interface CommandHandler {
     val type: CommandType
@@ -17,6 +23,12 @@ interface CommandHandler {
      * before the outcome is stored or acknowledged, so the same command may arrive again. Throws to report failure.
      */
     suspend fun handle(command: RemoteCommand)
+
+    /** Like [handle], for a command whose effect adds up and so has to be tied to its id. */
+    suspend fun handle(
+        command: RemoteCommand,
+        context: CommandContext,
+    ) = handle(command)
 }
 
 /** The handler registry: finds the handler for a command. */
@@ -29,14 +41,17 @@ class CommandExecutor
 
         /** Runs [command]; a type without a handler, or a handler that throws, ends as [CommandStatus.FAILED]. */
         @Suppress("TooGenericExceptionCaught")
-        suspend fun execute(command: RemoteCommand): CommandStatus {
+        suspend fun execute(
+            command: RemoteCommand,
+            context: CommandContext = CommandContext("", null),
+        ): CommandStatus {
             val handler =
                 byType[command.type] ?: run {
                     Timber.w("No handler for %s", command.type)
                     return CommandStatus.FAILED
                 }
             return try {
-                handler.handle(command)
+                handler.handle(command, context)
                 CommandStatus.DONE
             } catch (e: CancellationException) {
                 throw e
@@ -112,7 +127,8 @@ class CommandProcessor
 
         private suspend fun decide(command: PendingCommand): CommandStatus {
             val parsed = parseCommand(command.type, command.payload)
-            return if (parsed == null) CommandStatus.FAILED else executor.execute(parsed)
+            if (parsed == null) return CommandStatus.FAILED
+            return executor.execute(parsed, CommandContext(command.id, command.createdAtMillis))
         }
 
         companion object {

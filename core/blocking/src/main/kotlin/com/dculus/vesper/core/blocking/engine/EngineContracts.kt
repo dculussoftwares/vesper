@@ -3,6 +3,7 @@ package com.dculus.vesper.core.blocking.engine
 import com.dculus.vesper.core.blocking.evaluator.AppUsageSnapshot
 import com.dculus.vesper.core.blocking.evaluator.CycleKey
 import com.dculus.vesper.core.blocking.evaluator.CycleState
+import com.dculus.vesper.core.model.FamilyRules
 import com.dculus.vesper.core.model.TemporaryAllowance
 import kotlinx.coroutines.flow.Flow
 import java.time.Instant
@@ -14,6 +15,12 @@ interface AppUsageProvider {
         pkgs: Set<String>,
         now: ZonedDateTime,
     ): Map<String, AppUsageSnapshot>
+
+    /**
+     * Screen time of the whole phone today, in milliseconds, counted like the total the person sees (own apps,
+     * launchers and system UI excluded), including the app in front up to [now].
+     */
+    suspend fun totalTodayMs(now: ZonedDateTime): Long
 }
 
 /** Receives the foreground intervals the engine measures. */
@@ -33,6 +40,12 @@ fun interface LiveForegroundSource {
         from: Instant,
         to: Instant,
     ): Long
+
+    /** [foregroundMs] of every package measured in the window. */
+    fun foregroundByPackage(
+        from: Instant,
+        to: Instant,
+    ): Map<String, Long> = emptyMap()
 }
 
 /** Packages that may never be blocked: the user must always be able to call, text, change settings and go home. */
@@ -43,6 +56,14 @@ fun interface BlockAllowlistProvider {
 /** Active temporary allowances ("unlock for N minutes"). */
 fun interface TemporaryAllowanceSource {
     fun observe(): Flow<List<TemporaryAllowance>>
+}
+
+/**
+ * The parent's daily limit, bedtime and bonus time for this phone. Only the Kids app binds it; the phone app has no
+ * such inputs.
+ */
+fun interface FamilyRulesSource {
+    fun observe(): Flow<FamilyRules>
 }
 
 /** Persistence of cycle ("use, then rest") progress. */

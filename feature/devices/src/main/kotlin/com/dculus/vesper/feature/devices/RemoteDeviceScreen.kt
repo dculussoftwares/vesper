@@ -145,8 +145,10 @@ internal fun RemoteDeviceRoute(
     onNewBlock: (deviceId: String) -> Unit,
     onMessage: (String) -> Unit,
     viewModel: RemoteDeviceViewModel,
+    familyViewModel: FamilyLimitsViewModel,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val family by familyViewModel.state.collectAsStateWithLifecycle()
     val resources = LocalContext.current.resources
     val currentBack by rememberUpdatedState(onBack)
     val currentMessage by rememberUpdatedState(onMessage)
@@ -160,6 +162,9 @@ internal fun RemoteDeviceRoute(
                 currentBack()
             }
         }
+    }
+    LaunchedEffect(familyViewModel) {
+        familyViewModel.messages.collect { currentMessage(it.text(resources)) }
     }
     // The phone vanished while this screen was open (the child unlinked): there is nothing left to show.
     var wasReady by remember { mutableStateOf(false) }
@@ -175,6 +180,13 @@ internal fun RemoteDeviceRoute(
     RemoteDeviceScreen(
         state = state,
         notificationsOff = notificationsOff,
+        family = family,
+        familyActions =
+            FamilyActions(
+                onDailyLimit = familyViewModel::setDailyLimit,
+                onBedtime = familyViewModel::setBedtime,
+                onGiveTime = familyViewModel::giveTime,
+            ),
         now = { Instant.now() },
         actions =
             RemoteActions(
@@ -218,6 +230,38 @@ private fun RemoteEvent.text(r: android.content.res.Resources): String =
         is RemoteEvent.UnlinkFailed -> r.getString(R.string.remote_toast_unlink_failed, device)
     }
 
+private fun FamilyEvent.text(r: android.content.res.Resources): String =
+    when (this) {
+        is FamilyEvent.DailySaved -> {
+            r.getString(if (on) R.string.family_toast_daily_on else R.string.family_toast_daily_off, device)
+        }
+
+        is FamilyEvent.BedtimeSaved -> {
+            r.getString(if (on) R.string.family_toast_bedtime_on else R.string.family_toast_bedtime_off, device)
+        }
+
+        is FamilyEvent.Gave -> {
+            val on = app
+            if (on == null) {
+                r.getString(R.string.family_toast_gave, device, minutesText(r, mins))
+            } else {
+                r.getString(R.string.family_toast_gave_app, device, minutesText(r, mins), on)
+            }
+        }
+
+        is FamilyEvent.Offline -> {
+            r.getString(R.string.remote_toast_offline, device)
+        }
+
+        is FamilyEvent.BonusOffline -> {
+            r.getString(R.string.family_toast_bonus_offline, device)
+        }
+
+        is FamilyEvent.Failed -> {
+            r.getString(R.string.remote_toast_failed, device)
+        }
+    }
+
 /** Prototype `fm`: "30 min", "1h", "1h 30m". */
 private fun minutesText(
     r: android.content.res.Resources,
@@ -230,8 +274,12 @@ internal fun RemoteDeviceScreen(
     now: () -> Instant,
     actions: RemoteActions,
     notificationsOff: Boolean = false,
+    family: FamilyUiState? = null,
+    familyActions: FamilyActions = FamilyActions(),
 ) = CompositionLocalProvider(LocalNow provides now) {
-    V5Screen(darkContent = false) { RemoteDeviceList(state, now, actions, notificationsOff) }
+    V5Screen(darkContent = false) {
+        RemoteDeviceList(state, now, actions, notificationsOff, family, familyActions)
+    }
 }
 
 @Composable
@@ -240,11 +288,14 @@ private fun RemoteDeviceList(
     now: () -> Instant,
     actions: RemoteActions,
     notificationsOff: Boolean,
+    family: FamilyUiState?,
+    familyActions: FamilyActions,
 ) {
     val spacing = VesperTheme.spacing
     val ready = state as? RemoteUiState.Ready
     var allApps by rememberSaveable { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf(false) }
+    var familySheet by rememberSaveable { mutableStateOf<FamilySheet?>(null) }
     LazyColumn(
         Modifier.fillMaxSize().testTag(REMOTE_LIST_TAG),
         contentPadding =
@@ -276,6 +327,7 @@ private fun RemoteDeviceList(
         }
         item { LockCard(ready.device.allLocked, actions) }
         item { FocusCard(ready.device.focusEndsAt, now, actions) }
+        if (family != null) familyItems(family) { familySheet = it }
         item { BlocksHeader(actions.onNewBlock) }
         if (ready.blocks.isEmpty()) {
             item(key = "blocks_empty") {
@@ -310,6 +362,9 @@ private fun RemoteDeviceList(
         }
         item { RenameButton { renaming = true } }
         item { UnlinkButton(ready.unlinking, actions.onUnlink) }
+    }
+    if (family != null && ready != null) {
+        FamilySheets(family, familySheet, familyActions) { familySheet = null }
     }
     if (renaming && ready != null) {
         RenameDialog(

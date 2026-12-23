@@ -41,6 +41,8 @@
     <string name="block_reason_schedule">Outside your allowed hours.</string>
     <string name="block_reason_manual_lock">You locked this app.</string>
     <string name="block_reason_all_locked">Everything is locked now</string>
+    <string name="block_reason_bedtime">It\'s bedtime.</string>
+    <string name="block_reason_total_limit">Today\'s screen time is used up.</string>
     <string name="usage_warning_half">Half your time on %1$s is used</string>
     <string name="usage_warning_one_min">1 min left on %1$s</string>
     <string name="usage_warning_final">%1$s locks in 3 seconds</string>

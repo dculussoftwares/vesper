@@ -49,7 +49,7 @@ async function scene(): Promise<Scene> {
   await user.set({ displayName: "Asha" });
   const device = user.collection("devices").doc(deviceId);
   await device.set({ childUid: child, name: "Pixel", online: true });
-  for (const sub of ["blocks", "usage", "apps", "requests", "alerts"]) {
+  for (const sub of ["blocks", "usage", "apps", "requests", "alerts", "settings"]) {
     await device.collection(sub).doc("a").set({ x: 1 });
     await device.collection(sub).doc("b").set({ x: 2 });
   }
@@ -64,7 +64,7 @@ async function remaining(s: Scene): Promise<string[]> {
   const device = db.collection("users").doc(s.parent).collection("devices").doc(s.deviceId);
   const paths: string[] = [];
   if ((await device.get()).exists) paths.push(device.path);
-  for (const sub of ["blocks", "usage", "apps", "requests", "alerts"]) {
+  for (const sub of ["blocks", "usage", "apps", "requests", "alerts", "settings"]) {
     for (const d of (await device.collection(sub).get()).docs) paths.push(d.ref.path);
   }
   return paths;
@@ -92,7 +92,7 @@ describe("unlinkDevice", () => {
   it("refuses a third party, signed in or anonymous, and leaves everything in place", async () => {
     const s = await scene();
     const before = await remaining(s);
-    expect(before.length).toBe(11);
+    expect(before.length).toBe(13);
     const stranger = `x-${randomUUID()}`;
     expect(await code(unlink(call(stranger, "password", { deviceId: s.deviceId, parentUid: s.parent })))).toBe(
       "permission-denied",

@@ -169,7 +169,7 @@ class KidsBlockScreenExtras
         }
     }
 
-private fun appLabel(
+internal fun appLabel(
     context: Context,
     pkg: String,
 ): String =

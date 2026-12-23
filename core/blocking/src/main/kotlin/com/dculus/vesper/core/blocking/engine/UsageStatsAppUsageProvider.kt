@@ -60,6 +60,23 @@ class UsageStatsAppUsageProvider
             }
         }
 
+        override suspend fun totalTodayMs(now: ZonedDateTime): Long {
+            val excluded = source.excludedFromTotals()
+            val dayStart = now.toLocalDate().atStartOfDay(now.zone).toInstant()
+            val at = now.toInstant()
+            // The aggregate holds every package, whichever ones it was read for.
+            val agg = aggregate(null, now)
+            val measured = live.foregroundByPackage(dayStart, at).keys
+            val pkgs = (agg?.today?.keys.orEmpty() + measured) - excluded
+            return pkgs.sumOf { pkg ->
+                if (agg == null) {
+                    live.foregroundMs(pkg, dayStart, at)
+                } else {
+                    merge(agg.today[pkg], pkg, agg.dayStart, agg.takenAt, at)
+                }
+            }
+        }
+
         private fun merge(
             aggregated: Long?,
             pkg: String,
@@ -75,7 +92,7 @@ class UsageStatsAppUsageProvider
 
         /** Null when usage access is missing (also when it was revoked while reading). */
         private suspend fun aggregate(
-            pkgs: Set<String>,
+            pkgs: Set<String>?,
             now: ZonedDateTime,
         ): Aggregate? =
             mutex.withLock {
@@ -86,12 +103,13 @@ class UsageStatsAppUsageProvider
                 val at = now.toInstant()
                 val dayStart = now.toLocalDate().atStartOfDay(now.zone).toInstant()
                 val hourStart = now.truncatedTo(ChronoUnit.HOURS).toInstant()
-                val reusable = cached?.takeIf { fresh(it, pkgs, dayStart, hourStart, at) }
+                val reusable = cached?.takeIf { fresh(it, pkgs ?: it.pkgs, dayStart, hourStart, at) }
                 if (reusable != null) return@withLock reusable
+                val wanted = pkgs ?: cached?.pkgs
                 cached = null
                 val windows = source.foregroundMillis(listOf(UsageWindow(dayStart, at), UsageWindow(hourStart, at)))
                 windows?.let { (today, hour) ->
-                    Aggregate(pkgs, dayStart, hourStart, at, today, hour).also { cached = it }
+                    Aggregate(wanted.orEmpty(), dayStart, hourStart, at, today, hour).also { cached = it }
                 }
             }
 

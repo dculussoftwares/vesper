@@ -1,5 +1,7 @@
 package com.dculus.vesper.core.sync
 
+import com.dculus.vesper.core.model.MAX_BONUS_MINS
+
 /** The kinds of command a parent can send; the names are the Firestore `type` values the rules accept. */
 enum class CommandType {
     BLOCK_APP,
@@ -12,6 +14,7 @@ enum class CommandType {
     REMIND_PERMISSION,
     LOCK_ALL,
     UNLOCK_ALL,
+    BONUS_TIME,
 }
 
 /** A parent to child command with its fixed payload (`users/{uid}/devices/{id}/commands/{cmdId}`). */
@@ -87,6 +90,20 @@ sealed interface RemoteCommand {
         override fun payload() = emptyMap<String, Any>()
     }
 
+    /** [mins] more minutes on today's daily limit, or, with [pkg], on that app (as an approved request). */
+    data class BonusTime(
+        val mins: Int,
+        val pkg: String? = null,
+    ) : RemoteCommand {
+        override val type get() = CommandType.BONUS_TIME
+
+        override fun payload() =
+            buildMap<String, Any> {
+                put("mins", mins)
+                pkg?.let { put("pkg", it) }
+            }
+    }
+
     data class RemindPermission(
         val permission: String,
     ) : RemoteCommand {
@@ -115,6 +132,7 @@ fun parseCommand(
         CommandType.REMIND_PERMISSION -> p.str("permission")?.let { RemoteCommand.RemindPermission(it) }
         CommandType.LOCK_ALL -> RemoteCommand.LockAll
         CommandType.UNLOCK_ALL -> RemoteCommand.UnlockAll
+        CommandType.BONUS_TIME -> parseBonus(p)
     }
 }
 
@@ -124,6 +142,8 @@ private const val MAX_MINS = 480L
 private class PayloadReader(
     private val payload: Map<String, Any?>,
 ) {
+    fun has(key: String) = key in payload
+
     fun str(key: String) = (payload[key] as? String)?.takeIf { it.isNotBlank() }
 
     /** A whole number within the 1..480 bounds of `firestore.rules`, or null. */
@@ -132,6 +152,13 @@ private class PayloadReader(
         val long = value.toLong()
         return if (value.toDouble() == long.toDouble() && long in MIN_MINS..MAX_MINS) long.toInt() else null
     }
+}
+
+private fun parseBonus(p: PayloadReader): RemoteCommand? {
+    val mins = p.mins("mins")?.takeIf { it <= MAX_BONUS_MINS }
+    val pkg = p.str("pkg")
+    // A package that is there but unreadable must not turn into time for the whole phone.
+    return if (mins == null || (p.has("pkg") && pkg == null)) null else RemoteCommand.BonusTime(mins, pkg)
 }
 
 private fun parseApprove(p: PayloadReader): RemoteCommand? {

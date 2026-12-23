@@ -183,9 +183,10 @@ Dial configs (from the prototype `DIALS`):
 ```
 users/{uid}                          { displayName, email, createdAt }                 parent profile
 users/{uid}/fcmTokens/{token}        { createdAt, platform: android }                  parent's devices, for push
-users/{uid}/devices/{deviceId}       { name, model, linkedAt, childUid, online, lastSeen, battery, charging, currentApp, osVersion?, allLocked?, lockedApps?, utcOffsetMins?, focusEndsAt }
+users/{uid}/devices/{deviceId}       { name, model, linkedAt, childUid, online, lastSeen, battery, charging, currentApp, osVersion?, allLocked?, lockedApps?, utcOffsetMins?, familyVersion?, focusEndsAt }
 users/{uid}/devices/{id}/blocks/{blockId}     Block (target = this device)
 users/{uid}/devices/{id}/commands/{cmdId}     { type, payload, createdAt, status: pending|done|failed|expired, ackAt?, expiresAt? }  (expiresAt = createdAt + 30 days; TTL policy deletes it)
+users/{uid}/devices/{id}/settings/limits      { dailyMins?, bedtime?: {start, end, days}, updatedAt }   parent-set, for the whole phone; absent field = off
 users/{uid}/devices/{id}/requests/{reqId}     { app, minutes, status: pending|approved|denied, createdAt, decidedAt? }
 users/{uid}/devices/{id}/alerts/{alertId}     { kind: permission_lost|unlinked|offline, permission?, createdAt, dismissed }
 users/{uid}/devices/{id}/usage/{yyyy-MM-dd}   { totalMins, apps: [{pkg, label, mins, opens}], hourly?: [24 × minutes 0..120, 120 for a repeated DST fall-back hour] }
@@ -195,6 +196,15 @@ linkTokens/{token}                   { childUid, model, createdAt, expiresAt (<=
                                      claimedBy, code (server-chosen), deviceId, deviceName, parentName and later statuses (claimed|used|declined) are set by Functions only
 ```
 
+### Family controls: daily limit, bedtime, bonus time
+
+- The parent writes `settings/limits` directly (merge per field, so it is queued offline). The child mirrors it into DataStore, so it holds offline and after a reboot; unlinking clears the copy.
+- `familyVersion` (1) is device info written by a Kids app that enforces these. Without it the parent app shows "Update Vesper Kids" and offers nothing. It is a separate update from the heartbeat, so rules that lag behind do not stop status reports.
+- Bonus time is the command `BONUS_TIME` `{mins: 1..120, pkg?}`, applied once per command id. Without `pkg` it is added to the daily limit of the day, in the child's zone, on which the command was created. With `pkg` it is a temporary allowance, exactly like an approved request.
+- Evaluator reasons `BEDTIME` and `TOTAL_LIMIT`, blocked until the window ends or the next local midnight. Total usage is today's screen time counted like the total the child reports, including the running session.
+- The always-allowed apps win over everything. An allowance (approved request or app bonus) also opens the app during bedtime and past the daily limit.
+- Self-blocking `:app` has no `FamilyRulesSource`, so these inputs stay empty there.
+
 ### Security rules (`firebase/firestore.rules`, tested in `firebase/rules-tests`)
 
 Deny by default. Parent = non-anonymous user with `auth.uid == uid`. Child = user whose uid equals the device's `childUid`.
@@ -203,9 +213,10 @@ Deny by default. Parent = non-anonymous user with `auth.uid == uid`. Child = use
 |---|---|---|
 | `users/{uid}` | read; create (`displayName`, `email`, `createdAt` = server time); update `displayName`/`email`; no delete | none |
 | `fcmTokens/{token}` | read, write, delete own | none |
-| `devices/{id}` | read; **no create/update/delete** (Functions only) | read own; update only `battery`, `charging`, `currentApp`, `online`, `lastSeen` (server time), `focusEndsAt` (null or <= 8 h ahead), `osVersion` (optional string <= 50, e.g. `15`), `allLocked` (boolean: the child mirrors "all apps locked"; absent means false), `lockedApps` (optional list of at most 300 entries: the child's durable lock list; the parent cannot write it), `utcOffsetMins` (optional integer -720..840: the child's UTC offset, so the parent shows usage for the child's own day); the status fields must stay present, so `approveLink` creates the doc with all of them: `online` and `charging` as booleans, `battery`, `currentApp` and `lastSeen` possibly null |
+| `devices/{id}` | read; **no create/update/delete** (Functions only) | read own; update only `battery`, `charging`, `currentApp`, `online`, `lastSeen` (server time), `focusEndsAt` (null or <= 8 h ahead), `osVersion` (optional string <= 50, e.g. `15`), `allLocked` (boolean: the child mirrors "all apps locked"; absent means false), `lockedApps` (optional list of at most 300 entries: the child's durable lock list; the parent cannot write it), `familyVersion` (optional integer 1..1000), `utcOffsetMins` (optional integer -720..840: the child's UTC offset, so the parent shows usage for the child's own day); the status fields must stay present, so `approveLink` creates the doc with all of them: `online` and `charging` as booleans, `battery`, `currentApp` and `lastSeen` possibly null |
 | `blocks` | read, create, update, delete (whitelisted keys, enums and the fields each block type needs; device must exist) | read |
-| `commands` | read; create only (fixed schema, `status: pending`, server `createdAt`, optional `expiresAt` 1 to 90 days ahead, type from the fixed list `BLOCK_APP`, `UNBLOCK_APP`, `START_FOCUS`, `STOP_FOCUS`, `APPROVE_REQUEST`, `DENY_REQUEST`, `SYNC_BLOCKS`, `REMIND_PERMISSION`, `LOCK_ALL`, `UNLOCK_ALL`, payload fixed per type with bounded values; `LOCK_ALL`/`UNLOCK_ALL` carry an empty payload) | read; update a `pending` command only: `status` (done/failed/expired) and `ackAt` |
+| `commands` | read; create only (fixed schema, `status: pending`, server `createdAt`, optional `expiresAt` 1 to 90 days ahead, type from the fixed list `BLOCK_APP`, `UNBLOCK_APP`, `START_FOCUS`, `STOP_FOCUS`, `APPROVE_REQUEST`, `DENY_REQUEST`, `SYNC_BLOCKS`, `REMIND_PERMISSION`, `LOCK_ALL`, `UNLOCK_ALL`, `BONUS_TIME` (`mins` 1..120, optional `pkg`), payload fixed per type with bounded values; `LOCK_ALL`/`UNLOCK_ALL` carry an empty payload) | read; update a `pending` command only: `status` (done/failed/expired) and `ackAt` |
+| `settings/limits` | read; create/update (`dailyMins` optional 30..720, `bedtime` optional `{start, end: HH:mm, different, days: 1..127}`, `updatedAt` = server time; device must exist), delete | read |
 | `requests` | read; decide a pending one (`status` approved/denied, `decidedAt`) | read; create (`app` <= 255, `minutes` 1..480, `pending`) |
 | `alerts` | read; update only `dismissed` | read; create (`kind` from the list, `dismissed: false`) |
 | `usage/{date}` | read | read; write (`yyyy-MM-dd` id, `totalMins` 0..1440, <= 300 apps, optional `hourly`: exactly 24 whole numbers 0..120; older Kids builds omit it) |

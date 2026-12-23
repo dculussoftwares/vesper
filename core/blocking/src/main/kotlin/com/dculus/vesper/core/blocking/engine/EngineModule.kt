@@ -11,6 +11,7 @@ import com.dculus.vesper.core.blocking.screen.CycleRuleMins
 import com.dculus.vesper.core.blocking.screen.TimeBasedBlockDecisionSource
 import com.dculus.vesper.core.data.repository.BlockRepository
 import dagger.Binds
+import dagger.BindsOptionalOf
 import dagger.Lazy
 import dagger.Module
 import dagger.Provides
@@ -93,6 +94,10 @@ internal abstract class EngineModule {
 
     @Binds
     abstract fun allowanceSource(impl: TemporaryAllowances): TemporaryAllowanceSource
+
+    /** Empty in the phone app; the Kids app binds the parent's limits. */
+    @BindsOptionalOf
+    abstract fun familyRules(): FamilyRulesSource
 
     @Binds
     abstract fun eventLog(impl: RoomBlockEventLog): BlockEventLog

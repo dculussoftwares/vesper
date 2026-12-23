@@ -12,13 +12,17 @@ import com.dculus.vesper.core.blocking.evaluator.CycleKey
 import com.dculus.vesper.core.blocking.evaluator.CycleState
 import com.dculus.vesper.core.blocking.evaluator.Decision
 import com.dculus.vesper.core.blocking.screen.BlockPresenter
+import com.dculus.vesper.core.model.Bedtime
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockSource
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.CYCLE_TOTAL_PKG
 import com.dculus.vesper.core.model.CycleScope
+import com.dculus.vesper.core.model.DayBonus
 import com.dculus.vesper.core.model.DaysOfWeek
+import com.dculus.vesper.core.model.FamilyLimits
+import com.dculus.vesper.core.model.FamilyRules
 import com.dculus.vesper.core.model.LimitPeriod
 import com.dculus.vesper.core.model.TimeRange
 import com.dculus.vesper.core.testing.FakeBlockRepository
@@ -26,6 +30,7 @@ import com.dculus.vesper.core.testing.FakeBreakRepository
 import com.dculus.vesper.core.testing.FakeLockedAppsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -43,6 +48,7 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.Optional
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
@@ -165,6 +171,7 @@ class BlockingEngineTest {
         var failEvents = false
         var breakEnds = 0
         val usage = ForegroundTimingUsage()
+        val family = MutableStateFlow(FamilyRules())
         val engine =
             BlockingEngine(
                 tracker,
@@ -186,6 +193,7 @@ class BlockingEngineTest {
                 clock,
                 { scope.testScheduler.currentTime },
                 StandardTestDispatcher(scope.testScheduler),
+                Optional.of(FamilyRulesSource { family }),
             )
 
         fun open(pkg: String) = tracker.onWindowStateChanged(pkg, "$pkg.Main")
@@ -289,6 +297,64 @@ class BlockingEngineTest {
             assertEquals(1, r.presenter.shown.size)
             assertEquals(
                 BlockReason.SCHEDULE,
+                r.presenter.shown
+                    .single()
+                    .second.reason,
+            )
+            r.engine.stop()
+        }
+
+    @Test fun dailyLimitBlocksWhileTheAppStaysOpenAndABonusLetsItOnAgain() =
+        runTest {
+            val r = rig(this)
+            r.family.value = FamilyRules(FamilyLimits(dailyMins = 30))
+            r.engine.start()
+            r.open(OTHER)
+            r.pass(20 * 60_000L)
+            assertTrue(r.presenter.shown.isEmpty())
+
+            // Time in other apps counts: 10 minutes are left for this one.
+            r.open(APP)
+            r.pass(10 * 60_000L - 1_000)
+            assertTrue(r.presenter.shown.isEmpty())
+            r.pass(1_000)
+            assertEquals(
+                BlockReason.TOTAL_LIMIT,
+                r.presenter.shown
+                    .single()
+                    .second.reason,
+            )
+
+            val today =
+                r.clock
+                    .instant()
+                    .atZone(ZoneOffset.UTC)
+                    .toLocalDate()
+            r.family.value = FamilyRules(FamilyLimits(dailyMins = 30), listOf(DayBonus(today, 15)))
+            r.scope.runCurrent()
+            assertTrue(r.engine.decide(APP, r.clock.instant()) == Decision.Allow)
+            r.engine.stop()
+        }
+
+    @Test fun bedtimeAloneKeepsTheEngineActive() =
+        runTest {
+            val r = rig(this)
+            r.engine.start()
+            r.scope.runCurrent()
+            assertTrue(!r.engine.hasActiveRules.value)
+            r.family.value =
+                FamilyRules(
+                    FamilyLimits(
+                        bedtime = Bedtime(TimeRange(LocalTime.of(10, 0), LocalTime.of(11, 0)), DaysOfWeek.ALL),
+                    ),
+                )
+            r.open(APP)
+            r.pass(30_000)
+            assertTrue(r.engine.hasActiveRules.value)
+            assertTrue(r.presenter.shown.isEmpty())
+            r.pass(30_000)
+            assertEquals(
+                BlockReason.BEDTIME,
                 r.presenter.shown
                     .single()
                     .second.reason,

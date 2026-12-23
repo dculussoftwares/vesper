@@ -127,6 +127,8 @@ data class LinkedDevice(
      * out of battery or uninstalled: the parent sees "Offline for a while".
      */
     val longOffline: Boolean = false,
+    /** [FAMILY_VERSION] the phone's Vesper Kids supports; null for builds without daily limit and bedtime. */
+    val familyVersion: Int? = null,
 )
 
 /**

@@ -115,6 +115,7 @@ internal fun RawDevice.toLinkedDevice(now: Instant): LinkedDevice {
         hourlyMins = hourlyMins,
         utcOffsetMins = data["utcOffsetMins"].toIntOrNull()?.takeIf { it in -MAX_OFFSET_WEST..MAX_OFFSET_EAST },
         longOffline = isLongOffline(lastSeen, now),
+        familyVersion = data["familyVersion"].toIntOrNull()?.takeIf { it > 0 },
     )
 }
 

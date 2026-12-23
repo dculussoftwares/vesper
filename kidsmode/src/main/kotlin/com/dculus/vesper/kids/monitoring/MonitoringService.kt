@@ -52,6 +52,9 @@ class MonitoringService : Service() {
     internal lateinit var parentRules: ParentRulesMirror
 
     @Inject
+    internal lateinit var familyLimits: FamilyLimitsMirror
+
+    @Inject
     internal lateinit var permissionWatcher: PermissionWatcher
 
     @Inject
@@ -115,6 +118,7 @@ class MonitoringService : Service() {
                         launch { reporter.run(target) }
                         launch { commandListener.run(target) }
                         launch { parentRules.run(target) }
+                        launch { familyLimits.run(target) }
                         launch { permissionWatcher.run(target) }
                         // Blocks without Accessibility (Usage access + Display over other apps), as the phone app does.
                         launch { standardEngine.run() }

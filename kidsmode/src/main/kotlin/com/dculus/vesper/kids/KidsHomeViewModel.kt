@@ -2,10 +2,12 @@ package com.dculus.vesper.kids
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dculus.vesper.core.blocking.engine.FamilyRulesSource
 import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.data.repository.LockedAppsRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.model.BlockTarget
+import com.dculus.vesper.core.model.FamilyRules
 import com.dculus.vesper.core.sync.DeviceTarget
 import com.dculus.vesper.core.sync.DeviceUnlinkRepository
 import com.dculus.vesper.core.sync.KidsHomeRepository
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -60,6 +63,8 @@ data class KidsHomeUiState(
     val accessibilityStuck: Boolean = false,
     /** Battery use is "Restricted": Android stops this app in the background. */
     val backgroundRestricted: Boolean = false,
+    /** Daily limit, bedtime and bonus time from the parent; only today's and still running bonuses. */
+    val family: FamilyRules = FamilyRules(),
     val confirming: Boolean = false,
     val working: Boolean = false,
     val error: UnlinkError? = null,
@@ -85,6 +90,7 @@ class KidsHomeViewModel
         private val permissions: PermissionsRepository,
         private val settings: SettingsRepository,
         private val lockedApps: LockedAppsRepository,
+        private val familyRules: FamilyRulesSource,
     ) : ViewModel() {
         internal companion object {
             const val TODAY_REFRESH_MILLIS = 60_000L
@@ -112,6 +118,7 @@ class KidsHomeViewModel
                 }
                 viewModelScope.launch { retrying("rules") { watchRules(target) } }
                 viewModelScope.launch { refreshToday() }
+                viewModelScope.launch { watchFamily() }
                 viewModelScope.launch {
                     combine(settings.settings, lockedApps.observeByTarget(BlockTarget.ThisPhone)) { s, locked ->
                         (s.allLocked || locked.isNotEmpty()) to s.focusSession?.endsAt
@@ -144,6 +151,24 @@ class KidsHomeViewModel
             home.observeRules(target).collect { rules ->
                 _state.update { it.copy(rules = rules, rulesLoading = false) }
             }
+        }
+
+        /** The phone's own copy, so it shows offline too; re-read each minute for midnight and bonuses ending. */
+        private suspend fun watchFamily() {
+            val ticks =
+                flow {
+                    while (true) {
+                        emit(clock.instant())
+                        delay(TODAY_REFRESH_MILLIS)
+                    }
+                }
+            combine(familyRules.observe(), ticks) { rules, now ->
+                val today = now.atZone(clock.zone).toLocalDate()
+                rules.copy(
+                    bonuses = rules.bonuses.filter { it.date == today },
+                    appBonuses = rules.appBonuses.filter { it.until > now },
+                )
+            }.collect { family -> _state.update { it.copy(family = family) } }
         }
 
         /** Runs [block] again after a pause whenever it fails (a lost connection); it ends when [block] returns. */

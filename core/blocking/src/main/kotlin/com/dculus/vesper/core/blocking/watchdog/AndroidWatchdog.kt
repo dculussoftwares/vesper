@@ -13,6 +13,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.dculus.vesper.core.blocking.R
+import com.dculus.vesper.core.blocking.engine.FamilyRulesSource
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.BreakRepository
 import com.dculus.vesper.core.data.repository.LockedAppsRepository
@@ -27,6 +28,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.first
+import java.util.Optional
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -39,6 +41,7 @@ class RepositoryRulesSnapshot
         private val lockedApps: LockedAppsRepository,
         private val breaks: BreakRepository,
         private val settings: SettingsRepository,
+        private val family: Optional<FamilyRulesSource>,
     ) : RulesSnapshot {
         override suspend fun hasActiveRules(): Boolean {
             val s = settings.settings.first()
@@ -46,7 +49,15 @@ class RepositoryRulesSnapshot
                 lockedApps.observeAll().first().any { it.target == BlockTarget.ThisPhone } ||
                 breaks.observe().first() != null ||
                 s.focusSession != null ||
-                s.allLocked
+                s.allLocked ||
+                (
+                    family.isPresent &&
+                        !family
+                            .get()
+                            .observe()
+                            .first()
+                            .limits.isEmpty
+                )
         }
     }
 

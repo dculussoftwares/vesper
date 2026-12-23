@@ -23,6 +23,7 @@ import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.BreakSession
 import com.dculus.vesper.core.model.CYCLE_TOTAL_PKG
+import com.dculus.vesper.core.model.FamilyRules
 import com.dculus.vesper.core.model.FocusSession
 import com.dculus.vesper.core.model.LockedApp
 import com.dculus.vesper.core.model.TemporaryAllowance
@@ -42,6 +43,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -49,6 +51,7 @@ import kotlinx.coroutines.withContext
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
+import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -62,13 +65,14 @@ internal data class EngineInputs(
     val allowances: List<TemporaryAllowance>,
     val allLocked: Boolean = false,
     val userAllowed: Set<String> = emptySet(),
+    val family: FamilyRules = FamilyRules(),
 )
 
 /** True when something needs the foreground app: an enabled block, a locked app, a break or a focus session. */
 internal val EngineInputs.hasActiveRules: Boolean
     get() =
         blocks.any { it.enabled } || lockedApps.isNotEmpty() || breakSession != null || focusSession != null ||
-            allLocked
+            allLocked || !family.limits.isEmpty
 
 /**
  * Enforces the blocks: watches the foreground app, evaluates [RuleEvaluator] on every change and again when the
@@ -99,6 +103,7 @@ class BlockingEngine
         private val clock: Clock,
         private val monotonic: MonotonicClock,
         @EngineDispatcher private val dispatcher: CoroutineDispatcher,
+        private val familyRules: Optional<FamilyRulesSource>,
     ) : EngineRunner,
         ActiveRules {
         /** An uninterrupted stay of [pkg] in front. [counting] is false while it is being blocked. */
@@ -301,7 +306,8 @@ class BlockingEngine
         }
 
         private suspend fun run() {
-            val inputs =
+            val family = if (familyRules.isPresent) familyRules.get().observe() else flowOf(FamilyRules())
+            val own =
                 combine(
                     blocks.observeByTarget(BlockTarget.ThisPhone),
                     lockedApps.observeAll().map { all -> all.filter { it.target == BlockTarget.ThisPhone } },
@@ -311,6 +317,7 @@ class BlockingEngine
                     }.distinctUntilChanged(),
                     allowances.observe(),
                 ) { b, l, br, (f, locked, allowed), a -> EngineInputs(b, l, br, f, a, locked, allowed) }
+            val inputs = combine(own, family) { i, f -> i.copy(family = f) }
             coroutineScope {
                 launch { watchBreakEnd() }
                 combine(tracker.foreground.map { it?.packageName }, inputs, clockChanges) { pkg, i, tick ->
@@ -538,7 +545,8 @@ class BlockingEngine
         ): Long {
             val next = RuleEvaluator.nextEvaluationAt(ctx)?.let { Duration.between(now, it).toMillis() }
             val tracked =
-                inputs.lockedApps.any { it.pkg == ctx.pkg } ||
+                (inputs.family.limits.dailyMins != null && ctx.pkg !in ctx.allowlist) ||
+                    inputs.lockedApps.any { it.pkg == ctx.pkg } ||
                     inputs.blocks.any { it.enabled && ctx.pkg in it.apps }
             val capped = if (tracked) minOf(next ?: MAX_IDLE_MS, MAX_IDLE_MS) else next
             return capped?.coerceAtLeast(1L) ?: Long.MAX_VALUE
@@ -655,6 +663,9 @@ class BlockingEngine
                 cycleStates = cycles,
                 allowlist = allowlist,
                 userAllowed = inputs.userAllowed,
+                family = inputs.family,
+                totalUsedMs =
+                    if (inputs.family.limits.dailyMins == null || pkg in allowlist) 0L else usage.totalTodayMs(zoned),
             )
         }
 

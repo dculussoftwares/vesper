@@ -2,7 +2,9 @@ package com.dculus.vesper.core.blocking.evaluator
 
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockType
+import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.LimitPeriod
+import com.dculus.vesper.core.model.TimeRange
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -29,6 +31,8 @@ object RuleEvaluator {
             BlockReason.ALL_LOCKED,
             BlockReason.BREAK,
             BlockReason.FOCUS,
+            BlockReason.BEDTIME,
+            BlockReason.TOTAL_LIMIT,
             BlockReason.NOW,
             BlockReason.LIMIT_DAILY,
             BlockReason.LIMIT_HOURLY,
@@ -61,6 +65,7 @@ object RuleEvaluator {
             times += ctx.focusSession?.endsAt
         }
         ctx.blocks.filter { it.enabled && ctx.pkg in it.apps }.forEach { times += blockChangeTimes(ctx, it) }
+        times += familyChangeTimes(ctx)
         return times.filterNotNull().filter { it > now }.minOrNull()
     }
 
@@ -71,31 +76,33 @@ object RuleEvaluator {
      */
     fun usageWarnings(ctx: EvaluationContext): List<UsageWarning> {
         if (ctx.pkg in ctx.allowlist || isLocked(ctx)) return emptyList()
-        return ctx.blocks
-            .filter { it.enabled && ctx.pkg in it.apps }
-            .mapNotNull { block ->
-                val (total, remaining) = budget(ctx, block) ?: return@mapNotNull null
-                val kind =
-                    when {
-                        total >= ONE_MIN_MS && remaining <= FINAL_MS + WARNING_SLACK_MS -> {
-                            WarningKind.FINAL
-                        }
-
-                        total > ONE_MIN_MS + WARNING_SLACK_MS && remaining <= ONE_MIN_MS + WARNING_SLACK_MS -> {
-                            WarningKind.ONE_MIN
-                        }
-
-                        total >= ONE_MIN_MS && remaining <= total / 2 + WARNING_SLACK_MS -> {
-                            WarningKind.HALF
-                        }
-
-                        else -> {
-                            null
-                        }
-                    }
-                kind?.let { UsageWarning(block.id, it, remaining) }
+        val blockWarnings =
+            ctx.blocks
+                .filter { it.enabled && ctx.pkg in it.apps }
+                .mapNotNull { block ->
+                    val (total, remaining) = budget(ctx, block) ?: return@mapNotNull null
+                    warningKind(total, remaining)?.let { UsageWarning(block.id, it, remaining) }
+                }
+        // The "half your time on this app" wording would be wrong for the whole phone: only the last warnings.
+        val totalWarning =
+            totalBudget(ctx)?.let { (total, remaining) ->
+                warningKind(total, remaining)
+                    ?.takeIf { it != WarningKind.HALF }
+                    ?.let { UsageWarning(FAMILY_TOTAL_ID, it, remaining) }
             }
+        return blockWarnings + listOfNotNull(totalWarning)
     }
+
+    private fun warningKind(
+        total: Long,
+        remaining: Long,
+    ): WarningKind? =
+        when {
+            total >= ONE_MIN_MS && remaining <= FINAL_MS + WARNING_SLACK_MS -> WarningKind.FINAL
+            total > ONE_MIN_MS + WARNING_SLACK_MS && remaining <= ONE_MIN_MS + WARNING_SLACK_MS -> WarningKind.ONE_MIN
+            total >= ONE_MIN_MS && remaining <= total / 2 + WARNING_SLACK_MS -> WarningKind.HALF
+            else -> null
+        }
 
     /**
      * The tightest budget [EvaluationContext.pkg] has right now: the limit or use-then-lock block with the least
@@ -103,10 +110,26 @@ object RuleEvaluator {
      */
     fun tightestBudget(ctx: EvaluationContext): AppBudget? {
         if (ctx.pkg in ctx.allowlist || isLocked(ctx)) return null
-        return ctx.blocks
-            .filter { it.enabled && ctx.pkg in it.apps }
-            .mapNotNull { block -> budget(ctx, block)?.let { (total, left) -> AppBudget(block.id, total, left) } }
-            .minByOrNull { it.remainingMs }
+        val blockBudgets =
+            ctx.blocks
+                .filter { it.enabled && ctx.pkg in it.apps }
+                .mapNotNull { block -> budget(ctx, block)?.let { (total, left) -> AppBudget(block.id, total, left) } }
+        val total = totalBudget(ctx)?.let { (total, left) -> AppBudget(FAMILY_TOTAL_ID, total, left) }
+        return (blockBudgets + listOfNotNull(total)).minByOrNull { it.remainingMs }
+    }
+
+    /** The daily limit with today's bonus, or null when there is none. */
+    private fun dailyLimitMs(ctx: EvaluationContext): Long? =
+        ctx.family.limits.dailyMins
+            ?.let { (it + ctx.family.bonusMins(ctx.now.toLocalDate())) * MS_PER_MIN }
+
+    /** (total, remaining) milliseconds of the daily limit for this app, or null when none, spent or lifted. */
+    private fun totalBudget(ctx: EvaluationContext): Pair<Long, Long>? {
+        val total = dailyLimitMs(ctx) ?: return null
+        val now = ctx.now.toInstant()
+        if (ctx.allowances.any { it.pkg == ctx.pkg && it.until > now }) return null
+        val remaining = total - ctx.totalUsedMs
+        return if (remaining > 0) total to remaining else null
     }
 
     /** Locked with no end: by hand, or by "lock all apps" unless the person always allows this app. */
@@ -148,13 +171,47 @@ object RuleEvaluator {
         block: Block,
     ): List<Instant> {
         val (total, remaining) = budget(ctx, block) ?: return emptyList()
-        val now = ctx.now.toInstant()
-        return listOfNotNull(
+        return thresholdTimes(ctx.now.toInstant(), total, remaining)
+    }
+
+    private fun thresholdTimes(
+        now: Instant,
+        total: Long,
+        remaining: Long,
+    ): List<Instant> =
+        listOfNotNull(
             (remaining - FINAL_MS).takeIf { total >= ONE_MIN_MS },
             (remaining - ONE_MIN_MS).takeIf { total > ONE_MIN_MS + WARNING_SLACK_MS },
             (remaining - total / 2).takeIf { total >= ONE_MIN_MS },
         ).filter { it > 0 }
             .map { now.plusMillis(it) }
+
+    private fun familyCandidates(ctx: EvaluationContext): List<Decision.Block> {
+        val bedtime =
+            ctx.family.limits.bedtime?.let { windowEnd(ctx.now, it.range, it.days) }?.let {
+                Decision.Block(BlockReason.BEDTIME, null, it)
+            }
+        val total =
+            dailyLimitMs(ctx)?.takeIf { ctx.totalUsedMs >= it }?.let {
+                Decision.Block(BlockReason.TOTAL_LIMIT, null, periodEnd(ctx.now, LimitPeriod.DAILY))
+            }
+        return listOfNotNull(bedtime, total)
+    }
+
+    private fun familyChangeTimes(ctx: EvaluationContext): List<Instant?> {
+        val times = mutableListOf<Instant?>()
+        ctx.family.limits.bedtime
+            ?.let { times += windowBoundaries(ctx.now, it.range, it.days) }
+        val limit = dailyLimitMs(ctx) ?: return times
+        // Midnight: today's use and bonus reset.
+        times += periodEnd(ctx.now, LimitPeriod.DAILY)
+        val remaining = limit - ctx.totalUsedMs
+        if (remaining > 0) {
+            val now = ctx.now.toInstant()
+            times += now.plusMillis(remaining)
+            times += thresholdTimes(now, limit, remaining)
+        }
+        return times
     }
 
     private fun isLater(
@@ -170,6 +227,7 @@ object RuleEvaluator {
         }
         // What locks "every app" spares the ones the person always allows.
         if (ctx.pkg !in ctx.userAllowed) out += everyAppCandidates(ctx)
+        out += familyCandidates(ctx)
         for (block in ctx.blocks) {
             if (!block.enabled || ctx.pkg !in block.apps) continue
             val match =
@@ -269,19 +327,27 @@ object RuleEvaluator {
         block: Block,
     ): Decision.Block? {
         val range = block.range ?: return null
-        val now = ctx.now.toInstant()
-        val today = ctx.now.toLocalDate()
-        // Overnight ranges belong to their start day, so yesterday's occurrence may still be running.
-        val end =
-            listOf(today.minusDays(1), today)
-                .filter { it.dayOfWeek in block.days }
-                .firstNotNullOfOrNull { day ->
-                    val endDay = if (range.crossesMidnight) day.plusDays(1) else day
-                    val start = localInstant(day, range.start, ctx.now.zone)
-                    val end = localInstant(endDay, range.end, ctx.now.zone)
-                    end.takeIf { start <= now && now < end }
-                } ?: return null
+        val end = windowEnd(ctx.now, range, block.days) ?: return null
         return Decision.Block(BlockReason.SCHEDULE, block.id, end)
+    }
+
+    /** The end of the window [now] is in, or null outside it. Overnight windows belong to their start day. */
+    private fun windowEnd(
+        now: ZonedDateTime,
+        range: TimeRange,
+        days: DaysOfWeek,
+    ): Instant? {
+        val instant = now.toInstant()
+        val today = now.toLocalDate()
+        // Yesterday's overnight occurrence may still be running.
+        return listOf(today.minusDays(1), today)
+            .filter { it.dayOfWeek in days }
+            .firstNotNullOfOrNull { day ->
+                val endDay = if (range.crossesMidnight) day.plusDays(1) else day
+                val start = localInstant(day, range.start, now.zone)
+                val end = localInstant(endDay, range.end, now.zone)
+                end.takeIf { start <= instant && instant < end }
+            }
     }
 
     /**
@@ -304,26 +370,26 @@ object RuleEvaluator {
     ): List<Instant?> =
         when (block.type) {
             BlockType.NOW -> listOf(block.startedAt, nowEnd(block))
-            BlockType.SCHEDULE -> scheduleBoundaries(ctx, block)
+            BlockType.SCHEDULE -> block.range?.let { windowBoundaries(ctx.now, it, block.days) }.orEmpty()
             BlockType.LIMIT -> limitChangeTimes(ctx, block)
             BlockType.CYCLE -> cycleChangeTimes(ctx, block)
         }
 
-    private fun scheduleBoundaries(
-        ctx: EvaluationContext,
-        block: Block,
-    ): List<Instant?> {
-        val range = block.range ?: return emptyList()
+    private fun windowBoundaries(
+        now: ZonedDateTime,
+        range: TimeRange,
+        days: DaysOfWeek,
+    ): List<Instant> {
         if (range.start == range.end) return emptyList()
-        val today = ctx.now.toLocalDate()
+        val today = now.toLocalDate()
         return (-1L..SCHEDULE_LOOKAHEAD_DAYS)
             .map { today.plusDays(it) }
-            .filter { it.dayOfWeek in block.days }
+            .filter { it.dayOfWeek in days }
             .flatMap { day ->
                 val endDay = if (range.crossesMidnight) day.plusDays(1) else day
                 listOf(
-                    localInstant(day, range.start, ctx.now.zone),
-                    localInstant(endDay, range.end, ctx.now.zone),
+                    localInstant(day, range.start, now.zone),
+                    localInstant(endDay, range.end, now.zone),
                 )
             }
     }

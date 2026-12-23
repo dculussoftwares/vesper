@@ -148,7 +148,26 @@ service cloud.firestore {
         || (type == 'DENY_REQUEST' && p.keys().hasOnly(['reqId']) && p.keys().hasAll(['reqId'])
             && isStr(p.reqId, 128))
         || (type == 'REMIND_PERMISSION' && p.keys().hasOnly(['permission']) && p.keys().hasAll(['permission'])
-            && isStr(p.permission, 50));
+            && isStr(p.permission, 50))
+        // Extra time: on today's daily limit, or on one app when `pkg` is there.
+        || (type == 'BONUS_TIME' && p.keys().hasOnly(['mins', 'pkg']) && p.keys().hasAll(['mins'])
+            && isIntIn(p.mins, 1, 120) && isOptStr(p, 'pkg', 255));
+    }
+
+    // The parent's limits for a child's whole phone. An absent field is off; a bedtime may cross midnight.
+    function limitsAreValid(l) {
+      return l.keys().hasOnly(['dailyMins', 'bedtime', 'updatedAt'])
+        && l.keys().hasAll(['updatedAt'])
+        && isNow(l.updatedAt)
+        && (!('dailyMins' in l) || isIntIn(l.dailyMins, 30, 720))
+        && (!('bedtime' in l) || bedtimeIsValid(l.bedtime));
+    }
+
+    function bedtimeIsValid(b) {
+      return b is map
+        && b.keys().hasOnly(['start', 'end', 'days']) && b.keys().hasAll(['start', 'end', 'days'])
+        && rangeIsValid({'start': b.start, 'end': b.end})
+        && isIntIn(b.days, 1, 127);
     }
 
     // True when `key` is unchanged or, if it changes, the new value is the server time.
@@ -205,7 +224,7 @@ service cloud.firestore {
           && isStr(request.resource.data.name, 60);
         // The child reports its own status (and mirrors its focus end time); nothing else on the device doc is client-writable.
         allow update: if isChildOf(resource.data)
-          && onlyChanges(['battery', 'charging', 'currentApp', 'online', 'lastSeen', 'focusEndsAt', 'osVersion', 'allLocked', 'lockedApps', 'utcOffsetMins'])
+          && onlyChanges(['battery', 'charging', 'currentApp', 'online', 'lastSeen', 'focusEndsAt', 'osVersion', 'allLocked', 'lockedApps', 'utcOffsetMins', 'familyVersion'])
           // The status fields are always present (approveLink creates them); the child may not delete them.
           && request.resource.data.keys().hasAll(['battery', 'charging', 'currentApp', 'online', 'lastSeen'])
           && (!('battery' in request.resource.data) || request.resource.data.battery == null
@@ -218,6 +237,7 @@ service cloud.firestore {
               || isStr(request.resource.data.osVersion, 50))
           && (!('allLocked' in request.resource.data) || request.resource.data.allLocked is bool)
           && (!('utcOffsetMins' in request.resource.data) || isIntIn(request.resource.data.utcOffsetMins, -720, 840))
+          && (!('familyVersion' in request.resource.data) || isIntIn(request.resource.data.familyVersion, 1, 1000))
           && (!('lockedApps' in request.resource.data)
               || (request.resource.data.lockedApps is list && request.resource.data.lockedApps.size() <= 300))
           && isOptTimestamp(request.resource.data, 'lastSeen')
@@ -233,6 +253,16 @@ service cloud.firestore {
           allow delete: if isParent(uid);
         }
 
+        // Daily limit and bedtime (document id `limits`). Written by the parent, read by the child.
+        match /settings/{settingId} {
+          allow read: if isParent(uid) || isChildOfDevice(uid, deviceId);
+          allow create, update: if isParent(uid)
+            && settingId == 'limits'
+            && deviceExists(uid, deviceId)
+            && limitsAreValid(request.resource.data);
+          allow delete: if isParent(uid);
+        }
+
         // Parent -> child commands. The parent creates (fixed schema); the child only acknowledges.
         match /commands/{cmdId} {
           allow read: if isParent(uid) || isChildOfDevice(uid, deviceId);
@@ -242,7 +272,7 @@ service cloud.firestore {
             && request.resource.data.keys().hasAll(['type', 'payload', 'createdAt', 'status'])
             && request.resource.data.type in ['BLOCK_APP', 'UNBLOCK_APP', 'START_FOCUS', 'STOP_FOCUS',
                                               'APPROVE_REQUEST', 'DENY_REQUEST', 'SYNC_BLOCKS', 'REMIND_PERMISSION',
-                                              'LOCK_ALL', 'UNLOCK_ALL']
+                                              'LOCK_ALL', 'UNLOCK_ALL', 'BONUS_TIME']
             && request.resource.data.payload is map
             && payloadIsValid(request.resource.data.type, request.resource.data.payload)
             && request.resource.data.status == 'pending'

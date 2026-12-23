@@ -52,6 +52,8 @@ fun reasonRes(reason: BlockReason): Int =
         BlockReason.SCHEDULE -> R.string.block_reason_schedule
         BlockReason.MANUAL_LOCK -> R.string.block_reason_manual_lock
         BlockReason.ALL_LOCKED -> R.string.block_reason_all_locked
+        BlockReason.BEDTIME -> R.string.block_reason_bedtime
+        BlockReason.TOTAL_LIMIT -> R.string.block_reason_total_limit
     }
 
 /** Minutes of a cycle rule ("use, then lock"), for the rule line of a rest block. */

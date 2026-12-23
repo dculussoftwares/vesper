@@ -66,6 +66,24 @@ class ForegroundTimingUsage
             }
         }
 
+        /** Everything measured today, with no exclusions: [UsageStatsAppUsageProvider] applies them. */
+        override suspend fun totalTodayMs(now: ZonedDateTime): Long =
+            foregroundByPackage(
+                now.toLocalDate().atStartOfDay(now.zone).toInstant(),
+                now.toInstant(),
+            ).values.sum()
+
+        override fun foregroundByPackage(
+            from: Instant,
+            to: Instant,
+        ): Map<String, Long> =
+            synchronized(lock) {
+                intervals
+                    .groupBy { it.pkg }
+                    .mapValues { (_, own) -> own.sumOf { overlapMs(it, from, to) } }
+                    .filterValues { it > 0 }
+            }
+
         override fun foregroundMs(
             pkg: String,
             from: Instant,

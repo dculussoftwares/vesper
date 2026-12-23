@@ -104,6 +104,12 @@ class ParentRulesMirror
                 action()
             }
 
+        /** Like [whileLinked], but does nothing once the link to [target] is gone. */
+        internal suspend fun ifLinked(
+            target: DeviceTarget,
+            action: suspend () -> Unit,
+        ) = lock.withLock { if (isLinked(target)) action() }
+
         /** Linked at all, or, with a [target], still linked to exactly that device (not to one linked since). */
         private fun isLinked(target: DeviceTarget?): Boolean =
             links.parentUid != null &&
@@ -156,6 +162,7 @@ class ParentRulesCleaner
         private val linkStore: ParentLinkStore,
         private val allowances: TemporaryAllowances,
         private val requests: PendingRequestStore,
+        private val family: FamilyRulesStore,
         @ApplicationContext context: Context,
     ) : RulesCleaner {
         private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -181,6 +188,7 @@ class ParentRulesCleaner
                     mirror.whileUnlinked {
                         allowances.clear()
                         requests.clear()
+                        family.clear()
                     }
                     prefs.edit().putBoolean(KEY_OWED, false).apply()
                 } catch (e: CancellationException) {

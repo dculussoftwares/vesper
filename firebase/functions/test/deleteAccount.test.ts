@@ -26,6 +26,7 @@ async function seed(uid: string): Promise<void> {
   await user.collection("devices").doc("d1").set({ childUid: "kid", model: "Pixel" });
   await user.collection("devices").doc("d1").collection("blocks").doc("b1").set({ name: "Study" });
   await user.collection("devices").doc("d1").collection("usage").doc("u1").set({ minutes: 4 });
+  await user.collection("devices").doc("d1").collection("settings").doc("limits").set({ dailyMins: 60 });
   await user.collection("fcmTokens").doc("t1").set({ token: "x" });
   await db.collection("aiReports").doc(`rep-${uid}`).set({ uid, sentence: "block x", draft: {} });
   await db.collection("aiReports").doc(`rep-other-${uid}`).set({ uid: "someone-else", sentence: "y", draft: {} });
@@ -69,6 +70,7 @@ describe("deleteAccountData", () => {
     expect((await user.collection("fcmTokens").get()).empty).toBe(true);
     expect((await user.collection("devices").doc("d1").collection("blocks").get()).empty).toBe(true);
     expect((await user.collection("devices").doc("d1").collection("usage").get()).empty).toBe(true);
+    expect((await user.collection("devices").doc("d1").collection("settings").get()).empty).toBe(true);
     expect((await db.collection("linkTokens").doc(`tok-${uid}`).get()).exists).toBe(false);
     expect((await db.collection("aiReports").doc(`rep-${uid}`).get()).exists).toBe(false);
     expect((await db.collection("aiReports").doc(`rep-other-${uid}`).get()).exists).toBe(true);

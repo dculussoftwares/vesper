@@ -35,6 +35,9 @@ interface PackageUsageSource {
      * launchers and system UI are never included. Null when usage access isn't granted (not the same as no usage).
      */
     suspend fun foregroundMillis(windows: List<UsageWindow>): List<Map<String, Long>>?
+
+    /** The packages left out of every total: own apps, launchers and system UI. */
+    fun excludedFromTotals(): Set<String> = emptySet()
 }
 
 private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
@@ -105,6 +108,8 @@ class AndroidUsageStatsDataSource
             }
             return result
         }
+
+        override fun excludedFromTotals(): Set<String> = excludedPackages()
 
         private fun excludedPackages(): Set<String> {
             val pm = context.packageManager

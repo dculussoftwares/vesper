@@ -51,14 +51,14 @@ import { CONTACT_EMAIL } from "../lib/site";
         Authentication). If you use Google sign-in, Google gives us your email and name; we do not receive your
         Google password.</li>
       <li><strong>Child phone status:</strong> the phone's name and model, whether it is online, when it was last
-        seen, its Android version, its battery level and whether it is charging, and the app that is currently in the foreground (Cloud
+        seen, its Android version, which features its copy of Vesper Kids supports, its battery level and whether it is charging, and the app that is currently in the foreground (Cloud
         Firestore). The Kids phone also shares its time zone offset (its difference from UTC) with the linked parent,
         so usage is shown for the child's own day.</li>
       <li><strong>Child phone app activity:</strong> the list of launchable apps installed on the child phone (package
         name and label), and daily usage per app (minutes and number of opens), so a parent can see screen time and
         choose apps to block (Cloud Firestore).</li>
-      <li><strong>Rules and messages:</strong> the blocks, limits and schedules a parent sets, commands sent to the
-        child phone, and the requests (for example "more time") and alerts (for example a revoked permission)
+      <li><strong>Rules and messages:</strong> the blocks, limits and schedules a parent sets, including a daily
+        screen time limit, bedtime hours and extra time the parent gives, commands sent to the child phone, and the requests (for example "more time") and alerts (for example a revoked permission)
         exchanged between the two phones (Cloud Firestore).</li>
       <li><strong>Notification token:</strong> a push token for each parent phone, used to deliver notifications
         (Firebase Cloud Messaging).</li>

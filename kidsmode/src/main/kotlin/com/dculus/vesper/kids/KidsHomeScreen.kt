@@ -195,6 +195,7 @@ internal fun KidsHomeScreen(
             }
             TodayHero(state.todayMins)
             NoticePreview(parent)
+            if (state.family.hasAnything) KidsFamilyCard(parent, state.family, state.todayMins)
             Text(
                 stringResource(R.string.kids_home_rules, parent).uppercase(),
                 style = type.label,
@@ -203,7 +204,7 @@ internal fun KidsHomeScreen(
             )
             if (state.rulesLoading) {
                 LoadingSpinner(Modifier.testTag(KIDS_HOME_RULES_LOADING_TAG))
-            } else if (state.rules.isEmpty() && !state.lockedByParent) {
+            } else if (state.rules.isEmpty() && !state.lockedByParent && !state.family.hasAnything) {
                 Text(
                     stringResource(R.string.kids_home_no_rules, parent),
                     style = type.body,

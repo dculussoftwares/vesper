@@ -57,7 +57,7 @@ fun timeLineFor(
 ): BlockTimeLine {
     val until = decision.until ?: return BlockTimeLine.None
     return when (decision.reason) {
-        BlockReason.SCHEDULE, BlockReason.NOW, BlockReason.MANUAL_LOCK -> {
+        BlockReason.SCHEDULE, BlockReason.NOW, BlockReason.MANUAL_LOCK, BlockReason.BEDTIME -> {
             BlockTimeLine.Until(clockFormat.format(until.atZone(zone)))
         }
 

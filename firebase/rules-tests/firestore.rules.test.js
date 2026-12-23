@@ -427,6 +427,66 @@ describe('commands', () => {
   });
 });
 
+describe('family limits', () => {
+  const L = `${D}/settings/limits`;
+  const bedtime = (over = {}) => ({ start: '21:00', end: '07:00', days: 127, ...over });
+  const limits = (over = {}) => ({ dailyMins: 120, bedtime: bedtime(), updatedAt: serverTimestamp(), ...over });
+
+  it('parent writes, merges and removes them; the child reads them', async () => {
+    await seedDevice();
+    await assertSucceeds(setDoc(doc(parentDb(), L), limits()));
+    await assertSucceeds(setDoc(doc(parentDb(), L), { dailyMins: deleteField(), updatedAt: serverTimestamp() }, { mergeFields: ['dailyMins', 'updatedAt'] }));
+    await assertSucceeds(setDoc(doc(parentDb(), L), { updatedAt: serverTimestamp() }));
+    await assertSucceeds(getDoc(doc(childDb(), L)));
+    await assertSucceeds(getDoc(doc(parentDb(), L)));
+    await assertSucceeds(deleteDoc(doc(parentDb(), L)));
+  });
+  it('accepts the bounds of the daily limit and rejects anything outside', async () => {
+    await seedDevice();
+    for (const dailyMins of [30, 720]) await assertSucceeds(setDoc(doc(parentDb(), L), limits({ dailyMins })));
+    for (const dailyMins of [29, 721, 60.5, '60', null]) await assertFails(setDoc(doc(parentDb(), L), limits({ dailyMins })));
+  });
+  it('rejects a malformed bedtime, extra fields and a back-dated write', async () => {
+    await seedDevice();
+    const bad = [
+      bedtime({ start: '24:00' }), bedtime({ end: '7:00' }), bedtime({ end: '21:00' }), bedtime({ days: 0 }),
+      bedtime({ days: 128 }), bedtime({ extra: 1 }), { start: '21:00', end: '07:00' }, 'night', null,
+    ];
+    for (const b of bad) await assertFails(setDoc(doc(parentDb(), L), limits({ bedtime: b })));
+    await assertFails(setDoc(doc(parentDb(), L), limits({ extra: 1 })));
+    await assertFails(setDoc(doc(parentDb(), L), { dailyMins: 60 }));
+    await assertFails(setDoc(doc(parentDb(), L), limits({ updatedAt: Timestamp.fromMillis(1000) })));
+  });
+  it('only the owning parent writes, only the limits document, only for an existing device', async () => {
+    await seedDevice();
+    await assertFails(setDoc(doc(childDb(), L), limits()));
+    await assertFails(setDoc(doc(parentDb(OTHER_PARENT), L), limits()));
+    await assertFails(setDoc(doc(parentDb(), `${D}/settings/other`), limits()));
+    await assertFails(setDoc(doc(parentDb(), `users/${PARENT}/devices/none/settings/limits`), limits()));
+    await assertFails(getDoc(doc(childDb(OTHER_CHILD), L)));
+    await assertFails(getDoc(doc(parentDb(OTHER_PARENT), L)));
+    await assertFails(deleteDoc(doc(childDb(), L)));
+  });
+  it('bonus time is bounded, with an optional package', async () => {
+    await seedDevice();
+    const bonus = (payload) => ({ type: 'BONUS_TIME', payload, createdAt: serverTimestamp(), status: 'pending' });
+    await assertSucceeds(setDoc(doc(parentDb(), `${D}/commands/a`), bonus({ mins: 15 })));
+    await assertSucceeds(setDoc(doc(parentDb(), `${D}/commands/b`), bonus({ mins: 120, pkg: 'a.b' })));
+    const bad = [{}, { mins: 0 }, { mins: 121 }, { mins: 15, pkg: '' }, { mins: 15, pkg: 'x'.repeat(256) }, { mins: 15, extra: 1 }];
+    for (const [i, payload] of bad.entries()) await assertFails(setDoc(doc(parentDb(), `${D}/commands/n${i}`), bonus(payload)));
+    await assertFails(setDoc(doc(childDb(), `${D}/commands/c`), bonus({ mins: 15 })));
+    await assertSucceeds(getDocs(query(collection(parentDb(), `${D}/commands`), where('type', '==', 'BONUS_TIME'))));
+  });
+  it('the child reports the family version it supports; the parent cannot', async () => {
+    await seedDevice();
+    await assertSucceeds(updateDoc(doc(childDb(), D), { familyVersion: 1 }));
+    // An older build's status write leaves the field alone and still works.
+    await assertSucceeds(updateDoc(doc(childDb(), D), { battery: 10, online: true, lastSeen: serverTimestamp() }));
+    for (const familyVersion of [0, 1001, '1', null]) await assertFails(updateDoc(doc(childDb(), D), { familyVersion }));
+    await assertFails(updateDoc(doc(parentDb(), D), { familyVersion: 2 }));
+  });
+});
+
 describe('requests', () => {
   const req = (over = {}) => ({ app: 'a.b', minutes: 15, status: 'pending', createdAt: serverTimestamp(), ...over });
   it('child creates a valid request', async () => {

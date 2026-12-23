@@ -20,6 +20,8 @@ class UsageStatsAppUsageProviderTest {
     ) : PackageUsageSource {
         var calls = 0
 
+        override fun excludedFromTotals() = setOf("com.launcher")
+
         override suspend fun foregroundMillis(windows: List<UsageWindow>): List<Map<String, Long>>? {
             calls++
             return if (granted) listOf(today, hour) else null
@@ -103,6 +105,37 @@ class UsageStatsAppUsageProviderTest {
             source.today = emptyMap()
             val nextDay = provider.usage(setOf("a"), ZonedDateTime.parse("2023-11-15T00:00:05Z")).getValue("a")
             assertEquals(0L, nextDay.todayMs)
+        }
+
+    @Test
+    fun totalIsEveryAppPlusTheRunningSessionLeavingOutTheExcludedOnes() =
+        runTest {
+            source.today = mapOf("a" to 40 * MIN, "b" to 5 * MIN)
+            assertEquals(45 * MIN, provider.totalTodayMs(zoned("10:30:00")))
+            // "c" was opened after the aggregate; the launcher never counts.
+            timing.record("c", at("10:30:00"), at("10:30:12"))
+            timing.record("com.launcher", at("10:30:12"), at("10:30:15"))
+            assertEquals(45 * MIN + 12_000, provider.totalTodayMs(zoned("10:30:15")))
+            assertEquals(1, source.calls)
+        }
+
+    @Test
+    fun totalSharesTheAggregateWithPerAppUsage() =
+        runTest {
+            source.today = mapOf("a" to 40 * MIN, "b" to 5 * MIN)
+            provider.usage(setOf("a"), zoned("10:30:00"))
+            assertEquals(45 * MIN, provider.totalTodayMs(zoned("10:30:01")))
+            provider.usage(setOf("a"), zoned("10:30:02"))
+            assertEquals(1, source.calls)
+        }
+
+    @Test
+    fun totalWithoutUsageAccessIsWhatTheEngineMeasured() =
+        runTest {
+            source.granted = false
+            timing.record("a", at("10:00:00"), at("10:10:00"))
+            timing.record("com.launcher", at("10:10:00"), at("10:11:00"))
+            assertEquals(10 * MIN, provider.totalTodayMs(zoned("10:30:00")))
         }
 
     @Test

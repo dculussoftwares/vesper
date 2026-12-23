@@ -62,7 +62,7 @@ The child app only works linked to a parent. The data below goes to the linked p
 | App activity | Installed apps (launchable apps list: package and label) | Yes | No | No | App functionality |
 | Device or other IDs | Firebase installation ID (and the identifiers Firebase SDKs create), link code | Yes | No | No | App functionality |
 | Device or other IDs | Device model and name | Yes | No | No | App functionality |
-| App activity | Other actions (battery level, charging state, Android version, time zone offset, online/last-seen time, requests for more time, permission-lost alerts; Play has no "device info" category) | Yes | No | No | App functionality |
+| App activity | Other actions (battery level, charging state, Android version, supported feature version, time zone offset, online/last-seen time, requests for more time, permission-lost alerts; Play has no "device info" category) | Yes | No | No | App functionality |
 | Personal info | User IDs (child uid) | Yes | No | No | App functionality |
 
 Blocking log: same as the phone app. Vesper Kids keeps the local log in every build and never transmits it (not even

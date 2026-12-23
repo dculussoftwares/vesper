@@ -2,6 +2,10 @@ package com.dculus.vesper.kids
 
 import androidx.lifecycle.viewModelScope
 import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
+import com.dculus.vesper.core.model.AppBonus
+import com.dculus.vesper.core.model.DayBonus
+import com.dculus.vesper.core.model.FamilyLimits
+import com.dculus.vesper.core.model.FamilyRules
 import com.dculus.vesper.core.model.Permissions
 import com.dculus.vesper.core.sync.DeviceLinkState
 import com.dculus.vesper.core.sync.FakeDeviceUnlinkRepository
@@ -75,6 +79,7 @@ class KidsHomeViewModelTest {
     }
 
     private val permissions = FakePermissions()
+    private val family = MutableStateFlow(FamilyRules())
     private val settings = FakeSettingsRepository()
     private val locked = FakeLockedAppsRepository()
     private val dispatcher = StandardTestDispatcher()
@@ -102,12 +107,32 @@ class KidsHomeViewModelTest {
             permissions,
             settings,
             locked,
+            { family },
         )
 
     /** The view model refreshes forever; every test stops it so nothing is left running. */
     private fun KidsHomeViewModel.stop() = viewModelScope.cancel()
 
     private fun run() = dispatcher.scheduler.runCurrent()
+
+    @Test
+    fun showsTheDailyLimitWithOnlyTodaysAndRunningBonuses() {
+        val today = LocalDate.parse("2026-06-01")
+        val running = AppBonus("a.b", 15, clock.instant().plusSeconds(60))
+        family.value =
+            FamilyRules(
+                FamilyLimits(dailyMins = 120),
+                listOf(DayBonus(today.minusDays(1), 60), DayBonus(today, 30)),
+                listOf(running, AppBonus("c.d", 15, clock.instant())),
+            )
+        val vm = viewModel()
+        run()
+        val shown = vm.state.value.family
+        assertEquals(120, shown.limits.dailyMins)
+        assertEquals(listOf(DayBonus(today, 30)), shown.bonuses)
+        assertEquals(listOf(running), shown.appBonuses)
+        vm.stop()
+    }
 
     @Test
     fun showsTheParentTodaysTotalAndTheRules() {

@@ -83,8 +83,15 @@ fun NavGraphBuilder.remoteDeviceScreen(
     onNewBlock: (deviceId: String) -> Unit,
     onMessage: (String) -> Unit,
     viewModelProvider: (@Composable () -> RemoteDeviceViewModel)? = null,
+    familyViewModelProvider: (@Composable () -> FamilyLimitsViewModel)? = null,
 ) {
     composable<RemoteDevice> {
-        RemoteDeviceRoute(onBack, onNewBlock, onMessage, viewModelProvider?.invoke() ?: hiltViewModel())
+        RemoteDeviceRoute(
+            onBack,
+            onNewBlock,
+            onMessage,
+            viewModelProvider?.invoke() ?: hiltViewModel(),
+            familyViewModelProvider?.invoke() ?: hiltViewModel(),
+        )
     }
 }

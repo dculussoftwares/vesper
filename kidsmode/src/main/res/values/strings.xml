@@ -23,6 +23,7 @@
     <string-array name="kids_consent_list">
         <item>See screen time and which app is open</item>
         <item>Block apps and set time limits</item>
+        <item>Set a daily limit and bedtime</item>
         <item>Lock the phone for study time</item>
         <item>Answer your requests for more time</item>
     </string-array>
@@ -66,6 +67,20 @@
     <string name="kids_home_keep_running_title">Keep Vesper Kids running</string>
     <string name="kids_home_keep_running_body">This phone may stop Vesper Kids on its own. Let it start automatically in your phone\'s settings.</string>
     <string name="kids_home_keep_running_open">Open settings</string>
+    <!-- Home: the parent's daily limit, bedtime and bonus time. -->
+    <string name="kids_family_daily">Daily limit: %1$s of screen time</string>
+    <string name="kids_family_left">%1$s left today</string>
+    <string name="kids_family_used_up">Today\'s screen time is used up.</string>
+    <string name="kids_family_bedtime">Bedtime: %1$s to %2$s</string>
+    <plurals name="kids_family_bonus">
+        <item quantity="one">%1$s gave you %2$d extra minute today</item>
+        <item quantity="other">%1$s gave you %2$d extra minutes today</item>
+    </plurals>
+    <plurals name="kids_family_app_bonus">
+        <item quantity="one">%1$s gave you %2$d extra minute on %3$s</item>
+        <item quantity="other">%1$s gave you %2$d extra minutes on %3$s</item>
+    </plurals>
+    <string name="kids_family_app_bonus_until">Open until %1$s</string>
     <string name="kids_duration_hm">%1$dh %2$dm</string>
     <string name="kids_duration_m">%1$dm</string>
     <string name="kids_rule_limit_daily">%1$d min a day</string>
