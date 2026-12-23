@@ -3,7 +3,7 @@
     <string name="account_title">Account</string>
     <string name="account_back">Back</string>
     <string name="account_not_signed_in">Not signed in</string>
-    <string name="account_not_signed_in_hint">Sign in to keep blocks and linked phones in sync.</string>
+    <string name="account_not_signed_in_hint">Sign in to link a child\'s phone.</string>
     <string name="account_sign_in">Sign in</string>
     <string name="account_system_check">System check</string>
     <string name="account_preferences">Preferences</string>
@@ -11,6 +11,12 @@
     <string name="account_warning_glow_hint">Glow along the screen edges when a limit is nearly up.</string>
     <string name="account_app_timer">App timer</string>
     <string name="account_app_timer_hint">Show the time left when you open a limited app.</string>
+    <string name="account_always_allowed">Always allowed apps</string>
+    <string name="account_always_allowed_hint">These stay open during breaks.</string>
+    <string name="account_always_allowed_body">These stay open during breaks, focus sessions and when all apps are locked. A block or lock on an app still applies. Calls, texts, alarms and Settings are always open.</string>
+    <string name="account_always_allowed_search">Search apps</string>
+    <string name="account_always_allowed_no_match">No apps match \"%1$s\".</string>
+    <string name="account_always_allowed_done">Done</string>
     <string name="account_share_stats">Share anonymous stats</string>
     <string name="account_share_stats_hint">Features you use and your daily screen time, rounded. Uses our own server and Google Analytics. Never sold. We share a yearly summary of the time we all lose to our phones.</string>
     <string name="account_perm_usage">Usage access</string>

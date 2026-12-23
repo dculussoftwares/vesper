@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -60,6 +61,7 @@ internal data class EngineInputs(
     val focusSession: FocusSession?,
     val allowances: List<TemporaryAllowance>,
     val allLocked: Boolean = false,
+    val userAllowed: Set<String> = emptySet(),
 )
 
 /** True when something needs the foreground app: an enabled block, a locked app, a break or a focus session. */
@@ -304,9 +306,11 @@ class BlockingEngine
                     blocks.observeByTarget(BlockTarget.ThisPhone),
                     lockedApps.observeAll().map { all -> all.filter { it.target == BlockTarget.ThisPhone } },
                     breaks.observe(),
-                    settings.settings.map { it.focusSession to it.allLocked },
+                    combine(settings.settings, settings.alwaysAllowedApps) { s, allowed ->
+                        Triple(s.focusSession, s.allLocked, allowed)
+                    }.distinctUntilChanged(),
                     allowances.observe(),
-                ) { b, l, br, (f, locked), a -> EngineInputs(b, l, br, f, a, locked) }
+                ) { b, l, br, (f, locked, allowed), a -> EngineInputs(b, l, br, f, a, locked, allowed) }
             coroutineScope {
                 launch { watchBreakEnd() }
                 combine(tracker.foreground.map { it?.packageName }, inputs, clockChanges) { pkg, i, tick ->
@@ -650,6 +654,7 @@ class BlockingEngine
                 usage = if (pkgs.isEmpty()) emptyMap() else usage.usage(pkgs, zoned),
                 cycleStates = cycles,
                 allowlist = allowlist,
+                userAllowed = inputs.userAllowed,
             )
         }
 

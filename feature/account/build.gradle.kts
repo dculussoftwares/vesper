@@ -15,6 +15,7 @@ dependencies {
     implementation(project(":core:blocking"))
     implementation(project(":core:data"))
     implementation(project(":core:sync"))
+    implementation(project(":core:usage"))
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.timber)
 

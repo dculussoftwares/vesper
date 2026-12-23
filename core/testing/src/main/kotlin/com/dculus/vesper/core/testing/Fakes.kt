@@ -108,6 +108,15 @@ class FakeSettingsRepository(
 
     override val screenTimeGoalMins: Flow<Int> = goalMins
 
+    private val alwaysAllowed = MutableStateFlow(emptySet<String>())
+
+    override val alwaysAllowedApps: Flow<Set<String>> = alwaysAllowed
+
+    override suspend fun setAppAlwaysAllowed(
+        pkg: String,
+        allowed: Boolean,
+    ) = alwaysAllowed.update { if (allowed) it + pkg else it - pkg }
+
     override suspend fun setOnboardingComplete(complete: Boolean) =
         state.update { it.copy(onboardingComplete = complete) }
 

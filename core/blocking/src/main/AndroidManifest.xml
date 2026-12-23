@@ -7,6 +7,13 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
+        <!-- And the phone's clock app, so a ringing alarm is never covered. -->
+        <intent>
+            <action android:name="android.intent.action.SHOW_ALARMS" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SET_ALARM" />
+        </intent>
     </queries>
 
     <!-- Permission setup (M5-03): the notification runtime request and the "Display over other apps" screen. -->

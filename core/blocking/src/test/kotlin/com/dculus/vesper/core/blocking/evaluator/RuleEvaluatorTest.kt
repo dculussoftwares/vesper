@@ -82,6 +82,7 @@ private fun ctx(
     usage: Map<String, AppUsageSnapshot> = emptyMap(),
     cycleStates: Map<CycleKey, CycleState> = emptyMap(),
     allowlist: Set<String> = emptySet(),
+    userAllowed: Set<String> = emptySet(),
 ) = EvaluationContext(
     now = now,
     pkg = pkg,
@@ -94,6 +95,7 @@ private fun ctx(
     usage = usage,
     cycleStates = cycleStates,
     allowlist = allowlist,
+    userAllowed = userAllowed,
 )
 
 private fun blocked(
@@ -921,5 +923,79 @@ class RuleEvaluatorTest {
         val limit = block(type = BlockType.LIMIT, limitMins = 30, period = LimitPeriod.DAILY)
         assertEquals(null, RuleEvaluator.tightestBudget(ctx(wed, limit, allLocked = true)))
         assertEquals(null, RuleEvaluator.tightestBudget(ctx(wed, limit, allowlist = setOf(APP))))
+    }
+
+    // ---- apps the person always allows ----
+
+    @Test
+    fun `an always allowed app stays open during a break, a focus session and lock all`() {
+        val end = inst("2026-10-07T13:00:00")
+        val allowed = setOf(APP)
+        listOf(
+            ctx(wed, breakSession = breakUntil(end), userAllowed = allowed),
+            ctx(wed, focusSession = focusUntil(end), userAllowed = allowed),
+            ctx(wed, allLocked = true, userAllowed = allowed),
+        ).forEach {
+            assertEquals(Decision.Allow, RuleEvaluator.evaluate(it))
+            assertEquals(null, RuleEvaluator.nextEvaluationAt(it))
+        }
+    }
+
+    @Test
+    fun `always allowing one app does not open the others`() {
+        assertEquals(
+            blocked(BlockReason.ALL_LOCKED, null, null),
+            RuleEvaluator.evaluate(ctx(wed, allLocked = true, userAllowed = setOf(OTHER))),
+        )
+    }
+
+    @Test
+    fun `a manual lock wins over always allowed`() {
+        val c =
+            ctx(
+                wed,
+                lockedApps = listOf(lock()),
+                breakSession = breakUntil(inst("2026-10-07T13:00:00")),
+                allLocked = true,
+                userAllowed = setOf(APP),
+            )
+        assertEquals(blocked(BlockReason.MANUAL_LOCK, null, null), RuleEvaluator.evaluate(c))
+    }
+
+    @Test
+    fun `an explicit block wins over always allowed, until its own end`() {
+        val b = block(type = BlockType.NOW, durationMins = 60, startedAt = inst("2026-10-07T12:00:00"))
+        val c =
+            ctx(
+                wed,
+                b,
+                breakSession = breakUntil(inst("2026-10-07T14:00:00")),
+                allLocked = true,
+                userAllowed = setOf(APP),
+            )
+        assertEquals(blocked(BlockReason.NOW, "b1", inst("2026-10-07T13:00:00")), RuleEvaluator.evaluate(c))
+        assertEquals(inst("2026-10-07T13:00:00"), RuleEvaluator.nextEvaluationAt(c))
+    }
+
+    @Test
+    fun `an always allowed app wakes for its own schedule under lock all`() {
+        val b = block(type = BlockType.SCHEDULE, range = range("13:00–14:00"))
+        val c = ctx(wed, b, allLocked = true, userAllowed = setOf(APP))
+        assertEquals(inst("2026-10-07T13:00:00"), RuleEvaluator.nextEvaluationAt(c))
+    }
+
+    @Test
+    fun `limits still warn and budget an always allowed app under lock all`() {
+        val b = block(type = BlockType.LIMIT, limitMins = 30, period = LimitPeriod.DAILY)
+        val c =
+            ctx(
+                wed,
+                b,
+                allLocked = true,
+                userAllowed = setOf(APP),
+                usage = mapOf(APP to AppUsageSnapshot(29 * MIN, 0)),
+            )
+        assertEquals(listOf(WarningKind.ONE_MIN), RuleEvaluator.usageWarnings(c).map { it.kind })
+        assertEquals(AppBudget("b1", 30 * MIN, MIN), RuleEvaluator.tightestBudget(c))
     }
 }

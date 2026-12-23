@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.dculus.vesper.core.data.repository.BreakRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.model.AppSettings
@@ -33,6 +34,7 @@ private object Keys {
     val focusLengthMins = intPreferencesKey("focusSession.lengthMins")
     val allLocked = booleanPreferencesKey("allLocked")
     val screenTimeGoalMins = intPreferencesKey("screenTimeGoalMins")
+    val alwaysAllowedApps = stringSetPreferencesKey("alwaysAllowedApps")
 }
 
 /** A session is only present when all three of its fields are stored. */
@@ -73,6 +75,9 @@ internal class DataStoreSettingsRepository
 
         override val screenTimeGoalMins: Flow<Int> =
             store.data.map { it[Keys.screenTimeGoalMins] ?: DEFAULT_SCREEN_TIME_GOAL_MINS }.distinctUntilChanged()
+
+        override val alwaysAllowedApps: Flow<Set<String>> =
+            store.data.map { it[Keys.alwaysAllowedApps] ?: emptySet() }.distinctUntilChanged()
 
         override suspend fun setOnboardingComplete(complete: Boolean) {
             store.edit { it[Keys.onboardingComplete] = complete }
@@ -123,6 +128,16 @@ internal class DataStoreSettingsRepository
         override suspend fun setScreenTimeGoalMins(mins: Int) {
             require(mins > 0) { "mins must be positive" }
             store.edit { it[Keys.screenTimeGoalMins] = mins }
+        }
+
+        override suspend fun setAppAlwaysAllowed(
+            pkg: String,
+            allowed: Boolean,
+        ) {
+            store.edit { prefs ->
+                val apps = prefs[Keys.alwaysAllowedApps] ?: emptySet()
+                prefs[Keys.alwaysAllowedApps] = if (allowed) apps + pkg else apps - pkg
+            }
         }
 
         private fun Preferences.focusSession(): FocusSession? =

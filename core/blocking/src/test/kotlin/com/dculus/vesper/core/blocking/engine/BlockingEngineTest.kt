@@ -784,6 +784,26 @@ class BlockingEngineTest {
             r.engine.stop()
         }
 
+    @Test fun alwaysAllowedAppsStayOpenUntilTheyAreRemovedFromTheList() =
+        runTest {
+            val r = rig(this)
+            r.settings.setAllLocked(true)
+            r.settings.setAppAlwaysAllowed(APP, true)
+            r.engine.start()
+            r.open(APP)
+            r.pass(1_000)
+            assertTrue(r.presenter.shown.isEmpty())
+            r.settings.setAppAlwaysAllowed(APP, false)
+            r.pass(1_000)
+            assertEquals(
+                BlockReason.ALL_LOCKED,
+                r.presenter.shown
+                    .single()
+                    .second.reason,
+            )
+            r.engine.stop()
+        }
+
     @Test fun allAppsLockedBlocksEverythingButTheAllowlistAndSurvivesAnEngineRestart() =
         runTest {
             val r = rig(this)

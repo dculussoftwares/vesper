@@ -72,10 +72,16 @@ data class EvaluationContext(
     val lockedApps: List<LockedApp> = emptyList(),
     val breakSession: BreakSession? = null,
     val focusSession: FocusSession? = null,
-    /** The parent locked every app with no end time; the [allowlist] still applies. */
+    /** The parent locked every app with no end time; [allowlist] and [userAllowed] still apply. */
     val allLocked: Boolean = false,
     val allowances: List<TemporaryAllowance> = emptyList(),
     val usage: Map<String, AppUsageSnapshot> = emptyMap(),
     val cycleStates: Map<CycleKey, CycleState> = emptyMap(),
+    /** Never blocked: calls, alarms, the launcher and the like. */
     val allowlist: Set<String> = emptySet(),
+    /**
+     * Apps the person keeps open during a break, a focus session and "lock all". A block or manual lock on the
+     * app still applies, so this is not a way round a limit.
+     */
+    val userAllowed: Set<String> = emptySet(),
 )

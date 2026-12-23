@@ -67,6 +67,9 @@ interface SettingsRepository {
     /** Daily screen-time goal in minutes; 180 (3 h) until set. */
     val screenTimeGoalMins: Flow<Int>
 
+    /** Apps of this phone that stay open during breaks, focus sessions and "lock all"; empty until chosen. */
+    val alwaysAllowedApps: Flow<Set<String>>
+
     suspend fun setOnboardingComplete(complete: Boolean)
 
     suspend fun setAccountSkipped(skipped: Boolean)
@@ -83,6 +86,12 @@ interface SettingsRepository {
 
     /** [mins] must be positive. */
     suspend fun setScreenTimeGoalMins(mins: Int)
+
+    /** Adds [pkg] to [alwaysAllowedApps] or removes it. */
+    suspend fun setAppAlwaysAllowed(
+        pkg: String,
+        allowed: Boolean,
+    )
 }
 
 interface LinkedDevicesRepository {

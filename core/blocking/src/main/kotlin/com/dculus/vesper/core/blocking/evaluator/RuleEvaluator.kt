@@ -53,13 +53,13 @@ object RuleEvaluator {
         val times = mutableListOf<Instant?>()
         ctx.allowances.filter { it.pkg == ctx.pkg }.forEach { times += it.until }
         // A manual lock (or "lock all apps") only gives way to an allowance, so nothing else can change the decision.
-        if (ctx.allLocked ||
-            ctx.lockedApps.any { it.pkg == ctx.pkg }
-        ) {
+        if (isLocked(ctx)) {
             return times.filterNotNull().filter { it > now }.minOrNull()
         }
-        times += ctx.breakSession?.endsAt
-        times += ctx.focusSession?.endsAt
+        if (ctx.pkg !in ctx.userAllowed) {
+            times += ctx.breakSession?.endsAt
+            times += ctx.focusSession?.endsAt
+        }
         ctx.blocks.filter { it.enabled && ctx.pkg in it.apps }.forEach { times += blockChangeTimes(ctx, it) }
         return times.filterNotNull().filter { it > now }.minOrNull()
     }
@@ -70,7 +70,7 @@ object RuleEvaluator {
      * what it already showed.
      */
     fun usageWarnings(ctx: EvaluationContext): List<UsageWarning> {
-        if (ctx.pkg in ctx.allowlist || ctx.allLocked || ctx.lockedApps.any { it.pkg == ctx.pkg }) return emptyList()
+        if (ctx.pkg in ctx.allowlist || isLocked(ctx)) return emptyList()
         return ctx.blocks
             .filter { it.enabled && ctx.pkg in it.apps }
             .mapNotNull { block ->
@@ -102,12 +102,16 @@ object RuleEvaluator {
      * time left. Null when no such block applies, or the app is allowlisted or locked.
      */
     fun tightestBudget(ctx: EvaluationContext): AppBudget? {
-        if (ctx.pkg in ctx.allowlist || ctx.allLocked || ctx.lockedApps.any { it.pkg == ctx.pkg }) return null
+        if (ctx.pkg in ctx.allowlist || isLocked(ctx)) return null
         return ctx.blocks
             .filter { it.enabled && ctx.pkg in it.apps }
             .mapNotNull { block -> budget(ctx, block)?.let { (total, left) -> AppBudget(block.id, total, left) } }
             .minByOrNull { it.remainingMs }
     }
+
+    /** Locked with no end: by hand, or by "lock all apps" unless the person always allows this app. */
+    private fun isLocked(ctx: EvaluationContext): Boolean =
+        ctx.lockedApps.any { it.pkg == ctx.pkg } || (ctx.allLocked && ctx.pkg !in ctx.userAllowed)
 
     /** (total, remaining) milliseconds of the block's budget right now, or null if it has none or is spent. */
     private fun budget(
@@ -164,13 +168,8 @@ object RuleEvaluator {
         if (ctx.lockedApps.any { it.pkg == ctx.pkg }) {
             out += Decision.Block(BlockReason.MANUAL_LOCK, null, null)
         }
-        if (ctx.allLocked) out += Decision.Block(BlockReason.ALL_LOCKED, null, null)
-        ctx.breakSession?.takeIf { now < it.endsAt }?.let {
-            out += Decision.Block(BlockReason.BREAK, null, it.endsAt)
-        }
-        ctx.focusSession?.takeIf { now < it.endsAt }?.let {
-            out += Decision.Block(BlockReason.FOCUS, null, it.endsAt)
-        }
+        // What locks "every app" spares the ones the person always allows.
+        if (ctx.pkg !in ctx.userAllowed) out += everyAppCandidates(ctx)
         for (block in ctx.blocks) {
             if (!block.enabled || ctx.pkg !in block.apps) continue
             val match =
@@ -183,6 +182,15 @@ object RuleEvaluator {
             if (match != null) out += match
         }
         return out.sortedBy { TIE_BREAK.indexOf(it.reason) }
+    }
+
+    private fun everyAppCandidates(ctx: EvaluationContext): List<Decision.Block> {
+        val now = ctx.now.toInstant()
+        return listOfNotNull(
+            Decision.Block(BlockReason.ALL_LOCKED, null, null).takeIf { ctx.allLocked },
+            ctx.breakSession?.takeIf { now < it.endsAt }?.let { Decision.Block(BlockReason.BREAK, null, it.endsAt) },
+            ctx.focusSession?.takeIf { now < it.endsAt }?.let { Decision.Block(BlockReason.FOCUS, null, it.endsAt) },
+        )
     }
 
     private fun nowEnd(block: Block): Instant? {

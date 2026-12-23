@@ -142,6 +142,25 @@ abstract class SettingsRepositoryContract {
         }
 
     @Test
+    fun `always allowed apps start empty, add and remove without touching other settings`() =
+        runTest {
+            repo.alwaysAllowedApps.test {
+                assertEquals(emptySet(), awaitItem())
+                repo.setAppAlwaysAllowed("a", true)
+                assertEquals(setOf("a"), awaitItem())
+                repo.setAppAlwaysAllowed("b", true)
+                assertEquals(setOf("a", "b"), awaitItem())
+                repo.setAppAlwaysAllowed("a", false)
+                assertEquals(setOf("b"), awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+            repo.settings.test {
+                assertEquals(AppSettings(), awaitItem())
+                cancelAndIgnoreRemainingEvents()
+            }
+        }
+
+    @Test
     fun `goal must be positive`() =
         runTest {
             assertFailsWith<IllegalArgumentException> { repo.setScreenTimeGoalMins(0) }

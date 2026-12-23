@@ -92,6 +92,7 @@ internal const val ACCOUNT_OSS_TAG = "account_oss"
 internal const val ACCOUNT_GLOW_TAG = "account_warning_glow"
 internal const val ACCOUNT_TIMER_TAG = "account_app_timer"
 internal const val ACCOUNT_SHARE_STATS_TAG = "account_share_stats"
+internal const val ACCOUNT_ALWAYS_ALLOWED_TAG = "account_always_allowed"
 
 internal const val GITHUB_URL = "https://github.com/dculussoftwares/vesper"
 internal const val LICENSE_URL = "https://github.com/dculussoftwares/vesper/blob/main/LICENSE"
@@ -166,6 +167,9 @@ internal fun AccountRoute(
     val consentFailed = stringResource(BlockingR.string.perms_disclosure_save_failed)
     var batteryVisible by rememberSaveable { mutableStateOf(false) }
     var licencesVisible by rememberSaveable { mutableStateOf(false) }
+    var alwaysAllowedVisible by rememberSaveable { mutableStateOf(false) }
+    // The list is only loaded once the person has asked for it.
+    var alwaysAllowedOpened by rememberSaveable { mutableStateOf(false) }
     val version = remember(context) { context.versionName() }
     val scope = rememberCoroutineScope()
     val logEmpty = stringResource(R.string.account_share_log_empty)
@@ -178,6 +182,10 @@ internal fun AccountRoute(
         onWarningGlowChange = viewModel::setWarningGlow,
         onAppTimerChange = viewModel::setAppTimer,
         onShareStatsChange = viewModel::setShareStats,
+        onOpenAppList = {
+            alwaysAllowedOpened = true
+            alwaysAllowedVisible = true
+        },
         onGetKids = { openKidsListing(context) },
         onFix = { row ->
             when (row) {
@@ -290,6 +298,9 @@ internal fun AccountRoute(
         onOpenGuide = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(it))) },
     )
     LicencesSheet(visible = licencesVisible, onDismiss = { licencesVisible = false })
+    if (alwaysAllowedOpened) {
+        AlwaysAllowedRoute(visible = alwaysAllowedVisible, onDismiss = { alwaysAllowedVisible = false })
+    }
 }
 
 private fun Context.versionName(): String =
@@ -343,6 +354,7 @@ internal fun AccountScreen(
     onWarningGlowChange: (Boolean) -> Unit = {},
     onAppTimerChange: (Boolean) -> Unit = {},
     onShareStatsChange: (Boolean) -> Unit = {},
+    onOpenAppList: () -> Unit = {},
     onGetKids: (() -> Unit)? = null,
 ) {
     V5Screen(darkContent = false, modifier = modifier) {
@@ -399,6 +411,12 @@ internal fun AccountScreen(
                         checked = state.shareStats,
                         onCheckedChange = onShareStatsChange,
                         modifier = Modifier.padding(top = 16.dp).testTag(ACCOUNT_SHARE_STATS_TAG),
+                    )
+                    V5OpenRow(
+                        title = stringResource(R.string.account_always_allowed),
+                        subtitle = stringResource(R.string.account_always_allowed_hint),
+                        onClick = onOpenAppList,
+                        modifier = Modifier.padding(top = 16.dp).testTag(ACCOUNT_ALWAYS_ALLOWED_TAG),
                     )
                 }
             }
@@ -646,6 +664,26 @@ private fun V5ToggleRow(
             Text(subtitle, style = VesperTheme.type.label, color = VesperTheme.colors.textSecondary)
         }
         V5Toggle(checked = checked, onCheckedChange = null)
+    }
+}
+
+/** A preference that opens its own list. */
+@Composable
+private fun V5OpenRow(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(title, style = VesperTheme.type.bodyL.copy(fontSize = 15.sp), color = VesperTheme.colors.ink)
+        Text(subtitle, style = VesperTheme.type.label, color = VesperTheme.colors.textSecondary)
     }
 }
 

@@ -16,6 +16,19 @@ twice. This page covers what keeps a source alive and what happens when it dies.
   optimisation off for the app.
 - "Restricted" battery use (`ActivityManager.isBackgroundRestricted`, API 28+) stops everything in the background.
 
+## What is never blocked
+
+`AndroidBlockAllowlistProvider` lists the packages no break, focus session, lock or block can cover: Vesper, the
+launcher, System UI, Settings, the permission dialogs, the default and preinstalled dialers, the default SMS app,
+telephony and the in-call screens makers ship apart from the dialer (Samsung `com.samsung.android.incallui`,
+`com.android.incallui`), emergency information and alerts, and clock apps (known maker packages, the preinstalled apps
+that answer `SHOW_ALARMS` / `SET_ALARM`, and two popular alarm apps). A block or lock that names one of them does
+nothing. An installed app cannot join the list by declaring the alarm intents.
+
+"Always allowed apps" (Account, `SettingsRepository.alwaysAllowedApps`) is separate: it only exempts an app from
+breaks, focus sessions and "lock all apps". A block or manual lock on the same app still applies. Vesper Kids has no
+screen for it, so on a child's phone the set is always empty.
+
 ## Standby service
 
 `BlockingService` (phone app) runs whenever `standbyPossible` holds (Usage access + Display over other apps), also while
