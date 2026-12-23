@@ -32,6 +32,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -43,8 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dculus.vesper.core.model.RulerScale
 import com.dculus.vesper.core.model.RulerTick
-import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.R
+import com.dculus.vesper.core.ui.text.ruleDuration
 import com.dculus.vesper.core.ui.theme.VesperTheme
 
 private val RULER_HEIGHT = 72.dp
@@ -217,8 +218,8 @@ fun RulerLabels(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(v5Duration(min), style = style, color = color)
+        Text(LocalResources.current.ruleDuration(min), style = style, color = color)
         Text(stringResource(R.string.v5_ruler_drag_to_set), style = style, color = color)
-        Text(v5Duration(max), style = style, color = color)
+        Text(LocalResources.current.ruleDuration(max), style = style, color = color)
     }
 }

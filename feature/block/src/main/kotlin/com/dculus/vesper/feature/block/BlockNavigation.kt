@@ -30,6 +30,7 @@ import com.dculus.vesper.core.navigation.BlockWizard
 import com.dculus.vesper.core.ui.components.ToastController
 import com.dculus.vesper.core.ui.components.V5ToastHost
 import com.dculus.vesper.core.ui.components.categoryName
+import com.dculus.vesper.core.ui.text.blockDisplayName
 import kotlinx.coroutines.flow.MutableStateFlow
 
 fun NavController.navigateToBlock(navOptions: NavOptions? = null) = navigate(Block, navOptions)
@@ -240,9 +241,20 @@ internal fun BlockWizardRoute(
                 is WizardEvent.Saved -> {
                     val message =
                         when {
-                            event.edited -> resources.getString(R.string.block_wizard_saved_changes, event.name)
-                            event.targetName == null -> resources.getString(R.string.block_toast_on)
-                            else -> resources.getString(R.string.block_wizard_sent, event.targetName)
+                            event.edited -> {
+                                resources.getString(
+                                    R.string.block_wizard_saved_changes,
+                                    resources.blockDisplayName(event.name),
+                                )
+                            }
+
+                            event.targetName == null -> {
+                                resources.getString(R.string.block_toast_on)
+                            }
+
+                            else -> {
+                                resources.getString(R.string.block_wizard_sent, event.targetName)
+                            }
                         }
                     currentSaved(event.deviceId, message)
                 }

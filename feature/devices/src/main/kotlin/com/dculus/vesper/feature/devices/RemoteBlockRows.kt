@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -21,7 +23,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dculus.vesper.core.model.DaysOfWeek
-import com.dculus.vesper.core.model.format12h
 import com.dculus.vesper.core.sync.KidsRule
 import com.dculus.vesper.core.sync.KidsRuleType
 import com.dculus.vesper.core.sync.RemoteBlock
@@ -31,8 +32,9 @@ import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.components.V5Toggle
 import com.dculus.vesper.core.ui.components.daysLabel
 import com.dculus.vesper.core.ui.icons.V5Icons
+import com.dculus.vesper.core.ui.text.blockDisplayName
+import com.dculus.vesper.core.ui.text.formatStoredTime
 import com.dculus.vesper.core.ui.theme.VesperTheme
-import java.time.LocalTime
 
 @Composable
 internal fun EmptyCard(
@@ -69,7 +71,7 @@ internal fun BlockRow(
     actions: RemoteActions,
 ) {
     val c = VesperTheme.colors
-    val name = block.rule.name
+    val name = LocalResources.current.blockDisplayName(block.rule.name)
     V5Card(
         Modifier.fillMaxWidth().testTag(remoteBlockTag(block.rule.id)).alpha(if (block.enabled) 1f else 0.6f),
         radius = 28.dp,
@@ -107,8 +109,9 @@ internal fun BlockRow(
 }
 
 @Composable
-private fun ruleSummary(rule: KidsRule): String =
-    when (rule.type) {
+private fun ruleSummary(rule: KidsRule): String {
+    val context = LocalContext.current
+    return when (rule.type) {
         KidsRuleType.Limit -> {
             stringResource(
                 if (rule.hourly) R.string.remote_rule_limit_hourly else R.string.remote_rule_limit_daily,
@@ -124,8 +127,8 @@ private fun ruleSummary(rule: KidsRule): String =
             stringResource(
                 R.string.remote_rule_schedule,
                 daysLabel(DaysOfWeek(rule.days)),
-                rule.start?.to12h().orEmpty(),
-                rule.end?.to12h().orEmpty(),
+                rule.start?.let { context.formatStoredTime(it) }.orEmpty(),
+                rule.end?.let { context.formatStoredTime(it) }.orEmpty(),
             )
         }
 
@@ -133,6 +136,4 @@ private fun ruleSummary(rule: KidsRule): String =
             stringResource(R.string.remote_rule_now, rule.durationMins ?: 0)
         }
     }
-
-/** A stored "HH:mm" bound as "h:mm AM/PM"; text that is not a valid time is shown as is. */
-private fun String.to12h(): String = runCatching { LocalTime.parse(this).format12h() }.getOrDefault(this)
+}

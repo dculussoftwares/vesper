@@ -25,6 +25,9 @@ internal val PLAY_LINT_CHECKS =
         "HardwareIds",
     )
 
+/** Lint checks that catch text written straight into a layout or a view. Compose calls are not covered by lint. */
+internal val TRANSLATION_LINT_CHECKS = setOf("HardcodedText", "SetTextI18n")
+
 internal val Project.libs: VersionCatalog
     get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
@@ -39,11 +42,15 @@ internal fun Project.configureAndroid() {
         defaultConfig.minSdk = MIN_SDK
         compileOptions.sourceCompatibility = JavaVersion.VERSION_17
         compileOptions.targetCompatibility = JavaVersion.VERSION_17
+        // en-XA (longer, accented) and ar-XB (right to left) in debug builds, to see what a translation would break.
+        buildTypes.getByName("debug") { isPseudoLocalesEnabled = true }
         lint.apply {
             abortOnError = true
             checkDependencies = true
             // Play-relevant checks are errors, never warnings.
             error += PLAY_LINT_CHECKS
+            // Text shown to people comes from resources, so it can be translated.
+            error += TRANSLATION_LINT_CHECKS
             sarifReport = true
             htmlReport = true
         }

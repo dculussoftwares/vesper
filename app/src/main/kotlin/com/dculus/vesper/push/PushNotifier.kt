@@ -13,6 +13,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.dculus.vesper.R
+import com.dculus.vesper.core.ui.text.shortDuration
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -96,13 +97,19 @@ internal class PushNotifier
             id: Int,
         ) {
             setContentTitle(context.getString(R.string.push_request_title, message.device))
-                .setContentText(context.getString(R.string.push_request_text, message.minutes, message.app))
-                .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+                .setContentText(
+                    context.resources.getQuantityString(
+                        R.plurals.push_request_text,
+                        message.minutes,
+                        message.minutes,
+                        message.app,
+                    ),
+                ).setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
             NOTIFICATION_APPROVALS.forEach { mins ->
                 addAction(
                     0,
-                    context.getString(R.string.push_request_approve, minutesLabel(mins)),
+                    context.getString(R.string.push_request_approve, context.resources.shortDuration(mins)),
                     answer(id, RequestAnswer(message.deviceId, message.reqId, mins)),
                 )
             }
@@ -225,12 +232,4 @@ internal fun restoredTitle(permission: String): Int =
         "overlay" -> R.string.push_restored_overlay
         "notifications" -> R.string.push_restored_notifications
         else -> R.string.push_restored_other
-    }
-
-/** Prototype `dlabel`: 15 -> "15m", 30 -> "30m", 60 -> "1h". */
-internal fun minutesLabel(mins: Int): String =
-    when {
-        mins < 60 -> "${mins}m"
-        mins % 60 == 0 -> "${mins / 60}h"
-        else -> "${mins / 60}h${mins % 60}"
     }

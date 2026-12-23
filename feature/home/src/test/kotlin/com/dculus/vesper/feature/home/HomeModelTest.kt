@@ -15,20 +15,24 @@ class HomeModelTest {
     ) = ZonedDateTime.of(2026, 10, 6, hour, minute, 0, 0, ZoneOffset.UTC)
 
     @Test fun dateLineMatchesThePrototype() {
-        assertEquals("Tuesday, 6 October", headerFor(at(10, 42), "Sam", Locale.ENGLISH).dateLabel)
+        assertEquals("Tuesday, 6 October", dateLine(headerFor(at(10, 42), "Sam").date, "EEEE, d MMMM", Locale.ENGLISH))
         assertEquals(
             "Sunday, 18 October",
-            headerFor(ZonedDateTime.of(2026, 10, 18, 9, 0, 0, 0, ZoneOffset.UTC), null, Locale.ENGLISH).dateLabel,
+            dateLine(
+                headerFor(ZonedDateTime.of(2026, 10, 18, 9, 0, 0, 0, ZoneOffset.UTC), null).date,
+                "EEEE, d MMMM",
+                Locale.ENGLISH,
+            ),
         )
     }
 
     @Test fun blankNamesCountAsNoName() {
-        assertNull(headerFor(at(9), "  ", Locale.ENGLISH).firstName)
-        assertNull(headerFor(at(9), null, Locale.ENGLISH).initial)
+        assertNull(headerFor(at(9), "  ").firstName)
+        assertNull(headerFor(at(9), null).initial)
     }
 
     @Test fun initialIsTheUppercasedFirstLetter() {
-        assertEquals("S", headerFor(at(9), " sam ", Locale.ENGLISH).initial)
+        assertEquals("S", headerFor(at(9), " sam ").initial)
     }
 
     @Test fun deltaIsPositiveWhenAboveTheAverage() {

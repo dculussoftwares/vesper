@@ -8,7 +8,7 @@ import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import com.dculus.vesper.core.model.formatMinutes
+import com.dculus.vesper.core.ui.text.usageDuration
 import com.dculus.vesper.core.usage.WeekComparison
 import com.dculus.vesper.core.usage.WeeklyReport
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -42,11 +42,17 @@ internal class AndroidWeeklySummaryNotifier
             val title =
                 when (comparison) {
                     is WeekComparison.Less -> {
-                        context.getString(R.string.insights_notification_less, formatMinutes(comparison.mins))
+                        context.getString(
+                            R.string.insights_notification_less,
+                            context.resources.usageDuration(comparison.mins),
+                        )
                     }
 
                     is WeekComparison.More -> {
-                        context.getString(R.string.insights_notification_more, formatMinutes(comparison.mins))
+                        context.getString(
+                            R.string.insights_notification_more,
+                            context.resources.usageDuration(comparison.mins),
+                        )
                     }
 
                     WeekComparison.Same -> {
@@ -56,8 +62,8 @@ internal class AndroidWeeklySummaryNotifier
             val text =
                 context.getString(
                     R.string.insights_week_averages,
-                    formatMinutes(checkNotNull(report.avgMins)),
-                    formatMinutes(checkNotNull(report.previousAvgMins)),
+                    context.resources.usageDuration(checkNotNull(report.avgMins)),
+                    context.resources.usageDuration(checkNotNull(report.previousAvgMins)),
                 )
             val notification =
                 NotificationCompat

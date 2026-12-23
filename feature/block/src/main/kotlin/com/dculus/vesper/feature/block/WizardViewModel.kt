@@ -15,6 +15,7 @@ import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockDraft
+import com.dculus.vesper.core.model.BlockSentence
 import com.dculus.vesper.core.model.BlockSource
 import com.dculus.vesper.core.model.BlockSummary
 import com.dculus.vesper.core.model.BlockTarget
@@ -26,6 +27,7 @@ import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.TimeRange
 import com.dculus.vesper.core.model.fallbackAppLabel
+import com.dculus.vesper.core.model.generatedBlockName
 import com.dculus.vesper.core.model.isFor
 import com.dculus.vesper.core.sync.ParentDeviceBlocks
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -101,7 +103,7 @@ data class WizardUiState(
             return draft.apps.map { byPkg[it] ?: fallbackAppLabel(it) }
         }
 
-    val summary: String get() = BlockSummary.sentenceV5(draft, appLabels)
+    val summary: BlockSentence get() = BlockSummary.sentence(draft, appLabels)
 }
 
 /** The four schedule presets of step 3: Work 09:00–17:00, School 08:00–15:00, Night 22:00–07:00, Dinner 19:00–20:30. */
@@ -413,7 +415,7 @@ class WizardViewModel
                 id = old?.id ?: UUID.randomUUID().toString(),
                 target = draft.target,
                 type = draft.type,
-                name = BlockSummary.nameAndDescription(draft, s.appLabels).name,
+                name = generatedBlockName(draft.type),
                 apps = draft.apps,
                 limitMins = draft.mins.takeIf { draft.type == BlockType.LIMIT },
                 period = draft.period.takeIf { draft.type == BlockType.LIMIT },
@@ -439,7 +441,6 @@ class WizardViewModel
             val draft = s.draft
             val old = original
             val block = blockFor(s, old, clock.instant())
-            val info = BlockSummary.nameAndDescription(draft, s.appLabels)
             val device = s.targets.firstOrNull { it.target == draft.target }?.device
             val deviceId = (draft.target as? BlockTarget.Device)?.deviceId
             mutableState.update { it.copy(saving = true) }
@@ -464,7 +465,7 @@ class WizardViewModel
                 eventChannel.send(
                     WizardEvent.Saved(
                         deviceId,
-                        info.name,
+                        block.name,
                         if (deviceId == null) null else device?.name ?: deviceId,
                         edited = old != null,
                     ),

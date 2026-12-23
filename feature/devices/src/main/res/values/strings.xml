@@ -3,11 +3,13 @@
     <string name="devices_title">Family</string>
     <string name="devices_subtitle">Phones you manage</string>
     <string name="link_back">Back</string>
+    <!-- Heading on two lines. -->
     <string name="link_add_heading">Link a\nchild\'s phone</string>
     <string name="link_add_body">Install Vesper Kids on their phone first. Then scan the QR code it shows.</string>
     <string name="link_get_kids">Get Vesper Kids on Google Play</string>
     <string name="link_add_scan_title">Scan their code</string>
     <string name="link_add_scan_subtitle">Their phone shows a QR code</string>
+    <!-- Heading on two lines. -->
     <string name="link_signin_title">Sign in to\nlink a phone</string>
     <string name="link_signin_body">Linked phones belong to your account. Sign in, then come back to scan their code.</string>
     <string name="link_signin_cta">Sign in</string>
@@ -24,6 +26,7 @@
     <string name="link_camera_unavailable_title">Camera not available</string>
     <string name="link_camera_unavailable_body">Vesper can\'t open the camera. Close other apps that use it, then come back.</string>
     <string name="link_camera_settings">Open Settings</string>
+    <!-- Heading on two lines. -->
     <string name="link_confirm_title">Do the codes\nmatch?</string>
     <string name="link_confirm_subtitle">Your child\'s phone shows the same six digits.</string>
     <string name="link_confirm_cta">Codes match, link it</string>
@@ -43,6 +46,7 @@
     <string name="link_confirm_other_title">Could not link</string>
     <string name="link_confirm_other_body">Something went wrong. Try again, or ask your child to show a new QR code.</string>
     <string name="link_confirm_retry">Try again</string>
+    <!-- Battery level of the child's phone. -->
     <string name="remote_battery">%1$d%% battery</string>
     <string name="remote_hero_title">Screen time today</string>
     <string name="remote_hero_using">Using %1$s now</string>
@@ -85,13 +89,15 @@
     <string name="remote_alert_remind">Send reminder</string>
     <string name="remote_alert_dismiss">Dismiss</string>
     <string name="remote_ago_now">Just now</string>
+    <!-- How long ago, short: minutes, hours (h), days (d). -->
     <string name="remote_ago_min">%1$d min ago</string>
     <string name="remote_ago_hour">%1$d h ago</string>
     <string name="remote_ago_day">%1$d d ago</string>
-    <string name="remote_request_body">%1$s wants %2$d more minutes on %3$s.</string>
-    <string name="remote_request_15">15m</string>
-    <string name="remote_request_30">30m</string>
-    <string name="remote_request_60">1h</string>
+    <!-- %1$s is the phone's name, %2$d minutes, %3$s an app. -->
+    <plurals name="remote_request_body">
+        <item quantity="one">%1$s wants %2$d more minute on %3$s.</item>
+        <item quantity="other">%1$s wants %2$d more minutes on %3$s.</item>
+    </plurals>
     <string name="remote_request_no">No</string>
     <string name="remote_lock_title">Lock all apps</string>
     <string name="remote_lock_sub">Calls still work</string>
@@ -101,14 +107,16 @@
     <string name="remote_focus_left">%1$s left · tap to stop</string>
     <!-- v5-extra: M13-05 -->
     <string name="remote_new_block">New block</string>
+    <!-- Spoken by a screen reader for a block's switch: %1$s is the block's name. -->
     <string name="remote_block_toggle">%1$s block</string>
     <string name="remote_lock_toggle">Lock %1$s</string>
     <string name="remote_rule_limit_daily">%1$d min a day</string>
     <string name="remote_rule_limit_hourly">%1$d min an hour</string>
+    <!-- Block row on a child's phone, minutes of use then of rest. -->
     <string name="remote_rule_cycle">Use %1$d min · rest %2$d min</string>
+    <!-- Days, start time, end time. -->
     <string name="remote_rule_schedule">%1$s · %2$s–%3$s</string>
     <string name="remote_rule_now">Focus session · %1$d min</string>
-    <string name="remote_minutes">%1$d min</string>
     <string name="remote_unlink">Unlink this phone</string>
     <string name="remote_rename">Rename this phone</string>
     <string name="remote_rename_title">Rename this phone</string>
@@ -126,6 +134,7 @@
     <string name="remote_toast_reminded">Reminder sent to %1$s</string>
     <string name="remote_toast_offline">%1$s is offline. It\'ll apply when it\'s back.</string>
     <string name="remote_toast_failed">Couldn\'t reach %1$s. Try again.</string>
+    <!-- %1$s is the phone, %2$s a duration. -->
     <string name="remote_toast_approved">%1$s got %2$s more</string>
     <string name="remote_toast_denied">Request declined</string>
     <string name="remote_toast_unlinked">Phone unlinked</string>
@@ -147,6 +156,7 @@
     <string name="family_daily_bonus">%1$s extra given today</string>
     <string name="family_bedtime_title">Bedtime</string>
     <string name="family_bedtime_body">Every app locks in this window except calls, texts, alarms and Settings. The days are the ones bedtime starts on.</string>
+    <!-- Two times of day: "9:00 PM to 7:00 AM". -->
     <string name="family_range">%1$s to %2$s</string>
     <string name="family_save">Save</string>
     <string name="family_turn_off">Turn off</string>
@@ -164,12 +174,18 @@
     <string name="family_toast_bedtime_on">Bedtime saved for %1$s</string>
     <string name="family_toast_bedtime_off">Bedtime off for %1$s</string>
     <string name="family_toast_gave">%1$s got %2$s more today</string>
+    <!-- %1$s phone, %2$s duration, %3$s app. -->
     <string name="family_toast_gave_app">%1$s got %2$s more on %3$s</string>
     <string name="family_toast_bonus_offline">%1$s is offline. It gets the time if it\'s back today.</string>
-    <string name="devices_this_phone">THIS PHONE · %1$s · PARENT · %2$d LINKED</string>
+    <!-- Small capitals header. %1$s is the phone model, %2$d the number of linked phones. -->
+    <plurals name="devices_this_phone">
+        <item quantity="one">THIS PHONE · %1$s · PARENT · %2$d LINKED</item>
+        <item quantity="other">THIS PHONE · %1$s · PARENT · %2$d LINKED</item>
+    </plurals>
     <string name="devices_stat_today">Today</string>
     <string name="devices_stat_battery">Battery</string>
     <string name="devices_stat_using">Using now</string>
+    <!-- Tile title on two lines. -->
     <string name="devices_link_title">Link a\nchild\'s phone</string>
     <string name="devices_link_helper">Install Vesper Kids on their phone. It shows a code, and you scan it from here.</string>
     <string name="devices_model_android">%1$s · Android %2$s</string>
@@ -177,8 +193,6 @@
     <string name="devices_protection_off">Protection is off</string>
     <string name="devices_hour_ticks_description">Screen time by hour today</string>
     <string name="devices_stat_none">—</string>
-    <string name="devices_alert_accessibility">Accessibility turned off</string>
-    <string name="devices_alert_permission">Permission turned off</string>
     <string name="devices_alert_unlinked">Phone was unlinked</string>
     <string name="devices_alert_offline">Offline for a while</string>
     <plurals name="devices_requests_line">
@@ -200,4 +214,5 @@
     </plurals>
     <string name="devices_empty_title">No linked phones</string>
     <string name="devices_empty_body">Link your child\'s phone to see their usage and set limits from here.</string>
+    <string name="devices_battery_value" translatable="false">%1$d%%</string>
 </resources>

@@ -22,9 +22,9 @@ import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.FamilyLimits
 import com.dculus.vesper.core.model.FamilyRules
 import com.dculus.vesper.core.model.TimeRange
-import com.dculus.vesper.core.model.format12h
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.components.daysLabel
+import com.dculus.vesper.core.ui.text.formatTime
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.kidsmode.R
 import java.time.Instant
@@ -50,6 +50,7 @@ internal fun KidsFamilyCard(
 ) {
     V5Card(modifier.fillMaxWidth().testTag(KIDS_HOME_FAMILY_TAG), padding = 16.dp) {
         Column(verticalArrangement = Arrangement.spacedBy(VesperTheme.spacing.gap12)) {
+            val context = LocalContext.current
             val bonus = family.bonuses.sumOf { it.mins }
             family.limits.dailyMins?.let { daily ->
                 val left = todayMins?.let { (daily + bonus - it).coerceAtLeast(0) }
@@ -68,8 +69,8 @@ internal fun KidsFamilyCard(
                     title =
                         stringResource(
                             R.string.kids_family_bedtime,
-                            it.range.start.format12h(),
-                            it.range.end.format12h(),
+                            context.formatTime(it.range.start),
+                            context.formatTime(it.range.end),
                         ),
                     detail = daysLabel(it.days),
                 )
@@ -77,7 +78,6 @@ internal fun KidsFamilyCard(
             if (bonus > 0) {
                 FamilyLine(title = pluralStringResource(R.plurals.kids_family_bonus, bonus, parent, bonus))
             }
-            val context = LocalContext.current
             family.appBonuses.forEach {
                 FamilyLine(
                     title =
@@ -91,10 +91,7 @@ internal fun KidsFamilyCard(
                     detail =
                         stringResource(
                             R.string.kids_family_app_bonus_until,
-                            it.until
-                                .atZone(ZoneId.systemDefault())
-                                .toLocalTime()
-                                .format12h(),
+                            context.formatTime(it.until.atZone(ZoneId.systemDefault()).toLocalTime()),
                         ),
                 )
             }

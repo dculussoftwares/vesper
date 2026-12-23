@@ -4,29 +4,38 @@
 
     <string name="block_my_phone">My phone</string>
     <string name="block_new_block">New block</string>
+    <!-- After "New block": %1$s is the phone's name or "My phone". -->
     <string name="block_new_block_on">on %1$s</string>
 
-    <string name="block_count">%1$d of %2$d blocks on</string>
+    <!-- %1$d blocks switched on, out of %2$d. The plural follows %2$d. -->
+    <plurals name="block_count">
+        <item quantity="one">%1$d of %2$d block on</item>
+        <item quantity="other">%1$d of %2$d blocks on</item>
+    </plurals>
     <string name="block_type_limit">Daily limit</string>
     <string name="block_type_cycle">Use, then lock</string>
     <string name="block_type_schedule">Blocked during hours</string>
     <string name="block_type_now">Blocked now</string>
     <string name="block_type_pause">Pause before opening</string>
+    <!-- Block card sentence. %2$s is the days. -->
     <string name="block_rule_pause">%1$d sec pause, %2$s</string>
+    <!-- Block card sentence, %1$s is a duration: "30 min a day". -->
     <string name="block_rule_limit">%1$s a day</string>
     <!-- v5-extra: M13-03 (hourly limits) -->
     <string name="block_rule_limit_hourly">%1$s an hour</string>
+    <!-- %1$d is minutes, %2$s a duration. -->
     <string name="block_rule_cycle">%1$d min open, then %2$s locked</string>
+    <!-- %1$s is a time range, %2$s the days. -->
     <string name="block_rule_schedule">%1$s, %2$s</string>
+    <!-- %1$s is a time of day. -->
     <string name="block_rule_now">Until %1$s</string>
+    <!-- %1$s is a duration. -->
     <string name="block_rule_now_for">For %1$s</string>
-    <string name="block_days_every">every day</string>
-    <string name="block_days_weekdays">Mon–Fri</string>
-    <string name="block_days_weekends">weekends</string>
-    <string name="block_days_none">no days</string>
+    <!-- %1$s is a duration. -->
     <string name="block_used_today">%1$s used today</string>
     <string name="block_used_cycle">%1$d of %2$d min used</string>
     <string name="block_max_cycle">%1$d min</string>
+    <!-- Spoken by a screen reader: used of allowed, both durations. -->
     <string name="block_progress_description">%1$s of %2$s</string>
     <string name="block_toast_paused">Block paused</string>
     <string name="block_toast_on">Block is on</string>
@@ -44,8 +53,14 @@
     <string name="block_search_apps">Search apps</string>
     <string name="block_search_no_match">No apps match “%1$s”.</string>
 
-    <string name="block_app_line">%1$s · %2$d OPENS</string>
+    <!-- %1$s is the screen time today ("1h 5m"), %2$d how often the app was opened. -->
+    <plurals name="block_app_line">
+        <item quantity="one">%1$s · %2$d OPEN</item>
+        <item quantity="other">%1$s · %2$d OPENS</item>
+    </plurals>
+    <!-- Short button on an app row (verb). -->
     <string name="block_app_lock">LOCK</string>
+    <!-- Short button state (adjective). -->
     <string name="block_app_locked">LOCKED</string>
     <string name="block_app_lock_description">Lock %1$s</string>
     <string name="block_app_unlock_description">Unlock %1$s</string>
@@ -55,11 +70,14 @@
     <string name="block_template_mindful_name">Mindful scrolling</string>
     <string name="block_template_mindful_desc">10 min each time, then locked for 30.</string>
     <string name="block_template_study_name">Study time</string>
-    <string name="block_template_study_desc">Social apps locked 4:00 PM–8:00 PM on school days.</string>
+    <!-- %1$s is a time range, "4:00 PM–8:00 PM". -->
+    <string name="block_template_study_desc">Social apps locked %1$s on school days.</string>
     <string name="block_template_social_name">Social limit</string>
     <string name="block_template_social_desc">30 minutes a day across social apps.</string>
     <string name="block_template_bedtime_name">Bedtime</string>
-    <string name="block_template_bedtime_desc">Everything except calls, 10:00 PM–7:00 AM.</string>
+    <!-- %1$s is a time range, "10:00 PM–7:00 AM". -->
+    <string name="block_template_bedtime_desc">Everything except calls, %1$s.</string>
+    <!-- Three-letter codes on the template cards: cycle, hours, limit, pause. Keep to three or four capitals. -->
     <string name="block_template_code_cycle">CYC</string>
     <string name="block_template_code_schedule">HRS</string>
     <string name="block_template_code_limit">LIM</string>
@@ -119,6 +137,7 @@
     <string name="block_wizard_change">Change</string>
     <string name="block_wizard_period_day">Per day</string>
     <string name="block_wizard_period_hour">Per hour</string>
+    <!-- Names of the time presets, keep short. -->
     <string name="block_wizard_range_work">Work</string>
     <string name="block_wizard_range_night">Night</string>
     <string name="block_wizard_picker_start">From</string>
@@ -128,6 +147,7 @@
     <string name="block_wizard_picker_cancel">Cancel</string>
     <string name="block_wizard_picker_same_time">Start and end must differ</string>
     <string name="block_wizard_sent">Block sent to %1$s</string>
+    <!-- Two halves of a small switch; "m" is minutes. Keep short. -->
     <string name="block_wizard_seg_use">Use for %1$dm</string>
     <string name="block_wizard_seg_rest">Then lock %1$s</string>
     <string name="block_wizard_scope_per_app">Per app</string>
@@ -164,4 +184,6 @@
     <string name="block_category_shared_limit">The time limit is shared by all the apps you choose.</string>
     <string name="block_category_selected_by">Chosen with %1$s</string>
     <string name="block_category_covered">%1$s is chosen with %2$s. Turn off %2$s to remove it.</string>
+    <!-- Under the Apps row when a block is edited: %1$s is "2 apps", %2$s the app names. -->
+    <string name="block_wizard_apps_row_detail">%1$s · %2$s</string>
 </resources>

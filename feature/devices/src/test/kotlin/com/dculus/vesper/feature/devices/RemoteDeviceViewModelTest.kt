@@ -27,6 +27,7 @@ import org.junit.Before
 import org.junit.Test
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -148,7 +149,7 @@ class RemoteDeviceViewModelTest {
             val card = viewModel.ready().alerts.single()
             assertEquals(DERIVED_OFFLINE_ID, card.id)
             assertEquals(TamperKind.OFFLINE, card.kind)
-            assertEquals("8:15 AM", card.time)
+            assertEquals(LocalTime.of(8, 15), card.time)
             viewModel.dismiss(card)
             assertEquals(emptyList(), viewModel.ready().alerts)
             assertEquals(emptyList(), remote.dismissed, "nothing is written: no document stands behind the card")
@@ -181,7 +182,7 @@ class RemoteDeviceViewModelTest {
                     ),
                 )
             val ready = viewModel().ready()
-            assertEquals("8:42 AM", ready.alerts.single().time)
+            assertEquals(LocalTime.of(8, 42), ready.alerts.single().time)
             assertEquals(2, ready.requests.single().agoMins)
             assertEquals(108, ready.alerts.single().agoMins)
         }
@@ -384,13 +385,6 @@ class RemoteDeviceViewModelTest {
                 assertEquals(RemoteEvent.Failed("Aarav's phone"), awaitItem())
             }
         }
-
-    @Test
-    fun minutesAreLabelledLikeThePrototype() {
-        assertEquals("15m", minutesLabel(15))
-        assertEquals("1h", minutesLabel(60))
-        assertEquals("1h30", minutesLabel(90))
-    }
 
     @Test
     fun aRefusedWriteIsReported() =

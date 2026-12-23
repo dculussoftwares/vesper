@@ -44,6 +44,7 @@ import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.ui.R
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import kotlinx.coroutines.delay
+import java.text.Normalizer
 
 const val STRICT_CONFIRM_TAG = "strict_confirm"
 const val STRICT_CANCEL_TAG = "strict_cancel"
@@ -62,7 +63,10 @@ private const val ANNOUNCE_STEP = 10
 fun matchesSentence(
     typed: String,
     sentence: String,
-): Boolean = typed.trim().equals(sentence.trim(), ignoreCase = true)
+): Boolean = typed.comparable().equals(sentence.comparable(), ignoreCase = true)
+
+/** Keyboards differ in how they compose accented letters and matras, so both sides are compared composed. */
+private fun String.comparable(): String = Normalizer.normalize(trim(), Normalizer.Form.NFC)
 
 /** False for an edit that drops a whole sentence in at once. */
 internal fun isTyped(

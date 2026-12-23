@@ -11,7 +11,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.dculus.vesper.core.model.formatMinutes
+import com.dculus.vesper.core.ui.text.ruleDuration
 import java.time.Instant
 
 @Composable
@@ -99,7 +99,7 @@ private fun RemoteEvent.text(r: android.content.res.Resources): String =
         is RemoteEvent.Failed -> r.getString(R.string.remote_toast_failed, device)
         is RemoteEvent.Renamed -> r.getString(R.string.remote_toast_renamed, device)
         is RemoteEvent.RenameFailed -> r.getString(R.string.remote_toast_rename_failed, device)
-        is RemoteEvent.RequestApproved -> r.getString(R.string.remote_toast_approved, device, minutesText(r, mins))
+        is RemoteEvent.RequestApproved -> r.getString(R.string.remote_toast_approved, device, r.ruleDuration(mins))
         RemoteEvent.RequestDenied -> r.getString(R.string.remote_toast_denied)
         is RemoteEvent.Unlinked -> r.getString(R.string.remote_toast_unlinked)
         is RemoteEvent.UnlinkFailed -> r.getString(R.string.remote_toast_unlink_failed, device)
@@ -118,9 +118,9 @@ private fun FamilyEvent.text(r: android.content.res.Resources): String =
         is FamilyEvent.Gave -> {
             val on = app
             if (on == null) {
-                r.getString(R.string.family_toast_gave, device, minutesText(r, mins))
+                r.getString(R.string.family_toast_gave, device, r.ruleDuration(mins))
             } else {
-                r.getString(R.string.family_toast_gave_app, device, minutesText(r, mins), on)
+                r.getString(R.string.family_toast_gave_app, device, r.ruleDuration(mins), on)
             }
         }
 
@@ -136,9 +136,3 @@ private fun FamilyEvent.text(r: android.content.res.Resources): String =
             r.getString(R.string.remote_toast_failed, device)
         }
     }
-
-/** Prototype `fm`: "30 min", "1h", "1h 30m". */
-private fun minutesText(
-    r: android.content.res.Resources,
-    mins: Int,
-): String = if (mins < 60) r.getString(R.string.remote_minutes, mins) else formatMinutes(mins).replace(" 0m", "")

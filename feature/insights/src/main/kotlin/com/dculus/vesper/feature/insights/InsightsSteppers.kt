@@ -8,6 +8,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
@@ -23,15 +24,17 @@ internal fun DayStepper(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
 ) {
+    val locale = LocalConfiguration.current.locales[0]
+    val pattern = stringResource(R.string.insights_day_date_pattern)
     val title =
-        when (val t = dayTitle(state.dayOffset, state.date)) {
+        when (val t = dayTitle(state.dayOffset, state.date, locale)) {
             DayTitle.Today -> stringResource(R.string.insights_day_today)
             DayTitle.Yesterday -> stringResource(R.string.insights_day_yesterday)
             is DayTitle.Weekday -> t.name
         }
     Stepper(
         title = title,
-        subtitle = dayDateLabel(state.date),
+        subtitle = dayDateLabel(state.date, pattern, locale),
         previousDescription = stringResource(R.string.insights_previous_day),
         nextDescription = stringResource(R.string.insights_next_day),
         canStepBack = state.canStepBack,
@@ -48,6 +51,8 @@ internal fun WeekStepper(
     onPrevious: () -> Unit,
     onNext: () -> Unit,
 ) {
+    val locale = LocalConfiguration.current.locales[0]
+    val pattern = stringResource(R.string.insights_day_date_pattern)
     val title =
         if (state.weekOffset == 0) {
             stringResource(R.string.insights_last_seven_days)
@@ -59,8 +64,8 @@ internal fun WeekStepper(
         subtitle =
             stringResource(
                 R.string.insights_date_range,
-                dayDateLabel(state.date.minusDays(WEEK_DAYS - 1L)),
-                dayDateLabel(state.date),
+                dayDateLabel(state.date.minusDays(WEEK_DAYS - 1L), pattern, locale),
+                dayDateLabel(state.date, pattern, locale),
             ),
         previousDescription = stringResource(R.string.insights_previous_week),
         nextDescription = stringResource(R.string.insights_next_week),

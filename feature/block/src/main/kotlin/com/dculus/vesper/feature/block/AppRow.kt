@@ -16,7 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -25,9 +27,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dculus.vesper.core.model.formatMinutes
 import com.dculus.vesper.core.ui.components.AppIconTile
 import com.dculus.vesper.core.ui.components.V5Card
+import com.dculus.vesper.core.ui.text.usageDuration
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
 
@@ -58,7 +60,12 @@ internal fun AppRow(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    stringResource(R.string.block_app_line, formatMinutes(app.mins), app.opens),
+                    pluralStringResource(
+                        R.plurals.block_app_line,
+                        app.opens,
+                        LocalResources.current.usageDuration(app.mins),
+                        app.opens,
+                    ),
                     style = VesperTheme.type.body.copy(fontSize = 13.sp),
                     color = c.textSecondary,
                 )

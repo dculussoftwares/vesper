@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="welcome_brand">Vesper</string>
+    <string name="welcome_brand" translatable="false">Vesper</string>
+    <!-- Big headline on two lines. -->
     <string name="welcome_headline">Take back\nyour time.</string>
     <string name="welcome_body">Block the apps that eat your day. Free and open source.</string>
     <string name="welcome_get_started">Get started</string>
@@ -11,6 +12,7 @@
     <string name="welcome_sheet_open_play">Open on Google Play</string>
     <string name="sign_in_title">Sign in</string>
     <string name="auth_back">Back</string>
+    <!-- Heading on two lines. -->
     <string name="auth_create_title">Create your\naccount</string>
     <string name="auth_create_subtitle">So you can manage your child\'s phone and keep your blocks when you switch phones.</string>
     <string name="auth_continue">Continue</string>
@@ -35,6 +37,7 @@
     <string name="auth_error_network">No connection. Check your internet and try again.</string>
     <string name="auth_error_no_google_account">Couldn\'t find a Google account to use. Add or sign in to one in Settings, then try again.</string>
     <string name="auth_error_other">Something went wrong. Try again.</string>
+    <!-- One headline on two lines: the first line, then perms_headline_2. -->
     <string name="perms_headline_1">Three switches,</string>
     <string name="perms_headline_2">then you\'re set</string>
     <string name="perms_body">Android needs these to block apps. Your data stays on this phone.</string>
@@ -49,9 +52,14 @@
     <string name="perms_notifications_title">Notifications</string>
     <string name="perms_notifications_why">Tell you when a block starts or ends</string>
     <string name="perms_allow">Allow</string>
+    <!-- Spoken by a screen reader: %1$s is a permission's name. -->
     <string name="perms_allow_cd">Allow %1$s</string>
     <string name="perms_allowed_cd">%1$s allowed</string>
-    <string name="perms_count_button">%1$d of 3 allowed</string>
+    <!-- %1$d permissions allowed out of three. -->
+    <plurals name="perms_count_button">
+        <item quantity="one">%1$d of 3 allowed</item>
+        <item quantity="other">%1$d of 3 allowed</item>
+    </plurals>
     <string name="perms_start">Start using Vesper</string>
     <string name="perms_toast_all_set">All set, %1$s</string>
     <string name="perms_toast_all_set_anonymous">All set</string>

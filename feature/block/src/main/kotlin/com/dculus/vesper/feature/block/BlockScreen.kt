@@ -2,6 +2,7 @@
 
 package com.dculus.vesper.feature.block
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,7 +38,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -53,8 +57,9 @@ import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DEFAULT_PAUSE_SECONDS
 import com.dculus.vesper.core.model.LimitPeriod
 import com.dculus.vesper.core.model.Strictness
+import com.dculus.vesper.core.model.TimeRange
+import com.dculus.vesper.core.model.daysText
 import com.dculus.vesper.core.model.isFor
-import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.charts.TickProgress
 import com.dculus.vesper.core.ui.components.AppIconStack
 import com.dculus.vesper.core.ui.components.LoadingSpinner
@@ -70,13 +75,14 @@ import com.dculus.vesper.core.ui.components.V5TextField
 import com.dculus.vesper.core.ui.components.V5Toggle
 import com.dculus.vesper.core.ui.components.categoryAppsText
 import com.dculus.vesper.core.ui.icons.V5Icons
+import com.dculus.vesper.core.ui.text.daysInSentence
+import com.dculus.vesper.core.ui.text.formatTime
+import com.dculus.vesper.core.ui.text.formatTimeRange
+import com.dculus.vesper.core.ui.text.ruleDuration
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.ui.theme.fontScaledDp
-import java.time.DayOfWeek
 import java.time.ZoneId
-import java.time.format.TextStyle
-import java.util.Locale
 
 fun blockRowTag(id: String): String = "block_row_$id"
 
@@ -261,7 +267,12 @@ private fun BlocksHeader(blocks: List<BlockRowUi>) {
         if (blocks.isEmpty()) {
             stringResource(R.string.block_empty_title)
         } else {
-            stringResource(R.string.block_count, blocks.count { it.block.enabled }, blocks.size)
+            pluralStringResource(
+                R.plurals.block_count,
+                blocks.size,
+                blocks.count { it.block.enabled },
+                blocks.size,
+            )
         }
     SectionHeader(stringResource(R.string.block_list_title), sub)
 }
@@ -386,8 +397,8 @@ private fun Meter(
     val usedText: String
     val maxText: String
     if (type == BlockType.LIMIT) {
-        usedText = stringResource(R.string.block_used_today, v5Duration(progress.usedMins))
-        maxText = v5Duration(progress.maxMins)
+        usedText = stringResource(R.string.block_used_today, LocalResources.current.ruleDuration(progress.usedMins))
+        maxText = LocalResources.current.ruleDuration(progress.maxMins)
     } else {
         usedText = stringResource(R.string.block_used_cycle, progress.usedMins, progress.maxMins)
         maxText = stringResource(R.string.block_max_cycle, progress.maxMins)
@@ -425,7 +436,7 @@ internal fun ruleSentence(
 ): String =
     when (block.type) {
         BlockType.LIMIT -> {
-            val mins = v5Duration(block.limitMins ?: 0)
+            val mins = LocalResources.current.ruleDuration(block.limitMins ?: 0)
             stringResource(
                 if (block.period == LimitPeriod.HOURLY) R.string.block_rule_limit_hourly else R.string.block_rule_limit,
                 mins,
@@ -433,21 +444,28 @@ internal fun ruleSentence(
         }
 
         BlockType.CYCLE -> {
-            stringResource(R.string.block_rule_cycle, block.useMins ?: 0, v5Duration(block.restMins ?: 0))
+            stringResource(
+                R.string.block_rule_cycle,
+                block.useMins ?: 0,
+                LocalResources.current.ruleDuration(block.restMins ?: 0),
+            )
         }
 
         BlockType.SCHEDULE -> {
             val range = block.range
-            val times = if (range == null) "" else "${range.start}–${range.end}"
+            val times = range?.let { LocalContext.current.formatTimeRange(it) }.orEmpty()
             stringResource(R.string.block_rule_schedule, times, daysText(block))
         }
 
         BlockType.NOW -> {
             val ends = nowBlockEnds(block, zone)
             if (ends != null) {
-                stringResource(R.string.block_rule_now, ends.toString())
+                stringResource(R.string.block_rule_now, LocalContext.current.formatTime(ends))
             } else {
-                stringResource(R.string.block_rule_now_for, v5Duration(block.durationMins ?: 0))
+                stringResource(
+                    R.string.block_rule_now_for,
+                    LocalResources.current.ruleDuration(block.durationMins ?: 0),
+                )
             }
         }
 
@@ -457,30 +475,13 @@ internal fun ruleSentence(
     }
 
 @Composable
-private fun daysText(block: Block): String =
-    when (daysStyle(block.days)) {
-        DaysStyle.EVERY_DAY -> {
-            stringResource(R.string.block_days_every)
-        }
+private fun daysText(block: Block): String = LocalResources.current.daysInSentence(daysText(block.days))
 
-        DaysStyle.WEEKDAYS -> {
-            stringResource(R.string.block_days_weekdays)
-        }
-
-        DaysStyle.WEEKENDS -> {
-            stringResource(R.string.block_days_weekends)
-        }
-
-        DaysStyle.NONE -> {
-            stringResource(R.string.block_days_none)
-        }
-
-        DaysStyle.LIST -> {
-            DayOfWeek.entries
-                .filter { it in block.days }
-                .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
-        }
-    }
+@Composable
+private fun templateRangeDesc(
+    @StringRes text: Int,
+    range: TimeRange,
+): String = stringResource(text, LocalContext.current.formatTimeRange(range))
 
 @Composable
 private fun TemplateCard(
@@ -496,7 +497,8 @@ private fun TemplateCard(
             }
 
             BlockTemplate.STUDY_TIME -> {
-                stringResource(R.string.block_template_study_name) to stringResource(R.string.block_template_study_desc)
+                stringResource(R.string.block_template_study_name) to
+                    templateRangeDesc(R.string.block_template_study_desc, STUDY_TIME_RANGE)
             }
 
             BlockTemplate.SOCIAL_LIMIT -> {
@@ -506,7 +508,7 @@ private fun TemplateCard(
 
             BlockTemplate.BEDTIME -> {
                 stringResource(R.string.block_template_bedtime_name) to
-                    stringResource(R.string.block_template_bedtime_desc)
+                    templateRangeDesc(R.string.block_template_bedtime_desc, BEDTIME_RANGE)
             }
 
             BlockTemplate.PAUSE -> {

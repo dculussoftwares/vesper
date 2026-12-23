@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,6 +40,7 @@ import com.dculus.vesper.core.ui.components.StatusTag
 import com.dculus.vesper.core.ui.components.StatusTagKind
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.icons.V5Icons
+import com.dculus.vesper.core.ui.text.shortDuration
 import com.dculus.vesper.core.ui.theme.VesperTheme
 
 /** What waits for the parent, most urgent first: lost protection, the child's requests, then plain notes. */
@@ -212,11 +214,12 @@ internal fun RequestCard(
     actions: RemoteActions,
 ) {
     val c = VesperTheme.colors
+    val res = LocalResources.current
     val options =
         listOf(
-            stringResource(R.string.remote_request_15) to 15,
-            stringResource(R.string.remote_request_30) to 30,
-            stringResource(R.string.remote_request_60) to 60,
+            res.shortDuration(15) to 15,
+            res.shortDuration(30) to 30,
+            res.shortDuration(60) to 60,
             stringResource(R.string.remote_request_no) to 0,
         )
     V5Card(Modifier.fillMaxWidth().testTag(REMOTE_REQUEST_TAG), radius = 30.dp, padding = 16.dp) {
@@ -230,7 +233,13 @@ internal fun RequestCard(
                 )
             }
             Text(
-                stringResource(R.string.remote_request_body, deviceName, request.minutes, request.app),
+                pluralStringResource(
+                    R.plurals.remote_request_body,
+                    request.minutes,
+                    deviceName,
+                    request.minutes,
+                    request.app,
+                ),
                 style = VesperTheme.type.body.copy(fontSize = 16.sp, lineHeight = 22.sp),
                 color = c.ink,
             )

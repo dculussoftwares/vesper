@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -79,7 +80,7 @@ private fun BlockAppsTile(
         title = stringResource(R.string.home_block_apps_title),
         onClick = onClick,
         modifier = modifier.testTag(HOME_NEW_BLOCK_TAG),
-        contentDescription = stringResource(R.string.home_block_apps_description, activeBlocks),
+        contentDescription = pluralStringResource(R.plurals.home_block_apps_description, activeBlocks, activeBlocks),
     ) {
         // Tilted tiles: the later app sits higher and to the right, like the prototype.
         apps.getOrNull(0)?.let { pkg ->
@@ -127,7 +128,7 @@ private fun BoxScope.ActiveBlocksFooter(
             color = colors.ink,
         )
         Text(
-            stringResource(R.string.home_active_blocks_count, count),
+            pluralStringResource(R.plurals.home_active_blocks_count, count, count),
             style = VesperTheme.type.body.copy(fontSize = 13.sp),
             color = colors.textSecondary,
         )

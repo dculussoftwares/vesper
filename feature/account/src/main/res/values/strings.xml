@@ -31,12 +31,14 @@
     <string name="account_hint_accessibility_stuck">Stopped working. Turn Vesper off and on again in Accessibility settings.</string>
     <string name="account_hint_background">Battery use is set to Restricted. Choose Unrestricted in App info.</string>
     <string name="account_hint_keep_running">Let Vesper start on its own in your phone\'s settings.</string>
+    <!-- Short status or button on a permission row, shown in capitals: restart, open, allow, on (already allowed), fix, optional. -->
     <string name="account_cta_restart">Restart</string>
     <string name="account_cta_open">Open</string>
     <string name="account_cta_allow">Allow</string>
     <string name="account_cta_on">On</string>
     <string name="account_cta_fix">Fix</string>
     <string name="account_cta_optional">Optional</string>
+    <!-- How blocking works right now. -->
     <string name="account_engine_running_fast">Fast</string>
     <string name="account_engine_running_standard">Standard</string>
     <string name="account_engine_stopped">Stopped</string>
@@ -50,13 +52,13 @@
     <string name="account_share_log_subject">Vesper blocking log</string>
     <string name="account_share_log_empty">No blocking log yet. Open an app you blocked, then try again.</string>
     <string name="account_share_log_chooser">Share blocking log</string>
-    <string name="account_version">v%1$s</string>
+    <string name="account_version" translatable="false">v%1$s</string>
     <string name="account_get_kids">Get Vesper Kids for a child\'s phone</string>
     <string name="account_sign_out">Sign out</string>
     <string name="account_delete">Delete account and all data</string>
     <string name="account_oss_title">Open-source licences</string>
     <string name="account_oss_body">Vesper is released under GPL-3.0. It also uses these open-source projects and fonts:</string>
-    <string name="account_oss_list">AndroidX, Jetpack Compose and Material (Apache-2.0)\nKotlin and kotlinx.coroutines (Apache-2.0)\nDagger and Hilt (Apache-2.0)\nFirebase Android SDK (Apache-2.0)\nTimber (Apache-2.0)\nCoil (Apache-2.0)\nAndroidX Credentials and Google Identity Services (Apache-2.0)\nPlus Jakarta Sans font (SIL OFL 1.1)</string>
+    <string name="account_oss_list" translatable="false">AndroidX, Jetpack Compose and Material (Apache-2.0)\nKotlin and kotlinx.coroutines (Apache-2.0)\nDagger and Hilt (Apache-2.0)\nFirebase Android SDK (Apache-2.0)\nTimber (Apache-2.0)\nCoil (Apache-2.0)\nAndroidX Credentials and Google Identity Services (Apache-2.0)\nPlus Jakarta Sans font (SIL OFL 1.1)</string>
     <string name="account_oss_close">Close</string>
     <string name="account_deleted_toast">Account and all data deleted.</string>
     <string name="account_delete_title">Delete account and all data?</string>

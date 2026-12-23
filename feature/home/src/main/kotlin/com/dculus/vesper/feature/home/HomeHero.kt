@@ -24,7 +24,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -37,8 +40,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dculus.vesper.core.model.GoalNote
-import com.dculus.vesper.core.model.formatMinutes
-import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.charts.SmoothAreaChart
 import com.dculus.vesper.core.ui.charts.dayAxisLabels
 import com.dculus.vesper.core.ui.components.AppIconTile
@@ -50,6 +51,8 @@ import com.dculus.vesper.core.ui.components.PillButtonSize
 import com.dculus.vesper.core.ui.components.PillButtonVariant
 import com.dculus.vesper.core.ui.components.RoundIconButton
 import com.dculus.vesper.core.ui.icons.V5Icons
+import com.dculus.vesper.core.ui.text.ruleDuration
+import com.dculus.vesper.core.ui.text.usageDuration
 import com.dculus.vesper.core.ui.theme.V5Gradients
 import com.dculus.vesper.core.ui.theme.VesperTheme
 
@@ -110,7 +113,11 @@ internal fun HomeHeader(
         }
         Column(Modifier.weight(1f)) {
             Text(
-                header.dateLabel,
+                dateLine(
+                    header.date,
+                    stringResource(R.string.home_date_pattern),
+                    LocalConfiguration.current.locales[0],
+                ),
                 style = VesperTheme.type.label.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
                 color = colors.textSecondary,
                 maxLines = 1,
@@ -204,7 +211,7 @@ private fun HeroReady(
         Box(Modifier.heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
             Numeral(
                 text = clockMins(gauge.totalMins),
-                contentDescription = formatMinutes(gauge.totalMins),
+                contentDescription = LocalResources.current.usageDuration(gauge.totalMins),
                 fontSize = 72.sp,
                 color = white,
             )
@@ -273,7 +280,7 @@ private fun GoalLinePreview() {
 
 @Composable
 private fun goalNoteText(gauge: GaugeUi.Ready): String {
-    val goal = v5Duration(gauge.goalMins)
+    val goal = LocalResources.current.ruleDuration(gauge.goalMins)
     return when (val note = gauge.goalNote) {
         is GoalNote.Under -> stringResource(R.string.home_goal_under, note.mins, goal)
 
@@ -294,13 +301,13 @@ private fun BlockedTile(
     GlassTile(
         modifier.testTag(HOME_BLOCKED_TILE_TAG),
         onClick = onClick,
-        contentDescription = stringResource(R.string.home_blocked_description, count),
+        contentDescription = pluralStringResource(R.plurals.home_blocked_description, count, count),
     ) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             TileHeader(stringResource(R.string.home_blocked_label)) {
                 Icon(V5Icons.block, contentDescription = null, tint = white, modifier = Modifier.size(15.dp))
             }
-            TileValue(count.toString(), stringResource(R.string.home_blocked_unit))
+            TileValue(count.toString(), pluralStringResource(R.plurals.home_blocked_unit, count))
             Text(
                 stringResource(R.string.home_blocked_caption),
                 style = VesperTheme.type.label.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),

@@ -24,7 +24,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -48,6 +50,9 @@ import com.dculus.vesper.core.ui.components.StatusTagKind
 import com.dculus.vesper.core.ui.components.V5BottomSheet
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.components.daysLabel
+import com.dculus.vesper.core.ui.text.blockDisplayName
+import com.dculus.vesper.core.ui.text.formatStoredTime
+import com.dculus.vesper.core.ui.text.usageDuration
 import com.dculus.vesper.core.ui.theme.V5Gradients
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -197,7 +202,7 @@ internal fun KidsHomeScreen(
             NoticePreview(parent)
             if (state.family.hasAnything) KidsFamilyCard(parent, state.family, state.todayMins)
             Text(
-                stringResource(R.string.kids_home_rules, parent).uppercase(),
+                stringResource(R.string.kids_home_rules, parent).uppercase(LocalConfiguration.current.locales[0]),
                 style = type.label,
                 color = colors.textSecondary,
                 modifier = Modifier.padding(start = VesperTheme.spacing.gap6, top = VesperTheme.spacing.gap6),
@@ -280,7 +285,7 @@ private fun TodayHero(todayMins: Int?) {
         padding = 22.dp,
     ) {
         Text(
-            stringResource(R.string.kids_home_today).uppercase(),
+            stringResource(R.string.kids_home_today).uppercase(LocalConfiguration.current.locales[0]),
             style = VesperTheme.type.label,
             color = VesperTheme.colors.onGradient,
         )
@@ -370,7 +375,11 @@ private fun BlockingOffCard(
 @Composable
 private fun RuleRow(rule: KidsRule) {
     V5Card(Modifier.fillMaxWidth(), padding = 16.dp) {
-        Text(rule.name, style = VesperTheme.type.cardTitle, color = VesperTheme.colors.ink)
+        Text(
+            LocalResources.current.blockDisplayName(rule.name),
+            style = VesperTheme.type.cardTitle,
+            color = VesperTheme.colors.ink,
+        )
         Text(
             ruleSummary(rule),
             style = VesperTheme.type.body,
@@ -381,8 +390,9 @@ private fun RuleRow(rule: KidsRule) {
 }
 
 @Composable
-private fun ruleSummary(rule: KidsRule): String =
-    when (rule.type) {
+private fun ruleSummary(rule: KidsRule): String {
+    val context = LocalContext.current
+    return when (rule.type) {
         KidsRuleType.Limit -> {
             stringResource(
                 if (rule.hourly) R.string.kids_rule_limit_hourly else R.string.kids_rule_limit_daily,
@@ -398,8 +408,8 @@ private fun ruleSummary(rule: KidsRule): String =
             stringResource(
                 R.string.kids_rule_schedule,
                 daysLabel(DaysOfWeek(rule.days)),
-                rule.start.orEmpty(),
-                rule.end.orEmpty(),
+                rule.start?.let { context.formatStoredTime(it) }.orEmpty(),
+                rule.end?.let { context.formatStoredTime(it) }.orEmpty(),
             )
         }
 
@@ -407,12 +417,8 @@ private fun ruleSummary(rule: KidsRule): String =
             stringResource(R.string.kids_rule_now, rule.durationMins ?: 0)
         }
     }
+}
 
 /** "1h 12m", or "48m" under an hour. */
 @Composable
-internal fun duration(mins: Int): String =
-    if (mins >= 60) {
-        stringResource(R.string.kids_duration_hm, mins / 60, mins % 60)
-    } else {
-        stringResource(R.string.kids_duration_m, mins)
-    }
+internal fun duration(mins: Int): String = LocalResources.current.usageDuration(mins)

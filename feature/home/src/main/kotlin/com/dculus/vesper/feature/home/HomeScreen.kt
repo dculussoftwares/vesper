@@ -32,12 +32,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.blocking.strict.StrictChallengeSheet
 import com.dculus.vesper.core.model.RulerScales
 import com.dculus.vesper.core.model.Strictness
-import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.SectionHeader
 import com.dculus.vesper.core.ui.components.ToastController
 import com.dculus.vesper.core.ui.components.V5BottomSheet
 import com.dculus.vesper.core.ui.components.V5ToastHost
+import com.dculus.vesper.core.ui.text.ruleDuration
 import com.dculus.vesper.core.ui.theme.V5Screen
 import timber.log.Timber
 
@@ -93,7 +93,7 @@ internal fun HomeRoute(
             toast.show(
                 when (event) {
                     is HomeEvent.BreakStarted -> {
-                        resources.getString(R.string.break_toast_started, v5Duration(event.mins))
+                        resources.getString(R.string.break_toast_started, resources.ruleDuration(event.mins))
                     }
 
                     HomeEvent.BreakEnded -> {

@@ -2,7 +2,6 @@ package com.dculus.vesper.feature.block
 
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.CycleScope
-import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.LimitPeriod
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -76,14 +75,6 @@ class BlockCardModelTest {
         assertEquals(LocalTime.of(22, 30), nowBlockEnds(now, ZoneOffset.UTC))
         assertEquals(LocalTime.of(3, 30), nowBlockEnds(now, ZoneOffset.ofHours(5)))
         assertNull(nowBlockEnds(now.copy(startedAt = null), ZoneOffset.UTC))
-    }
-
-    @Test
-    fun daysStyles() {
-        assertEquals(DaysStyle.EVERY_DAY, daysStyle(DaysOfWeek.ALL))
-        assertEquals(DaysStyle.WEEKDAYS, daysStyle(DaysOfWeek.WEEKDAYS))
-        assertEquals(DaysStyle.WEEKENDS, daysStyle(DaysOfWeek.WEEKENDS))
-        assertEquals(DaysStyle.LIST, daysStyle(DaysOfWeek(0b0000101)))
     }
 
     @Test

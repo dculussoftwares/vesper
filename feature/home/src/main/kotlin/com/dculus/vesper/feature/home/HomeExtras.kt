@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -24,10 +25,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dculus.vesper.core.model.formatMinutes
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.components.V5Toggle
 import com.dculus.vesper.core.ui.components.blockDetail
+import com.dculus.vesper.core.ui.text.blockDisplayName
+import com.dculus.vesper.core.ui.text.usageDuration
 import com.dculus.vesper.core.ui.theme.VesperTheme
 
 internal const val HOME_STATS_CARD_TAG = "home_stats_card"
@@ -59,10 +61,11 @@ internal fun TodayStatsCard(
 private fun averageLine(gauge: GaugeUi.Ready): String {
     val avg = gauge.avgMins ?: return stringResource(R.string.home_gauge_no_avg)
     val delta = gauge.totalMins - avg
+    val res = LocalResources.current
     return when {
-        delta > 0 -> stringResource(R.string.home_gauge_over, formatMinutes(delta), formatMinutes(avg))
-        delta < 0 -> stringResource(R.string.home_gauge_under, formatMinutes(-delta), formatMinutes(avg))
-        else -> stringResource(R.string.home_gauge_on_avg, formatMinutes(avg))
+        delta > 0 -> stringResource(R.string.home_gauge_over, res.usageDuration(delta), res.usageDuration(avg))
+        delta < 0 -> stringResource(R.string.home_gauge_under, res.usageDuration(-delta), res.usageDuration(avg))
+        else -> stringResource(R.string.home_gauge_on_avg, res.usageDuration(avg))
     }
 }
 
@@ -148,7 +151,7 @@ private fun BlockRow(
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                row.block.name,
+                LocalResources.current.blockDisplayName(row.block.name),
                 style = VesperTheme.type.label.copy(fontSize = 15.sp),
                 color = VesperTheme.colors.ink,
                 maxLines = 1,
@@ -162,10 +165,11 @@ private fun BlockRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        val name = LocalResources.current.blockDisplayName(row.block.name)
         V5Toggle(
             checked = row.block.enabled,
             onCheckedChange = { onToggle(row.block.id, it) },
-            modifier = Modifier.semantics { contentDescription = row.block.name },
+            modifier = Modifier.semantics { contentDescription = name },
         )
     }
 }

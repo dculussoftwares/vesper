@@ -5,7 +5,6 @@ import com.dculus.vesper.core.model.KnownApps
 import com.dculus.vesper.core.model.LinkedDevice
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
-import java.util.Locale
 
 internal fun readyGauge(
     totalMins: Int = 153,
@@ -32,7 +31,7 @@ internal fun homeState(
     devices: List<LinkedDevice> = emptyList(),
     firstName: String? = "Sam",
 ) = HomeUiState(
-    header = headerFor(ZonedDateTime.of(2026, 10, 18, 10, 42, 0, 0, ZoneOffset.UTC), firstName, Locale.ENGLISH),
+    header = headerFor(ZonedDateTime.of(2026, 10, 18, 10, 42, 0, 0, ZoneOffset.UTC), firstName),
     gauge = gauge,
     blocks = blocks,
     devices = devices,

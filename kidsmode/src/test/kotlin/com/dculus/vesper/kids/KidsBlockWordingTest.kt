@@ -23,7 +23,7 @@ class KidsBlockWordingTest {
     fun `a use-then-lock rule is the parent's rule`() {
         assertEquals(
             "Your parent's rule: 10 min open, then 30 min locked. You used your 10 minutes.",
-            context.getString(BlockingR.string.block_cycle_rule, 10, 30, 10),
+            context.resources.getQuantityString(BlockingR.plurals.block_cycle_rule, 10, 10, 30, 10),
         )
     }
 }

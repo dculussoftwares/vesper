@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +30,7 @@ import com.dculus.vesper.core.sync.UnlockRequestRepository
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
 import com.dculus.vesper.core.ui.components.PillButtonVariant
+import com.dculus.vesper.core.ui.text.shortDuration
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.kids.monitoring.ParentLinkStore
 import com.dculus.vesper.kids.monitoring.PendingRequestStore
@@ -43,14 +45,6 @@ internal const val ASK_SENT_TAG = "ask_sent"
 
 /** Where the "ask for more time" flow of the block screen stands. */
 internal enum class AskStage { None, Pick, Sent }
-
-/** Prototype `dlabel`: 15 -> "15m", 60 -> "1h", 90 -> "1h30". */
-internal fun minutesLabel(mins: Int): String =
-    when {
-        mins < 60 -> "${mins}m"
-        mins % 60 == 0 -> "${mins / 60}h"
-        else -> "${mins / 60}h${mins % 60}"
-    }
 
 /** The block screen's extra action (prototype "Kids: Blocked overlay"): ask, pick 15 / 30 / 60 min, "Request sent". */
 @Composable
@@ -92,7 +86,7 @@ internal fun AskForMoreTime(
                 ) {
                     REQUEST_MINUTES_OPTIONS.forEach { mins ->
                         PillButton(
-                            text = minutesLabel(mins),
+                            text = LocalResources.current.shortDuration(mins),
                             onClick = { onPick(mins) },
                             variant = PillButtonVariant.Glass,
                             size = PillButtonSize.Medium,

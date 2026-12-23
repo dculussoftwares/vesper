@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -36,9 +37,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.dculus.vesper.core.model.formatMinutes
 import com.dculus.vesper.core.ui.charts.SmoothAreaChart
 import com.dculus.vesper.core.ui.charts.UsageRow
+import com.dculus.vesper.core.ui.charts.dayAxisLabels
 import com.dculus.vesper.core.ui.components.AppIconTile
 import com.dculus.vesper.core.ui.components.GlowCard
 import com.dculus.vesper.core.ui.components.LoadingSpinner
@@ -49,6 +50,7 @@ import com.dculus.vesper.core.ui.components.SegmentedPill
 import com.dculus.vesper.core.ui.components.SegmentedPillSize
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.icons.V5Icons
+import com.dculus.vesper.core.ui.text.usageDuration
 import com.dculus.vesper.core.ui.theme.V5Gradients
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -223,9 +225,10 @@ private fun HeroCard(
         if (day.range == InsightsRange.Day) {
             stringResource(R.string.insights_avg_per_hour, Math.round(day.average))
         } else {
-            formatMinutes(Math.round(day.average))
+            LocalResources.current.usageDuration(Math.round(day.average))
         }
-    val heroDescription = stringResource(R.string.insights_hero_description, label, formatMinutes(day.heroMins))
+    val heroDescription =
+        stringResource(R.string.insights_hero_description, label, LocalResources.current.usageDuration(day.heroMins))
     GlowCard(V5Gradients.brand, Modifier.fillMaxWidth(), radius = 34.dp) {
         Column(
             Modifier.clearAndSetSemantics { contentDescription = heroDescription },
@@ -268,16 +271,7 @@ private fun HeroCard(
             }
         }
         Column(Modifier.padding(top = 14.dp)) {
-            val axis =
-                day.axisLabels.ifEmpty {
-                    listOf(
-                        stringResource(R.string.insights_axis_12am),
-                        stringResource(R.string.insights_axis_6am),
-                        stringResource(R.string.insights_axis_12pm),
-                        stringResource(R.string.insights_axis_6pm),
-                        stringResource(R.string.insights_axis_11pm),
-                    )
-                }
+            val axis = day.axisLabels.ifEmpty { dayAxisLabels() }
             val chartDescription =
                 stringResource(
                     when {
@@ -332,7 +326,7 @@ private fun Tiles(
             title = stringResource(R.string.insights_blocked),
             count = blocked,
             caption = stringResource(R.string.insights_times_today),
-            description = stringResource(R.string.insights_blocked_description, blocked),
+            description = pluralStringResource(R.plurals.insights_blocked_description, blocked, blocked),
             gradient = V5Gradients.brand,
             fontSize = 45.sp,
             modifier = Modifier.weight(1f),
@@ -398,7 +392,7 @@ private fun AppList(
                     name = app.label,
                     timeText =
                         if (metric == InsightsMetric.ScreenTime) {
-                            formatMinutes(app.value)
+                            LocalResources.current.usageDuration(app.value)
                         } else {
                             pluralStringResource(R.plurals.insights_opens_count, app.value, app.value)
                         },
@@ -422,7 +416,7 @@ private fun lastUsedText(app: RankedApp): String? {
     if (app.lastUsedMillis <= 0) return null
     val context = LocalContext.current
     val time = remember(app.lastUsedMillis) { DateFormat.getTimeFormat(context).format(Date(app.lastUsedMillis)) }
-    val session = formatMinutes(sessionMinutes(app.lastSessionMillis))
+    val session = LocalResources.current.usageDuration(sessionMinutes(app.lastSessionMillis))
     return stringResource(R.string.insights_last_used, time, session)
 }
 

@@ -16,6 +16,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,6 +41,8 @@ import com.dculus.vesper.core.ui.components.SegmentedPillSize
 import com.dculus.vesper.core.ui.components.StrictnessPicker
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.components.categoryAppsText
+import com.dculus.vesper.core.ui.text.blockSentence
+import com.dculus.vesper.core.ui.text.commaList
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import java.time.DayOfWeek
 
@@ -69,11 +73,15 @@ private fun AppsRow(
                     if (state.draft.categories.isNotEmpty()) {
                         chosenCategoriesText(state)
                     } else {
-                        pluralStringResource(
-                            R.plurals.block_wizard_apps_row_count,
-                            state.selectedCount,
-                            state.selectedCount,
-                        ) + " · " + state.appLabels.joinToString()
+                        stringResource(
+                            R.string.block_wizard_apps_row_detail,
+                            pluralStringResource(
+                                R.plurals.block_wizard_apps_row_count,
+                                state.selectedCount,
+                                state.selectedCount,
+                            ),
+                            LocalResources.current.commaList(state.appLabels),
+                        )
                     },
                     style = VesperTheme.type.body,
                     color = VesperTheme.colors.textSecondary,
@@ -170,11 +178,10 @@ internal fun RulesStep(
                     color = VesperTheme.colors.textSecondary,
                 )
                 Text(
-                    if (state.draft.categories.isEmpty()) {
-                        state.summary
-                    } else {
-                        BlockSummary.sentenceV5(state.draft, listOf(chosenCategoriesText(state)))
-                    },
+                    LocalContext.current.blockSentence(
+                        state.summary,
+                        if (state.draft.categories.isEmpty()) null else chosenCategoriesText(state),
+                    ),
                     style = VesperTheme.type.body.copy(fontSize = 19.sp, lineHeight = 26.sp),
                     color = VesperTheme.colors.ink,
                     modifier = Modifier.testTag(WIZARD_SUMMARY_TAG),

@@ -108,6 +108,8 @@ class StrictChallengeContentTest {
     @Test
     fun caseAndOuterSpacesDoNotMatter() {
         assertTrue(matchesSentence("  abc DEF ", "Abc def"))
+        // A keyboard may send an accent as a mark of its own.
+        assertTrue(matchesSentence("e\u0301 isso", "\u00E9 isso"))
         assertFalse(matchesSentence("abc  def", "abc def"))
     }
 }

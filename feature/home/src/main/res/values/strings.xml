@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="home_title">Home</string>
 
     <!-- Header (v5) -->
     <string name="home_greeting">Hi</string>
@@ -11,6 +10,7 @@
 
     <!-- Hero (v5) -->
     <string name="home_hero_title">Screen time today</string>
+    <!-- %1$d is minutes, %2$s the goal as a duration. -->
     <string name="home_goal_under">%1$d min under your %2$s goal</string>
     <string name="home_goal_over">%1$d min over your %2$s goal</string>
     <string name="home_dots_description">Screen time per hour of today</string>
@@ -23,18 +23,36 @@
     <string name="goal_toast_saved">Goal saved</string>
     <string name="goal_toast_failed">Couldn\'t save the goal. Try again.</string>
     <string name="home_blocked_label">Blocked</string>
-    <string name="home_blocked_unit">times</string>
+    <!-- Unit under the big number of apps stopped today. -->
+    <plurals name="home_blocked_unit">
+        <item quantity="one">time</item>
+        <item quantity="other">times</item>
+    </plurals>
     <string name="home_blocked_caption">Apps stopped today</string>
-    <string name="home_blocked_description">Blocked %1$d times. Apps stopped today. Opens Insights.</string>
+    <!-- Spoken by a screen reader. -->
+    <plurals name="home_blocked_description">
+        <item quantity="one">Blocked %1$d time. Apps stopped today. Opens Insights.</item>
+        <item quantity="other">Blocked %1$d times. Apps stopped today. Opens Insights.</item>
+    </plurals>
     <string name="home_most_used_label">Most used</string>
     <string name="home_most_used_unit">min</string>
     <string name="home_most_used_description">Most used: %1$s, %2$d min. Opens Insights.</string>
 
     <!-- Tiles (v5) -->
+    <!-- Big tile title on two lines; keep each line short. -->
     <string name="home_block_apps_title">Block\napps</string>
     <string name="home_active_blocks">Active blocks</string>
-    <string name="home_active_blocks_count">%1$d on this phone</string>
-    <string name="home_block_apps_description">Block apps. Active blocks, %1$d on this phone.</string>
+    <!-- Number of blocks switched on. -->
+    <plurals name="home_active_blocks_count">
+        <item quantity="one">%1$d on this phone</item>
+        <item quantity="other">%1$d on this phone</item>
+    </plurals>
+    <!-- Spoken by a screen reader. -->
+    <plurals name="home_block_apps_description">
+        <item quantity="one">Block apps. Active blocks, %1$d on this phone.</item>
+        <item quantity="other">Block apps. Active blocks, %1$d on this phone.</item>
+    </plurals>
+    <!-- Big tile title on two lines; keep each line short. -->
     <string name="break_tile_idle_title">Take a\nbreak</string>
     <string name="break_tile_running_title">On a\nbreak</string>
     <string name="break_tile_end_early">Tap to end early</string>
@@ -44,15 +62,16 @@
     <string name="home_child_today">Today</string>
     <string name="home_child_using_now">Using now</string>
     <string name="home_child_battery">Battery</string>
-    <string name="home_child_none">–</string>
+    <string name="home_child_none" translatable="false">–</string>
     <string name="home_child_request">Wants %1$d more min on %2$s</string>
     <string name="home_child_review">Review</string>
-    <string name="home_child_battery_value">%1$d%%</string>
+    <string name="home_child_battery_value" translatable="false">%1$d%%</string>
     <string name="home_link_child">Link a child\'s phone</string>
 
     <!-- Shipped Home items that v5 does not show (stats card, active blocks); copy unchanged. -->
     <string name="home_stat_launches">LAUNCHES</string>
     <string name="home_stat_unlocks">UNLOCKS</string>
+    <!-- %1$s and %2$s are durations; avg = average. -->
     <string name="home_gauge_over">▲ %1$s over your %2$s avg</string>
     <string name="home_gauge_under">▼ %1$s under your %2$s avg</string>
     <!-- PROVISIONAL COPY: not in the design handoff. -->
@@ -74,6 +93,7 @@
     <string name="break_sheet_subtitle">Every app locks except calls, texts, alarms and your always-allowed apps.</string>
     <string name="break_sheet_strict">Strict break</string>
     <string name="break_sheet_ruler">Break length</string>
+    <!-- %1$s is a duration: "Start 30 min break". -->
     <string name="break_sheet_start">Start %1$s break</string>
 
     <!-- Toasts -->
@@ -87,4 +107,6 @@
     <string name="home_family_sub">Tap a phone to see it and change its rules</string>
     <string name="home_stats_title">Today</string>
     <string name="home_stats_sub">How today compares with your usual</string>
+    <!-- Date line at the top of Home, "Sunday, 18 October". A java.time pattern: reorder or add quoted words as the language needs. -->
+    <string name="home_date_pattern">EEEE, d MMMM</string>
 </resources>

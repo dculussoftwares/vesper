@@ -3,11 +3,14 @@ package com.dculus.vesper.feature.block
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.dculus.vesper.core.model.BlockDraft
+import com.dculus.vesper.core.model.BlockSentence
 import com.dculus.vesper.core.model.BlockSource
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DaysOfWeek
+import com.dculus.vesper.core.model.DaysText
 import com.dculus.vesper.core.model.LimitPeriod
+import com.dculus.vesper.core.model.SummaryApps
 import com.dculus.vesper.core.model.TimeRange
 import com.dculus.vesper.core.sync.FakeDeviceBlocksRepository
 import com.dculus.vesper.core.testing.FakeBlockRepository
@@ -58,6 +61,8 @@ class WizardRulesViewModelTest {
         testStrictGate(),
     )
 
+    private val two = SummaryApps(listOf("Instagram", "YouTube"))
+
     private fun WizardViewModel.toRules(type: BlockType) {
         pickType(type)
         next()
@@ -71,7 +76,7 @@ class WizardRulesViewModelTest {
             vm.toRules(BlockType.PAUSE)
             vm.setPauseSecs(20)
             assertEquals(
-                "A 20 sec pause shows each time you open Instagram and YouTube, Mon–Fri.",
+                BlockSentence.Pause(two, 20, DaysText.Weekdays),
                 vm.state.value.summary,
             )
             vm.next()
@@ -86,15 +91,19 @@ class WizardRulesViewModelTest {
         val vm = viewModel()
         vm.toRules(BlockType.LIMIT)
         assertEquals(
-            "Instagram and YouTube can be used 30 min a day, Mon–Fri. After that they lock until midnight.",
+            BlockSentence.Limit(two, 30, LimitPeriod.DAILY, DaysText.Weekdays),
             vm.state.value.summary,
         )
         vm.setPeriod(LimitPeriod.HOURLY)
         vm.setMins(15)
         vm.toggleDay(DayOfWeek.SATURDAY)
         assertEquals(
-            "Instagram and YouTube can be used 15 min an hour, Mon, Tue, Wed, Thu, Fri, Sat. " +
-                "After that they lock until the next hour.",
+            BlockSentence.Limit(
+                two,
+                15,
+                LimitPeriod.HOURLY,
+                DaysText.Listed(DayOfWeek.entries - DayOfWeek.SUNDAY),
+            ),
             vm.state.value.summary,
         )
     }
@@ -106,7 +115,7 @@ class WizardRulesViewModelTest {
         vm.toggleApp(pkg("reddit"))
         vm.toggleApp(pkg("x"))
         assertEquals(
-            "Instagram, YouTube and 2 more can be used 30 min a day, Mon–Fri. After that they lock until midnight.",
+            BlockSentence.Limit(two.copy(more = 2), 30, LimitPeriod.DAILY, DaysText.Weekdays),
             vm.state.value.summary,
         )
     }

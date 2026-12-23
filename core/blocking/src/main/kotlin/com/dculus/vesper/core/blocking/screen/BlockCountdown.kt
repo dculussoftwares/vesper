@@ -3,9 +3,8 @@ package com.dculus.vesper.core.blocking.screen
 import com.dculus.vesper.core.blocking.evaluator.BlockReason
 import com.dculus.vesper.core.blocking.evaluator.Decision
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 private const val MS_PER_SECOND = 1000L
 private const val SECONDS_PER_MINUTE = 60L
@@ -37,13 +36,11 @@ sealed interface BlockTimeLine {
         val text: String,
     ) : BlockTimeLine
 
-    /** Fixed clock time ("UNTIL 6:30 PM"). */
+    /** Fixed clock time ("UNTIL 6:30 PM"); the screen formats it for the viewer. */
     data class Until(
-        val clock: String,
+        val time: LocalTime,
     ) : BlockTimeLine
 }
-
-private val clockFormat = DateTimeFormatter.ofPattern("h:mm a", Locale.US)
 
 /**
  * Time line for [decision] at [now]. Reasons that end after a known span count down (`mmss` under an hour,
@@ -58,7 +55,7 @@ fun timeLineFor(
     val until = decision.until ?: return BlockTimeLine.None
     return when (decision.reason) {
         BlockReason.SCHEDULE, BlockReason.NOW, BlockReason.MANUAL_LOCK, BlockReason.BEDTIME -> {
-            BlockTimeLine.Until(clockFormat.format(until.atZone(zone)))
+            BlockTimeLine.Until(until.atZone(zone).toLocalTime())
         }
 
         else -> {

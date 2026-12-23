@@ -79,11 +79,4 @@ class TimeRangeTest {
         assertEquals(480, DialConfigs.BlockNow.max)
         assertEquals(listOf(5, 10, 15, 30), DialConfigs.CycleUse.presets)
     }
-
-    @Test
-    fun format12hUsesAmPm() {
-        assertEquals("9:00 AM–5:00 PM", TimeRange.parse("09:00–17:00").format12h())
-        assertEquals("10:05 PM–12:00 AM", TimeRange(t("22:05"), t("00:00")).format12h())
-        assertEquals("12:30 PM", t("12:30").format12h())
-    }
 }

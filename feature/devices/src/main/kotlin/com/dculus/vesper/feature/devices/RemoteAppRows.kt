@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -23,13 +24,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dculus.vesper.core.model.formatMinutes
 import com.dculus.vesper.core.ui.components.AppIconTile
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
 import com.dculus.vesper.core.ui.components.PillButtonVariant
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.components.V5Toggle
+import com.dculus.vesper.core.ui.text.usageDuration
 import com.dculus.vesper.core.ui.theme.VesperTheme
 
 @Composable
@@ -56,7 +57,7 @@ internal fun AppRow(
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        formatMinutes(app.mins),
+                        LocalResources.current.usageDuration(app.mins),
                         style = VesperTheme.type.body.copy(fontSize = 13.sp),
                         color = c.textSecondary,
                     )

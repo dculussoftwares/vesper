@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -34,6 +36,7 @@ import com.dculus.vesper.core.ui.components.AppIconTile
 import com.dculus.vesper.core.ui.components.Numeral
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonVariant
+import com.dculus.vesper.core.ui.text.formatTime
 import com.dculus.vesper.core.ui.theme.V5Gradients
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -113,7 +116,13 @@ fun BlockScreen(
             TimeLine(timeLine)
             val ruleText =
                 if (reason == BlockReason.CYCLE_REST && cycleRule != null) {
-                    stringResource(R.string.block_cycle_rule, cycleRule.use, cycleRule.rest, cycleRule.use)
+                    pluralStringResource(
+                        R.plurals.block_cycle_rule,
+                        cycleRule.use,
+                        cycleRule.use,
+                        cycleRule.rest,
+                        cycleRule.use,
+                    )
                 } else {
                     stringResource(reasonRes(reason))
                 }
@@ -201,7 +210,7 @@ private fun TimeLine(timeLine: BlockTimeLine) {
 
         is BlockTimeLine.Until -> {
             Text(
-                stringResource(R.string.block_until, timeLine.clock),
+                stringResource(R.string.block_until, LocalContext.current.formatTime(timeLine.time)),
                 style = VesperTheme.type.body.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.onGradient,
                 modifier = Modifier.padding(top = 6.dp),

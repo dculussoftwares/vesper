@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -71,10 +72,11 @@ fun HourTicks(
             minutes.flatMap { m -> List(HOUR_TICKS_PER_HOUR) { if (m > 0) colors.green else colors.hairline } }
         }
     val configuration = LocalConfiguration.current
+    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
     val labels =
-        remember(configuration) {
+        remember(configuration, is24Hour) {
             val locale = ConfigurationCompat.getLocales(configuration).get(0) ?: Locale.getDefault()
-            AXIS_HOURS.map { hourLabel(it, locale, is24Hour = false) }
+            AXIS_HOURS.map { hourLabel(it, locale, is24Hour) }
         }
     Column(
         modifier =

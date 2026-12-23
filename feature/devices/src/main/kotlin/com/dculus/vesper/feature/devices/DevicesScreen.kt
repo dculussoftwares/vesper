@@ -25,7 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -39,7 +41,6 @@ import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.TamperAlert
 import com.dculus.vesper.core.model.TamperKind
 import com.dculus.vesper.core.model.UnlockRequestStatus
-import com.dculus.vesper.core.model.formatMinutes
 import com.dculus.vesper.core.model.hasDerivedOfflineAlert
 import com.dculus.vesper.core.ui.art.LinkArt
 import com.dculus.vesper.core.ui.charts.HourTicks
@@ -53,6 +54,7 @@ import com.dculus.vesper.core.ui.components.PillButtonVariant
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.icons.V5Icons
 import com.dculus.vesper.core.ui.openKidsListing
+import com.dculus.vesper.core.ui.text.usageDuration
 import com.dculus.vesper.core.ui.theme.V5Gradients
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -171,7 +173,12 @@ private fun ThisPhoneRow(
     ) {
         Box(Modifier.size(8.dp).background(c.ink, CircleShape).clearAndSetSemantics { })
         Text(
-            stringResource(R.string.devices_this_phone, model.uppercase(), linked),
+            pluralStringResource(
+                R.plurals.devices_this_phone,
+                linked,
+                model.uppercase(LocalConfiguration.current.locales[0]),
+                linked,
+            ),
             style = VesperTheme.type.tag,
             color = c.textSecondary,
         )
@@ -249,8 +256,9 @@ internal fun DeviceCard(
 @Composable
 private fun StatRow(device: LinkedDevice) {
     val none = stringResource(R.string.devices_stat_none)
-    val today = device.todayMins?.let { formatMinutes(it) } ?: none
-    val battery = device.battery?.let { "$it%" } ?: none
+    val res = LocalResources.current
+    val today = device.todayMins?.let { res.usageDuration(it) } ?: none
+    val battery = device.battery?.let { res.getString(R.string.devices_battery_value, it) } ?: none
     // A phone that is offline last reported a while ago, so what it was using is not shown as current.
     val using = if (device.online) device.currentApp ?: none else none
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

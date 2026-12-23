@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -23,7 +24,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dculus.vesper.core.model.formatMinutes
 import com.dculus.vesper.core.ui.charts.SmoothAreaChart
 import com.dculus.vesper.core.ui.charts.dayAxisLabels
 import com.dculus.vesper.core.ui.components.GlowCard
@@ -31,6 +31,7 @@ import com.dculus.vesper.core.ui.components.Numeral
 import com.dculus.vesper.core.ui.components.OnlinePill
 import com.dculus.vesper.core.ui.components.RoundIconButton
 import com.dculus.vesper.core.ui.icons.V5Icons
+import com.dculus.vesper.core.ui.text.usageDuration
 import com.dculus.vesper.core.ui.theme.V5Gradients
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import java.util.Locale
@@ -101,7 +102,7 @@ internal fun Hero(ready: RemoteUiState.Ready) {
         ) {
             Text(stringResource(R.string.remote_hero_title), style = VesperTheme.type.label, color = white)
             Box(Modifier.heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
-                Numeral(clock(total), formatMinutes(total), fontSize = 72.sp, color = white)
+                Numeral(clock(total), LocalResources.current.usageDuration(total), fontSize = 72.sp, color = white)
             }
             val using = ready.device.currentApp?.takeIf { ready.device.online }
             if (using != null) {

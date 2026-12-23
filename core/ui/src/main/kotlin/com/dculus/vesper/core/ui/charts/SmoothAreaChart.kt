@@ -2,6 +2,7 @@
 
 package com.dculus.vesper.core.ui.charts
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,14 +20,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.dculus.vesper.core.ui.R
 import com.dculus.vesper.core.ui.theme.VesperTheme
 
 private val CHART_HEIGHT = AREA_CHART_HEIGHT_DP.dp
@@ -80,16 +81,17 @@ fun SmoothAreaChart(
     }
 }
 
-/** "12 AM, 6 AM, 12 PM, 6 PM, 11 PM": the axis of a 24-hour [SmoothAreaChart]. */
+private val DAY_AXIS_HOURS = listOf(0, 6, 12, 18, 23)
+
+/**
+ * "12 AM, 6 AM, 12 PM, 6 PM, 11 PM" ("00, 06, …" on a 24-hour phone): the axis of a 24-hour [SmoothAreaChart].
+ */
 @Composable
-fun dayAxisLabels(): List<String> =
-    listOf(
-        stringResource(R.string.v5_axis_12am),
-        stringResource(R.string.v5_axis_6am),
-        stringResource(R.string.v5_axis_12pm),
-        stringResource(R.string.v5_axis_6pm),
-        stringResource(R.string.v5_axis_11pm),
-    )
+fun dayAxisLabels(): List<String> {
+    val locale = LocalConfiguration.current.locales[0]
+    val is24Hour = DateFormat.is24HourFormat(LocalContext.current)
+    return DAY_AXIS_HOURS.map { hourLabel(it, locale, is24Hour).replace('\u202F', ' ') }
+}
 
 private fun DrawScope.drawArea(
     values: List<Int>,

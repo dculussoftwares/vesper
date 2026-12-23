@@ -76,11 +76,6 @@ class PushMessageTest {
         assertEquals(PushNotifier.notificationId("r1"), PushNotifier.notificationId("r1"))
         assertTrue(PushNotifier.notificationId("anything") > 0)
     }
-
-    @Test
-    fun minutesAreLabelledLikeThePrototype() {
-        assertEquals(listOf("15m", "30m", "1h"), NOTIFICATION_APPROVALS.map(::minutesLabel))
-    }
 }
 
 class RequestAnswererTest {

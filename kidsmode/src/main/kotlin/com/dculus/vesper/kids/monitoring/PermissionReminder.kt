@@ -73,7 +73,6 @@ internal class AndroidPermissionReminder
         ): Boolean {
             if (!channelOpen()) return false
             val parent = parentName?.takeIf { it.isNotBlank() } ?: context.getString(R.string.kids_parent_fallback)
-            val label = context.getString(permissionLabel(permission))
             // An explicit intent to our own trampoline: a PendingIntent never carries an implicit one.
             val open =
                 PendingIntent.getActivity(
@@ -87,7 +86,7 @@ internal class AndroidPermissionReminder
                 NotificationCompat
                     .Builder(context, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_monitoring)
-                    .setContentTitle(context.getString(R.string.kids_remind_title, parent, label))
+                    .setContentTitle(context.getString(reminderTitle(permission), parent))
                     .setContentText(context.getString(R.string.kids_remind_text))
                     .setCategory(NotificationCompat.CATEGORY_REMINDER)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -188,14 +187,14 @@ internal fun settingsIntent(
         }
     }
 
-/** The string naming [permission] in the reminder; an unknown one is "a permission". */
-internal fun permissionLabel(permission: String): Int =
+/** The reminder's title for [permission]; an unknown one is "a permission". */
+internal fun reminderTitle(permission: String): Int =
     when (permission) {
-        AlertPermission.ACCESSIBILITY -> R.string.kids_remind_accessibility
-        AlertPermission.USAGE -> R.string.kids_remind_usage
-        AlertPermission.OVERLAY -> R.string.kids_remind_overlay
-        AlertPermission.NOTIFICATIONS -> R.string.kids_remind_notifications
-        else -> R.string.kids_remind_other
+        AlertPermission.ACCESSIBILITY -> R.string.kids_remind_title_accessibility
+        AlertPermission.USAGE -> R.string.kids_remind_title_usage
+        AlertPermission.OVERLAY -> R.string.kids_remind_title_overlay
+        AlertPermission.NOTIFICATIONS -> R.string.kids_remind_title_notifications
+        else -> R.string.kids_remind_title_other
     }
 
 @Module

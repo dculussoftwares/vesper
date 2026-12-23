@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Vesper</string>
+    <string name="app_name" translatable="false">Vesper</string>
     <!-- Not shown to users: read by Play reviewers (specialUse foreground service subtype). -->
-    <string name="blocking_service_use_case">Digital wellbeing app blocker: detects which app the user opens, using Usage Access, so it can show the block screen the user set up. Runs only while blocking rules are active.</string>
+    <string name="blocking_service_use_case" translatable="false">Digital wellbeing app blocker: detects which app the user opens, using Usage Access, so it can show the block screen the user set up. Runs only while blocking rules are active.</string>
     <string name="tab_home">Home</string>
     <string name="tab_block">Blocks</string>
     <string name="tab_devices">Family</string>
@@ -14,13 +14,21 @@
     <string name="push_restored_usage">%1$s: Usage access is back on</string>
     <string name="push_restored_overlay">%1$s: Display over other apps is back on</string>
     <string name="push_restored_notifications">%1$s: Notifications are back on</string>
+    <!-- %1$s is the phone's name (all push_ strings). -->
     <string name="push_restored_other">%1$s: A permission is back on</string>
     <string name="push_restored_text">Nothing for you to do.</string>
     <string name="push_offline_title">%1$s is offline</string>
     <string name="push_offline_text">It hasn\'t reported for a day. Changes apply when it\'s back.</string>
+    <!-- Notification title: the phone's name alone. -->
     <string name="push_request_title">%1$s</string>
-    <string name="push_request_text">%1$d more minutes of %2$s?</string>
+    <!-- Notification body: %2$s is an app name. -->
+    <plurals name="push_request_text">
+        <item quantity="one">%1$d more minute of %2$s?</item>
+        <item quantity="other">%1$d more minutes of %2$s?</item>
+    </plurals>
+    <!-- Notification button: %1$s is a duration ("15m"). -->
     <string name="push_request_approve">Approve %1$s</string>
+    <!-- Notification button that refuses the request. -->
     <string name="push_request_deny">No</string>
     <!-- Tamper alerts (M8-06). The accessibility title and the body are the prototype\'s copy; the rest follow it. -->
     <string name="push_alert_accessibility">Accessibility turned off on %1$s</string>
@@ -33,6 +41,7 @@
     <string name="push_unlinked_text">This phone is no longer managed from your account.</string>
 
     <!-- Analytics consent (asked once; no usage stats are sent before "Share anonymous stats") -->
+    <!-- Heading on two lines. -->
     <string name="consent_title">Help us count\nthe time we lose</string>
     <string name="consent_body">Vesper is free and open source. Share anonymous stats, and once a year we\'ll share what we learn about how much time we all lose to our phones (by email, if you have an account).</string>
     <string name="consent_sent_label">What\'s sent</string>
@@ -48,23 +57,27 @@
     <!-- Home screen widget and Quick Settings tile -->
     <string name="widget_description">Screen time, limits and Take a break</string>
     <string name="widget_today">Today</string>
+    <!-- Under the screen time on the widget: "of 3h goal". -->
     <string name="widget_goal">of %1$s goal</string>
     <string name="widget_screen_time_description">Screen time today: %1$s of a %2$s goal</string>
     <string name="widget_no_access">Allow usage access to see screen time</string>
     <string name="widget_no_limits">No time limits today</string>
     <string name="widget_time_left">%1$s left</string>
     <string name="widget_used_up">Used up</string>
+    <!-- %1$s is an app name, %2$d how many more apps. -->
     <plurals name="widget_apps_more">
         <item quantity="one">%1$s and %2$d more</item>
         <item quantity="other">%1$s and %2$d more</item>
     </plurals>
+    <!-- Spoken by a screen reader: app, then time left. -->
     <string name="widget_limit_description">%1$s: %2$s</string>
     <string name="widget_take_break">Take a break</string>
     <string name="widget_break_until">Break until %1$s</string>
     <string name="tile_label">Take a break</string>
+    <!-- Quick Settings tile subtitle: %1$s is a time of day. -->
     <string name="tile_until">Until %1$s</string>
     <!-- Sample values in the widget picker. -->
-    <string name="widget_preview_total">1h 25m</string>
+    <string name="widget_preview_total" translatable="false">1h 25m</string>
     <string name="widget_preview_goal">of 3h goal</string>
     <string name="widget_preview_row_one">Instagram · 12 min left</string>
     <string name="widget_preview_row_two">YouTube · 45 min left</string>

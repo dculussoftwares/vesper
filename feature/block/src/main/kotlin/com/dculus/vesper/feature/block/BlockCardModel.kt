@@ -3,7 +3,6 @@ package com.dculus.vesper.feature.block
 import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.CycleScope
-import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.LimitPeriod
 import java.time.LocalTime
 import java.time.ZoneId
@@ -69,18 +68,6 @@ fun nowBlockEnds(
             .withNano(0)
     }
 }
-
-/** How a block's [DaysOfWeek] reads in a rule sentence: "every day", "Mon–Fri", "weekends", else a list. */
-enum class DaysStyle { EVERY_DAY, WEEKDAYS, WEEKENDS, NONE, LIST }
-
-fun daysStyle(days: DaysOfWeek): DaysStyle =
-    when {
-        days == DaysOfWeek.ALL -> DaysStyle.EVERY_DAY
-        days == DaysOfWeek.WEEKDAYS -> DaysStyle.WEEKDAYS
-        days == DaysOfWeek.WEEKENDS -> DaysStyle.WEEKENDS
-        days.isEmpty -> DaysStyle.NONE
-        else -> DaysStyle.LIST
-    }
 
 /** Title of a block card: the first two app names joined " + ", then " +{n}" for the rest. */
 fun blockTitle(appLabels: List<String>): String {

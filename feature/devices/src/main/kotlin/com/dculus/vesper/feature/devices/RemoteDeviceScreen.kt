@@ -15,16 +15,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.TamperKind
-import com.dculus.vesper.core.model.formatMinutes
 import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.SectionHeader
+import com.dculus.vesper.core.ui.text.usageDuration
 import com.dculus.vesper.core.ui.theme.V5Screen
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import java.time.Instant
@@ -152,7 +153,7 @@ private fun RemoteDeviceList(
         item {
             SectionHeader(
                 stringResource(R.string.remote_apps_title),
-                stringResource(R.string.remote_apps_sub, formatMinutes(ready.todayMins ?: 0)),
+                stringResource(R.string.remote_apps_sub, LocalResources.current.usageDuration(ready.todayMins ?: 0)),
             )
         }
         if (ready.apps.isEmpty()) {

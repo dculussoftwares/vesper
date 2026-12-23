@@ -13,17 +13,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.dculus.vesper.core.model.formatMinutes
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonSize
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.components.V5Toggle
+import com.dculus.vesper.core.ui.text.usageDuration
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.usage.MIN_DAYS_TO_COMPARE
 import com.dculus.vesper.core.usage.WeekApp
@@ -69,19 +70,37 @@ private fun Summary(
     Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         val title =
             stringResource(if (current) R.string.insights_week_card_title else R.string.insights_week_card_title_past)
-        val dates = stringResource(R.string.insights_date_range, shortDate(report.start), shortDate(report.end))
+        val res = LocalResources.current
+        val locale = LocalConfiguration.current.locales[0]
+        val pattern = stringResource(R.string.insights_short_date_pattern)
+        val dates =
+            stringResource(
+                R.string.insights_date_range,
+                shortDate(report.start, pattern, locale),
+                shortDate(report.end, pattern, locale),
+            )
         Secondary(stringResource(R.string.insights_week_card_heading, title, dates))
         Text(sentence(report.comparison, current), style = VesperTheme.type.cardTitle, color = VesperTheme.colors.ink)
         val average = report.avgMins
         val previous = report.previousAvgMins
         if (report.comparison == null) {
-            Secondary(stringResource(R.string.insights_week_not_enough_body, MIN_DAYS_TO_COMPARE))
+            Secondary(
+                pluralStringResource(
+                    R.plurals.insights_week_not_enough_body,
+                    MIN_DAYS_TO_COMPARE,
+                    MIN_DAYS_TO_COMPARE,
+                ),
+            )
             if (average != null) {
-                Secondary(stringResource(R.string.insights_week_average, formatMinutes(average)))
+                Secondary(stringResource(R.string.insights_week_average, res.usageDuration(average)))
             }
         } else if (average != null && previous != null) {
             Secondary(
-                stringResource(R.string.insights_week_averages, formatMinutes(average), formatMinutes(previous)),
+                stringResource(
+                    R.string.insights_week_averages,
+                    res.usageDuration(average),
+                    res.usageDuration(previous),
+                ),
             )
         }
     }
@@ -91,8 +110,9 @@ private fun Summary(
 private fun sentence(
     comparison: WeekComparison?,
     current: Boolean,
-): String =
-    when (comparison) {
+): String {
+    val res = LocalResources.current
+    return when (comparison) {
         null -> {
             stringResource(R.string.insights_week_not_enough)
         }
@@ -100,14 +120,14 @@ private fun sentence(
         is WeekComparison.Less -> {
             stringResource(
                 if (current) R.string.insights_week_less else R.string.insights_week_less_past,
-                formatMinutes(comparison.mins),
+                res.usageDuration(comparison.mins),
             )
         }
 
         is WeekComparison.More -> {
             stringResource(
                 if (current) R.string.insights_week_more else R.string.insights_week_more_past,
-                formatMinutes(comparison.mins),
+                res.usageDuration(comparison.mins),
             )
         }
 
@@ -115,12 +135,14 @@ private fun sentence(
             stringResource(if (current) R.string.insights_week_same else R.string.insights_week_same_past)
         }
     }
+}
 
 @Composable
 private fun Facts(
     report: WeeklyReport,
     current: Boolean,
 ) {
+    val res = LocalResources.current
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         // The streak is about now; an earlier week only says how many of its days were under the goal.
         if (current && report.streak > 0) {
@@ -136,13 +158,13 @@ private fun Facts(
         )
         report.bestDay?.let {
             val weekday = it.date.dayOfWeek.getDisplayName(TextStyle.FULL, LocalConfiguration.current.locales[0])
-            Fact(stringResource(R.string.insights_week_best_day, weekday, formatMinutes(it.mins)))
+            Fact(stringResource(R.string.insights_week_best_day, weekday, res.usageDuration(it.mins)))
         }
         Fact(pluralStringResource(R.plurals.insights_week_blocks, report.blocksFired, report.blocksFired))
         Secondary(
             stringResource(
                 if (current) R.string.insights_week_goal else R.string.insights_week_goal_past,
-                formatMinutes(report.goalMins),
+                res.usageDuration(report.goalMins),
             ),
         )
     }
@@ -153,6 +175,7 @@ private fun TopApps(
     apps: List<WeekApp>,
     labels: Map<String, String>,
 ) {
+    val res = LocalResources.current
     if (apps.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Secondary(stringResource(R.string.insights_week_top_apps))
@@ -165,19 +188,21 @@ private fun TopApps(
                     Fact(labels[app.pkg] ?: app.pkg)
                     app.changeMins?.let { Secondary(changeText(it)) }
                 }
-                Fact(formatMinutes(app.avgMins))
+                Fact(res.usageDuration(app.avgMins))
             }
         }
     }
 }
 
 @Composable
-private fun changeText(change: Int): String =
-    when {
+private fun changeText(change: Int): String {
+    val res = LocalResources.current
+    return when {
         change == 0 -> stringResource(R.string.insights_week_app_same)
-        change < 0 -> stringResource(R.string.insights_week_app_less, formatMinutes(abs(change)))
-        else -> stringResource(R.string.insights_week_app_more, formatMinutes(change))
+        change < 0 -> stringResource(R.string.insights_week_app_less, res.usageDuration(abs(change)))
+        else -> stringResource(R.string.insights_week_app_more, res.usageDuration(change))
     }
+}
 
 @Composable
 private fun NotificationSwitch(

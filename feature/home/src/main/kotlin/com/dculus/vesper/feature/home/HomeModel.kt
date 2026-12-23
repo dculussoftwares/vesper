@@ -7,6 +7,7 @@ import com.dculus.vesper.core.model.UnlockRequest
 import com.dculus.vesper.core.model.UnlockRequestStatus
 import com.dculus.vesper.core.model.badgeCount
 import com.dculus.vesper.core.model.goalNote
+import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -18,25 +19,28 @@ private const val TILTED_APPS = 2
 
 /** Top of Home: the date line, the avatar letter and the greeting name. [firstName] is null without an account. */
 internal data class HeaderUi(
-    val dateLabel: String,
+    val date: LocalDate,
     val firstName: String?,
 ) {
     /** Letter on the avatar, or null (no account) for the generic person glyph. */
     val initial: String? get() = firstName?.firstOrNull()?.uppercase()
 }
 
-private val DateLineFormat = DateTimeFormatter.ofPattern("EEEE, d MMMM")
-
-/** "Sunday, 18 October" (prototype header line). */
 internal fun headerFor(
     now: ZonedDateTime,
     firstName: String?,
-    locale: Locale = Locale.getDefault(),
 ): HeaderUi =
     HeaderUi(
-        dateLabel = DateLineFormat.withLocale(locale).format(now),
+        date = now.toLocalDate(),
         firstName = firstName?.trim()?.takeIf { it.isNotEmpty() },
     )
+
+/** "Sunday, 18 October" (prototype header line), in [pattern] and [locale]'s words. */
+internal fun dateLine(
+    date: LocalDate,
+    pattern: String,
+    locale: Locale,
+): String = DateTimeFormatter.ofPattern(pattern, locale).format(date)
 
 /** The app used most today: [mins] of use, [label] is its display name. */
 internal data class MostUsedUi(

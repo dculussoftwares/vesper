@@ -13,6 +13,10 @@ const val WIZARD_STEP_APPS = 2
 /** Wizard step that sets the rules (prototype `wizStep` 3). */
 const val WIZARD_STEP_RULES = 3
 
+/** The hours of the Study time and Bedtime templates, shown on their cards. */
+internal val STUDY_TIME_RANGE = TimeRange.parse("16:00–20:00")
+internal val BEDTIME_RANGE = TimeRange.parse("22:00–07:00")
+
 /** The "Start from a template" cards (prototype `templates`). [id] is the `BlockWizard.prefill` value. */
 enum class BlockTemplate(
     val id: String,
@@ -54,9 +58,9 @@ fun BlockTemplate.prefill(
     val draft =
         when (this) {
             BlockTemplate.MINDFUL_SCROLLING -> base.copy(use = 10, rest = 30, days = DaysOfWeek.ALL)
-            BlockTemplate.STUDY_TIME -> base.copy(range = TimeRange.parse("16:00–20:00"), days = DaysOfWeek.WEEKDAYS)
+            BlockTemplate.STUDY_TIME -> base.copy(range = STUDY_TIME_RANGE, days = DaysOfWeek.WEEKDAYS)
             BlockTemplate.SOCIAL_LIMIT -> base.copy(mins = 30, days = DaysOfWeek.ALL)
-            BlockTemplate.BEDTIME -> base.copy(range = TimeRange.parse("22:00–07:00"), days = DaysOfWeek.ALL)
+            BlockTemplate.BEDTIME -> base.copy(range = BEDTIME_RANGE, days = DaysOfWeek.ALL)
             BlockTemplate.PAUSE -> base.copy(days = DaysOfWeek.ALL)
         }
     return TemplatePrefill(draft, if (apps.isEmpty()) WIZARD_STEP_APPS else WIZARD_STEP_RULES)

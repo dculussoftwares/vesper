@@ -55,7 +55,7 @@ import timber.log.Timber
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
-import java.time.format.DateTimeFormatter
+import java.time.LocalTime
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 
@@ -69,12 +69,12 @@ internal data class RemoteAppRow(
     val locked: Boolean,
 )
 
-/** A tamper alert as the red card shows it: [time] is the local 12-hour `h:mm a` it was raised. */
+/** A tamper alert as the red card shows it: [time] is the local time of day it was raised. */
 internal data class RemoteAlertCard(
     val id: String,
     val kind: TamperKind,
     val permission: String?,
-    val time: String,
+    val time: LocalTime,
     /** Whole minutes since the alert was raised, 0 for "Just now". */
     val agoMins: Long = 0,
     /** The phone reports when this permission is back, so a dismissed card can be remembered. */
@@ -182,7 +182,6 @@ internal sealed interface RemoteEvent {
     ) : RemoteEvent
 }
 
-private val TIME_FORMAT = DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.US)
 private const val STOP_TIMEOUT_MS = 5_000L
 private const val DATE_TICK_MS = 60_000L
 private const val RETRY_BASE_MS = 1_000L
@@ -205,7 +204,6 @@ private data class VisitState(
 
 /** The id of the offline card that is derived from `lastSeen` and has no document behind it. */
 internal const val DERIVED_OFFLINE_ID = "derived-offline"
-private const val MINS_PER_HOUR = 60
 
 /**
  * Firestore ends a listener flow on its first error: listen again with backoff. Until the listener has delivered
@@ -234,14 +232,6 @@ internal fun agoMinutes(
     then: Instant,
     now: Instant,
 ): Long = Duration.between(then, now).toMinutes().coerceAtLeast(0)
-
-/** Prototype `dlabel`: 15 -> "15m", 60 -> "1h", 90 -> "1h30". */
-internal fun minutesLabel(mins: Int): String =
-    when {
-        mins < MINS_PER_HOUR -> "${mins}m"
-        mins % MINS_PER_HOUR == 0 -> "${mins / MINS_PER_HOUR}h"
-        else -> "${mins / MINS_PER_HOUR}h${mins % MINS_PER_HOUR}"
-    }
 
 /** Today's rows: the phone's apps plus anything it reported using or has locked, busiest first. */
 internal fun appRows(
@@ -400,7 +390,7 @@ class RemoteDeviceViewModel
                         DERIVED_OFFLINE_ID,
                         TamperKind.OFFLINE,
                         null,
-                        TIME_FORMAT.format(seen.atZone(clock.zone)),
+                        seen.atZone(clock.zone).toLocalTime(),
                         agoMinutes(seen, clock.instant()),
                     ),
                 )
@@ -414,7 +404,7 @@ class RemoteDeviceViewModel
                 id,
                 kind,
                 permission,
-                TIME_FORMAT.format(createdAt.atZone(clock.zone)),
+                createdAt.atZone(clock.zone).toLocalTime(),
                 agoMinutes(createdAt, clock.instant()),
                 tracked = resolved != null,
             )

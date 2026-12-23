@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -23,11 +24,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.dculus.vesper.core.model.RulerScales
 import com.dculus.vesper.core.model.v5BigValue
-import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.components.PillButton
 import com.dculus.vesper.core.ui.components.PillButtonVariant
 import com.dculus.vesper.core.ui.components.TickRuler
 import com.dculus.vesper.core.ui.components.TickRulerColors
+import com.dculus.vesper.core.ui.text.bigValueUnit
+import com.dculus.vesper.core.ui.text.ruleDuration
 import com.dculus.vesper.core.ui.theme.VesperTheme
 
 internal const val GOAL_SAVE_TAG = "home_goal_save"
@@ -46,7 +48,7 @@ internal fun GoalSheetContent(
     val colors = VesperTheme.colors
     val type = VesperTheme.type
     val big = v5BigValue(mins)
-    val length = v5Duration(mins)
+    val length = LocalResources.current.ruleDuration(mins)
     Column(
         // Scrolls on short screens, landscape and large font sizes so the save button stays reachable.
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
@@ -60,7 +62,7 @@ internal fun GoalSheetContent(
         ) {
             Text(big.value, style = type.displayXL.copy(fontSize = 88.sp), color = colors.ink)
             Text(
-                big.unit,
+                LocalResources.current.bigValueUnit(big),
                 style = type.rule.copy(fontSize = 24.sp),
                 color = colors.textSecondary,
                 modifier = Modifier.padding(bottom = 8.dp),

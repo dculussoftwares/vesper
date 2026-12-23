@@ -15,6 +15,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,12 +26,12 @@ import com.dculus.vesper.core.model.Bedtime
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.FamilyLimits
 import com.dculus.vesper.core.model.TimeRange
-import com.dculus.vesper.core.model.format12h
-import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.components.SectionHeader
 import com.dculus.vesper.core.ui.components.V5Card
 import com.dculus.vesper.core.ui.components.daysLabel
 import com.dculus.vesper.core.ui.icons.V5Icons
+import com.dculus.vesper.core.ui.text.formatTime
+import com.dculus.vesper.core.ui.text.ruleDuration
 import com.dculus.vesper.core.ui.theme.VesperTheme
 
 internal const val FAMILY_DAILY_TAG = "family_daily"
@@ -83,6 +85,7 @@ private fun DailyRow(
     onClick: () -> Unit,
 ) {
     val daily = state.limits?.dailyMins
+    val res = LocalResources.current
     val detail =
         when {
             daily == null -> {
@@ -90,19 +93,19 @@ private fun DailyRow(
             }
 
             state.usedUp -> {
-                stringResource(R.string.family_daily_used_up, v5Duration(daily))
+                stringResource(R.string.family_daily_used_up, res.ruleDuration(daily))
             }
 
             else -> {
                 state.leftMins
-                    ?.let { stringResource(R.string.family_daily_left, v5Duration(daily), v5Duration(it)) }
-                    ?: stringResource(R.string.family_daily_on, v5Duration(daily))
+                    ?.let { stringResource(R.string.family_daily_left, res.ruleDuration(daily), res.ruleDuration(it)) }
+                    ?: stringResource(R.string.family_daily_on, res.ruleDuration(daily))
             }
         }
     val bonus =
         state.bonusTodayMins
             .takeIf { daily != null && it > 0 }
-            ?.let { stringResource(R.string.family_daily_bonus, v5Duration(it)) }
+            ?.let { stringResource(R.string.family_daily_bonus, res.ruleDuration(it)) }
     FamilyRow(V5Icons.timer, stringResource(R.string.family_daily_title), detail, bonus, FAMILY_DAILY_TAG, onClick)
 }
 
@@ -111,11 +114,16 @@ private fun BedtimeRow(
     bedtime: Bedtime?,
     onClick: () -> Unit,
 ) {
+    val context = LocalContext.current
     val detail =
         if (bedtime == null) {
             stringResource(R.string.family_off)
         } else {
-            stringResource(R.string.family_range, bedtime.range.start.format12h(), bedtime.range.end.format12h())
+            stringResource(
+                R.string.family_range,
+                context.formatTime(bedtime.range.start),
+                context.formatTime(bedtime.range.end),
+            )
         }
     FamilyRow(
         V5Icons.lock,

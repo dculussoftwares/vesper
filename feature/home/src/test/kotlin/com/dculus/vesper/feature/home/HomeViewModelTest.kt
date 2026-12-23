@@ -41,6 +41,7 @@ import org.junit.Before
 import org.junit.Test
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import kotlin.test.assertEquals
@@ -264,7 +265,7 @@ class HomeViewModelTest {
             val vm = viewModel(clock, env)
             vm.state.test {
                 val header = latest(testScheduler).header
-                assertEquals("Thursday, 8 October", header.dateLabel)
+                assertEquals(LocalDate.of(2026, 10, 8), header.date)
                 assertEquals("Natheesh", header.firstName)
                 assertEquals("N", header.initial)
             }

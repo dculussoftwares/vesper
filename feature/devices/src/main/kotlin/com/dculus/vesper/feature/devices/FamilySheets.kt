@@ -24,6 +24,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -39,9 +41,7 @@ import com.dculus.vesper.core.model.MAX_DAILY_LIMIT_MINS
 import com.dculus.vesper.core.model.MIN_DAILY_LIMIT_MINS
 import com.dculus.vesper.core.model.RulerScale
 import com.dculus.vesper.core.model.TimeRange
-import com.dculus.vesper.core.model.format12h
 import com.dculus.vesper.core.model.v5BigValue
-import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.sync.DeviceApp
 import com.dculus.vesper.core.ui.components.DayChips
 import com.dculus.vesper.core.ui.components.PillButton
@@ -50,6 +50,9 @@ import com.dculus.vesper.core.ui.components.PillButtonVariant
 import com.dculus.vesper.core.ui.components.TickRuler
 import com.dculus.vesper.core.ui.components.TickRulerColors
 import com.dculus.vesper.core.ui.components.V5BottomSheet
+import com.dculus.vesper.core.ui.text.bigValueUnit
+import com.dculus.vesper.core.ui.text.formatTime
+import com.dculus.vesper.core.ui.text.ruleDuration
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import java.time.DayOfWeek
 
@@ -120,7 +123,7 @@ internal fun DailyLimitSheet(
     val type = VesperTheme.type
     var mins by rememberSaveable(current) { mutableIntStateOf(current ?: DEFAULT_DAILY_MINS) }
     val big = v5BigValue(mins)
-    val length = v5Duration(mins)
+    val length = LocalResources.current.ruleDuration(mins)
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -134,7 +137,7 @@ internal fun DailyLimitSheet(
         ) {
             Text(big.value, style = type.displayXL.copy(fontSize = 88.sp), color = c.ink)
             Text(
-                big.unit,
+                LocalResources.current.bigValueUnit(big),
                 style = type.rule.copy(fontSize = 24.sp),
                 color = c.textSecondary,
                 modifier = Modifier.padding(bottom = 8.dp),
@@ -170,7 +173,12 @@ internal fun BedtimeSheet(
         Text(stringResource(R.string.family_bedtime_title), style = type.heading, color = c.ink)
         Text(stringResource(R.string.family_bedtime_body), style = type.body, color = c.textSecondary)
         PillButton(
-            text = stringResource(R.string.family_range, range.start.format12h(), range.end.format12h()),
+            text =
+                stringResource(
+                    R.string.family_range,
+                    LocalContext.current.formatTime(range.start),
+                    LocalContext.current.formatTime(range.end),
+                ),
             onClick = { picking = true },
             variant = PillButtonVariant.Secondary,
             modifier = Modifier.fillMaxWidth().testTag(FAMILY_TIME_TAG),

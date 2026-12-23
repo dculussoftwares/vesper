@@ -66,8 +66,8 @@ class InsightsModelTest {
 
     @Test
     fun `date label is two digit day and upper case month`() {
-        assertEquals("06 OCT", dayDateLabel(date, Locale.UK))
-        assertEquals("01 JAN", dayDateLabel(LocalDate.of(2026, 1, 1), Locale.ENGLISH))
+        assertEquals("06 OCT", dayDateLabel(date, "dd MMM", Locale.UK))
+        assertEquals("01 JAN", dayDateLabel(LocalDate.of(2026, 1, 1), "dd MMM", Locale.ENGLISH))
     }
 
     @Test

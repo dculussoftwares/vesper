@@ -46,8 +46,8 @@ import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.dculus.vesper.R
-import com.dculus.vesper.core.model.v5Duration
 import com.dculus.vesper.core.ui.components.categoryAppsText
+import com.dculus.vesper.core.ui.text.ruleDuration
 import com.dculus.vesper.core.ui.theme.V5Colors
 import com.dculus.vesper.navigation.LaunchSource
 import com.dculus.vesper.navigation.openAppIntent
@@ -130,8 +130,8 @@ private fun TodayColumn(
                 modifier = GlanceModifier.defaultWeight(),
             )
         } else {
-            val total = v5Duration(time.totalMins)
-            val goal = v5Duration(time.goalMins)
+            val total = context.resources.ruleDuration(time.totalMins)
+            val goal = context.resources.ruleDuration(time.goalMins)
             val description = context.getString(R.string.widget_screen_time_description, total, goal)
             Column(GlanceModifier.defaultWeight().semantics { contentDescription = description }) {
                 Text(
@@ -246,7 +246,7 @@ private fun LimitRow(row: LimitRowUi) {
         if (row.leftMins == 0) {
             context.getString(R.string.widget_used_up)
         } else {
-            context.getString(R.string.widget_time_left, v5Duration(row.leftMins))
+            context.getString(R.string.widget_time_left, context.resources.ruleDuration(row.leftMins))
         }
     val description = context.getString(R.string.widget_limit_description, name, left)
     Column(GlanceModifier.fillMaxWidth().padding(vertical = 1.dp).semantics { contentDescription = description }) {

@@ -25,6 +25,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -37,12 +39,10 @@ import com.dculus.vesper.core.model.BlockDraft
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.LimitPeriod
 import com.dculus.vesper.core.model.PAUSE_SECONDS
-import com.dculus.vesper.core.model.RulerReadout
 import com.dculus.vesper.core.model.RulerScale
 import com.dculus.vesper.core.model.RulerScales
 import com.dculus.vesper.core.model.TimeRange
-import com.dculus.vesper.core.model.rulerReadout
-import com.dculus.vesper.core.model.v5Duration
+import com.dculus.vesper.core.model.v5BigValue
 import com.dculus.vesper.core.ui.components.GlowCard
 import com.dculus.vesper.core.ui.components.RulerLabels
 import com.dculus.vesper.core.ui.components.SegmentedPill
@@ -50,6 +50,9 @@ import com.dculus.vesper.core.ui.components.SegmentedPillSize
 import com.dculus.vesper.core.ui.components.SegmentedPillStyle
 import com.dculus.vesper.core.ui.components.TickRuler
 import com.dculus.vesper.core.ui.components.TickRulerColors
+import com.dculus.vesper.core.ui.text.bigValueUnit
+import com.dculus.vesper.core.ui.text.formatTimeRange
+import com.dculus.vesper.core.ui.text.ruleDuration
 import com.dculus.vesper.core.ui.theme.V5Gradients
 import com.dculus.vesper.core.ui.theme.VesperTheme
 
@@ -77,7 +80,10 @@ internal fun RuleCard(
                         options =
                             listOf(
                                 stringResource(R.string.block_wizard_seg_use, draft.use),
-                                stringResource(R.string.block_wizard_seg_rest, v5Duration(draft.rest)),
+                                stringResource(
+                                    R.string.block_wizard_seg_rest,
+                                    LocalResources.current.ruleDuration(draft.rest),
+                                ),
                             ),
                         selectedIndex = if (cycleUse) 0 else 1,
                         onSelect = { actions.onCycleEdit(if (it == 0) CycleEdit.USE else CycleEdit.REST) },
@@ -159,7 +165,8 @@ private fun RulerBlock(
     spec: RulerSpec,
     onChange: (Int) -> Unit,
 ) {
-    val readout = rulerReadout(spec.value)
+    val value = v5BigValue(spec.value)
+    val readout = RulerReadout(value.value, LocalResources.current.bigValueUnit(value))
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         RulerReadoutText(readout, spec.sub)
         TickRuler(
@@ -168,12 +175,18 @@ private fun RulerBlock(
             scale = spec.scale,
             colors = TickRulerColors.onGradient(),
             contentDescription = stringResource(spec.description),
-            valueDescription = v5Duration(spec.value),
+            valueDescription = LocalResources.current.ruleDuration(spec.value),
             modifier = Modifier.testTag(WIZARD_RULER_TAG),
         )
         RulerLabels(min = spec.scale.min, max = spec.scale.max)
     }
 }
+
+/** The big number of a ruler and the word for its unit. */
+private data class RulerReadout(
+    val big: String,
+    val unit: String,
+)
 
 @Composable
 private fun RulerReadoutText(
@@ -289,7 +302,7 @@ private fun SchedulePickerHeader(range: TimeRange) {
         // 58 sp on one line; on a narrow screen or a large font scale it shrinks until the range fits.
         var size by remember { mutableFloatStateOf(58f) }
         Text(
-            range.format12h(),
+            LocalContext.current.formatTimeRange(range),
             style =
                 VesperTheme.type.body.copy(
                     fontSize = size.sp,
@@ -335,7 +348,7 @@ private fun PresetCard(
             color = color,
         )
         Text(
-            preset.range.format12h(),
+            LocalContext.current.formatTimeRange(preset.range),
             style = VesperTheme.type.body.copy(fontSize = 13.sp, fontWeight = FontWeight.Medium),
             color = color,
         )

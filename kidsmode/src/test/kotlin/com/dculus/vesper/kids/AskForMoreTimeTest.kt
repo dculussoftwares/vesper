@@ -51,11 +51,4 @@ class AskForMoreTimeTest {
         composeRule.onNodeWithText("You'll get a notification when they answer.").assertIsDisplayed()
         assertEquals(listOf(30), picked)
     }
-
-    @Test
-    fun minutesAreLabelledLikeThePrototype() {
-        assertEquals("15m", minutesLabel(15))
-        assertEquals("1h", minutesLabel(60))
-        assertEquals("1h30", minutesLabel(90))
-    }
 }

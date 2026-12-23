@@ -5,6 +5,7 @@ import com.dculus.vesper.core.blocking.evaluator.Decision
 import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.test.assertEquals
 
@@ -63,8 +64,14 @@ class BlockCountdownTest {
     @Test
     fun `schedule and timed manual lock show a clock time`() {
         val until = Instant.parse("2026-10-07T18:30:00Z")
-        assertEquals(BlockTimeLine.Until("6:30 PM"), timeLineFor(block(BlockReason.SCHEDULE, until), now, utc))
-        assertEquals(BlockTimeLine.Until("6:30 PM"), timeLineFor(block(BlockReason.MANUAL_LOCK, until), now, utc))
+        assertEquals(
+            BlockTimeLine.Until(LocalTime.of(18, 30)),
+            timeLineFor(block(BlockReason.SCHEDULE, until), now, utc),
+        )
+        assertEquals(
+            BlockTimeLine.Until(LocalTime.of(18, 30)),
+            timeLineFor(block(BlockReason.MANUAL_LOCK, until), now, utc),
+        )
     }
 
     @Test

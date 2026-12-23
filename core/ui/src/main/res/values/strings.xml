@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sf_chip_limit">LIM</string>
-    <string name="sf_chip_cycle">CYC</string>
-    <string name="sf_chip_schedule">HRS</string>
-    <string name="sf_chip_now">NOW</string>
+    <!-- One letter per weekday, Monday first, on the round day buttons. -->
     <string name="sf_day_mon">M</string>
     <string name="sf_day_tue">T</string>
     <string name="sf_day_wed">W</string>
@@ -11,8 +8,6 @@
     <string name="sf_day_fri">F</string>
     <string name="sf_day_sat">S</string>
     <string name="sf_day_sun">S</string>
-    <string name="sf_password_show">SHOW</string>
-    <string name="sf_password_hide">HIDE</string>
     <string name="sf_password_show_description">Show password</string>
     <string name="sf_password_hide_description">Hide password</string>
     <string name="sf_loading">Loading</string>
@@ -21,20 +16,13 @@
     <string name="v5_password_show">Show</string>
     <string name="v5_password_hide">Hide</string>
     <string name="v5_tag_protection_off">Protection off</string>
+    <!-- Small tag on a phone that is asking for more time (noun: a request). -->
     <string name="v5_tag_request">Request</string>
-    <string name="v5_axis_12am">12 AM</string>
-    <string name="v5_axis_6am">6 AM</string>
-    <string name="v5_axis_12pm">12 PM</string>
-    <string name="v5_axis_6pm">6 PM</string>
-    <string name="v5_axis_11pm">11 PM</string>
     <string name="v5_online">Online</string>
     <string name="v5_offline">Offline</string>
-    <string name="v5_chart_avg">Avg</string>
     <string name="v5_ruler_drag_to_set">Drag to set</string>
+    <!-- Short for minutes, under a big number. -->
     <string name="v5_unit_min">min</string>
-    <string name="sf_dial_minutes">MINUTES</string>
-    <string name="sf_dial_hour">HOUR</string>
-    <string name="sf_dial_hours">HOURS</string>
     <string name="sf_battery_title">Keep %1$s running</string>
     <string name="sf_battery_intro">Your phone may stop %1$s in the background to save battery, which pauses your blocks. Follow these steps for your phone.</string>
     <string name="sf_battery_open_settings">Open battery settings</string>
@@ -149,7 +137,10 @@
     <string name="sf_block_detail_schedule">%1$s · %2$s · %3$s</string>
     <string name="sf_block_detail_now">%1$s · %2$s</string>
     <string name="sf_block_detail_pause">%1$d sec pause · %2$s</string>
-    <string name="sf_block_detail_apps_many">%1$d apps</string>
+    <plurals name="sf_block_detail_apps_many">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
     <string name="sf_block_detail_apps_none">No apps</string>
     <string name="sf_block_days_every_day">Every day</string>
     <string name="sf_block_days_weekdays">Mon–Fri</string>
@@ -175,6 +166,7 @@
     <string name="strict_wait_done">You can continue now</string>
     <string name="strict_type_title">Type to continue</string>
     <string name="strict_type_body">Type this sentence:</string>
+    <!-- The person types this exactly to confirm (capitals do not matter). Keep it short, one line, with plain words of at most 14 letters, no quotes, apostrophes or end punctuation, and only characters on the standard keyboard. -->
     <string name="strict_type_sentence">I want to make this change</string>
     <string name="strict_type_placeholder">Type it here</string>
     <string name="strict_locked_title">Locked until it ends</string>
@@ -199,4 +191,71 @@
         <item quantity="one">%1$s and %2$d more</item>
         <item quantity="other">%1$s and %2$d more</item>
     </plurals>
+
+    <!-- Durations. h = hours, m and min = minutes; keep them as short as the language allows. -->
+    <string name="sf_duration_m">%1$dm</string>
+    <string name="sf_duration_h">%1$dh</string>
+    <string name="sf_duration_h_m">%1$dh %2$dm</string>
+    <!-- The shortest form on a button: 1 hour 30 is "1h30". -->
+    <string name="sf_duration_short_h_m">%1$dh%2$d</string>
+    <string name="sf_duration_min">%1$d min</string>
+    <string name="sf_duration_spaced_h">%1$d h</string>
+    <string name="sf_duration_spaced_h_min">%1$d h %2$d min</string>
+    <!-- A time of day to another, "9:00 AM–5:00 PM". -->
+    <string name="sf_time_range">%1$s–%2$s</string>
+    <!-- Joins two items of a list (%1$s may itself be a list): "Instagram, YouTube". -->
+    <string name="sf_list_two">%1$s, %2$s</string>
+    <!-- Days inside a sentence, in lower case where the language does that: "…, every day." -->
+    <string name="sf_days_inline_every_day">every day</string>
+    <string name="sf_days_inline_weekdays">Mon–Fri</string>
+    <string name="sf_days_inline_weekends">weekends</string>
+    <string name="sf_days_inline_none">no days</string>
+    <!-- The names a block gets when it is created. -->
+    <string name="sf_block_name_limit">Time limit</string>
+    <string name="sf_block_name_cycle">Use, then rest</string>
+    <string name="sf_block_name_schedule">Scheduled block</string>
+    <string name="sf_block_name_now">Quick block</string>
+    <string name="sf_block_name_pause">Pause before opening</string>
+
+    <!-- The summary sentences of a new block. %1$s is the apps: one app name, "A and B", "A, B and 2 more" or "These apps". The plural is chosen by the number of apps, for verb agreement. -->
+    <!-- Starts a summary sentence when no app is chosen yet. -->
+    <string name="sf_summary_apps_these">These apps</string>
+    <string name="sf_summary_apps_two">%1$s and %2$s</string>
+    <!-- %1$s and %2$s are app names, %3$d the number of further apps. -->
+    <plurals name="sf_summary_apps_more">
+        <item quantity="one">%1$s, %2$s and %3$d more</item>
+        <item quantity="other">%1$s, %2$s and %3$d more</item>
+    </plurals>
+    <!-- %2$s is a duration ("45 min", "1h 30m"), %3$s the days. -->
+    <plurals name="sf_summary_limit_daily">
+        <item quantity="one">%1$s can be used %2$s a day, %3$s. After that they lock until midnight.</item>
+        <item quantity="other">%1$s can be used %2$s a day, %3$s. After that they lock until midnight.</item>
+    </plurals>
+    <!-- %2$s is a duration, %3$s the days. -->
+    <plurals name="sf_summary_limit_hourly">
+        <item quantity="one">%1$s can be used %2$s an hour, %3$s. After that they lock until the next hour.</item>
+        <item quantity="other">%1$s can be used %2$s an hour, %3$s. After that they lock until the next hour.</item>
+    </plurals>
+    <!-- %2$d is minutes of use, %3$s the duration of the lock, %4$s the days. -->
+    <plurals name="sf_summary_cycle">
+        <item quantity="one">Open %1$s for %2$d min, then they lock for %3$s. This repeats %4$s.</item>
+        <item quantity="other">Open %1$s for %2$d min, then they lock for %3$s. This repeats %4$s.</item>
+    </plurals>
+    <!-- %2$s and %3$s are times of day, %4$s the days. -->
+    <plurals name="sf_summary_schedule">
+        <item quantity="one">%1$s are blocked from %2$s to %3$s, %4$s.</item>
+        <item quantity="other">%1$s are blocked from %2$s to %3$s, %4$s.</item>
+    </plurals>
+    <!-- %2$s is a duration. -->
+    <plurals name="sf_summary_now">
+        <item quantity="one">%1$s are blocked for the next %2$s.</item>
+        <item quantity="other">%1$s are blocked for the next %2$s.</item>
+    </plurals>
+    <!-- %2$d is seconds, %3$s the days. -->
+    <plurals name="sf_summary_pause">
+        <item quantity="one">A %2$d sec pause shows each time you open %1$s, %3$s.</item>
+        <item quantity="other">A %2$d sec pause shows each time you open %1$s, %3$s.</item>
+    </plurals>
+    <!-- Hours, short, beside a big number: "1:30 h". -->
+    <string name="sf_unit_hours">h</string>
 </resources>

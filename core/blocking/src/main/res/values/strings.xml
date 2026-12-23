@@ -3,7 +3,6 @@
     <string name="foreground_service_description">Vesper sees which app is on your screen, so it can block the apps you choose. It never reads messages, passwords or typing. Nothing is shared or sold, and it stays on this phone unless you link a child\'s device.</string>
 
     <!-- Restricted settings guidance (Android 13+ sideloaded installs) -->
-    <string name="restricted_settings_guidance">App info → ⋮ → Allow restricted settings</string>
 
     <!-- Standard blocking engine: ongoing notification of the foreground service (channel "blocking_engine") -->
     <string name="blocking_service_channel_name">Blocking is on</string>
@@ -25,11 +24,17 @@
     <string name="break_over_text">Your break has ended.</string>
 
     <!-- Block screen -->
+    <!-- %1$s is an app name (all block_ and pause_ strings). -->
     <string name="block_resting">%1$s is resting</string>
     <string name="block_opens_again_in">Opens again in</string>
-    <string name="block_cycle_rule">Your rule: %1$d min open, then %2$d min locked. You used your %3$d minutes.</string>
+    <!-- %1$d and %3$d are the minutes of use, %2$d the minutes locked. -->
+    <plurals name="block_cycle_rule">
+        <item quantity="one">Your rule: %1$d min open, then %2$d min locked. You used your %3$d minute.</item>
+        <item quantity="other">Your rule: %1$d min open, then %2$d min locked. You used your %3$d minutes.</item>
+    </plurals>
     <string name="block_close_app">Close %1$s</string>
     <string name="block_go_home">Go to home screen</string>
+    <!-- %1$s is a time of day: "Until 6:30 PM". -->
     <string name="block_until">Until %1$s</string>
 
     <string name="block_reason_break">You\'re on a break.</string>
@@ -55,11 +60,13 @@
         <item quantity="other">Countdown started, %1$d seconds.</item>
     </plurals>
     <string name="pause_countdown_done">Countdown finished.</string>
+    <!-- Short pill shown over the app. -->
     <string name="usage_warning_half">Half your time on %1$s is used</string>
     <string name="usage_warning_one_min">1 min left on %1$s</string>
     <string name="usage_warning_final">%1$s locks in 3 seconds</string>
     <!-- App timer tab while a limited app is open: "12:34 left · Instagram" -->
     <string name="app_timer_left">%1$s left</string>
+    <!-- Follows app_timer_left: a separator and the app's name. Keep the quotes, they keep the leading space. -->
     <string name="app_timer_app">" · %1$s"</string>
     <!-- TalkBack label of the timer tab: "12:34 left on Instagram" -->
     <string name="app_timer_a11y">%1$s left on %2$s</string>

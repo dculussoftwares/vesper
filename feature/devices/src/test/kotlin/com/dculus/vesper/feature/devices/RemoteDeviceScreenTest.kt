@@ -30,6 +30,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
+import java.time.LocalTime
 import java.util.TimeZone
 import kotlin.test.assertEquals
 
@@ -100,7 +101,7 @@ class RemoteDeviceScreenTest {
     }
 
     private val accessibilityAlert =
-        RemoteAlertCard("a1", TamperKind.PERMISSION_LOST, "accessibility", "10:42", agoMins = 4)
+        RemoteAlertCard("a1", TamperKind.PERMISSION_LOST, "accessibility", LocalTime.of(10, 42), agoMins = 4)
     private val askForMore = RemoteRequestCard("r1", "Instagram", 15, 2)
 
     @Test
@@ -185,7 +186,7 @@ class RemoteDeviceScreenTest {
 
     @Test
     fun lostPermissionsShareOneCardThatNamesEachOnce() {
-        val usage = RemoteAlertCard("a3", TamperKind.PERMISSION_LOST, "usage", "10:40", agoMins = 6)
+        val usage = RemoteAlertCard("a3", TamperKind.PERMISSION_LOST, "usage", LocalTime.of(10, 40), agoMins = 6)
         val again = accessibilityAlert.copy(id = "a4", agoMins = 9)
         show(ready(alerts = listOf(accessibilityAlert, usage, again)))
         composeRule.onNodeWithTag(REMOTE_ALERT_TAG).assertIsDisplayed()
@@ -243,7 +244,7 @@ class RemoteDeviceScreenTest {
 
     @Test
     fun anAlertThatIsNotAPermissionOnlyOffersDismiss() {
-        show(ready(alerts = listOf(RemoteAlertCard("a2", TamperKind.UNLINKED, null, "09:00", agoMins = 90))))
+        show(ready(alerts = listOf(RemoteAlertCard("a2", TamperKind.UNLINKED, null, LocalTime.of(9, 0), agoMins = 90))))
         composeRule.onNodeWithText("Phone was unlinked").assertIsDisplayed()
         composeRule.onNodeWithTag(REMOTE_REMIND_TAG).assertDoesNotExist()
     }

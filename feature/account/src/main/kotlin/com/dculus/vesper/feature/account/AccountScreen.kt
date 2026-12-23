@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -643,7 +644,7 @@ private fun V5HealthItem(
                 .padding(horizontal = 10.dp, vertical = 6.dp),
         ) {
             Text(
-                cta.uppercase(),
+                cta.uppercase(LocalConfiguration.current.locales[0]),
                 style = VesperTheme.type.label.copy(fontSize = 12.sp),
                 color = if (on) VesperTheme.colors.onlineText else VesperTheme.colors.onGradient,
             )

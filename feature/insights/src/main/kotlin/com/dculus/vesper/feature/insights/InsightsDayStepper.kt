@@ -37,8 +37,9 @@ internal fun dayTitle(
 /** "06 OCT". */
 internal fun dayDateLabel(
     date: LocalDate,
-    locale: Locale = Locale.getDefault(),
-): String = DateTimeFormatter.ofPattern("dd MMM", locale).format(date).uppercase(locale)
+    pattern: String,
+    locale: Locale,
+): String = DateTimeFormatter.ofPattern(pattern, locale).format(date).uppercase(locale)
 
 internal fun canStepBack(offset: Int): Boolean = offset > OLDEST_DAY_OFFSET
 
@@ -49,5 +50,6 @@ internal fun canStepBackWeek(offset: Int): Boolean = offset > OLDEST_WEEK_OFFSET
 /** "16 Dec". */
 internal fun shortDate(
     date: LocalDate,
-    locale: Locale = Locale.getDefault(),
-): String = DateTimeFormatter.ofPattern("d MMM", locale).format(date)
+    pattern: String,
+    locale: Locale,
+): String = DateTimeFormatter.ofPattern(pattern, locale).format(date)

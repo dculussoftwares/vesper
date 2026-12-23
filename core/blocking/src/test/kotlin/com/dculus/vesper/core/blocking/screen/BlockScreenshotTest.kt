@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.blocking.screen
 
+import android.provider.Settings
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -10,8 +11,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.LocalTime
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -49,7 +52,15 @@ class BlockScreenshotTest {
     fun longCountdown() = shot("BlockLimitDaily", BlockReason.LIMIT_DAILY, BlockTimeLine.Countdown("05:12:09"))
 
     @Test
-    fun schedule() = shot("BlockSchedule", BlockReason.SCHEDULE, BlockTimeLine.Until("18:30"))
+    fun schedule() {
+        // The baseline was taken with a 24-hour clock.
+        Settings.System.putString(
+            RuntimeEnvironment.getApplication().contentResolver,
+            Settings.System.TIME_12_24,
+            "24",
+        )
+        shot("BlockSchedule", BlockReason.SCHEDULE, BlockTimeLine.Until(LocalTime.of(18, 30)))
+    }
 
     @Test
     fun pauseCounting() = pauseShot("PauseCounting", secondsLeft = 7)

@@ -71,7 +71,7 @@ class KidsHomeScreenTest {
         composeRule.onNodeWithText("RULES SET BY ASHA").assertIsDisplayed()
         composeRule.onNodeWithText("Instagram").assertIsDisplayed()
         composeRule.onNodeWithText("30 min a day").assertIsDisplayed()
-        composeRule.onNodeWithText("Mon–Fri · 08:00–15:00").assertIsDisplayed()
+        composeRule.onNodeWithText("Mon–Fri · 8:00 AM–3:00 PM").assertIsDisplayed()
         composeRule.onNodeWithText("Unlink from Asha").assertIsDisplayed()
     }
 
