@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_home">Início</string>
+    <string name="tab_block">Bloqueios</string>
+    <string name="tab_devices">Família</string>
+    <string name="tab_insights">Análises</string>
+
+    <!-- Push notifications -->
+    <string name="push_channel_name">Pedidos</string>
+    <string name="push_protection_channel_name">Alertas de proteção</string>
+    <string name="push_restored_accessibility">%1$s: a Acessibilidade foi reativada</string>
+    <string name="push_restored_usage">%1$s: o Acesso ao uso foi reativado</string>
+    <string name="push_restored_overlay">%1$s: a permissão Sobrepor a outros apps foi reativada</string>
+    <string name="push_restored_notifications">%1$s: as Notificações foram reativadas</string>
+    <string name="push_restored_other">%1$s: uma permissão foi reativada</string>
+    <string name="push_restored_text">Você não precisa fazer nada.</string>
+    <string name="push_offline_title">%1$s está offline</string>
+    <string name="push_offline_text">Sem notícias há um dia. As mudanças serão aplicadas quando a conexão voltar.</string>
+    <string name="push_request_title">%1$s</string>
+    <plurals name="push_request_text">
+        <item quantity="one">Mais %1$d minuto em %2$s?</item>
+        <item quantity="many">Mais %1$d de minutos em %2$s?</item>
+        <item quantity="other">Mais %1$d minutos em %2$s?</item>
+    </plurals>
+    <string name="push_request_approve">Aprovar %1$s</string>
+    <string name="push_request_deny">Não</string>
+    <string name="push_alert_accessibility">Acessibilidade desativada em %1$s</string>
+    <string name="push_alert_usage">Acesso ao uso desativado em %1$s</string>
+    <string name="push_alert_overlay">A permissão Sobrepor a outros apps foi desativada em %1$s</string>
+    <string name="push_alert_notifications">Notificações desativadas em %1$s</string>
+    <string name="push_alert_other">Uma permissão foi desativada em %1$s</string>
+    <string name="push_alert_text">O bloqueio fica pausado neste celular até ela ser reativada.</string>
+    <string name="push_unlinked_title">%1$s: vínculo desfeito</string>
+    <string name="push_unlinked_text">Este celular não é mais gerenciado pela sua conta.</string>
+
+    <!-- Analytics consent -->
+    <string name="consent_title">Ajude a contar\no tempo que perdemos</string>
+    <string name="consent_body">O Vesper é gratuito e de código aberto. Compartilhe estatísticas anônimas e, uma vez por ano, vamos contar o que aprendemos sobre quanto tempo todos nós perdemos no celular (por e-mail, se você tiver uma conta).</string>
+    <string name="consent_sent_label">O que é enviado</string>
+    <string name="consent_sent">Quais recursos você usa, além do seu tempo de tela diário e dos apps mais usados, arredondados, e relatórios de falhas. Nunca seu nome, e-mail, mensagens ou o que você digita. Os dados vão para o nosso próprio servidor e para o Google Analytics; nomes de apps e relatórios de falhas nunca vão para o Google.</string>
+    <string name="consent_never_label">Nossa promessa</string>
+    <string name="consent_never">Nunca vendemos seus dados. Nenhuma estatística de uso é enviada antes de você dizer sim.</string>
+    <string name="consent_open_label">Confira por conta própria</string>
+    <string name="consent_open">O código que envia os dados é público, como todo o resto do Vesper.</string>
+    <string name="consent_share">Compartilhar estatísticas anônimas</string>
+    <string name="consent_decline">Não quero</string>
+    <string name="consent_footer">Se você disser não, só contamos que alguém disse não. Mude quando quiser em Conta.</string>
+
+    <!-- Widget and Quick Settings tile -->
+    <string name="widget_description">Tempo de tela, limites e Fazer um intervalo</string>
+    <string name="widget_today">Hoje</string>
+    <string name="widget_goal">da meta de %1$s</string>
+    <string name="widget_screen_time_description">Tempo de tela hoje: %1$s de uma meta de %2$s</string>
+    <string name="widget_no_access">Permita o acesso ao uso para ver o tempo de tela</string>
+    <string name="widget_no_limits">Nenhum limite de tempo hoje</string>
+    <string name="widget_time_left">Resta %1$s</string>
+    <string name="widget_used_up">Esgotado</string>
+    <plurals name="widget_apps_more">
+        <item quantity="one">%1$s e mais %2$d</item>
+        <item quantity="many">%1$s e mais %2$d</item>
+        <item quantity="other">%1$s e mais %2$d</item>
+    </plurals>
+    <string name="widget_limit_description">%1$s: %2$s</string>
+    <string name="widget_take_break">Fazer um intervalo</string>
+    <string name="widget_break_until">Intervalo até %1$s</string>
+    <string name="tile_label">Fazer um intervalo</string>
+    <string name="tile_until">Até %1$s</string>
+    <string name="widget_preview_goal">da meta de 3h</string>
+    <string name="widget_preview_row_one">Instagram · Resta 12 min</string>
+    <string name="widget_preview_row_two">YouTube · Resta 45 min</string>
+</resources>

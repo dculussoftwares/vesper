@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Header -->
+    <string name="home_greeting">Oi</string>
+    <string name="home_greeting_named">Oi, %1$s</string>
+    <string name="home_avatar_description">Conta</string>
+    <string name="home_bell_description">Alertas</string>
+    <string name="home_bell_badge_description">Precisa de atenção</string>
+
+    <!-- Hero -->
+    <string name="home_hero_title">Tempo de tela hoje</string>
+    <string name="home_goal_under">%1$d min abaixo da sua meta de %2$s</string>
+    <string name="home_goal_over">%1$d min acima da sua meta de %2$s</string>
+    <string name="home_dots_description">Tempo de tela por hora de hoje</string>
+    <string name="home_goal_change">Mudar sua meta diária</string>
+
+    <!-- Daily goal sheet -->
+    <string name="goal_sheet_title">Meta diária de tempo de tela</string>
+    <string name="goal_sheet_ruler">Meta diária</string>
+    <string name="goal_sheet_save">Salvar meta</string>
+    <string name="goal_toast_saved">Meta salva</string>
+    <string name="goal_toast_failed">Não foi possível salvar a meta. Tente de novo.</string>
+    <string name="home_blocked_label">Bloqueios</string>
+    <plurals name="home_blocked_unit">
+        <item quantity="one">vez</item>
+        <item quantity="many">de vezes</item>
+        <item quantity="other">vezes</item>
+    </plurals>
+    <string name="home_blocked_caption">Apps barrados hoje</string>
+    <plurals name="home_blocked_description">
+        <item quantity="one">Bloqueio: %1$d vez. Apps barrados hoje. Abre Análises.</item>
+        <item quantity="many">Bloqueio: %1$d de vezes. Apps barrados hoje. Abre Análises.</item>
+        <item quantity="other">Bloqueio: %1$d vezes. Apps barrados hoje. Abre Análises.</item>
+    </plurals>
+    <string name="home_most_used_label">Mais usado</string>
+    <string name="home_most_used_unit">min</string>
+    <string name="home_most_used_description">Mais usado: %1$s, %2$d min. Abre Análises.</string>
+
+    <!-- Tiles -->
+    <string name="home_block_apps_title">Bloquear\napps</string>
+    <string name="home_active_blocks">Bloqueios ativos</string>
+    <plurals name="home_active_blocks_count">
+        <item quantity="one">%1$d neste celular</item>
+        <item quantity="many">%1$d neste celular</item>
+        <item quantity="other">%1$d neste celular</item>
+    </plurals>
+    <plurals name="home_block_apps_description">
+        <item quantity="one">Bloquear apps. Bloqueios ativos, %1$d neste celular.</item>
+        <item quantity="many">Bloquear apps. Bloqueios ativos, %1$d neste celular.</item>
+        <item quantity="other">Bloquear apps. Bloqueios ativos, %1$d neste celular.</item>
+    </plurals>
+    <string name="break_tile_idle_title">Fazer um\nintervalo</string>
+    <string name="break_tile_running_title">Em\nintervalo</string>
+    <string name="break_tile_end_early">Toque para encerrar</string>
+    <string name="break_tile_idle_description">Fazer um intervalo</string>
+
+    <!-- Child card -->
+    <string name="home_child_today">Hoje</string>
+    <string name="home_child_using_now">Em uso</string>
+    <string name="home_child_battery">Bateria</string>
+    <string name="home_child_request">Pede mais %1$d min em %2$s</string>
+    <string name="home_child_review">Ver</string>
+    <string name="home_link_child">Vincular celular de criança</string>
+
+    <!-- Stats and active blocks -->
+    <string name="home_stat_launches">ABERTURAS</string>
+    <string name="home_stat_unlocks">DESBLOQUEIOS</string>
+    <string name="home_gauge_over">▲ %1$s acima da sua média de %2$s</string>
+    <string name="home_gauge_under">▼ %1$s abaixo da sua média de %2$s</string>
+    <string name="home_gauge_on_avg">Na sua média de %1$s</string>
+    <string name="home_gauge_no_avg">A média aparece após um dia completo</string>
+    <string name="home_usage_off_title">O Acesso ao uso está desativado</string>
+    <string name="home_usage_off_body">Permita para ver seu tempo de tela e quando os limites são atingidos.</string>
+    <string name="home_usage_allow">Permitir acesso ao uso</string>
+    <string name="home_blocks_title">BLOQUEIOS ATIVOS · ESTE CELULAR</string>
+    <string name="home_blocks_manage">Gerenciar</string>
+    <string name="home_blocks_empty_title">Nenhum bloqueio ainda</string>
+    <string name="home_blocks_empty_body">Toque em Novo bloqueio para criar um neste celular.</string>
+
+    <!-- Take a break sheet -->
+    <string name="break_sheet_title">Fazer um intervalo</string>
+    <string name="break_sheet_subtitle">Todos os apps são bloqueados, menos ligações, mensagens de texto, alarmes e seus apps sempre permitidos.</string>
+    <string name="break_sheet_strict">Intervalo rigoroso</string>
+    <string name="break_sheet_ruler">Duração do intervalo</string>
+    <string name="break_sheet_start">Começar intervalo de %1$s</string>
+
+    <!-- Toasts -->
+    <string name="break_toast_started">Intervalo iniciado: %1$s</string>
+    <string name="break_toast_ended">Intervalo encerrado</string>
+    <string name="break_toast_failed">Não foi possível salvar o intervalo. Tente de novo.</string>
+    <string name="home_toast_block_failed">Não foi possível atualizar o bloqueio. Tente de novo.</string>
+    <string name="home_family_title">Família</string>
+    <string name="home_family_sub">Toque em um celular para vê-lo e mudar as regras</string>
+    <string name="home_stats_title">Hoje</string>
+    <string name="home_stats_sub">Hoje comparado com o seu normal</string>
+    <string name="home_date_pattern">EEEE, d \'de\' MMMM</string>
+</resources>

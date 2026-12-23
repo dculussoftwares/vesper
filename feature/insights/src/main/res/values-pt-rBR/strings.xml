@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Análises</string>
+    <string name="insights_range_day">Dia</string>
+    <string name="insights_range_week">Semana</string>
+    <string name="insights_label_today">Tempo de tela hoje</string>
+    <string name="insights_label_week">Média diária nesta semana</string>
+    <string name="insights_unit_hours">h</string>
+    <string name="insights_unit_minutes">min</string>
+    <string name="insights_avg_per_hour">%1$dmin/h</string>
+    <string name="insights_avg_chip">Média %1$s</string>
+    <string name="insights_hero_description">%1$s: %2$s</string>
+    <string name="insights_chart_day">Tempo de tela por hora do dia, média de %1$s</string>
+    <string name="insights_chart_week">Tempo de tela por dia nos últimos 7 dias, hoje por último, média de %1$s</string>
+    <string name="insights_unlocks">Desbloqueios</string>
+    <string name="insights_today">Hoje</string>
+    <string name="insights_blocked">Bloqueios</string>
+    <string name="insights_times_today">Vezes hoje</string>
+    <string name="insights_unlocks_description">Desbloqueios hoje: %1$d</string>
+    <plurals name="insights_blocked_description">
+        <item quantity="one">Bloqueio: %1$d vez hoje</item>
+        <item quantity="many">Bloqueio: %1$d de vezes hoje</item>
+        <item quantity="other">Bloqueio: %1$d vezes hoje</item>
+    </plurals>
+    <string name="insights_day_today">Hoje</string>
+    <string name="insights_day_yesterday">Ontem</string>
+    <string name="insights_previous_day">Dia anterior</string>
+    <string name="insights_next_day">Próximo dia</string>
+    <string name="insights_metric_screen_time">Tempo de tela</string>
+    <string name="insights_metric_opens">Aberturas</string>
+    <plurals name="insights_opens_count">
+        <item quantity="one">%d abertura</item>
+        <item quantity="many">%d de aberturas</item>
+        <item quantity="other">%d aberturas</item>
+    </plurals>
+    <string name="insights_empty_title">Sem dados neste dia</string>
+    <string name="insights_empty_body">Nada foi registrado neste dia.</string>
+    <string name="insights_last_used">Último uso %1$s · %2$s</string>
+    <string name="insights_no_apps">Nenhum app para classificar por essa medida neste dia.</string>
+    <string name="insights_activity_title">Atividade</string>
+    <string name="insights_activity_sub">Desbloqueios e tentativas barradas hoje</string>
+    <string name="insights_apps_title">Apps</string>
+    <string name="insights_apps_sub">O que mais tomou seu tempo</string>
+    <string name="insights_apps_sub_opens">O que você mais abriu</string>
+    <!-- Weeks -->
+    <string name="insights_label_past_week">Média diária naquela semana</string>
+    <string name="insights_chart_past_week">Tempo de tela por dia na semana mostrada, média de %1$s</string>
+    <string name="insights_previous_week">Semana anterior</string>
+    <string name="insights_next_week">Próxima semana</string>
+    <string name="insights_last_seven_days">Últimos 7 dias</string>
+    <plurals name="insights_weeks_ago">
+        <item quantity="one">Há %d semana</item>
+        <item quantity="many">Há %d de semanas</item>
+        <item quantity="other">Há %d semanas</item>
+    </plurals>
+    <string name="insights_date_range">%1$s – %2$s</string>
+    <string name="insights_week_card_heading">%1$s · %2$s</string>
+    <string name="insights_empty_week_title">Sem dados nesta semana</string>
+    <string name="insights_empty_week_body">Nada foi registrado nesses dias.</string>
+    <!-- Weekly report -->
+    <string name="insights_week_card_title">Esta semana</string>
+    <string name="insights_week_card_title_past">Aquela semana</string>
+    <string name="insights_week_less">%1$s a menos que na semana passada</string>
+    <string name="insights_week_more">%1$s a mais que na semana passada</string>
+    <string name="insights_week_same">Quase igual à semana passada</string>
+    <string name="insights_week_less_past">%1$s a menos que na semana anterior</string>
+    <string name="insights_week_more_past">%1$s a mais que na semana anterior</string>
+    <string name="insights_week_same_past">Quase igual à semana anterior</string>
+    <string name="insights_week_not_enough">Ainda não há dias suficientes para comparar</string>
+    <plurals name="insights_week_not_enough_body">
+        <item quantity="one">As duas semanas precisam ter dados de pelo menos %1$d dia.</item>
+        <item quantity="many">As duas semanas precisam ter dados de pelo menos %1$d de dias.</item>
+        <item quantity="other">As duas semanas precisam ter dados de pelo menos %1$d dias.</item>
+    </plurals>
+    <string name="insights_week_averages">Média diária de %1$s, antes %2$s</string>
+    <string name="insights_week_average">Média diária de %1$s</string>
+    <plurals name="insights_week_streak">
+        <item quantity="one">%d dia seguido abaixo da meta</item>
+        <item quantity="many">%d de dias seguidos abaixo da meta</item>
+        <item quantity="other">%d dias seguidos abaixo da meta</item>
+    </plurals>
+    <plurals name="insights_week_under_goal">
+        <item quantity="one">Abaixo da meta em %1$d de %2$d dia com dados</item>
+        <item quantity="many">Abaixo da meta em %1$d de %2$d dias com dados</item>
+        <item quantity="other">Abaixo da meta em %1$d de %2$d dias com dados</item>
+    </plurals>
+    <string name="insights_week_goal">Sua meta é de %1$s por dia.</string>
+    <string name="insights_week_goal_past">Comparado com sua meta atual de %1$s por dia.</string>
+    <string name="insights_week_best_day">Melhor dia: %1$s, %2$s</string>
+    <plurals name="insights_week_blocks">
+        <item quantity="one">Seus bloqueios agiram %d vez</item>
+        <item quantity="many">Seus bloqueios agiram %d de vezes</item>
+        <item quantity="other">Seus bloqueios agiram %d vezes</item>
+    </plurals>
+    <string name="insights_week_top_apps">Mais usados, por dia</string>
+    <string name="insights_week_app_less">%1$s a menos</string>
+    <string name="insights_week_app_more">%1$s a mais</string>
+    <string name="insights_week_app_same">Quase igual</string>
+    <!-- Weekly notification -->
+    <string name="insights_weekly_switch">Notificação de resumo semanal</string>
+    <string name="insights_weekly_switch_sub">Segunda de manhã, quando houver dados suficientes para comparar.</string>
+    <string name="insights_weekly_blocked">As notificações do Vesper estão desativadas, então o resumo não pode ser mostrado.</string>
+    <string name="insights_weekly_open_settings">Abrir configurações de notificações</string>
+    <string name="insights_weekly_channel">Resumo semanal</string>
+    <string name="insights_notification_less">Sua semana: %1$s a menos que na semana passada</string>
+    <string name="insights_notification_more">Sua semana: %1$s a mais que na semana passada</string>
+    <string name="insights_notification_same">Sua semana: quase igual à semana passada</string>
+    <string name="insights_day_date_pattern">dd MMM</string>
+    <string name="insights_short_date_pattern">d \'de\' MMM</string>
+</resources>

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="block_title">Bloqueios</string>
+
+    <string name="block_my_phone">Meu celular</string>
+    <string name="block_new_block">Novo bloqueio</string>
+    <string name="block_new_block_on">em: %1$s</string>
+
+    <plurals name="block_count">
+        <item quantity="one">%1$d de %2$d bloqueio ativo</item>
+        <item quantity="many">%1$d de %2$d de bloqueios ativos</item>
+        <item quantity="other">%1$d de %2$d bloqueios ativos</item>
+    </plurals>
+    <string name="block_type_limit">Limite diário</string>
+    <string name="block_type_cycle">Usar e bloquear</string>
+    <string name="block_type_schedule">Bloqueio por horário</string>
+    <string name="block_type_now">Bloqueado agora</string>
+    <string name="block_type_pause">Pausa antes de abrir</string>
+    <string name="block_rule_pause">Pausa de %1$d s, %2$s</string>
+    <string name="block_rule_limit">%1$s por dia</string>
+    <string name="block_rule_limit_hourly">%1$s por hora</string>
+    <string name="block_rule_cycle">%1$d min de uso e %2$s de bloqueio</string>
+    <string name="block_rule_schedule">%1$s, %2$s</string>
+    <string name="block_rule_now">Até %1$s</string>
+    <string name="block_rule_now_for">Por %1$s</string>
+    <string name="block_used_today">%1$s de uso hoje</string>
+    <string name="block_used_cycle">%1$d de %2$d min usados</string>
+    <string name="block_max_cycle">%1$d min</string>
+    <string name="block_progress_description">%1$s de %2$s</string>
+    <string name="block_toast_paused">Bloqueio pausado</string>
+    <string name="block_toast_on">Bloqueio ativado</string>
+    <string name="block_toast_child_unreachable">Não foi possível acessar %1$s. Tente de novo.</string>
+    <string name="block_toast_child_offline">%1$s está offline. A mudança será aplicada quando a conexão voltar.</string>
+    <string name="block_toast_child_switch_failed">Não foi possível mudar o bloqueio em %1$s. Tente de novo.</string>
+    <string name="block_toast_switch_failed">Não foi possível mudar o bloqueio. Tente de novo.</string>
+    <string name="block_toast_lock_failed">Não foi possível mudar o bloqueio do app. Tente de novo.</string>
+    <string name="block_edit_description">Editar %1$s</string>
+
+    <string name="block_tab_blocks">Bloqueios</string>
+    <string name="block_tab_all_apps">Todos os apps</string>
+    <string name="block_search_apps">Buscar apps</string>
+    <string name="block_search_no_match">Nenhum app corresponde a “%1$s”.</string>
+
+    <plurals name="block_app_line">
+        <item quantity="one">%1$s · %2$d ABERTURA</item>
+        <item quantity="many">%1$s · %2$d DE ABERTURAS</item>
+        <item quantity="other">%1$s · %2$d ABERTURAS</item>
+    </plurals>
+    <string name="block_app_lock">BLOQUEAR</string>
+    <string name="block_app_locked">BLOQUEADO</string>
+    <string name="block_app_lock_description">Bloquear %1$s</string>
+    <string name="block_app_unlock_description">Desbloquear %1$s</string>
+
+    <string name="block_empty_title">Nenhum bloqueio ainda</string>
+
+    <!-- Templates -->
+    <string name="block_template_mindful_name">Rolagem consciente</string>
+    <string name="block_template_mindful_desc">10 min por vez e depois 30 de bloqueio.</string>
+    <string name="block_template_study_name">Hora de estudar</string>
+    <string name="block_template_study_desc">Redes sociais bloqueadas em dias de aula, %1$s.</string>
+    <string name="block_template_social_name">Limite de redes</string>
+    <string name="block_template_social_desc">30 minutos por dia somando as redes sociais.</string>
+    <string name="block_template_bedtime_name">Hora de dormir</string>
+    <string name="block_template_bedtime_desc">Tudo menos ligações, %1$s.</string>
+    <string name="block_template_code_cycle">CIC</string>
+    <string name="block_template_code_schedule">HOR</string>
+    <string name="block_template_code_limit">LIM</string>
+    <string name="block_template_pause_name">Pense antes</string>
+    <string name="block_template_pause_desc">Uma pausa de 10 s antes de abrir redes sociais.</string>
+    <string name="block_template_code_pause">PAU</string>
+
+    <!-- Block wizard -->
+    <string name="block_wizard_back">Voltar</string>
+    <string name="block_wizard_step_hint">Passo %1$d de 3 · toque na etiqueta verde para trocar de celular</string>
+    <string name="block_wizard_step1_title">O que ele deve fazer?</string>
+    <string name="block_wizard_close">Fechar</string>
+    <string name="block_wizard_link_first">Primeiro vincule o celular de uma criança</string>
+    <string name="block_wizard_type_limit_name">Limite de tempo</string>
+    <string name="block_wizard_type_limit_desc">Um tempo por dia e depois bloqueia</string>
+    <string name="block_wizard_type_cycle_name">Usar e bloquear</string>
+    <string name="block_wizard_type_cycle_desc">Abre por um tempo e depois descansa</string>
+    <string name="block_wizard_type_schedule_name">Bloquear por horário</string>
+    <string name="block_wizard_type_schedule_desc">Escola, trabalho ou hora de dormir</string>
+    <string name="block_wizard_type_now_name">Bloquear agora</string>
+    <string name="block_wizard_type_now_desc">Bloqueia na mesma hora</string>
+    <string name="block_wizard_type_pause_name">Pausa antes de abrir</string>
+    <string name="block_wizard_type_pause_desc">Uma pausa curta sempre que você abrir.</string>
+    <string name="block_wizard_pause_unit">s</string>
+    <string name="block_wizard_pause_chip">%1$d s</string>
+    <string name="block_wizard_sub_pause">de pausa antes de abrir</string>
+    <string name="block_wizard_step2_title">Quais apps?</string>
+    <string name="block_wizard_cta_continue">Continuar</string>
+    <plurals name="block_wizard_cta_continue_apps">
+        <item quantity="one">Continuar com %1$d app</item>
+        <item quantity="many">Continuar com %1$d de apps</item>
+        <item quantity="other">Continuar com %1$d apps</item>
+    </plurals>
+    <string name="block_wizard_cta_turn_on">Ativar bloqueio</string>
+    <string name="block_wizard_cta_save">Salvar mudanças</string>
+    <string name="block_wizard_saved_changes">Mudanças salvas · %1$s</string>
+    <string name="block_delete_action">Excluir bloqueio</string>
+    <string name="block_delete_title">Excluir este bloqueio?</string>
+    <string name="block_delete_body">Ele deixa de limitar os apps escolhidos. Não é possível desfazer.</string>
+    <string name="block_delete_confirm">Excluir</string>
+    <string name="block_delete_keep">Manter</string>
+    <string name="block_deleted">Bloqueio excluído</string>
+    <string name="block_delete_failed">Não foi possível excluir o bloqueio. Tente de novo.</string>
+    <string name="block_wizard_update_failed">Não foi possível salvar as mudanças. Tente de novo.</string>
+    <string name="block_wizard_pick_one_app">Escolha pelo menos um app</string>
+    <string name="block_wizard_apps_row_title">Apps</string>
+    <plurals name="block_wizard_apps_row_count">
+        <item quantity="one">%1$d app</item>
+        <item quantity="many">%1$d de apps</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="block_discard_title">Descartar as mudanças?</string>
+    <string name="block_discard_body">O bloqueio continua com as configurações atuais.</string>
+    <string name="block_discard_confirm">Descartar</string>
+    <string name="block_discard_keep">Continuar editando</string>
+    <string name="block_wizard_step3_title">Defina a regra</string>
+    <string name="block_wizard_change">Mudar</string>
+    <string name="block_wizard_period_day">Por dia</string>
+    <string name="block_wizard_period_hour">Por hora</string>
+    <string name="block_wizard_range_work">Trabalho</string>
+    <string name="block_wizard_range_night">Noite</string>
+    <string name="block_wizard_picker_start">De</string>
+    <string name="block_wizard_picker_end">Até</string>
+    <string name="block_wizard_picker_next">Próximo</string>
+    <string name="block_wizard_picker_set">Definir</string>
+    <string name="block_wizard_picker_cancel">Cancelar</string>
+    <string name="block_wizard_picker_same_time">O início e o fim precisam ser diferentes</string>
+    <string name="block_wizard_sent">Bloqueio enviado para %1$s</string>
+    <string name="block_wizard_seg_use">Uso de %1$dmin</string>
+    <string name="block_wizard_seg_rest">Bloqueio de %1$s</string>
+    <string name="block_wizard_scope_per_app">Por app</string>
+    <string name="block_wizard_scope_total">Todos os apps juntos</string>
+    <string name="block_wizard_sub_limit">permitidos por dia</string>
+    <string name="block_wizard_sub_limit_hour">permitidos por hora</string>
+    <string name="block_wizard_sub_use">de uso antes de bloquear</string>
+    <string name="block_wizard_sub_rest">de bloqueio, depois abre de novo</string>
+    <string name="block_wizard_sub_now">de bloqueio a partir de agora</string>
+    <string name="block_wizard_ruler_limit">Minutos permitidos</string>
+    <string name="block_wizard_ruler_use">Minutos de uso antes de bloquear</string>
+    <string name="block_wizard_ruler_rest">Minutos de bloqueio</string>
+    <string name="block_wizard_ruler_now">Minutos de bloqueio a partir de agora</string>
+    <string name="block_wizard_blocked_from">Horário do bloqueio</string>
+    <string name="block_wizard_range_school">Escola</string>
+    <string name="block_wizard_range_dinner">Jantar</string>
+    <string name="block_wizard_range_custom_link">Personalizado · Escolher horários</string>
+    <string name="block_wizard_repeat_on">Repetir em</string>
+    <string name="block_wizard_strict">Qual o rigor?</string>
+    <string name="block_strict_tag">Rigoroso</string>
+    <string name="block_wizard_summary">Resumo</string>
+    <string name="block_wizard_save_failed">Não foi possível ativar o bloqueio. Tente de novo.</string>
+    <string name="block_templates_title">Modelos</string>
+    <string name="block_templates_sub">Comece com um bloqueio pronto</string>
+    <string name="block_list_title">Seus bloqueios</string>
+    <string name="block_apps_title">Apps instalados</string>
+    <string name="block_all_apps_sub">Bloqueie um app até você desativar</string>
+    <plurals name="block_category_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="many">%1$d de apps</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="block_category_none">nenhum por enquanto; os novos entram</string>
+    <string name="block_category_hint">Novos apps dessa categoria entram automaticamente.</string>
+    <string name="block_category_shared_limit">O limite de tempo é dividido entre todos os apps que você escolher.</string>
+    <string name="block_category_selected_by">Incluído em %1$s</string>
+    <string name="block_category_covered">%1$s faz parte de %2$s. Desative %2$s para remover.</string>
+    <string name="block_wizard_apps_row_detail">%1$s · %2$s</string>
+</resources>

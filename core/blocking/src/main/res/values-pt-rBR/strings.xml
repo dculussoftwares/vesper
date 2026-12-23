@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="foreground_service_description">O Vesper vê qual app está na sua tela para poder bloquear os apps que você escolher. Ele nunca lê mensagens, senhas ou o que você digita. Nada é compartilhado nem vendido, e tudo fica neste celular, a não ser que você vincule o aparelho de uma criança.</string>
+
+    <!-- Foreground service notification -->
+    <string name="blocking_service_channel_name">Bloqueio ativado</string>
+    <string name="blocking_service_title">O Vesper está ativado</string>
+    <string name="blocking_service_text_accessibility">Bloqueando com a Acessibilidade</string>
+    <string name="blocking_service_text_standard">Bloqueando com o Acesso ao uso</string>
+    <string name="blocking_service_text_standby">Em espera</string>
+
+    <!-- Watchdog -->
+    <string name="watchdog_channel_name">Problemas de bloqueio</string>
+    <string name="watchdog_title">O Vesper não consegue bloquear agora</string>
+    <string name="watchdog_text_stuck">A Acessibilidade parou. Desative e ative o Vesper de novo nas configurações de Acessibilidade.</string>
+    <string name="watchdog_text_restricted">O uso da bateria está como Restrito, então o Android para o Vesper em segundo plano. Mude isso nas Informações do app.</string>
+    <string name="watchdog_text_nothing">Ative Acesso ao uso e Sobrepor a outros apps, ou a Acessibilidade.</string>
+
+    <!-- Break over -->
+    <string name="break_channel_name">Intervalos</string>
+    <string name="break_over_title">Fim do intervalo</string>
+    <string name="break_over_text">Seu intervalo terminou.</string>
+
+    <!-- Block screen -->
+    <string name="block_resting">%1$s está descansando</string>
+    <string name="block_opens_again_in">Volta a abrir em</string>
+    <plurals name="block_cycle_rule">
+        <item quantity="one">Sua regra: %1$d min de uso e depois %2$d min de bloqueio. Você já usou %3$d minuto.</item>
+        <item quantity="many">Sua regra: %1$d min de uso e depois %2$d min de bloqueio. Você já usou %3$d de minutos.</item>
+        <item quantity="other">Sua regra: %1$d min de uso e depois %2$d min de bloqueio. Você já usou %3$d minutos.</item>
+    </plurals>
+    <string name="block_close_app">Fechar %1$s</string>
+    <string name="block_go_home">Ir para a tela inicial</string>
+    <string name="block_until">Até %1$s</string>
+
+    <string name="block_reason_break">Você está em um intervalo.</string>
+    <string name="block_reason_focus">Sessão de foco em andamento.</string>
+    <string name="block_reason_now">Bloqueado agora.</string>
+    <string name="block_reason_limit_daily">O limite de hoje acabou.</string>
+    <string name="block_reason_limit_hourly">O limite desta hora acabou.</string>
+    <string name="block_reason_cycle_rest">Hora de descansar.</string>
+    <string name="block_reason_schedule">Fora do horário permitido.</string>
+    <string name="block_reason_manual_lock">Você bloqueou este app.</string>
+    <string name="block_reason_all_locked">Está tudo bloqueado agora</string>
+    <string name="block_reason_bedtime">É hora de dormir.</string>
+    <string name="block_reason_total_limit">O tempo de tela de hoje acabou.</string>
+    <string name="block_reason_pause">Uma pausa antes de abrir.</string>
+
+    <!-- Pause before opening -->
+    <string name="pause_title">Respire fundo</string>
+    <string name="pause_question">Ainda quer abrir %1$s?</string>
+    <string name="pause_dont_open">Não abrir</string>
+    <string name="pause_open">Abrir %1$s</string>
+    <plurals name="pause_countdown_started">
+        <item quantity="one">Contagem regressiva iniciada, %1$d segundo.</item>
+        <item quantity="many">Contagem regressiva iniciada, %1$d de segundos.</item>
+        <item quantity="other">Contagem regressiva iniciada, %1$d segundos.</item>
+    </plurals>
+    <string name="pause_countdown_done">Contagem regressiva encerrada.</string>
+    <string name="usage_warning_half">Metade do seu tempo em %1$s já foi</string>
+    <string name="usage_warning_one_min">Resta 1 min em %1$s</string>
+    <string name="usage_warning_final">Bloqueio de %1$s em 3 segundos</string>
+    <string name="app_timer_left">Resta %1$s</string>
+    <string name="app_timer_app">" · %1$s"</string>
+    <string name="app_timer_a11y">Resta %1$s em %2$s</string>
+
+    <!-- Accessibility disclosure -->
+    <string name="perms_disclosure_title">Acesso de Acessibilidade</string>
+    <string name="perms_disclosure_reads_label">O que ele lê</string>
+    <string name="perms_disclosure_reads">Qual app está na tela.</string>
+    <string name="perms_disclosure_why_label">Por quê</string>
+    <string name="perms_disclosure_why">Para bloquear um app assim que ele abre.</string>
+    <string name="perms_disclosure_never_label">Nunca</string>
+    <string name="perms_disclosure_never">Suas mensagens, senhas ou o que você digita. O que ele fica sabendo nunca é vendido.</string>
+    <string name="perms_disclosure_footer">Desative quando quiser nas Configurações do Android.</string>
+    <string name="perms_disclosure_privacy">Política de Privacidade</string>
+    <string name="perms_disclosure_agree">Concordar e abrir Configurações</string>
+    <string name="perms_disclosure_no">Não quero</string>
+    <string name="perms_restricted_title">Permitir configurações restritas</string>
+    <string name="perms_restricted_body">Informações do app → ⋮ → Permitir configurações restritas</string>
+    <string name="perms_restricted_open_app_info">Abrir informações do app</string>
+    <string name="perms_restricted_open_accessibility">Abrir configurações de Acessibilidade</string>
+    <string name="perms_disclosure_save_failed">Não foi possível salvar sua escolha. Tente de novo.</string>
+</resources>
