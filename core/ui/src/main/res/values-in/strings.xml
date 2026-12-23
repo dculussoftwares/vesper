@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Weekday letters, Monday first -->
+    <string name="sf_day_mon">S</string>
+    <string name="sf_day_tue">S</string>
+    <string name="sf_day_wed">R</string>
+    <string name="sf_day_thu">K</string>
+    <string name="sf_day_fri">J</string>
+    <string name="sf_day_sat">S</string>
+    <string name="sf_day_sun">M</string>
+    <string name="sf_password_show_description">Tampilkan sandi</string>
+    <string name="sf_password_hide_description">Sembunyikan sandi</string>
+    <string name="sf_loading">Memuat</string>
+    <string name="v5_toggle_on">Aktif</string>
+    <string name="v5_toggle_off">Nonaktif</string>
+    <string name="v5_password_show">Lihat</string>
+    <string name="v5_password_hide">Sembunyikan</string>
+    <string name="v5_tag_protection_off">Perlindungan mati</string>
+    <string name="v5_tag_request">Permintaan</string>
+    <string name="v5_online">Online</string>
+    <string name="v5_offline">Offline</string>
+    <string name="v5_ruler_drag_to_set">Geser untuk mengatur</string>
+    <string name="v5_unit_min">mnt</string>
+    <string name="sf_battery_title">Jaga %1$s tetap berjalan</string>
+    <string name="sf_battery_intro">Ponselmu bisa menghentikan %1$s di latar belakang untuk menghemat baterai, sehingga blokirmu terjeda. Ikuti langkah ini untuk ponselmu.</string>
+    <string name="sf_battery_open_settings">Buka setelan baterai</string>
+    <string name="sf_battery_unrestricted">Android sudah mengizinkan %1$s berjalan tanpa batasan baterai. Langkah di bawah ini untuk setelan buatan produsen ponselmu, yang tidak bisa diperiksa Android untuk kami.</string>
+    <string name="sf_battery_restricted">Langkah pertama belum selesai: Android masih membatasi penggunaan baterai %1$s.</string>
+    <string name="sf_battery_open_guide">Lihat langkah untuk ponselmu di dontkillmyapp.com</string>
+    <!-- Steps per phone maker -->
+    <string-array name="sf_battery_steps_xiaomi_legacy">
+        <item>Buka aplikasi Keamanan, lalu Izin, lalu Mulai otomatis, dan aktifkan %1$s.</item>
+        <item>Buka Keamanan, lalu Baterai, lalu Penghemat baterai aplikasi, pilih %1$s dan pilih Tanpa pembatasan.</item>
+        <item>Di Aplikasi terbaru, kunci %1$s agar tidak ditutup.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_xiaomi">
+        <item>Buka Setelan, lalu Aplikasi, lalu Kelola aplikasi, lalu %1$s.</item>
+        <item>Aktifkan Mulai otomatis.</item>
+        <item>Ketuk Penghemat baterai dan pilih Tanpa pembatasan.</item>
+        <item>Di Aplikasi terbaru, kunci %1$s agar tidak ditutup.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_oppo_legacy">
+        <item>Buka Setelan, lalu Aplikasi, lalu Manajemen aplikasi, lalu %1$s.</item>
+        <item>Ketuk Penggunaan baterai dan izinkan aktivitas latar belakang (disebut Jalankan di latar belakang pada versi lama).</item>
+        <item>Aktifkan Peluncuran otomatis (Izinkan mulai otomatis). Jika tidak ketemu, buka Setelan, lalu Aplikasi, lalu Peluncuran otomatis.</item>
+        <item>Di Aplikasi terbaru, kunci %1$s agar tidak ditutup.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_oppo">
+        <item>Buka Setelan, lalu Aplikasi, lalu Manajemen aplikasi, lalu %1$s. Pada beberapa versi ada di Setelan, lalu Baterai.</item>
+        <item>Ketuk Penggunaan baterai dan aktifkan Izinkan aktivitas latar belakang.</item>
+        <item>Aktifkan Izinkan peluncuran otomatis.</item>
+        <item>Di Aplikasi terbaru, kunci %1$s agar tidak ditutup.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_oneplus_oxygen">
+        <item>Buka Setelan, lalu Baterai, lalu Pengoptimalan baterai.</item>
+        <item>Ketuk Semua aplikasi, pilih %1$s dan pilih Jangan optimalkan.</item>
+        <item>Ketuk tiga titik, lalu Pengoptimalan lanjutan, dan nonaktifkan Pengoptimalan mendalam dan Baterai Adaptif.</item>
+        <item>Di Aplikasi terbaru, kunci %1$s agar tidak ditutup.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_vivo_legacy">
+        <item>Buka i Manager, lalu Pengelola aplikasi, lalu Pengelola mulai otomatis, dan izinkan %1$s.</item>
+        <item>Buka Setelan, lalu Baterai, lalu Konsumsi daya latar belakang tinggi, dan izinkan %1$s.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_vivo">
+        <item>Buka Setelan, lalu Baterai, lalu Konsumsi daya latar belakang.</item>
+        <item>Pilih %1$s dan izinkan penggunaan daya latar belakang tinggi.</item>
+        <item>Buka Setelan, lalu Aplikasi, lalu Mulai otomatis, dan izinkan %1$s. Pada beberapa versi ada di Setelan, lalu Setelan lainnya, lalu Aplikasi.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_samsung_legacy">
+        <item>Buka Setelan, lalu Perawatan perangkat, lalu Baterai.</item>
+        <item>Ketuk tiga titik, lalu Setelan, dan nonaktifkan Tidurkan aplikasi yang tidak digunakan.</item>
+        <item>Buka Aplikasi tidur dan hapus %1$s.</item>
+        <item>Buka Setelan, lalu Aplikasi, lalu %1$s, lalu Baterai, lalu Pengoptimalan baterai, lalu Semua aplikasi, dan pilih Jangan optimalkan.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_samsung_oneui">
+        <item>Buka Setelan, lalu Perawatan baterai dan perangkat, lalu Baterai, lalu Batas penggunaan latar belakang.</item>
+        <item>Nonaktifkan Tidurkan aplikasi yang tidak digunakan, dan hapus %1$s dari Aplikasi tidur dan Aplikasi tidur lelap.</item>
+        <item>Buka Setelan, lalu Aplikasi, lalu %1$s, lalu Baterai, dan pilih Tidak dibatasi.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_samsung">
+        <item>Buka Setelan, lalu Baterai, lalu Batas penggunaan latar belakang.</item>
+        <item>Hapus %1$s dari Aplikasi tidur dan Aplikasi tidur lelap.</item>
+        <item>Buka Setelan, lalu Aplikasi, lalu %1$s, lalu Baterai, dan pilih Tidak dibatasi.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_huawei">
+        <item>Buka Setelan, lalu Baterai, lalu Peluncuran aplikasi.</item>
+        <item>Nonaktifkan Kelola secara otomatis untuk %1$s.</item>
+        <item>Aktifkan Peluncuran otomatis, Peluncuran sekunder, dan Berjalan di latar belakang.</item>
+        <item>Jika %1$s tercantum di Setelan, lalu Baterai, lalu Pengoptimalan baterai, setel ke Jangan izinkan.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_google_legacy">
+        <item>Buka Setelan, lalu Aplikasi, lalu %1$s, lalu Lanjutan, lalu Baterai.</item>
+        <item>Ketuk Pengoptimalan baterai, ubah daftar ke Semua aplikasi, pilih %1$s dan pilih Jangan optimalkan.</item>
+        <item>Pastikan Pembatasan latar belakang nonaktif untuk %1$s.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_google">
+        <item>Buka Setelan, lalu Aplikasi, lalu %1$s.</item>
+        <item>Ketuk Penggunaan baterai aplikasi (disebut Baterai pada beberapa versi).</item>
+        <item>Pilih Tidak dibatasi.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_motorola_legacy">
+        <item>Buka Setelan, lalu Aplikasi dan notifikasi, lalu %1$s, lalu Lanjutan, lalu Baterai.</item>
+        <item>Jika Pembatasan latar belakang aktif, ketuk Hapus.</item>
+        <item>Ketuk Pengoptimalan baterai, ubah daftar ke Semua aplikasi, pilih %1$s dan pilih Jangan optimalkan.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_motorola">
+        <item>Buka Setelan, lalu Aplikasi, lalu %1$s.</item>
+        <item>Ketuk Penggunaan baterai aplikasi dan pilih Tidak dibatasi.</item>
+        <item>Jika %1$s masih berhenti, buka Setelan, lalu Baterai, dan nonaktifkan Baterai adaptif.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_transsion">
+        <item>Buka aplikasi Phone Master, lalu Toolbox, lalu Pengelolaan mulai otomatis, dan izinkan %1$s.</item>
+        <item>Buka Setelan, lalu Battery Lab (atau Baterai), dan nonaktifkan pengelolaan hemat daya untuk %1$s.</item>
+        <item>Di Aplikasi terbaru, kunci %1$s agar tidak ditutup.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_sony">
+        <item>Buka Setelan, lalu Baterai, ketuk tiga titik dan pilih Pengoptimalan baterai.</item>
+        <item>Buka Aplikasi, pilih %1$s dan pilih Jangan optimalkan.</item>
+        <item>Jika mode STAMINA aktif (ponsel Xperia lama), nonaktifkan atau setel %1$s sebagai Dikecualikan.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_asus">
+        <item>Buka Mobile Manager, lalu PowerMaster, lalu Setelan (atau Opsi penghemat baterai).</item>
+        <item>Nonaktifkan Bersihkan saat ditangguhkan dan Tolak otomatis aplikasi agar tidak mulai otomatis.</item>
+        <item>Buka Setelan, lalu Aplikasi, lalu %1$s, lalu Baterai, dan pilih Tidak dibatasi.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_default">
+        <item>Buka setelan baterai di bawah.</item>
+        <item>Cari %1$s dan pilih Jangan optimalkan atau Tidak dibatasi.</item>
+        <item>Jika ponselmu punya setelan mulai otomatis atau aktivitas latar belakang, izinkan untuk %1$s.</item>
+    </string-array>
+    <!-- Block row detail -->
+    <string name="sf_block_detail_cycle">%1$s pakai, %2$s istirahat · %3$s</string>
+    <string name="sf_block_detail_limit_daily">%1$s sehari · %2$s</string>
+    <string name="sf_block_detail_limit_hourly">%1$s per jam · %2$s</string>
+    <string name="sf_block_detail_schedule">%1$s · %2$s · %3$s</string>
+    <string name="sf_block_detail_now">%1$s · %2$s</string>
+    <string name="sf_block_detail_pause">jeda %1$d dtk · %2$s</string>
+    <plurals name="sf_block_detail_apps_many">
+        <item quantity="other">%1$d aplikasi</item>
+    </plurals>
+    <string name="sf_block_detail_apps_none">Tanpa aplikasi</string>
+    <string name="sf_block_days_every_day">Setiap hari</string>
+    <string name="sf_block_days_weekdays">Sen–Jum</string>
+    <string name="sf_block_days_weekends">Sab–Min</string>
+    <string name="sf_block_days_none">Tanpa hari</string>
+    <string name="sf_placeholder_item">Baris contoh %1$d</string>
+    <!-- Strict mode -->
+    <string name="strictness_off">Nonaktif</string>
+    <string name="strictness_wait">Tunggu 30 detik</string>
+    <string name="strictness_type">Ketik kalimat</string>
+    <string name="strictness_locked">Terkunci sampai selesai</string>
+    <string name="strictness_off_explanation">Kamu bisa mengubahnya kapan saja.</string>
+    <string name="strictness_wait_explanation">Jeda 30 detik sebelum kamu bisa melonggarkannya.</string>
+    <string name="strictness_type_explanation">Ketik kalimat pendek sebelum kamu bisa melonggarkannya.</string>
+    <string name="strictness_locked_explanation">Tidak bisa dilonggarkan selama berjalan. Buka kunci darurat selalu tersedia.</string>
+    <string name="strict_wait_title">Tunggu sebentar</string>
+    <string name="strict_wait_body">Tetap di layar ini. Jika kamu keluar, hitungan dimulai lagi.</string>
+    <plurals name="strict_wait_seconds_left">
+        <item quantity="other">%1$d detik lagi</item>
+    </plurals>
+    <string name="strict_wait_done">Sekarang kamu bisa lanjut</string>
+    <string name="strict_type_title">Ketik untuk melanjutkan</string>
+    <string name="strict_type_body">Ketik kalimat ini:</string>
+    <string name="strict_type_sentence">Aku ingin mengubah ini</string>
+    <string name="strict_type_placeholder">Ketik di sini</string>
+    <string name="strict_locked_title">Terkunci sampai selesai</string>
+    <string name="strict_locked_body">Kamu memilih untuk tidak melonggarkannya selama berjalan.</string>
+    <string name="strict_confirm">Ubah sekarang</string>
+    <string name="strict_keep">Biarkan saja</string>
+    <string name="strict_emergency_start">Buka kunci darurat (tunggu 5 menit)</string>
+    <plurals name="strict_emergency_waiting">
+        <item quantity="other">Buka kunci darurat dalam %1$d menit. Kamu boleh meninggalkan layar ini.</item>
+    </plurals>
+    <string name="strict_emergency_ready">Buka kunci darurat siap untuk satu perubahan ini.</string>
+    <string name="strict_emergency_use">Ubah sekarang juga</string>
+    <string name="sf_category_social">Sosial</string>
+    <string name="sf_category_games">Game</string>
+    <string name="sf_category_video">Video</string>
+    <string name="sf_category_social_apps">Aplikasi sosial</string>
+    <string name="sf_category_game_apps">Aplikasi game</string>
+    <string name="sf_category_video_apps">Aplikasi video</string>
+    <string name="sf_category_apps_pair">%1$s dan %2$s</string>
+    <plurals name="sf_category_apps_more">
+        <item quantity="other">%1$s dan %2$d lainnya</item>
+    </plurals>
+
+    <!-- Durations: j = jam, m/mnt = menit -->
+    <string name="sf_duration_m">%1$dm</string>
+    <string name="sf_duration_h">%1$dj</string>
+    <string name="sf_duration_h_m">%1$dj %2$dm</string>
+    <string name="sf_duration_short_h_m">%1$dj%2$d</string>
+    <string name="sf_duration_min">%1$d mnt</string>
+    <string name="sf_duration_spaced_h">%1$d jam</string>
+    <string name="sf_duration_spaced_h_min">%1$d jam %2$d mnt</string>
+    <string name="sf_time_range">%1$s–%2$s</string>
+    <string name="sf_list_two">%1$s, %2$s</string>
+    <string name="sf_days_inline_every_day">setiap hari</string>
+    <string name="sf_days_inline_weekdays">Sen–Jum</string>
+    <string name="sf_days_inline_weekends">akhir pekan</string>
+    <string name="sf_days_inline_none">tanpa hari</string>
+    <!-- Default block names -->
+    <string name="sf_block_name_limit">Batas waktu</string>
+    <string name="sf_block_name_cycle">Pakai, lalu istirahat</string>
+    <string name="sf_block_name_schedule">Blokir terjadwal</string>
+    <string name="sf_block_name_now">Blokir cepat</string>
+    <string name="sf_block_name_pause">Jeda sebelum membuka</string>
+
+    <!-- Summary sentences -->
+    <string name="sf_summary_apps_these">Aplikasi ini</string>
+    <string name="sf_summary_apps_two">%1$s dan %2$s</string>
+    <plurals name="sf_summary_apps_more">
+        <item quantity="other">%1$s, %2$s, dan %3$d lainnya</item>
+    </plurals>
+    <plurals name="sf_summary_limit_daily">
+        <item quantity="other">%1$s bisa dipakai %2$s sehari, %3$s. Setelah itu terkunci sampai tengah malam.</item>
+    </plurals>
+    <plurals name="sf_summary_limit_hourly">
+        <item quantity="other">%1$s bisa dipakai %2$s per jam, %3$s. Setelah itu terkunci sampai jam berikutnya.</item>
+    </plurals>
+    <plurals name="sf_summary_cycle">
+        <item quantity="other">Buka %1$s selama %2$d mnt, lalu terkunci selama %3$s. Ini berulang %4$s.</item>
+    </plurals>
+    <plurals name="sf_summary_schedule">
+        <item quantity="other">%1$s diblokir dari %2$s sampai %3$s, %4$s.</item>
+    </plurals>
+    <plurals name="sf_summary_now">
+        <item quantity="other">%1$s diblokir selama %2$s ke depan.</item>
+    </plurals>
+    <plurals name="sf_summary_pause">
+        <item quantity="other">Jeda %2$d dtk muncul setiap kali kamu membuka %1$s, %3$s.</item>
+    </plurals>
+    <string name="sf_unit_hours">j</string>
+</resources>

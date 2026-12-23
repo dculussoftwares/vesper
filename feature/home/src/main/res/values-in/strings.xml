@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Header -->
+    <string name="home_greeting">Hai</string>
+    <string name="home_greeting_named">Hai, %1$s</string>
+    <string name="home_avatar_description">Akun</string>
+    <string name="home_bell_description">Peringatan</string>
+    <string name="home_bell_badge_description">Perlu perhatian</string>
+
+    <!-- Hero -->
+    <string name="home_hero_title">Waktu layar hari ini</string>
+    <string name="home_goal_under">%1$d mnt di bawah target %2$s</string>
+    <string name="home_goal_over">%1$d mnt di atas target %2$s</string>
+    <string name="home_dots_description">Waktu layar per jam hari ini</string>
+    <string name="home_goal_change">Ubah target harianmu</string>
+
+    <!-- Daily goal sheet -->
+    <string name="goal_sheet_title">Target waktu layar harian</string>
+    <string name="goal_sheet_ruler">Target harian</string>
+    <string name="goal_sheet_save">Simpan target</string>
+    <string name="goal_toast_saved">Target disimpan</string>
+    <string name="goal_toast_failed">Tidak bisa menyimpan target. Coba lagi.</string>
+    <string name="home_blocked_label">Diblokir</string>
+    <plurals name="home_blocked_unit">
+        <item quantity="other">kali</item>
+    </plurals>
+    <string name="home_blocked_caption">Aplikasi dicegat hari ini</string>
+    <plurals name="home_blocked_description">
+        <item quantity="other">Diblokir %1$d kali. Aplikasi dicegat hari ini. Membuka Wawasan.</item>
+    </plurals>
+    <string name="home_most_used_label">Paling sering</string>
+    <string name="home_most_used_unit">mnt</string>
+    <string name="home_most_used_description">Paling sering dipakai: %1$s, %2$d mnt. Membuka Wawasan.</string>
+
+    <!-- Tiles -->
+    <string name="home_block_apps_title">Blokir\naplikasi</string>
+    <string name="home_active_blocks">Blokir aktif</string>
+    <plurals name="home_active_blocks_count">
+        <item quantity="other">%1$d di ponsel ini</item>
+    </plurals>
+    <plurals name="home_block_apps_description">
+        <item quantity="other">Blokir aplikasi. Blokir aktif, %1$d di ponsel ini.</item>
+    </plurals>
+    <string name="break_tile_idle_title">Istirahat\ndulu</string>
+    <string name="break_tile_running_title">Sedang\nistirahat</string>
+    <string name="break_tile_end_early">Ketuk untuk akhiri</string>
+    <string name="break_tile_idle_description">Istirahat dulu</string>
+
+    <!-- Child card -->
+    <string name="home_child_today">Hari ini</string>
+    <string name="home_child_using_now">Sedang dipakai</string>
+    <string name="home_child_battery">Baterai</string>
+    <string name="home_child_request">Minta tambahan %1$d mnt di %2$s</string>
+    <string name="home_child_review">Tinjau</string>
+    <string name="home_link_child">Tautkan ponsel anak</string>
+
+    <!-- Stats card and active blocks -->
+    <string name="home_stat_launches">DIBUKA</string>
+    <string name="home_stat_unlocks">BUKA KUNCI</string>
+    <string name="home_gauge_over">▲ %1$s di atas rata-rata %2$s</string>
+    <string name="home_gauge_under">▼ %1$s di bawah rata-rata %2$s</string>
+    <string name="home_gauge_on_avg">Sama dengan rata-rata %1$s</string>
+    <string name="home_gauge_no_avg">Rata-rata muncul setelah sehari penuh</string>
+    <string name="home_usage_off_title">Akses data penggunaan nonaktif</string>
+    <string name="home_usage_off_body">Izinkan untuk melihat waktu layarmu dan kapan batas tercapai.</string>
+    <string name="home_usage_allow">Izinkan akses data penggunaan</string>
+    <string name="home_blocks_title">BLOKIR AKTIF · PONSEL INI</string>
+    <string name="home_blocks_manage">Kelola</string>
+    <string name="home_blocks_empty_title">Belum ada blokir</string>
+    <string name="home_blocks_empty_body">Ketuk Blokir baru untuk membuat satu di ponsel ini.</string>
+
+    <!-- Take a break sheet -->
+    <string name="break_sheet_title">Istirahat dulu</string>
+    <string name="break_sheet_subtitle">Semua aplikasi terkunci kecuali telepon, SMS, alarm, dan aplikasi yang selalu diizinkan.</string>
+    <string name="break_sheet_strict">Istirahat ketat</string>
+    <string name="break_sheet_ruler">Lama istirahat</string>
+    <string name="break_sheet_start">Mulai istirahat %1$s</string>
+
+    <!-- Toasts -->
+    <string name="break_toast_started">Istirahat dimulai: %1$s</string>
+    <string name="break_toast_ended">Istirahat berakhir</string>
+    <string name="break_toast_failed">Tidak bisa menyimpan istirahat. Coba lagi.</string>
+    <string name="home_toast_block_failed">Tidak bisa memperbarui blokir. Coba lagi.</string>
+    <string name="home_family_title">Keluarga</string>
+    <string name="home_family_sub">Ketuk ponsel untuk melihatnya dan mengubah aturannya</string>
+    <string name="home_stats_title">Hari ini</string>
+    <string name="home_stats_sub">Hari ini dibandingkan biasanya</string>
+    <string name="home_date_pattern">EEEE, d MMMM</string>
+</resources>

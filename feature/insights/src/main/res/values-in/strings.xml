@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="insights_title">Wawasan</string>
+    <string name="insights_range_day">Hari</string>
+    <string name="insights_range_week">Minggu</string>
+    <string name="insights_label_today">Waktu layar hari ini</string>
+    <string name="insights_label_week">Rata-rata harian minggu ini</string>
+    <string name="insights_unit_hours">j</string>
+    <string name="insights_unit_minutes">m</string>
+    <string name="insights_avg_per_hour">%1$dm/jam</string>
+    <string name="insights_avg_chip">Rata² %1$s</string>
+    <string name="insights_hero_description">%1$s: %2$s</string>
+    <string name="insights_chart_day">Waktu layar per jam dalam sehari, rata-rata %1$s</string>
+    <string name="insights_chart_week">Waktu layar per hari selama 7 hari terakhir, hari ini paling akhir, rata-rata %1$s</string>
+    <string name="insights_unlocks">Buka kunci</string>
+    <string name="insights_today">Hari ini</string>
+    <string name="insights_blocked">Diblokir</string>
+    <string name="insights_times_today">Kali hari ini</string>
+    <string name="insights_unlocks_description">Buka kunci hari ini: %1$d</string>
+    <plurals name="insights_blocked_description">
+        <item quantity="other">Diblokir %1$d kali hari ini</item>
+    </plurals>
+    <string name="insights_day_today">Hari ini</string>
+    <string name="insights_day_yesterday">Kemarin</string>
+    <string name="insights_previous_day">Hari sebelumnya</string>
+    <string name="insights_next_day">Hari berikutnya</string>
+    <string name="insights_metric_screen_time">Waktu layar</string>
+    <string name="insights_metric_opens">Dibuka</string>
+    <plurals name="insights_opens_count">
+        <item quantity="other">%d× dibuka</item>
+    </plurals>
+    <string name="insights_empty_title">Tidak ada data untuk hari ini</string>
+    <string name="insights_empty_body">Tidak ada yang tercatat pada hari ini.</string>
+    <string name="insights_last_used">Terakhir dipakai %1$s · %2$s</string>
+    <string name="insights_no_apps">Tidak ada aplikasi untuk diurutkan menurut ukuran ini pada hari ini.</string>
+    <string name="insights_activity_title">Aktivitas</string>
+    <string name="insights_activity_sub">Buka kunci dan percobaan yang diblokir hari ini</string>
+    <string name="insights_apps_title">Aplikasi</string>
+    <string name="insights_apps_sub">Yang paling banyak menyita waktumu</string>
+    <string name="insights_apps_sub_opens">Yang paling sering kamu buka</string>
+    <!-- Weeks -->
+    <string name="insights_label_past_week">Rata-rata harian minggu itu</string>
+    <string name="insights_chart_past_week">Waktu layar per hari untuk minggu yang ditampilkan, rata-rata %1$s</string>
+    <string name="insights_previous_week">Minggu sebelumnya</string>
+    <string name="insights_next_week">Minggu berikutnya</string>
+    <string name="insights_last_seven_days">7 hari terakhir</string>
+    <plurals name="insights_weeks_ago">
+        <item quantity="other">%d minggu lalu</item>
+    </plurals>
+    <string name="insights_date_range">%1$s – %2$s</string>
+    <string name="insights_week_card_heading">%1$s · %2$s</string>
+    <string name="insights_empty_week_title">Tidak ada data untuk minggu ini</string>
+    <string name="insights_empty_week_body">Tidak ada yang tercatat pada hari-hari ini.</string>
+    <!-- Weekly report card -->
+    <string name="insights_week_card_title">Minggu ini</string>
+    <string name="insights_week_card_title_past">Minggu itu</string>
+    <string name="insights_week_less">%1$s lebih sedikit dari minggu lalu</string>
+    <string name="insights_week_more">%1$s lebih banyak dari minggu lalu</string>
+    <string name="insights_week_same">Kurang lebih sama dengan minggu lalu</string>
+    <string name="insights_week_less_past">%1$s lebih sedikit dari minggu sebelumnya</string>
+    <string name="insights_week_more_past">%1$s lebih banyak dari minggu sebelumnya</string>
+    <string name="insights_week_same_past">Kurang lebih sama dengan minggu sebelumnya</string>
+    <string name="insights_week_not_enough">Belum cukup hari untuk dibandingkan</string>
+    <plurals name="insights_week_not_enough_body">
+        <item quantity="other">Kedua minggu perlu data minimal %1$d hari.</item>
+    </plurals>
+    <string name="insights_week_averages">Rata-rata harian %1$s, sebelumnya %2$s</string>
+    <string name="insights_week_average">Rata-rata harian %1$s</string>
+    <plurals name="insights_week_streak">
+        <item quantity="other">%d hari berturut-turut di bawah target</item>
+    </plurals>
+    <plurals name="insights_week_under_goal">
+        <item quantity="other">Di bawah target pada %1$d dari %2$d hari yang ada datanya</item>
+    </plurals>
+    <string name="insights_week_goal">Targetmu %1$s sehari.</string>
+    <string name="insights_week_goal_past">Dibandingkan dengan targetmu saat ini, %1$s sehari.</string>
+    <string name="insights_week_best_day">Hari terbaik: %1$s, %2$s</string>
+    <plurals name="insights_week_blocks">
+        <item quantity="other">Blokirmu turun tangan %d kali</item>
+    </plurals>
+    <string name="insights_week_top_apps">Paling banyak dipakai, per hari</string>
+    <string name="insights_week_app_less">%1$s lebih sedikit</string>
+    <string name="insights_week_app_more">%1$s lebih banyak</string>
+    <string name="insights_week_app_same">Kurang lebih sama</string>
+    <!-- Weekly notification -->
+    <string name="insights_weekly_switch">Notifikasi ringkasan mingguan</string>
+    <string name="insights_weekly_switch_sub">Senin pagi, saat data sudah cukup untuk dibandingkan.</string>
+    <string name="insights_weekly_blocked">Notifikasi Vesper nonaktif, jadi ringkasan tidak bisa ditampilkan.</string>
+    <string name="insights_weekly_open_settings">Buka setelan notifikasi</string>
+    <string name="insights_weekly_channel">Ringkasan mingguan</string>
+    <string name="insights_notification_less">Minggumu: %1$s lebih sedikit dari minggu lalu</string>
+    <string name="insights_notification_more">Minggumu: %1$s lebih banyak dari minggu lalu</string>
+    <string name="insights_notification_same">Minggumu: kurang lebih sama dengan minggu lalu</string>
+    <string name="insights_day_date_pattern">dd MMM</string>
+    <string name="insights_short_date_pattern">d MMM</string>
+</resources>

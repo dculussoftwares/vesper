@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Versi baru sudah siap</string>
+    <string name="update_body">Perbarui sekarang untuk mendapatkan perbaikan dan fitur terbaru. Unduhan berjalan di latar belakang selagi kamu tetap memakai aplikasi.</string>
+    <string name="update_action">Perbarui</string>
+    <string name="update_later">Nanti saja</string>
+    <string name="update_downloaded_title">Pembaruan diunduh</string>
+    <string name="update_downloaded_body">Mulai ulang untuk menyelesaikan penginstalan. Hanya sebentar.</string>
+    <string name="update_restart">Mulai ulang</string>
+</resources>

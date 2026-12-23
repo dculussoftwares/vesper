@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="foreground_service_description">Vesper melihat aplikasi mana yang ada di layarmu, agar bisa memblokir aplikasi yang kamu pilih. Vesper tidak pernah membaca pesan, sandi, atau ketikan. Tidak ada yang dibagikan atau dijual, dan data tetap di ponsel ini kecuali kamu menautkan perangkat anak.</string>
+
+    <!-- Foreground service notification -->
+    <string name="blocking_service_channel_name">Pemblokiran aktif</string>
+    <string name="blocking_service_title">Vesper aktif</string>
+    <string name="blocking_service_text_accessibility">Memblokir dengan Aksesibilitas</string>
+    <string name="blocking_service_text_standard">Memblokir dengan akses data penggunaan</string>
+    <string name="blocking_service_text_standby">Siaga</string>
+
+    <!-- Watchdog notice -->
+    <string name="watchdog_channel_name">Masalah pemblokiran</string>
+    <string name="watchdog_title">Vesper tidak bisa memblokir sekarang</string>
+    <string name="watchdog_text_stuck">Aksesibilitas berhenti. Nonaktifkan lalu aktifkan lagi Vesper di setelan Aksesibilitas.</string>
+    <string name="watchdog_text_restricted">Penggunaan baterai disetel ke Dibatasi, jadi Android menghentikan Vesper di latar belakang. Ubah di Info aplikasi.</string>
+    <string name="watchdog_text_nothing">Aktifkan Akses data penggunaan dan Tampilkan di atas aplikasi lain, atau Aksesibilitas.</string>
+
+    <!-- Break over notification -->
+    <string name="break_channel_name">Istirahat</string>
+    <string name="break_over_title">Istirahat selesai</string>
+    <string name="break_over_text">Waktu istirahatmu sudah berakhir.</string>
+
+    <!-- Block screen -->
+    <string name="block_resting">%1$s sedang istirahat</string>
+    <string name="block_opens_again_in">Bisa dibuka lagi dalam</string>
+    <plurals name="block_cycle_rule">
+        <item quantity="other">Aturanmu: %1$d mnt terbuka, lalu %2$d mnt terkunci. Kamu sudah memakai %3$d menit.</item>
+    </plurals>
+    <string name="block_close_app">Tutup %1$s</string>
+    <string name="block_go_home">Ke layar utama</string>
+    <string name="block_until">Sampai %1$s</string>
+
+    <string name="block_reason_break">Kamu sedang istirahat.</string>
+    <string name="block_reason_focus">Sesi fokus sedang berlangsung.</string>
+    <string name="block_reason_now">Sedang dikunci.</string>
+    <string name="block_reason_limit_daily">Batas hari ini sudah habis.</string>
+    <string name="block_reason_limit_hourly">Batas jam ini sudah habis.</string>
+    <string name="block_reason_cycle_rest">Waktunya istirahat.</string>
+    <string name="block_reason_schedule">Di luar jam yang diizinkan.</string>
+    <string name="block_reason_manual_lock">Kamu mengunci aplikasi ini.</string>
+    <string name="block_reason_all_locked">Semua sedang dikunci</string>
+    <string name="block_reason_bedtime">Sudah waktunya tidur.</string>
+    <string name="block_reason_total_limit">Waktu layar hari ini sudah habis.</string>
+    <string name="block_reason_pause">Jeda sebentar sebelum membukanya.</string>
+
+    <!-- Pause before opening -->
+    <string name="pause_title">Tarik napas dulu</string>
+    <string name="pause_question">Masih mau membuka %1$s?</string>
+    <string name="pause_dont_open">Jangan buka</string>
+    <string name="pause_open">Buka %1$s</string>
+    <plurals name="pause_countdown_started">
+        <item quantity="other">Hitung mundur dimulai, %1$d detik.</item>
+    </plurals>
+    <string name="pause_countdown_done">Hitung mundur selesai.</string>
+    <string name="usage_warning_half">Setengah waktumu di %1$s sudah terpakai</string>
+    <string name="usage_warning_one_min">Sisa 1 mnt di %1$s</string>
+    <string name="usage_warning_final">%1$s terkunci dalam 3 detik</string>
+    <string name="app_timer_left">sisa %1$s</string>
+    <string name="app_timer_app">" · %1$s"</string>
+    <string name="app_timer_a11y">sisa %1$s di %2$s</string>
+
+    <!-- Accessibility disclosure and restricted settings -->
+    <string name="perms_disclosure_title">Akses aksesibilitas</string>
+    <string name="perms_disclosure_reads_label">Yang dibaca</string>
+    <string name="perms_disclosure_reads">Aplikasi mana yang ada di layar.</string>
+    <string name="perms_disclosure_why_label">Alasan</string>
+    <string name="perms_disclosure_why">Untuk memblokir aplikasi begitu dibuka.</string>
+    <string name="perms_disclosure_never_label">Tidak pernah</string>
+    <string name="perms_disclosure_never">Pesan, sandi, atau ketikanmu. Apa yang dipelajari tidak pernah dijual.</string>
+    <string name="perms_disclosure_footer">Nonaktifkan kapan saja di Setelan Android.</string>
+    <string name="perms_disclosure_privacy">Kebijakan privasi</string>
+    <string name="perms_disclosure_agree">Setuju dan buka Setelan</string>
+    <string name="perms_disclosure_no">Tidak, terima kasih</string>
+    <string name="perms_restricted_title">Izinkan setelan terbatas</string>
+    <string name="perms_restricted_body">Info aplikasi → ⋮ → Izinkan setelan terbatas</string>
+    <string name="perms_restricted_open_app_info">Buka info aplikasi</string>
+    <string name="perms_restricted_open_accessibility">Buka setelan Aksesibilitas</string>
+    <string name="perms_disclosure_save_failed">Tidak dapat menyimpan pilihanmu. Coba lagi.</string>
+</resources>

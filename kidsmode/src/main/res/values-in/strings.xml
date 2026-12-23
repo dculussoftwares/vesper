@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kids_perms_body">Android memerlukan ini sebelum Vesper Kids bisa membagikan pemakaian aplikasi kepada orang tuamu.</string>
+    <string name="kids_perms_disclosure_reads">Aplikasi mana yang ada di layarmu.</string>
+    <string name="kids_perms_disclosure_why">Untuk menampilkan layar blokir saat aplikasi yang diblokir orang tuamu dibuka, dan membagikan waktu layar kepada mereka.</string>
+    <string name="kids_perms_disclosure_never">Membaca pesan, sandi, atau ketikan. Tidak pernah dijual. Hanya dibagikan kepada orang tua yang kamu tautkan.</string>
+    <string name="kids_perms_disclosure_title">Vesper Kids menggunakan layanan Aksesibilitas</string>
+    <string name="kids_battery_strong">Sangat disarankan di ponsel ini: tanpanya, Android bisa menghentikan pemblokiran di latar belakang.</string>
+    <string name="foreground_service_description">Vesper Kids melihat aplikasi mana yang ada di layarmu agar bisa memblokir aplikasi yang dipilih orang tuamu. Vesper Kids tidak pernah membaca pesan, sandi, atau ketikan. Tidak ada yang dijual, dan data hanya dibagikan kepada orang tua yang kamu tautkan.</string>
+    <!-- Link (show code) and consent -->
+    <string name="kids_link_title">Tunjukkan ke\norang tuamu</string>
+    <string name="kids_link_subtitle">Mereka memindainya dari ponsel mereka.</string>
+    <string name="kids_link_expires">Kode berlaku %1$s lagi</string>
+    <string name="kids_link_qr_description">Kode QR untuk dipindai orang tua</string>
+    <string name="kids_link_failed">Tidak bisa mendapatkan kode. Periksa koneksi dan coba lagi.</string>
+    <string name="kids_link_retry">Coba lagi</string>
+    <string name="kids_consent_heading">Izinkan %1$s\nmengelola ponsel ini?</string>
+    <string name="kids_consent_match">Pastikan ponsel %1$s menampilkan</string>
+    <string name="kids_consent_can_do">%1$s akan bisa</string>
+    <string-array name="kids_consent_list">
+        <item>Melihat waktu layar dan aplikasi yang sedang dibuka</item>
+        <item>Memblokir aplikasi dan menetapkan batas waktu</item>
+        <item>Menetapkan batas harian dan waktu tidur</item>
+        <item>Mengunci ponsel untuk waktu belajar</item>
+        <item>Menjawab permintaan waktu tambahanmu</item>
+    </string-array>
+    <string name="kids_consent_note">Kamu bisa memutus tautan kapan saja dari aplikasi ini. %1$s akan mendapat notifikasi jika kamu melakukannya.</string>
+    <string name="kids_consent_allow">Izinkan dan tautkan</string>
+    <string name="kids_consent_cancel">Nanti saja</string>
+    <string name="kids_linked_toast">Tertaut dengan %1$s</string>
+    <string name="kids_parent_fallback">orang tuamu</string>
+    <!-- Ask for more time -->
+    <string name="kids_ask_button">Minta waktu tambahan ke %1$s</string>
+    <string name="kids_ask_how_much">TAMBAH BERAPA LAMA?</string>
+    <string name="kids_ask_sent">Permintaan dikirim ke %1$s</string>
+    <string name="kids_ask_sent_hint">Kamu akan mendapat notifikasi saat dijawab.</string>
+    <string name="kids_consent_expired">Kode ini sudah kedaluwarsa atau sudah dipakai. Tunjukkan kode QR baru ke orang tuamu.</string>
+    <string name="kids_consent_new_code">Tampilkan kode baru</string>
+    <string name="kids_consent_network">Tidak bisa menghubungi server. Periksa koneksi dan coba lagi.</string>
+    <string name="kids_consent_failed">Terjadi kesalahan. Coba lagi.</string>
+    <!-- Home -->
+    <string name="kids_home_notice_app">Vesper Kids · sekarang</string>
+    <string name="kids_home_notice_title">Ponsel ini dikelola oleh %1$s</string>
+    <string name="kids_home_notice_body">Waktu layar dan pemakaian aplikasi dibagikan kepada %1$s.</string>
+    <string name="kids_home_today">Hari ini</string>
+    <string name="kids_home_rules">Aturan dari %1$s</string>
+    <string name="kids_home_locked">%1$s sedang mengunci beberapa aplikasi di ponsel ini.</string>
+    <string name="kids_home_no_rules">%1$s belum membuat aturan apa pun.</string>
+    <string name="kids_home_unlink">Putuskan tautan dengan %1$s</string>
+    <string name="kids_share_log">Bagikan log pemblokiran</string>
+    <string name="kids_share_log_subject">Log pemblokiran Vesper Kids</string>
+    <string name="kids_share_log_empty">Belum ada log pemblokiran. Buka aplikasi yang diblokir, lalu coba lagi.</string>
+    <string name="kids_share_log_chooser">Bagikan log pemblokiran</string>
+    <string name="kids_home_blocking_off_title">Pemblokiran mati di ponsel ini</string>
+    <string name="kids_home_blocking_off_body">Aturan dari %1$s belum bisa berjalan. Aktifkan Akses data penggunaan, Tampilkan di atas aplikasi lain, dan Notifikasi, atau Aksesibilitas.</string>
+    <string name="kids_home_blocking_off_turn_on">Aktifkan</string>
+    <string name="kids_home_blocking_off_body_stuck">Aturan dari %1$s belum bisa berjalan. Aksesibilitas berhenti: nonaktifkan lalu aktifkan lagi Vesper Kids di setelan Aksesibilitas.</string>
+    <string name="kids_home_restricted_title">Penggunaan latar belakang dibatasi</string>
+    <string name="kids_home_restricted_body">Android menghentikan Vesper Kids di latar belakang, jadi aturan dari %1$s mungkin tidak berjalan. Pilih Tidak dibatasi di Info aplikasi.</string>
+    <string name="kids_home_restricted_open">Buka info aplikasi</string>
+    <string name="kids_home_keep_running_title">Jaga Vesper Kids tetap berjalan</string>
+    <string name="kids_home_keep_running_body">Ponsel ini bisa menghentikan Vesper Kids dengan sendirinya. Izinkan Vesper Kids mulai otomatis di setelan ponselmu.</string>
+    <string name="kids_home_keep_running_open">Buka setelan</string>
+    <!-- Daily limit, bedtime, bonus time -->
+    <string name="kids_family_daily">Batas harian: %1$s waktu layar</string>
+    <string name="kids_family_left">Sisa %1$s hari ini</string>
+    <string name="kids_family_used_up">Waktu layar hari ini sudah habis.</string>
+    <string name="kids_family_bedtime">Waktu tidur: %1$s sampai %2$s</string>
+    <plurals name="kids_family_bonus">
+        <item quantity="other">%1$s memberimu %2$d menit tambahan hari ini</item>
+    </plurals>
+    <plurals name="kids_family_app_bonus">
+        <item quantity="other">%1$s memberimu %2$d menit tambahan di %3$s</item>
+    </plurals>
+    <string name="kids_family_app_bonus_until">Terbuka sampai %1$s</string>
+    <string name="kids_rule_limit_daily">%1$d mnt sehari</string>
+    <string name="kids_rule_limit_hourly">%1$d mnt per jam</string>
+    <string name="kids_rule_cycle">Pakai %1$d mnt · istirahat %2$d mnt</string>
+    <string name="kids_rule_schedule">%1$s · %2$s–%3$s</string>
+    <string name="kids_rule_now">Sesi fokus · %1$d mnt</string>
+    <string name="kids_unlink_title">Putuskan tautan dengan %1$s?</string>
+    <string name="kids_unlink_body">%1$s akan diberi tahu. Pemblokiran dan berbagi waktu layar berhenti di ponsel ini.</string>
+    <string name="kids_unlink_confirm">Putuskan tautan</string>
+    <string name="kids_unlink_keep">Tetap tertaut</string>
+    <string name="kids_unlinked_toast">Tautan diputus. %1$s sudah diberi tahu.</string>
+    <string name="kids_unlink_network">Tidak bisa menghubungi server. Periksa koneksi dan coba lagi.</string>
+    <string name="kids_unlink_failed">Tidak bisa memutus tautan. Coba lagi.</string>
+    <!-- Reminders and answers -->
+    <string name="kids_remind_channel">Pengingat dari orang tuamu</string>
+    <string name="kids_remind_title_accessibility">%1$s memintamu mengaktifkan lagi Aksesibilitas</string>
+    <string name="kids_remind_title_usage">%1$s memintamu mengaktifkan lagi Akses data penggunaan</string>
+    <string name="kids_remind_title_overlay">%1$s memintamu mengaktifkan lagi Tampilkan di atas aplikasi lain</string>
+    <string name="kids_remind_title_notifications">%1$s memintamu mengaktifkan lagi Notifikasi</string>
+    <string name="kids_remind_title_other">%1$s memintamu mengaktifkan lagi sebuah izin</string>
+    <string name="kids_remind_text">Pemblokiran di ponsel ini dijeda sampai izin diaktifkan lagi.</string>
+    <string name="kids_answer_channel">Jawaban dari orang tuamu</string>
+    <plurals name="kids_answer_approved_title">
+        <item quantity="other">%1$s memberimu %2$d menit tambahan</item>
+    </plurals>
+    <string name="kids_answer_approved_text">%1$s bisa dibuka lagi.</string>
+    <string name="kids_answer_denied_title">Kata %1$s, belum boleh dulu</string>
+    <string name="kids_answer_denied_text">Tidak ada waktu tambahan di %1$s.</string>
+    <!-- Persistent monitoring notification -->
+    <string name="kids_managed_by">Dikelola oleh ponsel %1$s</string>
+    <string name="kids_monitoring_channel">Dikelola orang tua</string>
+    <string name="kids_monitoring_channel_description">Selalu ditampilkan selama ponsel ini tertaut dengan orang tua.</string>
+
+    <!-- Block screen overrides -->
+    <string name="block_reason_manual_lock">Orang tuamu mengunci aplikasi ini.</string>
+    <plurals name="block_cycle_rule">
+        <item quantity="other">Aturan orang tuamu: %1$d mnt terbuka, lalu %2$d mnt terkunci. Kamu sudah memakai %3$d menit.</item>
+    </plurals>
+</resources>

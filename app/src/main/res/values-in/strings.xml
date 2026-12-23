@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_home">Beranda</string>
+    <string name="tab_block">Blokir</string>
+    <string name="tab_devices">Keluarga</string>
+    <string name="tab_insights">Wawasan</string>
+    <!-- Push notifications -->
+    <string name="push_channel_name">Permintaan</string>
+    <string name="push_protection_channel_name">Peringatan perlindungan</string>
+    <string name="push_restored_accessibility">%1$s: Aksesibilitas aktif lagi</string>
+    <string name="push_restored_usage">%1$s: Akses data penggunaan aktif lagi</string>
+    <string name="push_restored_overlay">%1$s: Tampilkan di atas aplikasi lain aktif lagi</string>
+    <string name="push_restored_notifications">%1$s: Notifikasi aktif lagi</string>
+    <string name="push_restored_other">%1$s: Sebuah izin aktif lagi</string>
+    <string name="push_restored_text">Kamu tidak perlu melakukan apa-apa.</string>
+    <string name="push_offline_title">%1$s sedang offline</string>
+    <string name="push_offline_text">Sudah sehari tidak ada kabar. Perubahan diterapkan saat ponsel online lagi.</string>
+    <string name="push_request_title">%1$s</string>
+    <plurals name="push_request_text">
+        <item quantity="other">Tambah %1$d menit untuk %2$s?</item>
+    </plurals>
+    <string name="push_request_approve">Setujui %1$s</string>
+    <string name="push_request_deny">Tidak</string>
+    <!-- Tamper alerts -->
+    <string name="push_alert_accessibility">Aksesibilitas dinonaktifkan di %1$s</string>
+    <string name="push_alert_usage">Akses data penggunaan dinonaktifkan di %1$s</string>
+    <string name="push_alert_overlay">Tampilkan di atas aplikasi lain dinonaktifkan di %1$s</string>
+    <string name="push_alert_notifications">Notifikasi dinonaktifkan di %1$s</string>
+    <string name="push_alert_other">Sebuah izin dinonaktifkan di %1$s</string>
+    <string name="push_alert_text">Pemblokiran di ponsel ini dijeda sampai izin diaktifkan lagi.</string>
+    <string name="push_unlinked_title">Tautan %1$s diputus</string>
+    <string name="push_unlinked_text">Ponsel ini tidak lagi dikelola dari akunmu.</string>
+
+    <!-- Analytics consent -->
+    <string name="consent_title">Bantu kami hitung\nwaktu yang hilang</string>
+    <string name="consent_body">Vesper gratis dan bersumber terbuka. Bagikan statistik anonim, dan setahun sekali kami akan membagikan apa yang kami pelajari tentang berapa banyak waktu kita semua habis di ponsel (lewat email, jika kamu punya akun).</string>
+    <string name="consent_sent_label">Yang dikirim</string>
+    <string name="consent_sent">Fitur yang kamu pakai, ditambah waktu layar harian dan aplikasi teratasmu, dibulatkan, serta laporan error. Tidak pernah nama, email, pesan, atau apa yang kamu ketik. Data dikirim ke server kami sendiri dan ke Google Analytics; nama aplikasi dan laporan error tidak pernah dikirim ke Google.</string>
+    <string name="consent_never_label">Janji kami</string>
+    <string name="consent_never">Kami tidak pernah menjual datamu. Tidak ada statistik penggunaan yang dikirim sebelum kamu setuju.</string>
+    <string name="consent_open_label">Cek sendiri</string>
+    <string name="consent_open">Kode yang mengirimnya bersifat publik, seperti bagian Vesper lainnya.</string>
+    <string name="consent_share">Bagikan statistik anonim</string>
+    <string name="consent_decline">Tidak, terima kasih</string>
+    <string name="consent_footer">Jika kamu menolak, kami hanya menghitung bahwa ada yang menolak. Ubah kapan saja di Akun.</string>
+
+    <!-- Widget and Quick Settings tile -->
+    <string name="widget_description">Waktu layar, batas, dan Istirahat dulu</string>
+    <string name="widget_today">Hari ini</string>
+    <string name="widget_goal">dari target %1$s</string>
+    <string name="widget_screen_time_description">Waktu layar hari ini: %1$s dari target %2$s</string>
+    <string name="widget_no_access">Izinkan akses data penggunaan untuk melihat waktu layar</string>
+    <string name="widget_no_limits">Tidak ada batas waktu hari ini</string>
+    <string name="widget_time_left">sisa %1$s</string>
+    <string name="widget_used_up">Habis</string>
+    <plurals name="widget_apps_more">
+        <item quantity="other">%1$s dan %2$d lainnya</item>
+    </plurals>
+    <string name="widget_limit_description">%1$s: %2$s</string>
+    <string name="widget_take_break">Istirahat dulu</string>
+    <string name="widget_break_until">Istirahat sampai %1$s</string>
+    <string name="tile_label">Istirahat dulu</string>
+    <string name="tile_until">Sampai %1$s</string>
+    <string name="widget_preview_goal">dari target 3j</string>
+    <string name="widget_preview_row_one">Instagram · sisa 12 mnt</string>
+    <string name="widget_preview_row_two">YouTube · sisa 45 mnt</string>
+</resources>
