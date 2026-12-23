@@ -21,4 +21,7 @@ tags:
 - assertVisible: "Tap to end early"
 - tapOn: "Tap to end early"
 - assertVisible: "Break ended"
+- swipe:
+    start: 50%, 35%
+    end: 50%, 75%
 - assertVisible: "Screen time today"
