@@ -22,13 +22,16 @@ tags:
 - tapOn: "Continue.*"
 - assertVisible: "Set the rule"
 - assertVisible: "Repeat on"
-- assertVisible: "Summary"
-# Step 3 scrolls and "Turn on block" is its last item, below the fold on the CI emulator. Swipe up from the Summary
-# card: scrollUntilVisible would start in the middle of the screen, which is the "Drag to set" ruler, and change the
-# minutes instead of scrolling.
+# Step 3 scrolls: the summary and "Turn on block" are its last items, below the fold on the CI emulator. Swipe up from
+# the bottom edge: scrollUntilVisible would start in the middle of the screen, which is the "Drag to set" ruler, and
+# change the minutes instead of scrolling.
 - swipe:
     start: 50%, 90%
     end: 50%, 35%
+- swipe:
+    start: 50%, 90%
+    end: 50%, 35%
+- assertVisible: "Summary"
 - assertVisible: "Turn on block"
 - tapOn: "Turn on block"
 - assertVisible: "Block is on"
