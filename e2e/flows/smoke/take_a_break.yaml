@@ -16,6 +16,10 @@ tags:
 - tapOn: "1h"
 - assertVisible: "Start 1h break"
 - tapOn: "Start 1h break"
+# On a short screen the tab bar covers the bottom of the tile.
+- swipe:
+    start: 50%, 65%
+    end: 50%, 35%
 - assertVisible: "Tap to end early"
 - tapOn: "Tap to end early"
 - assertVisible: "Break ended"
