@@ -245,7 +245,7 @@ Each row lists the module, the copy (verbatim; `{x}` = bound value) and the beha
 - Child card per linked phone (`pinkCard`): name · `OnlinePill` "Online" (offline: hide the pulse, text "Offline") ·
   "Today" h:mm · "Using now" app · "Battery" n% · request row "Wants {n} more min on {app}" + "Review" → child screen.
   No linked phone: white row "Link a child's phone" + pink "+" circle → scan (or the shipped sign-in gate).
-- **Take a break sheet:** "Take a break" · "Every distracting app locks. Calls and messages still work." · value
+- **Take a break sheet:** "Take a break" · "Every app locks except calls, texts, alarms and your always-allowed apps." · value
   (88/200) + unit · `TickRuler` 5–120 step 5 (passed orange, current ink) · presets 15 min / 30 min / 1h / 1h 30m
   (selected ink) · `Orange` "Start {30 min} break" → toast "Break started: {30 min}". Durations use `fm()`:
   `<60 → "N min"`, whole hours "Nh", else "Nh Mm".

@@ -15,7 +15,7 @@
     <string name="auth_create_subtitle">So you can manage your child\'s phone and keep your blocks when you switch phones.</string>
     <string name="auth_continue">Continue</string>
     <string name="auth_have_account">Already have an account?</string>
-    <string name="auth_subtitle">Your account keeps blocks and linked phones in sync.</string>
+    <string name="auth_subtitle">You only need an account to link a child\'s phone.</string>
     <string name="auth_google_glyph" translatable="false">G</string>
     <string name="auth_google">Continue with Google</string>
     <string name="auth_or_email">or with email</string>

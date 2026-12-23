@@ -292,7 +292,7 @@ internal fun V5SheetSample(modifier: Modifier = Modifier) {
     V5SheetSurface(contentSpacing = 14.dp, modifier = modifier) {
         Text("Sheet title", style = VesperTheme.type.heading, color = VesperTheme.colors.ink)
         Text(
-            "Every distracting app locks. Calls and messages still work.",
+            "Every app locks except calls, texts, alarms and your always-allowed apps.",
             style = VesperTheme.type.body,
             color = VesperTheme.colors.textSecondary,
         )
