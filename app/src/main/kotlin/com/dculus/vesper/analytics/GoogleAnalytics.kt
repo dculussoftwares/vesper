@@ -61,7 +61,10 @@ class FirebaseGoogleAnalytics(
     }
 }
 
-/** Which events and properties go to Google. App names never do: which apps someone uses or blocks stays with us. */
+/**
+ * Which events and properties go to Google. App names never do: which apps someone uses or blocks stays with us.
+ * Crash reports never do either.
+ */
 object GoogleAnalyticsEvent {
     private const val MAX_VALUE_LENGTH = 100
     private const val SCREEN_NAME = "screen_name"
@@ -73,7 +76,7 @@ object GoogleAnalyticsEvent {
         event: String,
         properties: Map<String, Any?>,
     ): Map<String, Any>? {
-        if (event in APP_NAME_EVENTS) return null
+        if (event in APP_NAME_EVENTS || event == AnalyticsEvents.APP_CRASH) return null
         return buildMap {
             properties.forEach { (key, value) ->
                 if (value == null || key in APP_NAME_PROPS) return@forEach

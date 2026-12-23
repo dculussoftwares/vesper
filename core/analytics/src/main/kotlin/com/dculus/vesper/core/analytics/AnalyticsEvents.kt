@@ -14,6 +14,9 @@ object AnalyticsEvents {
     /** Anonymous, like [CONSENT_DECLINED]: sharing was on and was turned off in Account. */
     const val ANALYTICS_TURNED_OFF = "analytics_turned_off"
     const val APP_OPEN = "app_open"
+
+    /** On the next start after a crash, ANR, native crash or low-memory kill. To our own server only. */
+    const val APP_CRASH = "app_crash"
     const val SCREEN_VIEW = "screen_view"
 
     /** Once a day, for the previous day: screen time, unlocks, blocks that fired, active blocks, goal met. */
@@ -97,5 +100,12 @@ object AnalyticsEvents {
         const val GOAL_MET = "goal_met"
         const val RANK = "rank"
         const val COUNT = "count"
+        const val KIND = "kind"
+
+        /** Exception class names, outermost first. Never messages. */
+        const val EXCEPTION = "exception"
+
+        /** Our own stack frames, `;` separated. */
+        const val FRAMES = "frames"
     }
 }

@@ -4,6 +4,8 @@ import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import com.dculus.vesper.analytics.AnalyticsScheduler
+import com.dculus.vesper.analytics.CrashRecords
+import com.dculus.vesper.analytics.CrashReporter
 import com.dculus.vesper.analytics.OpenPanelAnalytics
 import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
@@ -50,12 +52,17 @@ class VesperApp :
     lateinit var analytics: OpenPanelAnalytics
 
     @Inject
+    lateinit var crashReporter: CrashReporter
+
+    @Inject
     lateinit var watchdogScheduler: EngineWatchdogScheduler
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
     override fun onCreate() {
+        // First, so a crash while the app is being put together is caught too. Writes only while sharing is on.
+        CrashRecords.of(this, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE).install()
         super.onCreate()
         // Kept in release builds too: the person can share it from Profile when blocking misbehaves.
         // It never leaves the phone on its own.
@@ -68,7 +75,10 @@ class VesperApp :
         // Every 15 minutes: bring the standby service back and say so when nothing can block.
         watchdogScheduler.schedule()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        scope.launch { analytics.syncGoogle() } // on only while sharing is on
+        scope.launch {
+            analytics.syncConsent() // Google and crash recording are on only while sharing is on
+            crashReporter.report()
+        }
         scope.launch { pushTokenSync.run() }
     }
 }

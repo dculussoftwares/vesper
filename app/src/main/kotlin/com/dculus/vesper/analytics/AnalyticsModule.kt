@@ -90,6 +90,7 @@ object AnalyticsModule {
         linked: LinkedDevicesRepository,
         clock: Clock,
         google: GoogleAnalytics,
+        crashes: CrashRecords,
     ): OpenPanelAnalytics {
         val firstInstall = runCatching { packageInfo(context).firstInstallTime }.getOrDefault(0L)
         val installSource = installSource(context)
@@ -116,6 +117,7 @@ object AnalyticsModule {
             },
             scheduleUpload = scheduler::scheduleUpload,
             google = google,
+            crashes = crashes,
         )
     }
 
@@ -144,4 +146,36 @@ object AnalyticsModule {
             else -> "other"
         }
     }
+}
+
+/** Crash reports: the second producer of events for the same queue. */
+@Module
+@InstallIn(SingletonComponent::class)
+object CrashReportModule {
+    @Provides
+    @Singleton
+    fun crashRecords(
+        @ApplicationContext context: Context,
+    ): CrashRecords = CrashRecords.of(context, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+
+    @Provides
+    @Singleton
+    fun exitHistory(
+        @ApplicationContext context: Context,
+    ): ExitHistory =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            SystemExitHistory(context, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
+        } else {
+            NoExitHistory
+        }
+
+    @Provides
+    @Singleton
+    fun crashReporter(
+        records: CrashRecords,
+        exits: ExitHistory,
+        store: AnalyticsStore,
+        analytics: OpenPanelAnalytics,
+        clock: Clock,
+    ): CrashReporter = CrashReporter(records, exits, store, analytics, clock)
 }

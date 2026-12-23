@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.dculus.vesper.core.analytics.AnalyticsConsent
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -64,12 +65,45 @@ class AnalyticsStore(
         store.edit { it[LAST_SUMMARY_DAY] = epochDay }
     }
 
-    private companion object {
-        /** 1: OpenPanel only. 2: Google Analytics too. Raise it when the consent screen promises something new. */
-        const val CONSENT_TEXT_VERSION = 2
-        val CONSENT_VERSION = intPreferencesKey("consentVersion")
-        val CONSENT = stringPreferencesKey("consent")
-        val INSTALL_ID = stringPreferencesKey("installId")
-        val LAST_SUMMARY_DAY = longPreferencesKey("lastSummaryDay")
+    /**
+     * Counts the crash report [signature] towards [day]. False when it was already counted that day, or the day has
+     * [max] reports.
+     */
+    suspend fun countCrash(
+        day: Long,
+        signature: String,
+        max: Int,
+    ): Boolean {
+        var counted = false
+        store.edit {
+            val sent = if (it[CRASH_DAY] == day) it[CRASH_SIGNATURES].orEmpty() else emptySet()
+            counted = sent.size < max && signature !in sent
+            if (counted) {
+                it[CRASH_DAY] = day
+                it[CRASH_SIGNATURES] = sent + signature
+            }
+        }
+        return counted
+    }
+
+    suspend fun forgetCrashes() {
+        store.edit {
+            it.remove(CRASH_DAY)
+            it.remove(CRASH_SIGNATURES)
+        }
+    }
+
+    internal companion object {
+        /**
+         * 1: OpenPanel only. 2: Google Analytics too. 3: crash reports. Raise it when the consent screen promises
+         * something new.
+         */
+        const val CONSENT_TEXT_VERSION = 3
+        private val CRASH_DAY = longPreferencesKey("crashDay")
+        private val CRASH_SIGNATURES = stringSetPreferencesKey("crashSignatures")
+        private val CONSENT_VERSION = intPreferencesKey("consentVersion")
+        private val CONSENT = stringPreferencesKey("consent")
+        private val INSTALL_ID = stringPreferencesKey("installId")
+        private val LAST_SUMMARY_DAY = longPreferencesKey("lastSummaryDay")
     }
 }

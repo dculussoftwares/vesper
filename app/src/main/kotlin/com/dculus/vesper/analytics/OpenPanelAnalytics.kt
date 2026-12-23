@@ -22,7 +22,8 @@ import java.time.Instant
  * One lock orders consent changes, queue writes and sends: once [decline] returns, no event captured before it can
  * still go out, even one that was in the middle of an upload ([sendIfAllowed]).
  *
- * The same events, without app names, also go to [google] under the same consent.
+ * The same events, without app names and without crash reports, also go to [google] under the same consent.
+ * [crashes] records only while that consent holds.
  */
 class OpenPanelAnalytics(
     private val store: AnalyticsStore,
@@ -33,6 +34,7 @@ class OpenPanelAnalytics(
     private val superProperties: suspend () -> Map<String, Any?>,
     private val scheduleUpload: () -> Unit,
     private val google: GoogleAnalytics = NoGoogleAnalytics,
+    private val crashes: CrashRecords? = null,
 ) : Analytics,
     AnalyticsConsentController {
     private val mutex = Mutex()
@@ -44,7 +46,21 @@ class OpenPanelAnalytics(
         properties: Map<String, Any?>,
     ) {
         val at = clock.instant()
-        scope.launch { if (contained { enqueue(event, properties, at) } == true) scheduleUpload() }
+        scope.launch { trackAt(event, properties, at) }
+    }
+
+    /** [track], but returns only once the event is in the queue (or dropped). */
+    suspend fun trackNow(
+        event: String,
+        properties: Map<String, Any?>,
+    ) = trackAt(event, properties, clock.instant())
+
+    private suspend fun trackAt(
+        event: String,
+        properties: Map<String, Any?>,
+        at: Instant,
+    ) {
+        if (contained { enqueue(event, properties, at) } == true) scheduleUpload()
     }
 
     override suspend fun grant() {
@@ -53,6 +69,8 @@ class OpenPanelAnalytics(
                 if (store.consent.first() == AnalyticsConsent.GRANTED) return@withLock false
                 store.setConsent(AnalyticsConsent.GRANTED)
                 google.start()
+                crashes?.forbid() // nothing from before this yes
+                contained { crashes?.allow(clock.millis()) }
                 true
             }
         // Awaited, so the acceptance is the first event of this install id.
@@ -66,6 +84,7 @@ class OpenPanelAnalytics(
                 if (before == AnalyticsConsent.DECLINED) return@withLock false
                 store.setConsent(AnalyticsConsent.DECLINED)
                 google.stop()
+                crashes?.forbid()
                 contained { dropPersonalEvents() }
                 // The one thing a "no" sends: an anonymous count, with the app version and nothing else.
                 val event =
@@ -97,20 +116,31 @@ class OpenPanelAnalytics(
     suspend fun finishRevocation() =
         mutex.withLock {
             val consent = store.consent.first()
-            if (consent != AnalyticsConsent.GRANTED) google.stop()
+            if (consent != AnalyticsConsent.GRANTED) {
+                google.stop()
+                crashes?.forbid()
+            }
             // Undecided is not a "no": someone asked again about a new consent text keeps their id until they answer.
             if (consent == AnalyticsConsent.DECLINED) dropPersonalEvents()
         }
 
     /**
-     * Makes Google's switch match the saved answer; call it on every app start. The SDK remembers its switch on its
-     * own, so it can be wrong after an answer the process did not live to finish, or after a new consent text.
+     * Makes Google's switch and the crash recorder match the saved answer; call it on every app start. Both remember
+     * their switch on their own, so it can be wrong after an answer the process did not live to finish, or after a
+     * new consent text.
      */
-    suspend fun syncGoogle() =
+    suspend fun syncConsent() =
         mutex.withLock {
             // An answer that cannot be read counts as "not yes".
             val consent = contained { store.consent.first() }
-            if (consent == AnalyticsConsent.GRANTED) google.start() else google.stop()
+            if (consent == AnalyticsConsent.GRANTED) {
+                google.start()
+                contained { crashes?.allow(clock.millis()) }
+            } else {
+                google.stop()
+                crashes?.forbid()
+            }
+            Unit
         }
 
     /** Sends [body] unless sharing is off and it is not an anonymous count; a dropped event counts as done. */
@@ -138,6 +168,7 @@ class OpenPanelAnalytics(
     private suspend fun dropPersonalEvents() {
         queue.retain(OpenPanelPayload::isAnonymous)
         store.forgetInstallId()
+        store.forgetCrashes()
     }
 
     /** Stats are optional: a full or broken disk must never crash the app, so storage errors only drop the event. */

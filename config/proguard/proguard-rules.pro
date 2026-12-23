@@ -24,3 +24,5 @@
 # Readable crash stack traces.
 -keepattributes SourceFile, LineNumberTable
 -renamesourcefileattribute SourceFile
+# Our classes stay under com.dculus.vesper (names still shortened): Vesper's crash reports keep only those frames.
+-keeppackagenames com.dculus.vesper.**

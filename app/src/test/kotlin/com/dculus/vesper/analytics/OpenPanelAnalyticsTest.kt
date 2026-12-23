@@ -268,12 +268,12 @@ class OpenPanelAnalyticsTest {
     @Test
     fun `at app start google matches the saved answer, even one that was interrupted`() =
         runBlocking {
-            analytics.syncGoogle()
+            analytics.syncConsent()
             // The app died right after saving each answer, before Google was told.
             store.setConsent(AnalyticsConsent.GRANTED)
-            analytics.syncGoogle()
+            analytics.syncConsent()
             store.setConsent(AnalyticsConsent.DECLINED)
-            analytics.syncGoogle()
+            analytics.syncConsent()
             assertEquals(listOf("stop", "start", "stop"), googleCalls)
         }
 
@@ -288,7 +288,7 @@ class OpenPanelAnalyticsTest {
                         throw IOException("unreadable")
                 }
             OpenPanelAnalytics(AnalyticsStore(broken), queue, trackScope, clock, "15", { emptyMap() }, {}, google)
-                .syncGoogle()
+                .syncConsent()
             assertEquals(listOf("stop"), googleCalls)
         }
 }

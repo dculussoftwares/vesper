@@ -21,6 +21,10 @@ Common to both apps
 
 ## Vesper (parent / main app)
 
+**Owner action before the next release:** in Play Console → App content → Data safety (Vesper), add **App info and
+performance → Crash logs** and **Diagnostics** as in the table below. The release with crash reports must not go out
+before the form says so. The Vesper Kids form does not change.
+
 Collection is optional: with no account and stats off, nothing leaves the device (except one anonymous "said no"
 count when the person declines stats).
 
@@ -34,10 +38,12 @@ count when the person declines stats).
 | App activity | App interactions (opt-in stats: screens and features used, daily screen time and unlocks, rounded) | Yes | No | Yes (asked on first start) | Analytics |
 | App activity | Installed apps (opt-in stats: packages of apps put in a block, top 5 used / blocked apps per day; to our own server only, never to Google) | Yes | No | Yes | Analytics |
 | Device or other IDs | Random install ID and Google Analytics app instance ID for opt-in stats (not the account or advertising ID) | Yes | No | Yes | Analytics |
+| App info and performance | Crash logs (opt-in: exception class names and our own stack frames, no messages; to our own server only) | Yes | No | Yes | Analytics |
+| App info and performance | Diagnostics (opt-in: ANRs and low-memory kills; to our own server only) | Yes | No | Yes | Analytics |
 | Location | Approximate location (country and city estimated from the IP address by our self-hosted OpenPanel and Google Analytics; the IP is not stored) | Yes | No | Yes | Analytics |
 
 Not collected: precise location, contacts, messages, photos/videos, audio, files, calendar, health, financial info, web
-browsing history, crash logs or diagnostics, the full list of apps installed on the parent phone (only the packages
+browsing history, the full list of apps installed on the parent phone (only the packages
 named above).
 
 Blocking log: the app keeps a local diagnostics log (foreground apps and block decisions, capped at about 1 MB) in

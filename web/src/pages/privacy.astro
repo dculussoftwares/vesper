@@ -10,7 +10,7 @@ import { CONTACT_EMAIL } from "../lib/site";
 >
   <section class="wrap policy-head" aria-labelledby="policy-title">
     <h1 id="policy-title">Privacy policy</h1>
-    <p class="muted">Vesper and Vesper Kids. Last updated: 22 December 2026.</p>
+    <p class="muted">Vesper and Vesper Kids. Last updated: 23 December 2026.</p>
     <ul class="short" aria-label="The short version">
       <li>No ads, no advertising ID, never sold. The app shares anonymous stats only if you say yes; this website uses
         Google Analytics, with no advertising features.</li>
@@ -72,7 +72,7 @@ import { CONTACT_EMAIL } from "../lib/site";
     </ul>
 
     <h2 id="anonymous-stats">Anonymous stats (only if you say yes)</h2>
-    <p>When Vesper first opens, it asks whether you want to share anonymous stats. No usage stats are sent until you
+    <p>When Vesper first opens, it asks whether you want to share anonymous stats. No usage stats or crash reports are sent until you
       tap "Share anonymous stats"; if you tap "No thanks", only the anonymous count described below is sent. You can turn it off at any time in Account. We use these stats to improve Vesper and,
       once a year, to share what we learn about how much time we all lose to our phones (by email to people with an
       account). We never sell them.</p>
@@ -82,6 +82,10 @@ import { CONTACT_EMAIL } from "../lib/site";
         unlocks and up to five most-used and most-blocked apps of the previous day. Minutes and counts are rounded.
         Each event also carries the app version, Android version, language, where the app was installed from, whether
         you are signed in and roughly how many phones you manage.</li>
+      <li><strong>Crash reports:</strong> if the app crashes, stops responding or is closed because the phone is low
+        on memory, the next time it opens it sends what kind of problem it was, the names of the error types and the
+        places in Vesper's own code where it happened, with the app version. Error messages are never sent. These go to
+        our own server only, never to Google.</li>
       <li><strong>How it is identified:</strong> by a random ID made on your phone, and a second random ID that Google
         Analytics makes for this app. Neither is your account, email or advertising ID, and both are reset when you turn
         stats off. Your IP address is used to estimate your country and city; the address itself is not stored.</li>
@@ -93,8 +97,8 @@ import { CONTACT_EMAIL } from "../lib/site";
         vesper.dculus.com, and in Google Analytics (through Firebase), which processes it for us. Google also receives
         basic device information such as your phone's model. App names are never sent to Google: which apps you use or
         block goes only to our own server. The code that sends it is public in the repository.</li>
-      <li><strong>If you said yes before Google Analytics was added:</strong> Vesper asks you again, and sends nothing
-        until you answer.</li>
+      <li><strong>If you said yes before Google Analytics or crash reports were added:</strong> Vesper asks you again,
+        and sends nothing until you answer.</li>
     </ul>
 
     <h2 id="this-website">This website</h2>
