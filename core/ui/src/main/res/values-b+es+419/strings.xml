@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One letter per weekday, Monday first -->
+    <string name="sf_day_mon">L</string>
+    <string name="sf_day_tue">M</string>
+    <string name="sf_day_wed">M</string>
+    <string name="sf_day_thu">J</string>
+    <string name="sf_day_fri">V</string>
+    <string name="sf_day_sat">S</string>
+    <string name="sf_day_sun">D</string>
+    <string name="sf_password_show_description">Mostrar contraseña</string>
+    <string name="sf_password_hide_description">Ocultar contraseña</string>
+    <string name="sf_loading">Cargando</string>
+    <string name="v5_toggle_on">Activado</string>
+    <string name="v5_toggle_off">Desactivado</string>
+    <string name="v5_password_show">Mostrar</string>
+    <string name="v5_password_hide">Ocultar</string>
+    <string name="v5_tag_protection_off">Sin protección</string>
+    <string name="v5_tag_request">Solicitud</string>
+    <string name="v5_online">En línea</string>
+    <string name="v5_offline">Sin conexión</string>
+    <string name="v5_ruler_drag_to_set">Arrastra para ajustar</string>
+    <string name="v5_unit_min">min</string>
+    <string name="sf_battery_title">Mantén %1$s en funcionamiento</string>
+    <string name="sf_battery_intro">Puede que tu teléfono detenga %1$s en segundo plano para ahorrar batería, y eso pausa tus bloqueos. Sigue estos pasos para tu teléfono.</string>
+    <string name="sf_battery_open_settings">Abrir configuración de batería</string>
+    <string name="sf_battery_unrestricted">Android ya permite que %1$s funcione sin límites de batería. Los pasos de abajo son para la configuración propia del fabricante de tu teléfono, que Android no puede revisar por nosotros.</string>
+    <string name="sf_battery_restricted">El primer paso aún no está hecho: Android todavía limita el uso de batería de %1$s.</string>
+    <string name="sf_battery_open_guide">Ver pasos para tu teléfono en dontkillmyapp.com</string>
+    <!-- Steps per phone maker -->
+    <string-array name="sf_battery_steps_xiaomi_legacy">
+        <item>Abre la app Seguridad, luego Permisos, luego Inicio automático, y activa %1$s.</item>
+        <item>Abre Seguridad, luego Batería, luego Ahorro de batería de apps, elige %1$s y selecciona Sin restricciones.</item>
+        <item>En Apps recientes, bloquea %1$s para que no se cierre.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_xiaomi">
+        <item>Abre Configuración, luego Apps, luego Administrar apps, luego %1$s.</item>
+        <item>Activa Inicio automático.</item>
+        <item>Toca Ahorro de batería y elige Sin restricciones.</item>
+        <item>En Apps recientes, bloquea %1$s para que no se cierre.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_oppo_legacy">
+        <item>Abre Configuración, luego Apps, luego Administración de apps, luego %1$s.</item>
+        <item>Toca Uso de batería y permite la actividad en segundo plano (en versiones anteriores se llama Ejecutar en segundo plano).</item>
+        <item>Activa Inicio automático (Permitir inicio automático). Si no lo encuentras, abre Configuración, luego Apps, luego Inicio automático.</item>
+        <item>En Apps recientes, bloquea %1$s para que no se cierre.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_oppo">
+        <item>Abre Configuración, luego Apps, luego Administración de apps, luego %1$s. En algunas versiones está en Configuración, luego Batería.</item>
+        <item>Toca Uso de batería y activa Permitir actividad en segundo plano.</item>
+        <item>Activa Permitir inicio automático.</item>
+        <item>En Apps recientes, bloquea %1$s para que no se cierre.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_oneplus_oxygen">
+        <item>Abre Configuración, luego Batería, luego Optimización de batería.</item>
+        <item>Toca Todas las apps, elige %1$s y selecciona No optimizar.</item>
+        <item>Toca los tres puntos, luego Optimización avanzada, y desactiva Optimización profunda y Batería adaptable.</item>
+        <item>En Apps recientes, bloquea %1$s para que no se cierre.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_vivo_legacy">
+        <item>Abre i Manager, luego Administrador de apps, luego Administrador de inicio automático, y permite %1$s.</item>
+        <item>Abre Configuración, luego Batería, luego Alto consumo de energía en segundo plano, y permite %1$s.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_vivo">
+        <item>Abre Configuración, luego Batería, luego Consumo de energía en segundo plano.</item>
+        <item>Elige %1$s y permite el alto consumo de energía en segundo plano.</item>
+        <item>Abre Configuración, luego Apps, luego Inicio automático, y permite %1$s. En algunas versiones está en Configuración, luego Más ajustes, luego Aplicaciones.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_samsung_legacy">
+        <item>Abre Configuración, luego Cuidado del dispositivo, luego Batería.</item>
+        <item>Toca los tres puntos, luego Configuración, y desactiva Suspender apps sin usar.</item>
+        <item>Abre Apps en suspensión y quita %1$s.</item>
+        <item>Abre Configuración, luego Apps, luego %1$s, luego Batería, luego Optimización de batería, luego Todas las apps, y elige No optimizar.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_samsung_oneui">
+        <item>Abre Configuración, luego Cuidado de la batería y del dispositivo, luego Batería, luego Límites de uso en segundo plano.</item>
+        <item>Desactiva Suspender apps sin usar y quita %1$s de Apps en suspensión y de Apps en suspensión profunda.</item>
+        <item>Abre Configuración, luego Apps, luego %1$s, luego Batería, y elige Sin restricciones.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_samsung">
+        <item>Abre Configuración, luego Batería, luego Límites de uso en segundo plano.</item>
+        <item>Quita %1$s de Apps en suspensión y de Apps en suspensión profunda.</item>
+        <item>Abre Configuración, luego Apps, luego %1$s, luego Batería, y elige Sin restricciones.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_huawei">
+        <item>Abre Configuración, luego Batería, luego Inicio de aplicaciones.</item>
+        <item>Desactiva Administrar automáticamente para %1$s.</item>
+        <item>Activa Inicio automático, Inicio secundario y Ejecutar en segundo plano.</item>
+        <item>Si %1$s aparece en Configuración, luego Batería, luego Optimización de batería, elige No permitir.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_google_legacy">
+        <item>Abre Configuración, luego Apps, luego %1$s, luego Opciones avanzadas, luego Batería.</item>
+        <item>Toca Optimización de batería, cambia la lista a Todas las apps, elige %1$s y selecciona No optimizar.</item>
+        <item>Asegúrate de que la restricción en segundo plano esté desactivada para %1$s.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_google">
+        <item>Abre Configuración, luego Apps, luego %1$s.</item>
+        <item>Toca Uso de batería de la app (en algunas versiones se llama Batería).</item>
+        <item>Elige Sin restricciones.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_motorola_legacy">
+        <item>Abre Configuración, luego Apps y notificaciones, luego %1$s, luego Opciones avanzadas, luego Batería.</item>
+        <item>Si la restricción en segundo plano está activada, toca Quitar.</item>
+        <item>Toca Optimización de batería, cambia la lista a Todas las apps, elige %1$s y selecciona No optimizar.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_motorola">
+        <item>Abre Configuración, luego Apps, luego %1$s.</item>
+        <item>Toca Uso de batería de la app y elige Sin restricciones.</item>
+        <item>Si %1$s se sigue deteniendo, abre Configuración, luego Batería, y desactiva Batería adaptable.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_transsion">
+        <item>Abre la app Phone Master, luego Caja de herramientas, luego Administración de inicio automático, y permite %1$s.</item>
+        <item>Abre Configuración, luego Battery Lab (o Batería), y desactiva la administración de ahorro de energía para %1$s.</item>
+        <item>En Apps recientes, bloquea %1$s para que no se cierre.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_sony">
+        <item>Abre Configuración, luego Batería, toca los tres puntos y elige Optimización de batería.</item>
+        <item>Abre Apps, elige %1$s y selecciona No optimizar.</item>
+        <item>Si el modo STAMINA está activado (teléfonos Xperia anteriores), desactívalo o marca %1$s como excepción.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_asus">
+        <item>Abre Mobile Manager, luego PowerMaster, luego Configuración (u Opciones de ahorro de batería).</item>
+        <item>Desactiva Limpiar en suspensión y Denegar automáticamente el inicio automático de apps.</item>
+        <item>Abre Configuración, luego Apps, luego %1$s, luego Batería, y elige Sin restricciones.</item>
+    </string-array>
+    <string-array name="sf_battery_steps_default">
+        <item>Abre la configuración de batería de abajo.</item>
+        <item>Busca %1$s y elige No optimizar o Sin restricciones.</item>
+        <item>Si tu teléfono tiene una opción de inicio automático o de actividad en segundo plano, permítela para %1$s.</item>
+    </string-array>
+    <!-- Block row detail line -->
+    <string name="sf_block_detail_cycle">%1$s de uso, %2$s de pausa · %3$s</string>
+    <string name="sf_block_detail_limit_daily">%1$s al día · %2$s</string>
+    <string name="sf_block_detail_limit_hourly">%1$s por hora · %2$s</string>
+    <string name="sf_block_detail_schedule">%1$s · %2$s · %3$s</string>
+    <string name="sf_block_detail_now">%1$s · %2$s</string>
+    <string name="sf_block_detail_pause">Pausa de %1$d s · %2$s</string>
+    <plurals name="sf_block_detail_apps_many">
+        <item quantity="one">%1$d app</item>
+        <item quantity="many">%1$d apps</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="sf_block_detail_apps_none">Sin apps</string>
+    <string name="sf_block_days_every_day">Todos los días</string>
+    <string name="sf_block_days_weekdays">Lun–Vie</string>
+    <string name="sf_block_days_weekends">Sáb–Dom</string>
+    <string name="sf_block_days_none">Ningún día</string>
+    <string name="sf_placeholder_item">Fila de ejemplo %1$d</string>
+    <!-- Strict mode -->
+    <string name="strictness_off">Desactivado</string>
+    <string name="strictness_wait">Esperar 30 segundos</string>
+    <string name="strictness_type">Escribir una frase</string>
+    <string name="strictness_locked">Bloqueado hasta que termine</string>
+    <string name="strictness_off_explanation">Puedes cambiarlo cuando quieras.</string>
+    <string name="strictness_wait_explanation">Una pausa de 30 segundos antes de poder suavizarlo.</string>
+    <string name="strictness_type_explanation">Escribe una frase corta antes de poder suavizarlo.</string>
+    <string name="strictness_locked_explanation">No se puede suavizar mientras está activo. Siempre hay un desbloqueo de emergencia.</string>
+    <string name="strict_wait_title">Espera un momento</string>
+    <string name="strict_wait_body">Quédate en esta pantalla. Si sales, la cuenta empieza de nuevo.</string>
+    <plurals name="strict_wait_seconds_left">
+        <item quantity="one">Queda %1$d segundo</item>
+        <item quantity="many">Quedan %1$d segundos</item>
+        <item quantity="other">Quedan %1$d segundos</item>
+    </plurals>
+    <string name="strict_wait_done">Ya puedes continuar</string>
+    <string name="strict_type_title">Escribe para continuar</string>
+    <string name="strict_type_body">Escribe esta frase:</string>
+    <string name="strict_type_sentence">Quiero hacer este cambio</string>
+    <string name="strict_type_placeholder">Escríbela aquí</string>
+    <string name="strict_locked_title">Bloqueado hasta que termine</string>
+    <string name="strict_locked_body">Elegiste que no se pueda suavizar mientras está activo.</string>
+    <string name="strict_confirm">Hacer el cambio</string>
+    <string name="strict_keep">Dejarlo como está</string>
+    <string name="strict_emergency_start">Desbloqueo de emergencia (espera de 5 minutos)</string>
+    <plurals name="strict_emergency_waiting">
+        <item quantity="one">Desbloqueo de emergencia en %1$d minuto. Puedes salir de esta pantalla.</item>
+        <item quantity="many">Desbloqueo de emergencia en %1$d minutos. Puedes salir de esta pantalla.</item>
+        <item quantity="other">Desbloqueo de emergencia en %1$d minutos. Puedes salir de esta pantalla.</item>
+    </plurals>
+    <string name="strict_emergency_ready">El desbloqueo de emergencia está listo para este cambio.</string>
+    <string name="strict_emergency_use">Hacer el cambio ahora</string>
+    <string name="sf_category_social">Redes sociales</string>
+    <string name="sf_category_games">Juegos</string>
+    <string name="sf_category_video">Video</string>
+    <string name="sf_category_social_apps">Redes sociales</string>
+    <string name="sf_category_game_apps">Juegos</string>
+    <string name="sf_category_video_apps">Apps de video</string>
+    <string name="sf_category_apps_pair">%1$s y %2$s</string>
+    <plurals name="sf_category_apps_more">
+        <item quantity="one">%1$s y %2$d más</item>
+        <item quantity="many">%1$s y %2$d más</item>
+        <item quantity="other">%1$s y %2$d más</item>
+    </plurals>
+
+    <!-- Durations -->
+    <string name="sf_duration_m">%1$dm</string>
+    <string name="sf_duration_h">%1$dh</string>
+    <string name="sf_duration_h_m">%1$dh %2$dm</string>
+    <string name="sf_duration_short_h_m">%1$dh%2$d</string>
+    <string name="sf_duration_min">%1$d min</string>
+    <string name="sf_duration_spaced_h">%1$d h</string>
+    <string name="sf_duration_spaced_h_min">%1$d h %2$d min</string>
+    <string name="sf_time_range">%1$s–%2$s</string>
+    <string name="sf_list_two">%1$s, %2$s</string>
+    <string name="sf_days_inline_every_day">todos los días</string>
+    <string name="sf_days_inline_weekdays">lun–vie</string>
+    <string name="sf_days_inline_weekends">fines de semana</string>
+    <string name="sf_days_inline_none">ningún día</string>
+    <!-- Names a block gets when created -->
+    <string name="sf_block_name_limit">Límite de tiempo</string>
+    <string name="sf_block_name_cycle">Usar y descansar</string>
+    <string name="sf_block_name_schedule">Bloqueo programado</string>
+    <string name="sf_block_name_now">Bloqueo rápido</string>
+    <string name="sf_block_name_pause">Pausa antes de abrir</string>
+
+    <!-- Summary sentences of a new block -->
+    <string name="sf_summary_apps_these">Estas apps</string>
+    <string name="sf_summary_apps_two">%1$s y %2$s</string>
+    <plurals name="sf_summary_apps_more">
+        <item quantity="one">%1$s, %2$s y %3$d más</item>
+        <item quantity="many">%1$s, %2$s y %3$d más</item>
+        <item quantity="other">%1$s, %2$s y %3$d más</item>
+    </plurals>
+    <plurals name="sf_summary_limit_daily">
+        <item quantity="one">%1$s se puede usar %2$s al día, %3$s. Después se bloquea hasta la medianoche.</item>
+        <item quantity="many">%1$s se pueden usar %2$s al día, %3$s. Después se bloquean hasta la medianoche.</item>
+        <item quantity="other">%1$s se pueden usar %2$s al día, %3$s. Después se bloquean hasta la medianoche.</item>
+    </plurals>
+    <plurals name="sf_summary_limit_hourly">
+        <item quantity="one">%1$s se puede usar %2$s por hora, %3$s. Después se bloquea hasta la hora siguiente.</item>
+        <item quantity="many">%1$s se pueden usar %2$s por hora, %3$s. Después se bloquean hasta la hora siguiente.</item>
+        <item quantity="other">%1$s se pueden usar %2$s por hora, %3$s. Después se bloquean hasta la hora siguiente.</item>
+    </plurals>
+    <plurals name="sf_summary_cycle">
+        <item quantity="one">%1$s se puede usar %2$d min y luego se bloquea por %3$s. Esto se repite %4$s.</item>
+        <item quantity="many">%1$s se pueden usar %2$d min y luego se bloquean por %3$s. Esto se repite %4$s.</item>
+        <item quantity="other">%1$s se pueden usar %2$d min y luego se bloquean por %3$s. Esto se repite %4$s.</item>
+    </plurals>
+    <plurals name="sf_summary_schedule">
+        <item quantity="one">%1$s se bloquea de %2$s a %3$s, %4$s.</item>
+        <item quantity="many">%1$s se bloquean de %2$s a %3$s, %4$s.</item>
+        <item quantity="other">%1$s se bloquean de %2$s a %3$s, %4$s.</item>
+    </plurals>
+    <plurals name="sf_summary_now">
+        <item quantity="one">%1$s se bloquea por %2$s a partir de ahora.</item>
+        <item quantity="many">%1$s se bloquean por %2$s a partir de ahora.</item>
+        <item quantity="other">%1$s se bloquean por %2$s a partir de ahora.</item>
+    </plurals>
+    <plurals name="sf_summary_pause">
+        <item quantity="one">Aparece una pausa de %2$d s cada vez que abres %1$s, %3$s.</item>
+        <item quantity="many">Aparece una pausa de %2$d s cada vez que abres %1$s, %3$s.</item>
+        <item quantity="other">Aparece una pausa de %2$d s cada vez que abres %1$s, %3$s.</item>
+    </plurals>
+    <string name="sf_unit_hours">h</string>
+</resources>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kids_perms_body">Android los necesita para que Vesper Kids pueda compartir el uso de apps con tu papá o mamá.</string>
+    <string name="kids_perms_disclosure_reads">Qué app está en tu pantalla.</string>
+    <string name="kids_perms_disclosure_why">Para mostrar la pantalla de bloqueo cuando se abre una app que tu papá o mamá bloqueó, y para compartir con esa persona el tiempo de pantalla.</string>
+    <string name="kids_perms_disclosure_never">Lee mensajes, contraseñas ni lo que escribes. Nunca se vende. Solo se comparte con el papá o la mamá que vincules.</string>
+    <string name="kids_perms_disclosure_title">Vesper Kids usa el servicio de Accesibilidad</string>
+    <string name="kids_battery_strong">Muy recomendado en este teléfono: sin esto, Android puede detener el bloqueo en segundo plano.</string>
+    <string name="foreground_service_description">Vesper Kids ve qué app está en tu pantalla para poder bloquear las apps que eligió tu papá o mamá. Nunca lee mensajes, contraseñas ni lo que escribes. No se vende nada, y solo se comparte con el papá o la mamá que vincules.</string>
+    <string name="kids_link_title">Muéstrale esto a\ntu papá o mamá</string>
+    <string name="kids_link_subtitle">Se escanea desde su teléfono.</string>
+    <string name="kids_link_expires">El código vence en %1$s</string>
+    <string name="kids_link_qr_description">Código QR para que lo escanee tu papá o mamá</string>
+    <string name="kids_link_failed">No se pudo obtener un código. Revisa la conexión e inténtalo de nuevo.</string>
+    <string name="kids_link_retry">Reintentar</string>
+    <!-- Consent -->
+    <string name="kids_consent_heading">¿Dejar que %1$s\nadministre este teléfono?</string>
+    <string name="kids_consent_match">Revisa que el teléfono de %1$s muestre</string>
+    <string name="kids_consent_can_do">Con esto, %1$s podrá</string>
+    <string-array name="kids_consent_list">
+        <item>Ver el tiempo de pantalla y qué app está abierta</item>
+        <item>Bloquear apps y poner límites de tiempo</item>
+        <item>Fijar un límite diario y la hora de dormir</item>
+        <item>Bloquear el teléfono para estudiar</item>
+        <item>Responder tus solicitudes de más tiempo</item>
+    </string-array>
+    <string name="kids_consent_note">Puedes desvincular cuando quieras desde esta app. Si lo haces, %1$s recibe una notificación.</string>
+    <string name="kids_consent_allow">Permitir y vincular</string>
+    <string name="kids_consent_cancel">Ahora no</string>
+    <string name="kids_linked_toast">Se vinculó con %1$s</string>
+    <string name="kids_parent_fallback">tu papá o mamá</string>
+    <!-- Ask for more time -->
+    <string name="kids_ask_button">Pedir más tiempo a %1$s</string>
+    <string name="kids_ask_how_much">¿CUÁNTO MÁS?</string>
+    <string name="kids_ask_sent">Solicitud enviada a %1$s</string>
+    <string name="kids_ask_sent_hint">Recibirás una notificación cuando respondan.</string>
+    <string name="kids_consent_expired">Este código venció o ya se usó. Muéstrale un código QR nuevo a tu papá o mamá.</string>
+    <string name="kids_consent_new_code">Mostrar un código nuevo</string>
+    <string name="kids_consent_network">No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.</string>
+    <string name="kids_consent_failed">Algo salió mal. Inténtalo de nuevo.</string>
+    <!-- Home -->
+    <string name="kids_home_notice_app">Vesper Kids · ahora</string>
+    <string name="kids_home_notice_title">Este teléfono lo administra %1$s</string>
+    <string name="kids_home_notice_body">El tiempo de pantalla y el uso de apps se comparten con %1$s.</string>
+    <string name="kids_home_today">Hoy</string>
+    <string name="kids_home_rules">Reglas de %1$s</string>
+    <string name="kids_home_locked">Ahora mismo hay apps de este teléfono bloqueadas por %1$s.</string>
+    <string name="kids_home_no_rules">Todavía no hay reglas de %1$s.</string>
+    <string name="kids_home_unlink">Desvincular de %1$s</string>
+    <string name="kids_share_log">Compartir registro de bloqueos</string>
+    <string name="kids_share_log_subject">Registro de bloqueos de Vesper Kids</string>
+    <string name="kids_share_log_empty">Aún no hay registro de bloqueos. Abre una app bloqueada e inténtalo de nuevo.</string>
+    <string name="kids_share_log_chooser">Compartir registro de bloqueos</string>
+    <string name="kids_home_blocking_off_title">El bloqueo está desactivado en este teléfono</string>
+    <string name="kids_home_blocking_off_body">Las reglas de %1$s aún no pueden funcionar. Activa Acceso de uso, Mostrar sobre otras apps y Notificaciones, o Accesibilidad.</string>
+    <string name="kids_home_blocking_off_turn_on">Activar</string>
+    <string name="kids_home_blocking_off_body_stuck">Las reglas de %1$s aún no pueden funcionar. Accesibilidad se detuvo: desactiva Vesper Kids y vuelve a activarlo en la configuración de Accesibilidad.</string>
+    <string name="kids_home_restricted_title">El uso en segundo plano está restringido</string>
+    <string name="kids_home_restricted_body">Android detiene Vesper Kids en segundo plano, así que puede que las reglas de %1$s no funcionen. Elige Sin restricciones en Información de la app.</string>
+    <string name="kids_home_restricted_open">Abrir información de la app</string>
+    <string name="kids_home_keep_running_title">Mantén Vesper Kids en funcionamiento</string>
+    <string name="kids_home_keep_running_body">Este teléfono puede detener Vesper Kids por su cuenta. Permite que se inicie automáticamente en la configuración del teléfono.</string>
+    <string name="kids_home_keep_running_open">Abrir configuración</string>
+    <!-- Daily limit, bedtime and bonus time -->
+    <string name="kids_family_daily">Límite diario: %1$s de tiempo de pantalla</string>
+    <string name="kids_family_left">Quedan %1$s hoy</string>
+    <string name="kids_family_used_up">Se agotó el tiempo de pantalla de hoy.</string>
+    <string name="kids_family_bedtime">Hora de dormir: de %1$s a %2$s</string>
+    <plurals name="kids_family_bonus">
+        <item quantity="one">%1$s te dio %2$d minuto extra hoy</item>
+        <item quantity="many">%1$s te dio %2$d minutos extra hoy</item>
+        <item quantity="other">%1$s te dio %2$d minutos extra hoy</item>
+    </plurals>
+    <plurals name="kids_family_app_bonus">
+        <item quantity="one">%1$s te dio %2$d minuto extra en %3$s</item>
+        <item quantity="many">%1$s te dio %2$d minutos extra en %3$s</item>
+        <item quantity="other">%1$s te dio %2$d minutos extra en %3$s</item>
+    </plurals>
+    <string name="kids_family_app_bonus_until">Disponible hasta %1$s</string>
+    <string name="kids_rule_limit_daily">%1$d min al día</string>
+    <string name="kids_rule_limit_hourly">%1$d min por hora</string>
+    <string name="kids_rule_cycle">Usar %1$d min · descansar %2$d min</string>
+    <string name="kids_rule_schedule">%1$s · %2$s–%3$s</string>
+    <string name="kids_rule_now">Sesión de concentración · %1$d min</string>
+    <string name="kids_unlink_title">¿Desvincular de %1$s?</string>
+    <string name="kids_unlink_body">Se le avisará a %1$s. El bloqueo y el envío del tiempo de pantalla se detienen en este teléfono.</string>
+    <string name="kids_unlink_confirm">Desvincular</string>
+    <string name="kids_unlink_keep">Seguir vinculado</string>
+    <string name="kids_unlinked_toast">Se desvinculó. Ya le avisamos a %1$s.</string>
+    <string name="kids_unlink_network">No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.</string>
+    <string name="kids_unlink_failed">No se pudo desvincular. Inténtalo de nuevo.</string>
+    <!-- Parent asked to turn a permission back on -->
+    <string name="kids_remind_channel">Recordatorios de tu papá o mamá</string>
+    <string name="kids_remind_title_accessibility">%1$s te pidió que vuelvas a activar Accesibilidad</string>
+    <string name="kids_remind_title_usage">%1$s te pidió que vuelvas a activar Acceso de uso</string>
+    <string name="kids_remind_title_overlay">%1$s te pidió que vuelvas a activar Mostrar sobre otras apps</string>
+    <string name="kids_remind_title_notifications">%1$s te pidió que vuelvas a activar Notificaciones</string>
+    <string name="kids_remind_title_other">%1$s te pidió que vuelvas a activar un permiso</string>
+    <string name="kids_remind_text">El bloqueo está en pausa en este teléfono hasta que se vuelva a activar.</string>
+    <string name="kids_answer_channel">Respuestas de tu papá o mamá</string>
+    <plurals name="kids_answer_approved_title">
+        <item quantity="one">%1$s te dio %2$d minuto más</item>
+        <item quantity="many">%1$s te dio %2$d minutos más</item>
+        <item quantity="other">%1$s te dio %2$d minutos más</item>
+    </plurals>
+    <string name="kids_answer_approved_text">%1$s ya está disponible otra vez.</string>
+    <string name="kids_answer_denied_title">%1$s dijo que no por ahora</string>
+    <string name="kids_answer_denied_text">Sin tiempo extra en %1$s.</string>
+    <!-- Monitoring notification -->
+    <string name="kids_managed_by">Administrado por el teléfono de %1$s</string>
+    <string name="kids_monitoring_channel">Administrado por tu papá o mamá</string>
+    <string name="kids_monitoring_channel_description">Se muestra siempre mientras este teléfono esté vinculado a un papá o una mamá.</string>
+
+    <!-- Block screen overrides -->
+    <string name="block_reason_manual_lock">Tu papá o mamá bloqueó esta app.</string>
+    <plurals name="block_cycle_rule">
+        <item quantity="one">Regla de tu papá o mamá: %1$d min de uso y luego %2$d min de bloqueo. Usaste tu %3$d minuto.</item>
+        <item quantity="many">Regla de tu papá o mamá: %1$d min de uso y luego %2$d min de bloqueo. Usaste tus %3$d minutos.</item>
+        <item quantity="other">Regla de tu papá o mamá: %1$d min de uso y luego %2$d min de bloqueo. Usaste tus %3$d minutos.</item>
+    </plurals>
+</resources>
