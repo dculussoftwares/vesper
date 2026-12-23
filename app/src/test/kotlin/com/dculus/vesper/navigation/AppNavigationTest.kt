@@ -287,6 +287,27 @@ class AppNavigationTest {
     }
 
     @Test
+    fun aBreakTapGoesHomeAndOpensTheSheet() {
+        launch()
+        navigate(Account)
+        composeRule.runOnUiThread { navController.showBreak(sheet = true) }
+        composeRule.waitForIdle()
+        assertTrue(currentIs(Home::class))
+        composeRule.onNodeWithText("Start 30 min break").assertExists()
+    }
+
+    @Test
+    fun aBreakTapDuringABreakOnlyGoesHome() {
+        launch()
+        tab(MainTab.BLOCK).performClick()
+        composeRule.waitForIdle()
+        composeRule.runOnUiThread { navController.showBreak(sheet = false) }
+        composeRule.waitForIdle()
+        assertTrue(currentIs(Home::class))
+        composeRule.onNodeWithText("Start 30 min break").assertDoesNotExist()
+    }
+
+    @Test
     fun backFromNonHomeTabGoesHome() {
         launch()
         tab(MainTab.BLOCK).performClick()

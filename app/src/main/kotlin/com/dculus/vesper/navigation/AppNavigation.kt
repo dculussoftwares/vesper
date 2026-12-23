@@ -67,11 +67,13 @@ import com.dculus.vesper.feature.devices.remoteDeviceScreen
 import com.dculus.vesper.feature.home.HomeDestinations
 import com.dculus.vesper.feature.home.HomeViewModel
 import com.dculus.vesper.feature.home.homeScreen
+import com.dculus.vesper.feature.home.openBreakSheet
 import com.dculus.vesper.feature.insights.insightsScreen
 import com.dculus.vesper.feature.onboarding.PermissionsViewModel
 import com.dculus.vesper.feature.onboarding.SignInViewModel
 import com.dculus.vesper.feature.onboarding.navigateToSignIn
 import com.dculus.vesper.feature.onboarding.onboardingGraph
+import com.dculus.vesper.widget.rememberPinWidgetAction
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
@@ -166,6 +168,12 @@ internal fun NavController.openRemoteDevice(deviceId: String) {
     navigateToRemoteDevice(deviceId)
 }
 
+/** Home, from a widget or tile tap, with the "Take a break" sheet when [sheet]. */
+internal fun NavController.showBreak(sheet: Boolean) {
+    navigateToTab(MainTab.HOME)
+    if (sheet) openBreakSheet()
+}
+
 /** "com.dculus.vesper.core.navigation.RemoteDevice/{deviceId}" → "RemoteDevice": the screen, never its arguments. */
 internal fun screenName(route: String?): String? =
     route
@@ -196,6 +204,7 @@ private fun AppNavHost(
     showToast: (String) -> Unit,
 ) {
     val density = LocalDensity.current
+    val addWidget = rememberPinWidgetAction()
     val enter = remember(density) { v5ScreenEnter(density) }
     val exit = remember { v5ScreenExit() }
     NavHost(
@@ -258,6 +267,7 @@ private fun AppNavHost(
                     navController.navigate(OnboardingGraph) { popUpTo(navController.graph.id) { inclusive = true } }
                 },
                 viewModelProvider = accountViewModel,
+                onAddWidget = addWidget,
             )
             linkAddScreen(
                 onBack = { navController.popBackStack() },

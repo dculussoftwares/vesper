@@ -79,6 +79,9 @@ Every app event carries: `app_version`, `version_code`, `android_api`, `language
 | `break_started` | `minutes` | Take a break |
 | `break_ended` | `early` | Ended early |
 | `strict_challenge` | `kind` (wait/type/locked), `outcome` (passed/abandoned/emergency) | A strict block or break asked before being loosened |
+| `widget_added` | | First home screen widget placed on the phone |
+| `widget_break_tapped` | | "Take a break" on the widget (opens the app) |
+| `tile_break_tapped` | | Quick Settings tile tapped (opens the app, also while a break runs) |
 | `link_completed` / `link_failed` | `reason` | Linking a child's phone |
 | `request_answered` | `decision` (granted/declined), `minutes` | More-time request |
 | `remote_lock` | `enabled` | Lock / unlock all apps on a child phone |

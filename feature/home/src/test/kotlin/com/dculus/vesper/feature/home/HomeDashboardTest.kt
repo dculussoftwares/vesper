@@ -64,6 +64,24 @@ class HomeDashboardTest {
     private val typicalBlocks = blockRows(cycleBlock(), limitBlock(), scheduleBlock(enabled = true))
     private val child = device(alerts = 1, request = true)
 
+    @Test fun aWidgetOrTileTapOpensTheBreakSheetWithoutStartingOne() {
+        var opened = 0
+        composeRule.setContent {
+            Themed {
+                HomeScreen(
+                    homeState(),
+                    { BreakUi.Idle },
+                    taps.actions(),
+                    openBreakSheet = true,
+                    onBreakSheetOpen = { opened++ },
+                )
+            }
+        }
+        composeRule.onNodeWithTag(BREAK_START_TAG).assertExists()
+        assertEquals(1, opened)
+        assertEquals(emptyList<Int>(), taps.started)
+    }
+
     @Test fun typicalDay() {
         show(homeState(blocks = typicalBlocks, devices = listOf(child)))
         composeRule.onRoot().captureRoboImage("src/test/screenshots/HomeTypicalDay.png")

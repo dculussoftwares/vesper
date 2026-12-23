@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -73,6 +74,8 @@ internal class HomeActions(
 internal fun HomeRoute(
     destinations: HomeDestinations,
     viewModel: HomeViewModel = hiltViewModel(),
+    openBreakSheet: Boolean = false,
+    onBreakSheetOpen: () -> Unit = {},
 ) {
     val state = viewModel.state.collectAsStateWithLifecycle().value
     val lastBreakStrictness = viewModel.lastBreakStrictness.collectAsStateWithLifecycle().value
@@ -133,7 +136,14 @@ internal fun HomeRoute(
             onSetGoal = viewModel::setGoal,
         )
     Box(Modifier.fillMaxSize()) {
-        HomeScreen(state = state, breakUi = breakUi, actions = actions, lastBreakStrictness = lastBreakStrictness)
+        HomeScreen(
+            state = state,
+            breakUi = breakUi,
+            actions = actions,
+            lastBreakStrictness = lastBreakStrictness,
+            openBreakSheet = openBreakSheet,
+            onBreakSheetOpen = onBreakSheetOpen,
+        )
         V5ToastHost(toast)
         StrictChallengeSheet(viewModel.strict)
     }
@@ -149,6 +159,8 @@ internal fun HomeScreen(
     breakUi: () -> BreakUi,
     actions: HomeActions,
     lastBreakStrictness: Strictness = Strictness.OFF,
+    openBreakSheet: Boolean = false,
+    onBreakSheetOpen: () -> Unit = {},
 ) {
     // Null until picked in this visit: the last choice.
     var strictness by rememberSaveable { mutableStateOf<Strictness?>(null) }
@@ -157,6 +169,13 @@ internal fun HomeScreen(
     var goalSheetVisible by rememberSaveable { mutableStateOf(false) }
     var goalMins by rememberSaveable { mutableIntStateOf(RulerScales.Goal.min) }
     val destinations = actions.destinations
+    val currentOnBreakSheetOpen by rememberUpdatedState(onBreakSheetOpen)
+    LaunchedEffect(openBreakSheet) {
+        if (openBreakSheet) {
+            sheetVisible = true
+            currentOnBreakSheetOpen()
+        }
+    }
     V5Screen(darkContent = false) {
         LazyColumn(
             state = rememberLazyListState(),

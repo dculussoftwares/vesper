@@ -86,6 +86,31 @@
             android:name=".push.RequestActionReceiver"
             android:exported="false" />
 
+        <!-- Home screen widget. Not exported: only the system sends it the widget broadcasts. -->
+        <receiver
+            android:name=".widget.VesperWidgetReceiver"
+            android:exported="false"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/vesper_widget_info" />
+        </receiver>
+
+        <!-- Quick Settings tile. Exported for System UI, which alone holds the permission. -->
+        <service
+            android:name=".widget.TakeBreakTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_break_over"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <!-- WorkManager is initialised on demand by VesperApp (Hilt worker factory). -->
         <provider
             android:name="androidx.startup.InitializationProvider"

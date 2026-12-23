@@ -44,4 +44,28 @@
     <string name="consent_share">Share anonymous stats</string>
     <string name="consent_decline">No thanks</string>
     <string name="consent_footer">If you say no, we only count that someone said no. Change it anytime in Account.</string>
+
+    <!-- Home screen widget and Quick Settings tile -->
+    <string name="widget_description">Screen time, limits and Take a break</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_goal">of %1$s goal</string>
+    <string name="widget_screen_time_description">Screen time today: %1$s of a %2$s goal</string>
+    <string name="widget_no_access">Allow usage access to see screen time</string>
+    <string name="widget_no_limits">No time limits today</string>
+    <string name="widget_time_left">%1$s left</string>
+    <string name="widget_used_up">Used up</string>
+    <plurals name="widget_apps_more">
+        <item quantity="one">%1$s and %2$d more</item>
+        <item quantity="other">%1$s and %2$d more</item>
+    </plurals>
+    <string name="widget_limit_description">%1$s: %2$s</string>
+    <string name="widget_take_break">Take a break</string>
+    <string name="widget_break_until">Break until %1$s</string>
+    <string name="tile_label">Take a break</string>
+    <string name="tile_until">Until %1$s</string>
+    <!-- Sample values in the widget picker. -->
+    <string name="widget_preview_total">1h 25m</string>
+    <string name="widget_preview_goal">of 3h goal</string>
+    <string name="widget_preview_row_one">Instagram · 12 min left</string>
+    <string name="widget_preview_row_two">YouTube · 45 min left</string>
 </resources>

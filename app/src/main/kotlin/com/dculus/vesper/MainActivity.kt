@@ -21,6 +21,7 @@ import com.dculus.vesper.core.analytics.Analytics
 import com.dculus.vesper.core.analytics.AnalyticsConsent
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
+import com.dculus.vesper.core.data.repository.BreakRepository
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.update.InAppUpdateController
 import com.dculus.vesper.core.update.UpdatePrompt
@@ -37,7 +38,13 @@ import com.dculus.vesper.navigation.healthRequestOnCreate
 import com.dculus.vesper.navigation.navigateToTab
 import com.dculus.vesper.navigation.openRemoteDevice
 import com.dculus.vesper.navigation.shouldOpenHealth
+import com.dculus.vesper.navigation.showBreak
+import com.dculus.vesper.navigation.takeBreakSource
+import com.dculus.vesper.widget.WidgetUpdater
+import com.dculus.vesper.widget.runningBreakEnd
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
+import java.time.Clock
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -50,6 +57,12 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var insightsRequests: InsightsRequests
 
+    @Inject lateinit var widgetUpdater: WidgetUpdater
+
+    @Inject lateinit var breaks: BreakRepository
+
+    @Inject lateinit var clock: Clock
+
     // Created in onCreate: a field initializer would run before the activity has a context.
     private lateinit var updates: InAppUpdateController
 
@@ -61,6 +74,9 @@ class MainActivity : ComponentActivity() {
 
     /** Set by a tapped push: the linked phone whose screen to open. */
     private var openDevice by mutableStateOf<String?>(null)
+
+    /** Set by the widget or the Quick Settings tile: show the "Take a break" sheet. */
+    private var openBreak by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition {
@@ -75,6 +91,8 @@ class MainActivity : ComponentActivity() {
         // not opened yet (consent or start-up still in the way) is carried over.
         openDevice =
             if (savedInstanceState == null) intent.deviceToOpen() else savedInstanceState.getString(STATE_OPEN_DEVICE)
+        openBreak = savedInstanceState?.getBoolean(STATE_OPEN_BREAK) == true
+        if (savedInstanceState == null) takeBreakTap(intent)
         setContent {
             VesperTheme {
                 val consent = appStart.consent.collectAsState().value
@@ -105,6 +123,7 @@ class MainActivity : ComponentActivity() {
                                 navController.openRemoteDevice(id)
                             }
                         }
+                        ShowBreakWhenAsked(navController, startGraph)
                         VesperNavigation(
                             navController = navController,
                             startGraph = startGraph,
@@ -138,9 +157,26 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** A widget or tile tap, once the main app is up: Home with the "Take a break" sheet. */
+    @Composable
+    private fun ShowBreakWhenAsked(
+        navController: NavController,
+        startGraph: StartGraph,
+    ) {
+        LaunchedEffect(openBreak, startGraph) {
+            if (openBreak && startGraph == StartGraph.MAIN) {
+                // Never over a running break: starting one there would replace (and could shorten) it.
+                val running = runningBreakEnd(breaks.observe().first(), clock.instant()) != null
+                openBreak = false
+                navController.showBreak(sheet = !running)
+            }
+        }
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_OPEN_DEVICE, openDevice)
+        outState.putBoolean(STATE_OPEN_BREAK, openBreak)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -149,6 +185,19 @@ class MainActivity : ComponentActivity() {
         if (intent.asksForHealth()) openHealth = true
         if (intent.asksForInsights()) openInsights = true
         intent.deviceToOpen()?.let { openDevice = it }
+        takeBreakTap(intent)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Leaving for the home screen: what was just used or granted should be on the widget.
+        widgetUpdater.requestRefresh()
+    }
+
+    private fun takeBreakTap(intent: Intent) {
+        val source = intent.takeBreakSource() ?: return
+        openBreak = true
+        analytics.track(source.event)
     }
 
     override fun onResume() {
@@ -159,5 +208,6 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val STATE_OPEN_DEVICE = "open_device"
+        const val STATE_OPEN_BREAK = "open_break"
     }
 }

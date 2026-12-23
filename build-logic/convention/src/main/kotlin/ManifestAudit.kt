@@ -28,6 +28,8 @@ object ManifestAudit {
     private const val BLOCKING_SERVICE = "com.dculus.vesper.core.blocking.standard.BlockingService"
     private const val FGS_SPECIAL_USE = "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
     private const val FGS_SUBTYPE_PROPERTY = "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+    private const val BIND_TILE = "android.permission.BIND_QUICK_SETTINGS_TILE"
+    private const val APPWIDGET_UPDATE = "android.appwidget.action.APPWIDGET_UPDATE"
     private const val AI_SDK_REGISTRAR = "com.google.firebase.ai.FirebaseAIRegistrar"
 
     fun auditManifest(
@@ -56,6 +58,7 @@ object ManifestAudit {
             }
 
             AppRole.KIDS -> {
+                violations += auditNoHomeScreenSurfaces(application, services)
                 if (monitoringFlag != "child_monitoring") {
                     violations += ":kids must declare isMonitoringTool=child_monitoring"
                 }
@@ -75,6 +78,22 @@ object ManifestAudit {
                 if (FGS_SPECIAL_USE !in permissions) violations += ":kids must request $FGS_SPECIAL_USE"
             }
         }
+        return violations
+    }
+
+    /** The home screen widget and the Quick Settings tile belong to Vesper: a child's phone gets neither. */
+    private fun auditNoHomeScreenSurfaces(
+        application: Element?,
+        services: List<Element>,
+    ): List<String> {
+        val violations = mutableListOf<String>()
+        if (services.any { it.attr("permission") == BIND_TILE }) violations += ":kids must declare no tile service"
+        val receivers = application?.children("receiver").orEmpty()
+        val hasWidget =
+            receivers.any { receiver ->
+                receiver.children("intent-filter").any { APPWIDGET_UPDATE in it.names("action") }
+            }
+        if (hasWidget) violations += ":kids must declare no home screen widget"
         return violations
     }
 

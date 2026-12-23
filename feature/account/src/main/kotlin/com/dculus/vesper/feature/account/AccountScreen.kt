@@ -93,6 +93,7 @@ internal const val ACCOUNT_GLOW_TAG = "account_warning_glow"
 internal const val ACCOUNT_TIMER_TAG = "account_app_timer"
 internal const val ACCOUNT_SHARE_STATS_TAG = "account_share_stats"
 internal const val ACCOUNT_ALWAYS_ALLOWED_TAG = "account_always_allowed"
+internal const val ACCOUNT_ADD_WIDGET_TAG = "account_add_widget"
 
 internal const val GITHUB_URL = "https://github.com/dculussoftwares/vesper"
 internal const val LICENSE_URL = "https://github.com/dculussoftwares/vesper/blob/main/LICENSE"
@@ -149,6 +150,7 @@ internal fun AccountRoute(
     onSignIn: () -> Unit,
     onDeleteFinish: (message: String) -> Unit,
     viewModel: AccountViewModel = hiltViewModel(),
+    onAddWidget: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val deleteState by viewModel.delete.collectAsStateWithLifecycle()
@@ -187,6 +189,7 @@ internal fun AccountRoute(
             alwaysAllowedVisible = true
         },
         onGetKids = { openKidsListing(context) },
+        onAddWidget = onAddWidget,
         onFix = { row ->
             when (row) {
                 HealthRow.Usage -> {
@@ -356,6 +359,7 @@ internal fun AccountScreen(
     onShareStatsChange: (Boolean) -> Unit = {},
     onOpenAppList: () -> Unit = {},
     onGetKids: (() -> Unit)? = null,
+    onAddWidget: (() -> Unit)? = null,
 ) {
     V5Screen(darkContent = false, modifier = modifier) {
         Column(
@@ -418,6 +422,9 @@ internal fun AccountScreen(
                         onClick = onOpenAppList,
                         modifier = Modifier.padding(top = 16.dp).testTag(ACCOUNT_ALWAYS_ALLOWED_TAG),
                     )
+                    if (onAddWidget != null) {
+                        V5LinkRow(stringResource(R.string.account_add_widget), ACCOUNT_ADD_WIDGET_TAG, onAddWidget)
+                    }
                 }
             }
             SectionHeader(stringResource(R.string.account_about), stringResource(R.string.account_about_sub))

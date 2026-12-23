@@ -55,6 +55,10 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.work.runtime)
+    // Home screen widget; only Vesper has one.
+    implementation(libs.androidx.glance.appwidget)
+    implementation(libs.androidx.glance.preview)
+    debugImplementation(libs.androidx.glance.appwidget.preview)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler) // without it WorkManager cannot create this module's @HiltWorker classes
     implementation(libs.androidx.navigation.compose)
@@ -66,6 +70,9 @@ dependencies {
     testImplementation(project(":core:testing"))
     testImplementation(kotlin("test"))
     testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.glance.appwidget.testing)
+    testImplementation(libs.androidx.work.testing)
+    testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.work.testing)

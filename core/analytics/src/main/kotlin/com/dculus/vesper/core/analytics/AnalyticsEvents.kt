@@ -51,6 +51,11 @@ object AnalyticsEvents {
     /** A strict block or break asked before it was loosened, and how that ended. */
     const val STRICT_CHALLENGE = "strict_challenge"
 
+    // Home screen widget and Quick Settings tile
+    const val WIDGET_ADDED = "widget_added"
+    const val WIDGET_BREAK_TAPPED = "widget_break_tapped"
+    const val TILE_BREAK_TAPPED = "tile_break_tapped"
+
     // Family
     const val LINK_COMPLETED = "link_completed"
     const val LINK_FAILED = "link_failed"

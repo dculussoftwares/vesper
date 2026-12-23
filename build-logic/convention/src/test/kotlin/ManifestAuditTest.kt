@@ -152,4 +152,25 @@ class ManifestAuditTest {
         assertEquals(1, ManifestAudit.auditTargetSdk(35).size)
         assertEquals(1, ManifestAudit.auditTargetSdk(null).size)
     }
+
+    @Test
+    fun `kids has no home screen widget and no tile`() {
+        val tile =
+            """<service android:name=".Tile" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"/>"""
+        val widget =
+            """
+            <receiver android:name=".Widget">
+              <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            </receiver>
+            """.trimIndent()
+
+        assertEquals(
+            emptyList<String>(),
+            ManifestAudit.auditManifest(manifest(application = tile + widget), AppRole.APP),
+        )
+        assertEquals(
+            listOf(":kids must declare no tile service", ":kids must declare no home screen widget"),
+            ManifestAudit.auditManifest(manifest(kidsPermissions, kidsApplication + tile + widget), AppRole.KIDS),
+        )
+    }
 }

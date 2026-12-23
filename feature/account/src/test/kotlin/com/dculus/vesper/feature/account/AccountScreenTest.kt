@@ -51,6 +51,7 @@ class AccountScreenTest {
         onDeleteAccount: () -> Unit = {},
         showKeepRunning: Boolean = false,
         onGetKids: (() -> Unit)? = null,
+        onAddWidget: (() -> Unit)? = null,
     ) = composeRule.setContent {
         Themed {
             AccountScreen(
@@ -65,6 +66,7 @@ class AccountScreenTest {
                 onDeleteAccount,
                 showKeepRunning = showKeepRunning,
                 onGetKids = onGetKids,
+                onAddWidget = onAddWidget,
             )
         }
     }
@@ -80,6 +82,20 @@ class AccountScreenTest {
         show(AccountUiState(null, allOn, EngineHealth(mode = EngineMode.STANDARD)), onGetKids = { opened++ })
         composeRule.onNodeWithTag(ACCOUNT_GET_KIDS_TAG).performScrollTo().performClick()
         assertEquals(1, opened)
+    }
+
+    @Test
+    fun offersTheWidgetOnlyWhereTheLauncherCanPinIt() {
+        var added = 0
+        show(AccountUiState(user, allOn, EngineHealth(mode = EngineMode.STANDARD)), onAddWidget = { added++ })
+        composeRule.onNodeWithTag(ACCOUNT_ADD_WIDGET_TAG).performScrollTo().performClick()
+        assertEquals(1, added)
+    }
+
+    @Test
+    fun noWidgetRowOnAnOlderLauncher() {
+        show(AccountUiState(user, allOn, EngineHealth(mode = EngineMode.STANDARD)))
+        composeRule.onNodeWithTag(ACCOUNT_ADD_WIDGET_TAG).assertDoesNotExist()
     }
 
     @Test

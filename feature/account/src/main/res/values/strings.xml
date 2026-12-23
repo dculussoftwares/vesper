@@ -19,6 +19,7 @@
     <string name="account_always_allowed_done">Done</string>
     <string name="account_share_stats">Share anonymous stats</string>
     <string name="account_share_stats_hint">Features you use, your daily screen time, rounded, and crash reports. Uses our own server and Google Analytics. Never sold. We share a yearly summary of the time we all lose to our phones.</string>
+    <string name="account_add_widget">Add home screen widget</string>
     <string name="account_perm_usage">Usage access</string>
     <string name="account_perm_accessibility">Accessibility</string>
     <string name="account_perm_overlay">Display over apps</string>

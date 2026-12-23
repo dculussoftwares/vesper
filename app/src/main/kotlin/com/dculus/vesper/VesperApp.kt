@@ -14,6 +14,7 @@ import com.dculus.vesper.core.sync.AppCheckInstaller
 import com.dculus.vesper.core.sync.AuthRepository
 import com.dculus.vesper.core.sync.PushTokenSync
 import com.dculus.vesper.core.usage.UsageCacheScheduler
+import com.dculus.vesper.widget.WidgetUpdater
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,6 +58,9 @@ class VesperApp :
     @Inject
     lateinit var watchdogScheduler: EngineWatchdogScheduler
 
+    @Inject
+    lateinit var widgetUpdater: WidgetUpdater
+
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
 
@@ -74,6 +78,7 @@ class VesperApp :
         standardEngine.sync()
         // Every 15 minutes: bring the standby service back and say so when nothing can block.
         watchdogScheduler.schedule()
+        widgetUpdater.start() // does nothing while no widget is placed
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         scope.launch {
             analytics.syncConsent() // Google and crash recording are on only while sharing is on
