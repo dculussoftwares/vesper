@@ -56,7 +56,7 @@
     <string name="account_delete">Delete account and all data</string>
     <string name="account_oss_title">Open-source licences</string>
     <string name="account_oss_body">Vesper is released under GPL-3.0. It also uses these open-source projects and fonts:</string>
-    <string name="account_oss_list">AndroidX, Jetpack Compose and Material (Apache-2.0)\nKotlin and kotlinx.coroutines (Apache-2.0)\nDagger and Hilt (Apache-2.0)\nFirebase Android SDK (Apache-2.0)\nTimber (Apache-2.0)\nCoil (Apache-2.0)\nAndroidX Credentials and Google Identity Services (Apache-2.0)\nSpace Grotesk, Plus Jakarta Sans and Geist Mono fonts (SIL OFL 1.1)</string>
+    <string name="account_oss_list">AndroidX, Jetpack Compose and Material (Apache-2.0)\nKotlin and kotlinx.coroutines (Apache-2.0)\nDagger and Hilt (Apache-2.0)\nFirebase Android SDK (Apache-2.0)\nTimber (Apache-2.0)\nCoil (Apache-2.0)\nAndroidX Credentials and Google Identity Services (Apache-2.0)\nPlus Jakarta Sans font (SIL OFL 1.1)</string>
     <string name="account_oss_close">Close</string>
     <string name="account_deleted_toast">Account and all data deleted.</string>
     <string name="account_delete_title">Delete account and all data?</string>

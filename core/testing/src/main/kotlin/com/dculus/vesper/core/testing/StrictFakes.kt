@@ -24,6 +24,8 @@ class FakeAppUsageProvider(
         pkgs: Set<String>,
         now: ZonedDateTime,
     ): Map<String, AppUsageSnapshot> = pkgs.associateWith { AppUsageSnapshot(usedMs[it] ?: 0, usedMs[it] ?: 0) }
+
+    override suspend fun totalTodayMs(now: ZonedDateTime): Long = usedMs.values.sum()
 }
 
 class FakeCycleStateStore(

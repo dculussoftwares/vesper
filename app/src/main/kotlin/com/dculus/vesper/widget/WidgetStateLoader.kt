@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Clock
-import java.time.ZoneId
 import java.time.ZonedDateTime
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -44,8 +43,7 @@ class WidgetStateLoader
 
         internal suspend fun load(): WidgetState =
             mutex.withLock {
-                // The injected clock is UTC: days and hours are the phone's local ones.
-                val now = ZonedDateTime.ofInstant(clock.instant(), ZoneId.systemDefault())
+                val now = ZonedDateTime.ofInstant(clock.instant(), clock.zone)
                 val all = blocks.observeByTarget(BlockTarget.ThisPhone).first()
                 val screenTime = screenTime()
                 val pkgs = if (screenTime == null) emptySet() else limitsToday(all, now).flatMap { it.apps }.toSet()
