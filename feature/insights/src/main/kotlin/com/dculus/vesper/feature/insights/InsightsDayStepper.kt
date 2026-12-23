@@ -1,8 +1,8 @@
 package com.dculus.vesper.feature.insights
 
+import com.dculus.vesper.core.ui.text.formatDate
 import com.dculus.vesper.core.usage.UsageRepository
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
 
@@ -39,7 +39,7 @@ internal fun dayDateLabel(
     date: LocalDate,
     pattern: String,
     locale: Locale,
-): String = DateTimeFormatter.ofPattern(pattern, locale).format(date).uppercase(locale)
+): String = formatDate(date, pattern, "ddMMM", locale).uppercase(locale)
 
 internal fun canStepBack(offset: Int): Boolean = offset > OLDEST_DAY_OFFSET
 
@@ -52,4 +52,4 @@ internal fun shortDate(
     date: LocalDate,
     pattern: String,
     locale: Locale,
-): String = DateTimeFormatter.ofPattern(pattern, locale).format(date)
+): String = formatDate(date, pattern, "dMMM", locale)

@@ -17,7 +17,9 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.DayOfWeek
+import java.time.LocalDate
 import java.time.LocalTime
+import java.util.Locale
 
 /** The English the app showed when this text was built in Kotlin. */
 @RunWith(RobolectricTestRunner::class)
@@ -84,6 +86,13 @@ class ResourceTextTest {
         assertEquals("09:00–17:00", context.formatTimeRange(range))
     }
 
+    @Test
+    fun aDatePatternThatCannotBeReadFallsBackToTheLocales() {
+        val date = LocalDate.of(2026, 10, 18)
+        assertEquals("18 Oct", formatDate(date, "d MMM", "dMMM", Locale.US))
+        assertEquals("Oct 18", formatDate(date, "d \u00F6f MMM", "dMMM", Locale.US))
+    }
+
     private fun sentence(
         type: BlockType,
         apps: List<String> = two,
@@ -122,6 +131,12 @@ class ResourceTextTest {
             "A 10 sec pause shows each time you open Instagram, YouTube and 2 more, Mon–Fri.",
             sentence(BlockType.PAUSE, four),
         )
+    }
+
+    @Test
+    fun categoriesStandForTheAppsOfASentence() {
+        val sentence = BlockSummary.sentence(BlockDraft(type = BlockType.NOW, now = 45), emptyList())
+        assertEquals("Social apps are blocked for the next 45 min.", context.blockSentence(sentence, "Social apps"))
     }
 
     @Test

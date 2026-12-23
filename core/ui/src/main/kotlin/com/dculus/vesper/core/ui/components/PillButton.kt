@@ -199,7 +199,8 @@ fun PillButton(
                 style = pillTextStyle(variant, size, underline),
                 color = colors.content,
                 textAlign = TextAlign.Center,
-                maxLines = 1,
+                // Two lines so a longer translation is not cut off.
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

@@ -347,4 +347,13 @@ class RemoteDeviceScreenTest {
         composeRule.onNodeWithTag(LINK_BACK_TAG).assertIsDisplayed()
         composeRule.onNodeWithTag(REMOTE_UNLINK_TAG).assertDoesNotExist()
     }
+
+    /** The crowded screen with en-XA text (longer and accented, as a translation is): it still draws. */
+    @Test
+    @Config(qualifiers = "en-rXA-w360dp-h1600dp-xhdpi")
+    fun drawsWithPseudolocaleText() {
+        show(ready(online = false, alerts = listOf(accessibilityAlert), requests = listOf(askForMore)))
+        composeRule.onNodeWithTag(REMOTE_HERO_TAG).assertExists()
+        composeRule.onNodeWithTag(REMOTE_REQUEST_TAG).assertExists()
+    }
 }

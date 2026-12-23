@@ -104,7 +104,8 @@ fun SegmentedPill(
                         style = VesperTheme.type.label.copy(fontSize = textSize),
                         color = if (selected) c.ink else unselectedText,
                         textAlign = TextAlign.Center,
-                        maxLines = 1,
+                        // Two lines so a longer translation is not cut off.
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 8.dp),
                     )

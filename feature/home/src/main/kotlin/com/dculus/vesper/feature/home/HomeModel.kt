@@ -7,9 +7,9 @@ import com.dculus.vesper.core.model.UnlockRequest
 import com.dculus.vesper.core.model.UnlockRequestStatus
 import com.dculus.vesper.core.model.badgeCount
 import com.dculus.vesper.core.model.goalNote
+import com.dculus.vesper.core.ui.text.formatDate
 import java.time.LocalDate
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private const val MINS_PER_HOUR = 60
@@ -40,7 +40,7 @@ internal fun dateLine(
     date: LocalDate,
     pattern: String,
     locale: Locale,
-): String = DateTimeFormatter.ofPattern(pattern, locale).format(date)
+): String = formatDate(date, pattern, "EEEEdMMMM", locale)
 
 /** The app used most today: [mins] of use, [label] is its display name. */
 internal data class MostUsedUi(

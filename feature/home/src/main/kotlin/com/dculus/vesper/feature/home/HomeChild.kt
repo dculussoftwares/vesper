@@ -127,7 +127,7 @@ private fun RequestRow(request: UnlockRequest) {
             stringResource(R.string.home_child_request, request.minutes, request.app),
             style = VesperTheme.type.label,
             color = colors.ink,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )

@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // The card model is mostly top-level functions.
+
 package com.dculus.vesper.feature.block
 
 import com.dculus.vesper.core.model.Block

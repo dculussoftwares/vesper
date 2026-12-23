@@ -45,8 +45,8 @@ data class TimeRangePickerLabels(
 )
 
 /**
- * Themed time-range picker: pick the start, then the end (12 h dials with AM/PM, or 24 h dials as the phone is set). A range whose start equals its end
- * never covers any time, so that choice is rejected with a hint.
+ * Themed time-range picker: pick the start, then the end. The dials are 12 h with AM/PM or 24 h, as the phone is
+ * set. A range whose start equals its end never covers any time, so that choice is rejected with a hint.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

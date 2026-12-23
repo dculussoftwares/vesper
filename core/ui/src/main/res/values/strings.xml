@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- One letter per weekday, Monday first, on the round day buttons. -->
+    <!-- sf_day_*: one weekday, Monday to Sunday, as one or two characters. Shown in a small circle. -->
     <string name="sf_day_mon">M</string>
     <string name="sf_day_tue">T</string>
     <string name="sf_day_wed">W</string>

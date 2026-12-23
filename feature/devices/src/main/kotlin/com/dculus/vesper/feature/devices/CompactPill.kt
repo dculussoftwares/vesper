@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -58,7 +59,9 @@ internal fun CompactPill(
                 text,
                 style = VesperTheme.type.label,
                 color = if (dark) c.onGradient else c.ink,
-                maxLines = 1,
+                // Two lines so a longer translation is not cut off.
+                textAlign = TextAlign.Center,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

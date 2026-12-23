@@ -88,7 +88,12 @@ fun ActionTile(
                 text = title,
                 style = VesperTheme.type.cardTitle,
                 color = foreground,
-                modifier = Modifier.align(Alignment.TopStart).padding(ActionTilePadding),
+                // The title stops short of the plus, so a longer translation wraps instead of running under it.
+                modifier =
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .padding(ActionTilePadding)
+                        .padding(end = if (showPlus) PlusCircleSize else 0.dp),
             )
             if (showPlus) PlusCircle(colors, Modifier.align(Alignment.TopEnd))
         }
