@@ -1,16 +1,25 @@
 package com.dculus.vesper.feature.block
 
 import app.cash.turbine.test
+import com.dculus.vesper.core.data.repository.BlockRepository
+import com.dculus.vesper.core.data.repository.LockedAppsRepository
 import com.dculus.vesper.core.model.AppInfo
+import com.dculus.vesper.core.model.Block
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.fallbackAppLabel
+import com.dculus.vesper.core.sync.CommandRepository
 import com.dculus.vesper.core.sync.CommandSender
+import com.dculus.vesper.core.sync.Delivery
 import com.dculus.vesper.core.sync.DeviceApp
+import com.dculus.vesper.core.sync.DeviceBlocksRepository
+import com.dculus.vesper.core.sync.DeviceTarget
 import com.dculus.vesper.core.sync.FakeAuthRepository
 import com.dculus.vesper.core.sync.FakeCommandRepository
 import com.dculus.vesper.core.sync.FakeDeviceBlocksRepository
 import com.dculus.vesper.core.sync.FakeRemoteDeviceRepository
 import com.dculus.vesper.core.sync.ParentDeviceBlocks
+import com.dculus.vesper.core.sync.RemoteCommand
+import com.dculus.vesper.core.sync.RemoteDeviceRepository
 import com.dculus.vesper.core.sync.UsageAppEntry
 import com.dculus.vesper.core.sync.UsageSummary
 import com.dculus.vesper.core.testing.FakeBlockRepository
@@ -26,11 +35,15 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -46,6 +59,79 @@ private class FakeInstalledApps(
     val apps = MutableStateFlow(initial)
 
     override fun observeLaunchableApps(): Flow<List<AppInfo>> = apps
+}
+
+/** Keeps each command's rejection callback, so a test can have the server refuse it later. */
+private class RejectableCommands(
+    val inner: FakeCommandRepository = FakeCommandRepository(),
+) : CommandRepository by inner {
+    val rejections = mutableListOf<() -> Unit>()
+    val targets = mutableListOf<DeviceTarget>()
+
+    override fun send(
+        target: DeviceTarget,
+        command: RemoteCommand,
+        onRejected: () -> Unit,
+    ): String {
+        rejections += onRejected
+        targets += target
+        return inner.send(target, command)
+    }
+}
+
+/** Locks per phone ([inner]'s for a phone not in [byDevice]); a set [gate] holds back reads started after it. */
+private class PerPhoneRemote(
+    val inner: FakeRemoteDeviceRepository = FakeRemoteDeviceRepository(),
+) : RemoteDeviceRepository by inner {
+    val byDevice = mutableMapOf<String, Set<String>>()
+    var gate: CompletableDeferred<Unit>? = null
+
+    override fun observeLocked(target: DeviceTarget): Flow<Set<String>> {
+        val held = gate
+        return flow {
+            held?.await()
+            emitAll(byDevice[target.deviceId]?.let { flowOf(it) } ?: inner.locked)
+        }
+    }
+}
+
+/** Keeps each push's rejection callback; [refusing] rejects during the call, [failing] makes it throw. */
+private class RejectableDeviceBlocks(
+    val inner: FakeDeviceBlocksRepository = FakeDeviceBlocksRepository(),
+) : DeviceBlocksRepository by inner {
+    val rejections = mutableListOf<() -> Unit>()
+    var failing = false
+    var refusing = false
+
+    override fun push(
+        target: DeviceTarget,
+        block: Block,
+        preserveEnabled: Boolean,
+        onRejected: () -> Unit,
+    ) {
+        check(!failing) { "boom" }
+        inner.push(target, block, preserveEnabled)
+        rejections += onRejected
+        if (refusing) onRejected()
+    }
+}
+
+private class UnsavableBlocks(
+    private val inner: FakeBlockRepository,
+) : BlockRepository by inner {
+    override suspend fun setEnabled(
+        id: String,
+        enabled: Boolean,
+    ) = error("disk full")
+}
+
+private class UnsavableLocks(
+    private val inner: FakeLockedAppsRepository,
+) : LockedAppsRepository by inner {
+    override suspend fun lock(
+        pkg: String,
+        target: BlockTarget,
+    ) = error("disk full")
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -67,9 +153,21 @@ class BlockViewModelTest {
             ),
         )
 
-    private fun TestScope.viewModel(): BlockViewModel {
+    private fun TestScope.viewModel(
+        repository: BlockRepository = blocks,
+        lockRepository: LockedAppsRepository = locked,
+    ): BlockViewModel {
         val vm =
-            BlockViewModel(blocks, devices, installed, settings, locked, usage, noDeviceBlocks(), noChildPhone())
+            BlockViewModel(
+                repository,
+                devices,
+                installed,
+                settings,
+                lockRepository,
+                usage,
+                noDeviceBlocks(),
+                noChildPhone(),
+            )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
         return vm
     }
@@ -292,8 +390,11 @@ class BlockViewModelTest {
     private inner class Child {
         val auth = FakeAuthRepository().also { runBlocking { it.signInWithEmail("p@example.com", "pw") } }
         val deviceRepo = FakeDeviceBlocksRepository()
-        val remote = FakeRemoteDeviceRepository()
-        val commands = FakeCommandRepository()
+        val phones = PerPhoneRemote()
+        val remote = phones.inner
+        val sends = RejectableCommands()
+        val commands = sends.inner
+        val pushes = RejectableDeviceBlocks(deviceRepo)
         val clock = TestClock()
 
         init {
@@ -308,17 +409,17 @@ class BlockViewModelTest {
                 )
         }
 
-        fun TestScope.childViewModel(): BlockViewModel {
+        fun TestScope.childViewModel(repository: BlockRepository = blocks): BlockViewModel {
             val vm =
                 BlockViewModel(
-                    blocks,
+                    repository,
                     devices,
                     installed,
                     settings,
                     locked,
                     usage,
-                    ParentDeviceBlocks(auth, deviceRepo),
-                    ChildPhone(auth, remote, CommandSender(commands), devices, clock),
+                    ParentDeviceBlocks(auth, pushes),
+                    ChildPhone(auth, phones, CommandSender(sends), devices, clock),
                 )
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
             vm.selectTarget(BlockTarget.Device("d1"))
@@ -429,6 +530,216 @@ class BlockViewModelTest {
                 assertEquals("com.kid.game", commands.sent.last().payload["pkg"])
                 // Nothing is kept as a lock on this phone.
                 assertTrue(locked.observeAll().first().isEmpty())
+            }
+        }
+
+    private val kid = BlockTarget.Device("d1")
+
+    private fun BlockViewModel.isLocked(app: String) =
+        state.value.apps
+            .single { it.pkg == app }
+            .locked
+
+    private suspend fun seedKidBlock() = blocks.upsert(cycleBlock(id = "kid", target = kid))
+
+    private suspend fun kidBlockEnabled() = blocks.get("kid")!!.enabled
+
+    @Test
+    fun aLockThatCannotBeSentSaysThePhoneWasNotReached() =
+        runTest {
+            with(Child()) {
+                val vm = childViewModel()
+                auth.signOut()
+                vm.events.test {
+                    vm.toggleAppLock(pkg("instagram"))
+                    assertEquals(BlockEvent.ChildUnreachable("Aarav's phone"), awaitItem())
+                }
+                assertTrue(commands.sent.isEmpty())
+            }
+        }
+
+    @Test
+    fun aLockRejectedLaterIsShownAndTheNextTapSendsTheSameAgain() =
+        runTest {
+            with(Child()) {
+                val vm = childViewModel()
+                vm.events.test {
+                    vm.toggleAppLock(pkg("instagram"))
+                    expectNoEvents()
+                    sends.rejections.single()()
+                    assertEquals(BlockEvent.ChildUnreachable("Aarav's phone"), awaitItem())
+                }
+                assertFalse(vm.isLocked(pkg("instagram")))
+                vm.toggleAppLock(pkg("instagram"))
+                assertEquals(listOf("BLOCK_APP", "BLOCK_APP"), commands.sent.map { it.type })
+            }
+        }
+
+    @Test
+    fun anUnansweredLockSaysItAppliesLaterAndIsNotAFailure() =
+        runTest {
+            with(Child()) {
+                val vm = childViewModel()
+                vm.events.test {
+                    vm.toggleAppLock(pkg("instagram"))
+                    advanceTimeBy(Delivery.OFFLINE_AFTER_MILLIS + 1)
+                    assertEquals(BlockEvent.ChildOffline("Aarav's phone"), awaitItem())
+                    expectNoEvents()
+                }
+            }
+        }
+
+    @Test
+    fun aLockTheChildLaterReportsDoesNotSurviveAReversal() =
+        runTest {
+            with(Child()) {
+                val vm = childViewModel()
+                vm.toggleAppLock(pkg("instagram"))
+                // The child applies it, then it is unlocked elsewhere.
+                remote.locked.value = setOf(pkg("instagram"))
+                remote.locked.value = emptySet()
+                vm.toggleAppLock(pkg("instagram"))
+                assertEquals(listOf("BLOCK_APP", "BLOCK_APP"), commands.sent.map { it.type })
+            }
+        }
+
+    @Test
+    fun aTapQueuedAcrossATargetSwitchUsesTheStateOfTheTappedPhone() =
+        runTest {
+            with(Child()) {
+                devices.devices.value = listOf(device(), device(id = "d2", name = "Mia's phone"))
+                phones.byDevice["d1"] = setOf("com.kid.game")
+                phones.byDevice["d2"] = emptySet()
+                val vm = childViewModel()
+                val gate = CompletableDeferred<Unit>()
+                phones.gate = gate
+                vm.toggleAppLock("com.kid.game")
+                vm.toggleAppLock("com.kid.game")
+                vm.selectTarget(BlockTarget.Device("d2"))
+                phones.gate = null
+                gate.complete(Unit)
+                assertEquals(listOf("UNBLOCK_APP", "BLOCK_APP"), commands.sent.map { it.type })
+                assertEquals(listOf("d1", "d1"), sends.targets.map { it.deviceId })
+            }
+        }
+
+    @Test
+    fun sentLocksDoNotOutliveAnUnlinkedPhone() =
+        runTest {
+            with(Child()) {
+                val vm = childViewModel()
+                vm.toggleAppLock(pkg("instagram"))
+                devices.devices.value = emptyList()
+                devices.devices.value = listOf(device())
+                vm.selectTarget(kid)
+                vm.toggleAppLock(pkg("instagram"))
+                assertEquals(listOf("BLOCK_APP", "BLOCK_APP"), commands.sent.map { it.type })
+            }
+        }
+
+    @Test
+    fun aSwitchThatCannotBeSentIsShownAndKeptAsItWas() =
+        runTest {
+            with(Child()) {
+                seedKidBlock()
+                pushes.failing = true
+                val vm = childViewModel()
+                vm.events.test {
+                    vm.setBlockEnabled("kid", false)
+                    assertEquals(BlockEvent.ChildSwitchFailed("Aarav's phone"), awaitItem())
+                }
+                assertTrue(kidBlockEnabled())
+            }
+        }
+
+    @Test
+    fun aSwitchRejectedLaterIsShownAndReverted() =
+        runTest {
+            with(Child()) {
+                seedKidBlock()
+                val vm = childViewModel()
+                vm.events.test {
+                    vm.setBlockEnabled("kid", false)
+                    assertFalse(kidBlockEnabled())
+                    pushes.rejections.single()()
+                    assertEquals(BlockEvent.ChildSwitchFailed("Aarav's phone"), awaitItem())
+                }
+                assertTrue(kidBlockEnabled())
+            }
+        }
+
+    @Test
+    fun aSwitchRefusedAtOnceEndsReverted() =
+        runTest {
+            with(Child()) {
+                seedKidBlock()
+                pushes.refusing = true
+                val vm = childViewModel()
+                vm.setBlockEnabled("kid", false)
+                assertTrue(kidBlockEnabled())
+            }
+        }
+
+    @Test
+    fun rejectionOfAnOlderSwitchDoesNotUndoANewerOne() =
+        runTest {
+            with(Child()) {
+                seedKidBlock()
+                val vm = childViewModel()
+                vm.setBlockEnabled("kid", false)
+                vm.setBlockEnabled("kid", true)
+                vm.setBlockEnabled("kid", false)
+                pushes.rejections[0]()
+                assertFalse(kidBlockEnabled())
+            }
+        }
+
+    @Test
+    fun whenEveryQueuedSwitchIsRejectedTheFirstStateReturns() =
+        runTest {
+            with(Child()) {
+                seedKidBlock()
+                val vm = childViewModel()
+                vm.setBlockEnabled("kid", false)
+                vm.setBlockEnabled("kid", true)
+                pushes.rejections[0]()
+                pushes.rejections[1]()
+                assertTrue(kidBlockEnabled())
+            }
+        }
+
+    @Test
+    fun aLocalFailureAfterSendingASwitchPutsTheChildBackAndSaysSo() =
+        runTest {
+            with(Child()) {
+                seedKidBlock()
+                val vm = childViewModel(UnsavableBlocks(blocks))
+                vm.events.test {
+                    vm.setBlockEnabled("kid", false)
+                    assertEquals(BlockEvent.SwitchFailed, awaitItem())
+                }
+                assertEquals(listOf(false, true), deviceRepo.pushed.map { it.second.enabled })
+            }
+        }
+
+    @Test
+    fun aSwitchThatCannotBeSavedHereSaysSo() =
+        runTest {
+            blocks.upsert(cycleBlock())
+            val vm = viewModel(UnsavableBlocks(blocks))
+            vm.events.test {
+                vm.setBlockEnabled("b1", false)
+                assertEquals(BlockEvent.SwitchFailed, awaitItem())
+            }
+        }
+
+    @Test
+    fun aLockThatCannotBeSavedHereSaysSo() =
+        runTest {
+            val vm = viewModel(lockRepository = UnsavableLocks(locked))
+            vm.events.test {
+                vm.toggleAppLock(pkg("instagram"))
+                assertEquals(BlockEvent.LockFailed, awaitItem())
             }
         }
 }

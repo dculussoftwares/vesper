@@ -1,10 +1,10 @@
 package com.dculus.vesper.feature.block
 
-import android.util.Log
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.model.localDate
 import com.dculus.vesper.core.sync.AuthRepository
 import com.dculus.vesper.core.sync.CommandSender
+import com.dculus.vesper.core.sync.DeliveryState
 import com.dculus.vesper.core.sync.DeviceTarget
 import com.dculus.vesper.core.sync.RemoteCommand
 import com.dculus.vesper.core.sync.RemoteDeviceRepository
@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import timber.log.Timber
 import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
@@ -77,17 +78,26 @@ class ChildPhone
                     }
                 }
 
-        /** Sends the lock or unlock of [pkg] to the child phone; it applies when the phone is back online. */
+        /** The packages locked on the phone right now (see [ChildUsage.locked]). Throws when nobody is signed in. */
+        suspend fun locked(deviceId: String): Set<String> = remote.observeLocked(target(deviceId)).first()
+
+        /**
+         * Sends the lock or unlock of [pkg] to the child phone and returns how delivery goes; it applies when the
+         * phone is back online. Throws when nobody is signed in.
+         */
         suspend fun setLocked(
             deviceId: String,
             pkg: String,
             locked: Boolean,
-        ) {
-            val uid = checkNotNull(auth.currentUser.first()?.uid) { "No parent account is signed in" }
+        ): Flow<DeliveryState> =
             sender.send(
-                DeviceTarget(uid, deviceId),
+                target(deviceId),
                 if (locked) RemoteCommand.BlockApp(pkg) else RemoteCommand.UnblockApp(pkg),
             )
+
+        private suspend fun target(deviceId: String): DeviceTarget {
+            val uid = checkNotNull(auth.currentUser.first()?.uid) { "No parent account is signed in" }
+            return DeviceTarget(uid, deviceId)
         }
 
         private fun ticks(): Flow<Instant> =
@@ -103,7 +113,7 @@ class ChildPhone
             what: String,
         ): Flow<T> =
             catch {
-                Log.w("ChildPhone", "Could not read the child's $what", it)
+                Timber.w(it, "Could not read the child's %s", what)
                 emit(fallback)
             }
     }

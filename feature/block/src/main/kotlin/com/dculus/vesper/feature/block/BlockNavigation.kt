@@ -134,11 +134,37 @@ internal fun BlockRoute(
     val turnedOn = stringResource(R.string.block_toast_on)
     val currentOpenWizard by rememberUpdatedState(onOpenWizard)
     val currentEditBlock by rememberUpdatedState(onEditBlock)
+    val resources = LocalResources.current
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
-                is BlockEvent.OpenWizard -> currentOpenWizard(event.target, event.prefill)
-                is BlockEvent.EditBlock -> currentEditBlock(event.blockId, event.target)
+                is BlockEvent.OpenWizard -> {
+                    currentOpenWizard(event.target, event.prefill)
+                }
+
+                is BlockEvent.EditBlock -> {
+                    currentEditBlock(event.blockId, event.target)
+                }
+
+                is BlockEvent.ChildUnreachable -> {
+                    toast.show(resources.getString(R.string.block_toast_child_unreachable, event.device))
+                }
+
+                is BlockEvent.ChildOffline -> {
+                    toast.show(resources.getString(R.string.block_toast_child_offline, event.device))
+                }
+
+                is BlockEvent.ChildSwitchFailed -> {
+                    toast.show(resources.getString(R.string.block_toast_child_switch_failed, event.device))
+                }
+
+                BlockEvent.SwitchFailed -> {
+                    toast.show(resources.getString(R.string.block_toast_switch_failed))
+                }
+
+                BlockEvent.LockFailed -> {
+                    toast.show(resources.getString(R.string.block_toast_lock_failed))
+                }
             }
         }
     }

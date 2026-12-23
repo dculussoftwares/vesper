@@ -4,10 +4,7 @@ From the December 2026 review of the parent/child flows. Fixed items are listed 
 
 ## Open
 
-| Gap | Where | Effect | Suggested fix | Waiting for |
-|---|---|---|---|---|
-| Lock toggle races | `BlockViewModel.toggleAppLock` (child branch) | A toggle queued across a target switch can read another child's state; `sentLocks` can outlive a state reversal | Capture the child's lock state under the mutex and drop `sentLocks` once the child's report matches | Nothing; small |
-| Rejected lock command is only logged | `ChildPhone.setLocked` | A server-rejected lock command is not shown to the parent | Surface a toast | Copy |
+None.
 
 ## Fixed
 
@@ -18,6 +15,8 @@ From the December 2026 review of the parent/child flows. Fixed items are listed 
 - The Account screen uses the shared onboarding accessibility disclosure.
 - `ChildPhone` is a required `BlockViewModel` parameter; no fake is used as a default in production code.
 - Stale milestone comments reworded.
+- Lock toggle races: a tap keeps the phone it was made on and reads that phone's locks under the mutex. A sent lock is forgotten once the child's report matches it, the command fails or the phone is unlinked.
+- Failed commands on the Blocks tab are shown: a lock or block switch that cannot be sent, or that the server refuses later, gets a toast and the screen returns to the true state. A lock the child has not answered says it applies when the phone is back, as on the remote device screen. A failure to save on this phone also gets a toast.
 - The remote device screen shows a "Waiting for {name}'s first sync" card (Apps) and a "No blocks yet" card (Blocks) before the child's first sync.
 
 ## Closed as not a bug

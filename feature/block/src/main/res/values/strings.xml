@@ -28,6 +28,11 @@
     <string name="block_progress_description">%1$s of %2$s</string>
     <string name="block_toast_paused">Block paused</string>
     <string name="block_toast_on">Block is on</string>
+    <string name="block_toast_child_unreachable">Couldn\'t reach %1$s. Try again.</string>
+    <string name="block_toast_child_offline">%1$s is offline. It\'ll apply when it\'s back.</string>
+    <string name="block_toast_child_switch_failed">Couldn\'t change the block on %1$s. Try again.</string>
+    <string name="block_toast_switch_failed">Couldn\'t change the block. Try again.</string>
+    <string name="block_toast_lock_failed">Couldn\'t change the lock. Try again.</string>
     <string name="block_edit_description">Edit %1$s</string>
 
     <!-- v5-extra: M13-03 (inline error line when the draft could not be built) -->

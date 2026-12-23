@@ -15,6 +15,7 @@ dependencies {
     implementation(project(":core:usage"))
     implementation(project(":core:sync"))
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.timber)
 
     testImplementation(project(":core:testing"))
     testImplementation(libs.turbine)
