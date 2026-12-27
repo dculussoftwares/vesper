@@ -164,7 +164,8 @@ Orang tua: perbarui juga Vesper di ponselmu.
      - "Kids with Accessibility off" (carried over from rc20; the new listing text says Accessibility is optional).
    - **Session 3, only if other makers' phones are at hand:** the battery steps and setting names in "Translations",
      and "App categories" on a second maker.
-   - The "Update required" screen cannot be tried until two releases are on a track. Leave `min_version_codes` at 0.
+   - The "Update required" screen cannot be tried until two releases are on a track. `min_version_codes`
+     is 10021, which forces nobody yet: builds older than rc21 have no such screen.
 4. **Native readers (still open)** for es-419, pt-BR, hi-IN and id: consent, permission, strict mode and Kids linking
    screens first, then the "Blocking is off" card and Exam mode, these release notes and the new listing text.
    The rule was to announce a language only after its reader. This release breaks it: the notes and listing text in
