@@ -25,11 +25,6 @@ locals {
   # kind "scheduled": an HTTPS function that only Cloud Scheduler may call, on `schedule` (cron, UTC).
   # roles: project roles for the function's own runtime service account, on top of logging.
   functions = {
-    # Sample that proves the pipeline. Remove it once a real function exists (see src/functions/ping.ts).
-    ping = {
-      kind  = "callable"
-      roles = ["roles/datastore.user"] # rate-limit counters in Firestore
-    }
     # Deletes the signed-in parent's data and Auth user.
     deleteAccount = {
       kind  = "callable"
@@ -135,6 +130,44 @@ resource "google_storage_bucket" "functions_source" {
     }
     action {
       type = "Delete"
+    }
+  }
+
+  depends_on = [google_project_service.functions]
+}
+
+# Container images of the functions. Cloud Functions creates this repository itself on the first deploy, so it is
+# imported; a new project needs one function deploy before this import can work.
+import {
+  to = google_artifact_registry_repository.function_images
+  id = "projects/${var.project_id}/locations/${var.region}/repositories/gcf-artifacts"
+}
+
+# Old images are only billed storage (0.5 GB is free): keep the newest of each function, delete the rest. Cloud Run keeps
+# its own copy of the image it serves.
+resource "google_artifact_registry_repository" "function_images" {
+  project       = var.project_id
+  location      = var.region
+  repository_id = "gcf-artifacts"
+  format        = "DOCKER"
+  description   = "This repository is created and used by Cloud Functions for storing function docker images."
+
+  cleanup_policy_dry_run = false
+
+  cleanup_policies {
+    id     = "delete-old"
+    action = "DELETE"
+    condition {
+      tag_state  = "ANY"
+      older_than = "86400s" # 1 day
+    }
+  }
+
+  cleanup_policies {
+    id     = "keep-newest"
+    action = "KEEP"
+    most_recent_versions {
+      keep_count = 1
     }
   }
 
