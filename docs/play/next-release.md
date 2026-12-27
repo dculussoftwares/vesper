@@ -18,7 +18,7 @@ Each block is at most 500 characters. **The translations are machine written and
 • New: Exam mode (social and games off, 9:00–21:00)
 • Block Social, Games or Video together
 • Strict mode makes a block harder to undo
-• Calls and alarms are never blocked
+• Phone calls and the built-in clock are never blocked
 • A clear warning and setup help when blocking is off
 • Child phones: daily limit, bedtime and extra time (update Vesper Kids too)
 • Stats now include crash reports, so we ask again if you said yes
@@ -26,12 +26,12 @@ Each block is at most 500 characters. **The translations are machine written and
 
 <!-- notes:vesper:es-419 -->
 ```text
-• Ahora también en español, portugués, hindi e indonesio
+• Ahora en español, portugués, hindi e indonesio
 • Nuevo: Pausa antes de abrir
 • Nuevo: Modo examen (sin redes ni juegos, 9–21 h)
 • Bloquea juntos Redes sociales, Juegos o Video
 • Modo estricto: cuesta más deshacer un bloqueo
-• Las llamadas y alarmas nunca se bloquean
+• El teléfono y el reloj del sistema no se bloquean
 • Aviso y ayuda si el bloqueo está desactivado
 • Teléfonos de hijos: límite diario, hora de dormir y tiempo extra (actualiza Vesper Kids)
 • Las estadísticas incluyen informes de fallas: si aceptaste, preguntamos de nuevo
@@ -39,12 +39,12 @@ Each block is at most 500 characters. **The translations are machine written and
 
 <!-- notes:vesper:pt-BR -->
 ```text
-• Agora também em português, espanhol, hindi e indonésio
+• Agora em português, espanhol, hindi e indonésio
 • Novo: Pausa antes de abrir
 • Novo: Modo prova (sem redes e jogos, 9h–21h)
 • Bloqueie juntos Redes sociais, Jogos ou Vídeo
 • Modo rigoroso: fica mais difícil desfazer um bloqueio
-• Ligações e alarmes nunca são bloqueados
+• O telefone e o relógio nativo não são bloqueados
 • Aviso e ajuda com o bloqueio desativado
 • Celulares dos filhos: limite diário, hora de dormir e tempo extra (atualize o Vesper Kids)
 • As estatísticas incluem relatórios de falhas: se você aceitou, perguntamos de novo
@@ -57,7 +57,7 @@ Each block is at most 500 characters. **The translations are machine written and
 • नया: परीक्षा मोड (9:00–21:00 सोशल और गेम बंद)
 • सोशल, गेम या वीडियो को एक साथ ब्लॉक करें
 • सख्त मोड: ब्लॉक हटाना मुश्किल बनाएँ
-• कॉल और अलार्म कभी ब्लॉक नहीं होते
+• फ़ोन कॉल और फ़ोन की अपनी घड़ी कभी ब्लॉक नहीं होती
 • ब्लॉक करना बंद हो तो चेतावनी और सेटअप में मदद
 • बच्चे का फ़ोन: रोज़ की लिमिट, सोने का समय और अतिरिक्त समय (Vesper Kids भी अपडेट करें)
 • आँकड़ों में अब क्रैश रिपोर्ट भी: आपने हाँ कहा था तो हम फिर पूछेंगे
@@ -70,10 +70,10 @@ Each block is at most 500 characters. **The translations are machine written and
 • Baru: Mode ujian (sosial dan game terkunci, 9.00–21.00)
 • Blokir Sosial, Game, atau Video sekaligus
 • Mode ketat: blokir lebih sulit dibatalkan
-• Telepon dan alarm tidak pernah diblokir
+• Telepon dan jam bawaan tidak pernah diblokir
 • Peringatan dan bantuan jika pemblokiran mati
 • Ponsel anak: batas harian, waktu tidur, dan waktu tambahan (perbarui juga Vesper Kids)
-• Statistik kini memuat laporan error: kalau dulu setuju, kami tanya lagi
+• Statistik kini memuat laporan error; yang setuju ditanya lagi
 ```
 
 ### Vesper Kids
@@ -83,7 +83,7 @@ Each block is at most 500 characters. **The translations are machine written and
 • Now also in Spanish, Portuguese, Hindi and Indonesian
 • Parents can set a daily screen time limit and a bedtime, and give extra time
 • Your home screen shows the limit, the time left and bedtime
-• Calls and alarms are never blocked
+• Phone calls and the built-in clock are never blocked
 Parents: update Vesper on your phone too.
 ```
 
@@ -92,7 +92,7 @@ Parents: update Vesper on your phone too.
 • Ahora también en español, portugués, hindi e indonesio
 • Los padres pueden fijar un límite diario y una hora de dormir, y dar tiempo extra
 • La pantalla de inicio muestra el límite, el tiempo restante y la hora de dormir
-• Las llamadas y alarmas nunca se bloquean
+• El teléfono y el reloj del sistema no se bloquean
 Padres: actualicen también Vesper en su teléfono.
 ```
 
@@ -101,7 +101,7 @@ Padres: actualicen también Vesper en su teléfono.
 • Agora também em português, espanhol, hindi e indonésio
 • Os pais podem definir um limite diário e um horário de dormir, e dar tempo extra
 • A tela inicial mostra o limite, o tempo restante e a hora de dormir
-• Ligações e alarmes nunca são bloqueados
+• O telefone e o relógio nativo não são bloqueados
 Pais: atualizem também o Vesper no celular de vocês.
 ```
 
@@ -110,7 +110,7 @@ Pais: atualizem também o Vesper no celular de vocês.
 • अब हिन्दी, स्पैनिश, पुर्तगाली और इंडोनेशियाई में भी
 • माता-पिता रोज़ की लिमिट और सोने का समय तय कर सकते हैं, और अतिरिक्त समय दे सकते हैं
 • होम स्क्रीन पर लिमिट, बचा हुआ समय और सोने का समय दिखता है
-• कॉल और अलार्म कभी ब्लॉक नहीं होते
+• फ़ोन कॉल और फ़ोन की अपनी घड़ी कभी ब्लॉक नहीं होती
 माता-पिता: अपने फ़ोन पर Vesper भी अपडेट करें।
 ```
 
@@ -119,16 +119,18 @@ Pais: atualizem também o Vesper no celular de vocês.
 • Kini juga dalam bahasa Indonesia, Spanyol, Portugis, dan Hindi
 • Orang tua bisa mengatur batas harian dan waktu tidur, serta memberi waktu tambahan
 • Layar beranda menampilkan batas, sisa waktu, dan waktu tidur
-• Telepon dan alarm tidak pernah diblokir
+• Telepon dan jam bawaan tidak pernah diblokir
 Orang tua: perbarui juga Vesper di ponselmu.
 ```
 
 ## Only the owner can do
 
 1. **Publishing overview first.** Pushing any `v*` tag uploads from CI and also **sends saved, unsent Play Console
-   changes for review**. Open Publishing overview before every tag, and check what the `v0.1.0-rc21` push sent.
-2. **Data safety form, Vesper** (Play Console > App content > Data safety), before any build after rc20 rolls out.
-   Under **App info and performance** add:
+   changes for review**, so open Publishing overview before every tag. Vesper's submission history showed no new
+   submission from the `v0.1.0-rc21` push; Vesper Kids was not checked.
+2. **Data safety form, Vesper: saved, not yet sent.** On 2026-12-27 **Crash logs** and **Diagnostics** (under App info
+   and performance) were added and saved in Publishing overview, not sent for review. The next `v*` tag upload sends
+   them; check the review passed before rollout. The record of the answers:
 
    | Question | Crash logs | Diagnostics |
    |---|---|---|
@@ -166,7 +168,10 @@ Orang tua: perbarui juga Vesper di ponselmu.
 4. **Native readers** for es-419, pt-BR, hi-IN and id: consent, permission, strict mode and Kids linking screens
    first, then the "Blocking is off" card and Exam mode, these release notes and the proposed listing text.
    Announce a language only after its reader.
-5. **Store listing:** paste the "Proposed for the next release" sections of both listing files at rollout (the live
-   text says the apps are English only, which stops being true), and tick the checklist in `listing/README.md`. The
-   screenshots are still English.
-6. **Roll out**, then move the proposed text into the live sections of the listing files.
+5. **Listing review:** tick the checklist in `listing/README.md` for the proposed text of both apps. Do this before
+   pasting anything.
+6. **Store listing:** paste the "Proposed for the next release" sections of both listing files at rollout (the live
+   text says the apps are English only, which stops being true). The screenshots are still English.
+7. **What's new:** before rolling out, paste the notes above into each app's release, one block per language (Vesper
+   and Vesper Kids). CI does not upload them.
+8. **Roll out**, then move the proposed text into the live sections of the listing files.

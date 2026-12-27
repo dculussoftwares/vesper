@@ -27,13 +27,13 @@ Vesper also has its own opt-in stats and crash reports, sent to a self-hosted Op
   Firebase and proprietary analytics, so it needs a build flavour without them (standalone Vesper only: no account or
   family linking). It also asks for 6 months of public development unless the app has proven users; the repository
   dates from 2026-10-06.
-- **IzzyOnDroid** ([inclusion policy](https://izzyondroid.org/docs/general/AppInclusionPolicy/)): rejects
-  "vibe-coded" apps, and much of this code is written with AI coding assistants, so no code change makes Vesper
-  eligible. It also rejects trackers and needs signed APKs on releases and Fastlane metadata.
+- **IzzyOnDroid** ([inclusion policy](https://izzyondroid.org/docs/general/AppInclusionPolicy/)): does not qualify
+  today. It rejects "vibe-coded" apps and much of this code is written with AI coding assistants; it also rejects
+  trackers and needs signed APKs on releases and Fastlane metadata.
 
 ## IzzyOnDroid request for packaging
 
-**Do not send today:** Vesper does not meet the policy (see above). Kept in case the policy changes. It would go to
+**Do not send today:** Vesper does not meet the policy (see above). Kept for when it does. It would go to
 <https://codeberg.org/IzzyOnDroid/repodata/issues>, using their template.
 
 > **Request for packaging: Vesper (app blocker)**
@@ -68,8 +68,8 @@ Open-source (GPL-3.0) Android app blocker with time limits, schedules, breaks an
 >
 > An optional companion app, Vesper Kids, lets a parent set limits on a child's phone. It is visible to the child.
 >
-> No account is needed to use Vesper on your own phone. There are no ads. Anonymous stats and crash reports are
-> opt-in. The source is public under GPL-3.0; the app uses Firebase and Google Play services libraries.
+> No account is needed to use Vesper on your own phone. There are no ads. Crash reports are opt-in. Anonymous usage
+> stats are opt-in too; if you say no, the app sends one anonymous "said no" count and nothing else. The source is public under GPL-3.0; the app uses Firebase and Google Play services libraries.
 >
 > Available in English, Spanish, Portuguese (Brazil), Hindi and Indonesian. I am the developer.
 
@@ -103,7 +103,8 @@ self-promotion and AI-assisted projects first (not checked), and use its develop
 > - It is on Google Play, not on F-Droid. It does not qualify today.
 > - It includes proprietary parts: Firebase (accounts, family linking, push, and analytics in the main app), Google
 >   Play services, Play in-app update and review, and ML Kit for QR scanning.
-> - Stats and crash reports are off unless you say yes. No ads.
+> - Crash reports are off unless you say yes. So are anonymous usage stats; if you say no, the app sends one
+>   anonymous "said no" count and nothing else. No ads.
 > - Much of the code is written with AI coding assistants.
 >
 > Source: https://github.com/dculussoftwares/vesper

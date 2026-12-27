@@ -238,7 +238,7 @@ You need the Vesper app on your own phone. Install Vesper Kids on your child's p
 
 What the parent can do from their phone:
 - Set time limits, use-then-lock cycles and blocked hours.
-- Set a daily screen time limit and a bedtime, and give extra time. Calls, texts, alarms and Settings stay open.
+- Set a daily screen time limit and a bedtime, and give extra time. Phone calls, texts, Settings and the phone's built-in clock app stay open.
 - Block an app right away, lock every app except the always-allowed ones, or start a focus session.
 - See screen time, which apps were used and how often, and which app is open now.
 - See the child's installed apps, battery level, Android version and whether the phone is online.
@@ -284,7 +284,7 @@ Necesitas la app Vesper en tu propio teléfono. Instala Vesper Kids en el teléf
 
 Lo que el padre puede hacer desde su teléfono:
 - Poner límites de tiempo, ciclos de usar y bloquear, y horarios bloqueados.
-- Fijar un límite diario de pantalla y una hora de dormir, y dar más tiempo. Las llamadas, los mensajes de texto, las alarmas y Ajustes siguen disponibles.
+- Fijar un límite diario de pantalla y una hora de dormir, y dar más tiempo. Las llamadas telefónicas, los mensajes de texto, Ajustes y la app de reloj del sistema siguen disponibles.
 - Bloquear una app de inmediato, bloquear todas las apps excepto las siempre permitidas, o iniciar una sesión de concentración.
 - Ver el tiempo de pantalla, qué apps se usaron y cuántas veces, y qué app está abierta ahora.
 - Ver las apps instaladas, el nivel de batería, la versión de Android y si el teléfono está en línea.
@@ -330,7 +330,7 @@ Você precisa do app Vesper no seu próprio celular. Instale o Vesper Kids no ce
 
 O que o responsável pode fazer pelo celular dele:
 - Definir limites de tempo, ciclos de usar e bloquear, e horários bloqueados.
-- Definir um limite diário de tela e um horário de dormir, e dar mais tempo. Ligações, mensagens de texto, alarmes e Configurações continuam disponíveis.
+- Definir um limite diário de tela e um horário de dormir, e dar mais tempo. Ligações telefônicas, mensagens de texto, Configurações e o app de relógio nativo continuam disponíveis.
 - Bloquear um app na hora, bloquear todos os apps exceto os sempre permitidos, ou iniciar uma sessão de foco.
 - Ver o tempo de tela, quais apps foram usados e quantas vezes, e qual app está aberto agora.
 - Ver os apps instalados, o nível da bateria, a versão do Android e se o celular está on-line.
@@ -376,7 +376,7 @@ Vesper Kids, Vesper का साथी ऐप है जो बच्चे क
 
 माता-पिता अपने फ़ोन से क्या कर सकते हैं:
 - समय सीमा, इस्तेमाल-फिर-लॉक चक्र और ब्लॉक किए गए घंटे तय करें।
-- रोज़ की स्क्रीन लिमिट और सोने का समय तय करें, और ज़्यादा समय दें। कॉल, मैसेज, अलार्म और सेटिंग खुले रहते हैं।
+- रोज़ की स्क्रीन लिमिट और सोने का समय तय करें, और ज़्यादा समय दें। फ़ोन कॉल, मैसेज, सेटिंग और फ़ोन का अपना घड़ी ऐप खुले रहते हैं।
 - किसी ऐप को तुरंत ब्लॉक करें, हमेशा-अनुमत ऐप्स को छोड़कर सभी ऐप लॉक करें, या फ़ोकस सेशन शुरू करें।
 - स्क्रीन टाइम देखें, कौन-से ऐप कितनी बार इस्तेमाल हुए, और अभी कौन-सा ऐप खुला है।
 - इंस्टॉल किए गए ऐप, बैटरी, Android वर्शन और फ़ोन ऑनलाइन है या नहीं, देखें।
@@ -422,7 +422,7 @@ Kamu memerlukan aplikasi Vesper di ponselmu sendiri. Pasang Vesper Kids di ponse
 
 Yang bisa dilakukan orang tua dari ponselnya:
 - Mengatur batas waktu, siklus pakai lalu kunci, dan jam blokir.
-- Mengatur batas layar harian dan waktu tidur, serta memberi waktu tambahan. Telepon, SMS, alarm, dan Setelan tetap bisa dibuka.
+- Mengatur batas layar harian dan waktu tidur, serta memberi waktu tambahan. Panggilan telepon, SMS, Setelan, dan aplikasi jam bawaan ponsel tetap bisa dibuka.
 - Memblokir aplikasi seketika, mengunci semua aplikasi kecuali yang selalu diizinkan, atau memulai sesi fokus.
 - Melihat waktu layar, aplikasi apa saja yang dipakai dan seberapa sering, serta aplikasi yang sedang terbuka.
 - Melihat aplikasi yang terpasang, level baterai, versi Android, dan apakah ponsel sedang online.

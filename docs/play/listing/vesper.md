@@ -234,7 +234,7 @@ Five kinds of blocks
 • Block now: lock apps right away, for as long as you set.
 • Pause before opening: a few seconds to think, then you choose whether to open the app.
 
-Need time away from your phone? Take a break locks your apps for the time you choose. Calls, texts, alarms and Settings stay open, and you can pick other apps to keep open.
+Need time away from your phone? Take a break locks your apps for the time you choose. Phone calls, texts, Settings and your phone's built-in clock app stay open, and you can pick other apps to keep open.
 
 See where your time goes
 Screen time today with an hourly chart, a weekly report with up to 90 days of history, your own daily goal, and how many times you opened apps, unlocked your phone and hit a block. A Monday summary notification is there if you want it.
@@ -285,7 +285,7 @@ Cinco tipos de bloqueo
 • Bloquear ahora: bloquea apps de inmediato, por el tiempo que quieras.
 • Pausa antes de abrir: unos segundos para pensar y luego decides si abres la app.
 
-¿Necesitas un respiro del teléfono? Tómate un descanso: tus apps se bloquean durante el tiempo que elijas. Las llamadas, los mensajes de texto, las alarmas y Ajustes siguen disponibles, y puedes elegir otras apps para dejar abiertas.
+¿Necesitas un respiro del teléfono? Tómate un descanso: tus apps se bloquean durante el tiempo que elijas. Las llamadas telefónicas, los mensajes de texto, Ajustes y la app de reloj del sistema siguen disponibles, y puedes elegir otras apps para dejar abiertas.
 
 Mira a dónde se va tu tiempo
 El tiempo de pantalla de hoy por hora, un informe semanal con hasta 90 días de historial, tu propia meta diaria y cuántas veces abriste apps, desbloqueaste el teléfono y te topaste con un bloqueo. Si quieres, un resumen te llega cada lunes.
@@ -336,7 +336,7 @@ Cinco tipos de bloqueio
 • Bloquear agora: bloqueie apps na hora, pelo tempo que quiser.
 • Pausa antes de abrir: alguns segundos para pensar e depois você decide se abre o app.
 
-Precisa de um tempo longe do celular? Faça um intervalo: seus apps são bloqueados pelo tempo que você escolher. Ligações, mensagens de texto, alarmes e Configurações continuam disponíveis, e você pode escolher outros apps para manter abertos.
+Precisa de um tempo longe do celular? Faça um intervalo: seus apps são bloqueados pelo tempo que você escolher. Ligações telefônicas, mensagens de texto, Configurações e o app de relógio nativo continuam disponíveis, e você pode escolher outros apps para manter abertos.
 
 Veja para onde vai o seu tempo
 O tempo de tela de hoje por hora, um relatório semanal com até 90 dias de histórico, sua própria meta diária e quantas vezes você abriu apps, desbloqueou o celular e deu de cara com um bloqueio. Se quiser, um resumo chega toda segunda-feira.
@@ -387,7 +387,7 @@ Vesper: ऐप ब्लॉकर और फ़ोकस
 • अभी ब्लॉक करें: ऐप्स को तुरंत लॉक करें, जितनी देर आप चाहें।
 • खोलने से पहले पॉज़: सोचने के लिए कुछ सेकंड, फिर आप तय करें कि ऐप खोलना है या नहीं।
 
-फ़ोन से थोड़ी दूरी चाहिए? ब्रेक लें: आपके ऐप आपके चुने समय तक लॉक हो जाते हैं। कॉल, मैसेज, अलार्म और सेटिंग खुले रहते हैं, और आप चालू रखने के लिए दूसरे ऐप भी चुन सकते हैं।
+फ़ोन से थोड़ी दूरी चाहिए? ब्रेक लें: आपके ऐप आपके चुने समय तक लॉक हो जाते हैं। फ़ोन कॉल, मैसेज, सेटिंग और फ़ोन का अपना घड़ी ऐप खुले रहते हैं, और आप चालू रखने के लिए दूसरे ऐप भी चुन सकते हैं।
 
 देखें आपका समय कहाँ जाता है
 आज का स्क्रीन टाइम घंटे के हिसाब से, 90 दिन तक के इतिहास के साथ हफ़्ते की रिपोर्ट, आपका अपना रोज़ का लक्ष्य, और आपने कितनी बार ऐप खोले, फ़ोन अनलॉक किया और ब्लॉक से टकराए। चाहें तो हर सोमवार सार की सूचना भी पाएँ।
@@ -438,7 +438,7 @@ Lima jenis blokir
 • Blokir sekarang: kunci aplikasi saat ini juga, selama yang kamu mau.
 • Jeda sebelum membuka: beberapa detik untuk berpikir, lalu kamu memilih mau membuka aplikasinya atau tidak.
 
-Butuh jeda dari ponsel? Ambil istirahat: aplikasimu terkunci selama waktu yang kamu pilih. Telepon, SMS, alarm, dan Setelan tetap bisa dibuka, dan kamu bisa memilih aplikasi lain yang tetap terbuka.
+Butuh jeda dari ponsel? Ambil istirahat: aplikasimu terkunci selama waktu yang kamu pilih. Panggilan telepon, SMS, Setelan, dan aplikasi jam bawaan ponsel tetap bisa dibuka, dan kamu bisa memilih aplikasi lain yang tetap terbuka.
 
 Lihat ke mana waktumu pergi
 Waktu layar hari ini per jam, laporan mingguan dengan riwayat hingga 90 hari, target harianmu sendiri, dan berapa kali kamu membuka aplikasi, membuka kunci ponsel, dan terkena blokir. Kalau mau, ada notifikasi ringkasan setiap Senin.
