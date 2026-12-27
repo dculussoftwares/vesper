@@ -14,6 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navOptions
 import com.dculus.vesper.analytics.ConsentScreen
@@ -22,10 +24,12 @@ import com.dculus.vesper.core.analytics.AnalyticsConsent
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
 import com.dculus.vesper.core.data.repository.BreakRepository
+import com.dculus.vesper.core.navigation.Home
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.update.InAppUpdateController
 import com.dculus.vesper.core.update.UpdateGate
 import com.dculus.vesper.core.update.UpdatePrompt
+import com.dculus.vesper.core.update.UpdateUi
 import com.dculus.vesper.feature.account.navigateToAccount
 import com.dculus.vesper.feature.insights.InsightsRequests
 import com.dculus.vesper.navigation.AppStartViewModel
@@ -41,6 +45,8 @@ import com.dculus.vesper.navigation.openRemoteDevice
 import com.dculus.vesper.navigation.shouldOpenHealth
 import com.dculus.vesper.navigation.showBreak
 import com.dculus.vesper.navigation.takeBreakSource
+import com.dculus.vesper.review.ReviewPrompter
+import com.dculus.vesper.review.ReviewWhenCalm
 import com.dculus.vesper.widget.WidgetUpdater
 import com.dculus.vesper.widget.runningBreakEnd
 import dagger.hilt.android.AndroidEntryPoint
@@ -63,6 +69,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var breaks: BreakRepository
 
     @Inject lateinit var clock: Clock
+
+    @Inject lateinit var reviews: ReviewPrompter
 
     // Created in onCreate: a field initializer would run before the activity has a context.
     private lateinit var updates: InAppUpdateController
@@ -137,7 +145,7 @@ class MainActivity : ComponentActivity() {
                                     )
                                 },
                             )
-                            UpdatePrompt(updates)
+                            Prompts(navController)
                         }
                     }
                 }
@@ -158,6 +166,26 @@ class MainActivity : ComponentActivity() {
                 navController.navigateToTab(MainTab.INSIGHTS)
             }
         }
+    }
+
+    /**
+     * The update sheet, and the Play rating card when one is due: only while Home is on screen with nothing over it.
+     */
+    @Composable
+    private fun Prompts(navController: NavController) {
+        UpdatePrompt(updates)
+        val destination = navController.currentBackStackEntryAsState().value?.destination
+        ReviewWhenCalm(
+            onHome = destination?.hasRoute<Home>() == true,
+            isCalm = {
+                // Every sheet is its own dialog window, so it (like a system dialog) takes the focus from this one.
+                hasWindowFocus() &&
+                    navController.currentDestination?.hasRoute<Home>() == true &&
+                    updates.ui.value == UpdateUi.NONE &&
+                    !openBreak && !openHealth && !openInsights && openDevice == null
+            },
+            ask = { isCalm -> reviews.askIfDue(this, isCalm) },
+        )
     }
 
     /** A widget or tile tap, once the main app is up: Home with the "Take a break" sheet. */

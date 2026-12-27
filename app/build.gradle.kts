@@ -55,6 +55,8 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.work.runtime)
+    // Play In-App Review (the rating card). Only Vesper asks for one: keep it out of core modules, :kids uses those.
+    implementation(libs.play.review)
     // Home screen widget; only Vesper has one.
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.preview)
