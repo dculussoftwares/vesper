@@ -184,6 +184,14 @@ service cloud.firestore {
             && request.resource.data.focusEndsAt <= request.time + duration.value(8, 'h'));
     }
 
+    // ---------- appConfig/{applicationId} ----------
+
+    // Public, non-personal settings the apps read before sign-in (the oldest supported version). Written by Terraform.
+    match /appConfig/{appId} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
     // ---------- users/{uid} (parent profile) ----------
 
     match /users/{uid} {

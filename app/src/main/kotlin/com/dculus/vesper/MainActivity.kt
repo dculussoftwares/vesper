@@ -24,6 +24,7 @@ import com.dculus.vesper.core.blocking.standard.StandardEngineStarter
 import com.dculus.vesper.core.data.repository.BreakRepository
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.update.InAppUpdateController
+import com.dculus.vesper.core.update.UpdateGate
 import com.dculus.vesper.core.update.UpdatePrompt
 import com.dculus.vesper.feature.account.navigateToAccount
 import com.dculus.vesper.feature.insights.InsightsRequests
@@ -95,47 +96,49 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) takeBreakTap(intent)
         setContent {
             VesperTheme {
-                val consent = appStart.consent.collectAsState().value
-                val startGraph = appStart.startGraph.collectAsState().value
-                when {
-                    consent == null || startGraph == null -> {
-                        Unit
-                    }
-
-                    consent == AnalyticsConsent.UNDECIDED -> {
-                        ConsentScreen(onShare = appStart::shareStats, onDecline = appStart::declineStats)
-                    }
-
-                    else -> {
-                        val navController = rememberNavController()
-                        LaunchedEffect(openHealth, startGraph) {
-                            // Only once onboarding is done: before that the system check is the start screen.
-                            if (shouldOpenHealth(openHealth, startGraph)) {
-                                openHealth = false
-                                navController.navigateToAccount(navOptions { launchSingleTop = true })
-                            }
+                UpdateGate(updates) {
+                    val consent = appStart.consent.collectAsState().value
+                    val startGraph = appStart.startGraph.collectAsState().value
+                    when {
+                        consent == null || startGraph == null -> {
+                            Unit
                         }
-                        WeeklySummaryLink(navController, startGraph)
-                        LaunchedEffect(openDevice, startGraph) {
-                            val id = openDevice
-                            if (id != null && startGraph == StartGraph.MAIN) {
-                                openDevice = null
-                                navController.openRemoteDevice(id)
-                            }
+
+                        consent == AnalyticsConsent.UNDECIDED -> {
+                            ConsentScreen(onShare = appStart::shareStats, onDecline = appStart::declineStats)
                         }
-                        ShowBreakWhenAsked(navController, startGraph)
-                        VesperNavigation(
-                            navController = navController,
-                            startGraph = startGraph,
-                            onFinishOnboarding = appStart::completeOnboarding,
-                            onScreen = {
-                                analytics.track(
-                                    AnalyticsEvents.SCREEN_VIEW,
-                                    mapOf(AnalyticsEvents.Props.SCREEN to it),
-                                )
-                            },
-                        )
-                        UpdatePrompt(updates)
+
+                        else -> {
+                            val navController = rememberNavController()
+                            LaunchedEffect(openHealth, startGraph) {
+                                // Only once onboarding is done: before that the system check is the start screen.
+                                if (shouldOpenHealth(openHealth, startGraph)) {
+                                    openHealth = false
+                                    navController.navigateToAccount(navOptions { launchSingleTop = true })
+                                }
+                            }
+                            WeeklySummaryLink(navController, startGraph)
+                            LaunchedEffect(openDevice, startGraph) {
+                                val id = openDevice
+                                if (id != null && startGraph == StartGraph.MAIN) {
+                                    openDevice = null
+                                    navController.openRemoteDevice(id)
+                                }
+                            }
+                            ShowBreakWhenAsked(navController, startGraph)
+                            VesperNavigation(
+                                navController = navController,
+                                startGraph = startGraph,
+                                onFinishOnboarding = appStart::completeOnboarding,
+                                onScreen = {
+                                    analytics.track(
+                                        AnalyticsEvents.SCREEN_VIEW,
+                                        mapOf(AnalyticsEvents.Props.SCREEN to it),
+                                    )
+                                },
+                            )
+                            UpdatePrompt(updates)
+                        }
                     }
                 }
             }

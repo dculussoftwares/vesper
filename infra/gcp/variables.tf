@@ -173,3 +173,8 @@ variable "mail_from" {
   type        = string
   default     = "hello@mail.vesper.dculus.com"
 }
+
+variable "min_version_codes" {
+  description = "Oldest supported versionCode per applicationId (0 = force nothing). Older installs must update."
+  type        = map(number)
+}

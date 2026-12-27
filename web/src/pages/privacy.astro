@@ -44,6 +44,9 @@ import { CONTACT_EMAIL } from "../lib/site";
     <h2 id="without-an-account">Without an account</h2>
     <p>You can use the app without signing in. Your blocked apps, schedules, limits and usage statistics stay on your
       device. We do not receive them, unless you choose to share anonymous stats (below).</p>
+    <p>Both apps also read the oldest supported version number from our database (Cloud Firestore), to know when an
+      update is required. The request carries nothing about your blocks or usage, only what any such request does (such
+      as your IP address) and a token showing it comes from the real app.</p>
 
     <h2 id="what-we-collect-if-you-sign-in-or-link-a-phone">What we collect if you sign in or link a phone</h2>
     <ul>

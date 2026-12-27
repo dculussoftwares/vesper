@@ -68,3 +68,9 @@ gemini_quota_overrides = []
 # Amazon SES (infra/aws) sends the welcome email; the function signs in to AWS through Google identity federation.
 aws_account_id = "652693263457"
 aws_region     = "ap-south-1"
+
+# Force update: installs below this versionCode must update (docs/RELEASING.md, "Forcing an update").
+min_version_codes = {
+  "com.dculus.vesper"      = 10021 # v0.1.0-rc21
+  "com.dculus.vesper.kids" = 10021 # v0.1.0-rc21
+}

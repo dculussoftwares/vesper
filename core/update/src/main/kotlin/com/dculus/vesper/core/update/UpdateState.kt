@@ -10,6 +10,9 @@ data class UpdateSnapshot(
     val downloading: Boolean,
     val downloaded: Boolean,
     val availableVersionCode: Int,
+    val immediateAllowed: Boolean = false,
+    /** An update the person started is unfinished. */
+    val immediateInProgress: Boolean = false,
 )
 
 /**
