@@ -187,10 +187,8 @@ class InAppUpdateController(
             downloaded = installStatus() == InstallStatus.DOWNLOADED,
             availableVersionCode = availableVersionCode(),
             immediateAllowed = isUpdateTypeAllowed(AppUpdateType.IMMEDIATE),
-            // A flexible download reports "in progress" too; only one that is not downloading is an immediate one.
-            immediateInProgress =
-                updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS &&
-                    installStatus() != InstallStatus.DOWNLOADING,
+            // Stays set while it downloads, so leaving Play's screen does not open the app up again.
+            immediateInProgress = updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS,
         )
 }
 

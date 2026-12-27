@@ -71,6 +71,6 @@ aws_region     = "ap-south-1"
 
 # Force update: installs below this versionCode must update (docs/RELEASING.md, "Forcing an update").
 min_version_codes = {
-  "com.dculus.vesper"      = 0
-  "com.dculus.vesper.kids" = 0
+  "com.dculus.vesper"      = 10021 # v0.1.0-rc21
+  "com.dculus.vesper.kids" = 10021 # v0.1.0-rc21
 }
