@@ -20,6 +20,7 @@ wired in [`build-logic/convention/src/main/kotlin/ManifestAuditPlugin.kt`](../..
 | 8 | Privacy policy and Data safety | Hosted policy; form answers | [`web/src/pages/privacy.astro`](../../web/src/pages/privacy.astro), https://vesper.dculus.com/privacy, [`docs/play/DATA_SAFETY.md`](DATA_SAFETY.md) | Manual |
 | 9 | No AI SDK: Gemini's API terms exclude under-18s, and both apps are open to them | Neither app includes `firebase-ai` | `ManifestAudit` | **Automated** (`ManifestAudit`) |
 | 10 | Home screen widget and Quick Settings tile are Vesper's only | `:app` declares them (no new permission); `:kids` neither | [`app/src/main/AndroidManifest.xml`](../../app/src/main/AndroidManifest.xml) | **Automated** (`ManifestAudit`) |
+| 11 | No push registration before sign-in | `firebase_messaging_auto_init_enabled` is `false` in both apps | [`core/sync/src/main/AndroidManifest.xml`](../../core/sync/src/main/AndroidManifest.xml) | **Automated** (`ManifestAudit`) |
 
 Notes
 - The bare `android.permission.FOREGROUND_SERVICE` permission is merged into `:app` by Firebase / Play services

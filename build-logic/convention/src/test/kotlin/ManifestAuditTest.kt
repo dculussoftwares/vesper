@@ -6,12 +6,24 @@ class ManifestAuditTest {
     private fun manifest(
         permissions: List<String> = emptyList(),
         application: String = "",
+        pushAutoInit: String = """<meta-data android:name="$PUSH_AUTO_INIT" android:value="false"/>""",
     ) = """
         <manifest xmlns:android="http://schemas.android.com/apk/res/android">
         ${permissions.joinToString("\n") { """<uses-permission android:name="$it"/>""" }}
-        <application>$application</application>
+        <application>$pushAutoInit$application</application>
         </manifest>
         """.trimIndent()
+
+    @Test
+    fun `push registration before sign-in fails the audit of both apps`() {
+        listOf("", """<meta-data android:name="$PUSH_AUTO_INIT" android:value="true"/>""").forEach { autoInit ->
+            val app = ManifestAudit.auditManifest(manifest(pushAutoInit = autoInit), AppRole.APP)
+            assertTrue(app.single().contains(PUSH_AUTO_INIT))
+            val kids =
+                ManifestAudit.auditManifest(manifest(kidsPermissions, kidsApplication, autoInit), AppRole.KIDS)
+            assertTrue(kids.single().contains(PUSH_AUTO_INIT))
+        }
+    }
 
     private val kidsApplication =
         """
@@ -172,5 +184,9 @@ class ManifestAuditTest {
             listOf(":kids must declare no tile service", ":kids must declare no home screen widget"),
             ManifestAudit.auditManifest(manifest(kidsPermissions, kidsApplication + tile + widget), AppRole.KIDS),
         )
+    }
+
+    private companion object {
+        const val PUSH_AUTO_INIT = "firebase_messaging_auto_init_enabled"
     }
 }

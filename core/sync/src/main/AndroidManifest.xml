@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!--
+          No push registration at app start: Vesper asks for a token when a parent is signed in (PushTokenSync), and
+          Vesper Kids never needs one. Without this, both apps would register with Google on first start.
+        -->
+        <meta-data
+            android:name="firebase_messaging_auto_init_enabled"
+            android:value="false" />
+    </application>
+</manifest>

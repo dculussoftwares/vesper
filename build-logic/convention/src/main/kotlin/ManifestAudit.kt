@@ -30,6 +30,7 @@ object ManifestAudit {
     private const val FGS_SUBTYPE_PROPERTY = "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
     private const val BIND_TILE = "android.permission.BIND_QUICK_SETTINGS_TILE"
     private const val APPWIDGET_UPDATE = "android.appwidget.action.APPWIDGET_UPDATE"
+    private const val PUSH_AUTO_INIT = "firebase_messaging_auto_init_enabled"
     private const val AI_SDK_REGISTRAR = "com.google.firebase.ai.FirebaseAIRegistrar"
 
     fun auditManifest(
@@ -50,6 +51,10 @@ object ManifestAudit {
         val monitoringElement =
             application?.children("meta-data")?.firstOrNull { it.attr("name") == "isMonitoringTool" }
         val monitoringFlag = monitoringElement?.attr("value")
+
+        // Otherwise Firebase registers the phone for push on first start, before anyone has signed in.
+        val pushAutoInit = application?.children("meta-data")?.firstOrNull { it.attr("name") == PUSH_AUTO_INIT }
+        if (pushAutoInit?.attr("value") != "false") violations += "$PUSH_AUTO_INIT must be false"
 
         when (role) {
             AppRole.APP -> {
