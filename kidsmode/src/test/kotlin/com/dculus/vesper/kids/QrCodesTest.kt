@@ -2,6 +2,7 @@ package com.dculus.vesper.kids
 
 import com.dculus.vesper.core.sync.LinkTokens
 import com.google.zxing.BinaryBitmap
+import com.google.zxing.DecodeHintType
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.GlobalHistogramBinarizer
 import com.google.zxing.qrcode.QRCodeReader
@@ -14,7 +15,10 @@ class QrCodesTest {
 
     private fun decode(qr: QrPixels): String {
         val source = RGBLuminanceSource(qr.size, qr.size, qr.argb)
-        return QRCodeReader().decode(BinaryBitmap(GlobalHistogramBinarizer(source))).text
+        // The image is generated, not photographed. Without this hint ZXing searches it like a camera picture and
+        // misreads about 1 in 100 random tokens.
+        val hints = mapOf(DecodeHintType.PURE_BARCODE to true)
+        return QRCodeReader().decode(BinaryBitmap(GlobalHistogramBinarizer(source)), hints).text
     }
 
     @Test
