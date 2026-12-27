@@ -56,7 +56,9 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.work.runtime)
     // Play In-App Review (the rating card). Only Vesper asks for one: keep it out of core modules, :kids uses those.
+    // Not review-ktx: it refers to a Play services annotation that is not published, which fails R8.
     implementation(libs.play.review)
+    implementation(libs.kotlinx.coroutines.play.services)
     // Home screen widget; only Vesper has one.
     implementation(libs.androidx.glance.appwidget)
     implementation(libs.androidx.glance.preview)

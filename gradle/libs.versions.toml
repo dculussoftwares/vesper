@@ -120,7 +120,7 @@ googleid = { module = "com.google.android.libraries.identity.googleid:googleid",
 
 # Misc
 play-app-update = { module = "com.google.android.play:app-update-ktx", version.ref = "playAppUpdate" }
-play-review = { module = "com.google.android.play:review-ktx", version.ref = "playReview" }
+play-review = { module = "com.google.android.play:review", version.ref = "playReview" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 

@@ -3,14 +3,13 @@ package com.dculus.vesper.review
 import android.app.Activity
 import android.content.Context
 import com.dculus.vesper.core.update.isInstalledFromPlay
-import com.google.android.play.core.ktx.launchReview
-import com.google.android.play.core.ktx.requestReview
 import com.google.android.play.core.review.ReviewManagerFactory
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.tasks.await
 import java.time.Instant
 import javax.inject.Inject
 
@@ -39,8 +38,8 @@ internal class PlayReviewClient
     ) : ReviewClient {
         override suspend fun request(): ReviewFlow {
             val manager = ReviewManagerFactory.create(context)
-            val info = manager.requestReview()
-            return ReviewFlow { activity -> manager.launchReview(activity, info) }
+            val info = manager.requestReviewFlow().await()
+            return ReviewFlow { activity -> manager.launchReviewFlow(activity, info).await() }
         }
     }
 
