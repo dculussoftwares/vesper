@@ -86,6 +86,8 @@ describe('app config', () => {
   it('nobody lists or writes it', async () => {
     await assertFails(getDocs(collection(anonDb(), 'appConfig')));
     await assertFails(setDoc(doc(parentDb(), path), { minVersionCode: 99 }));
+    await seed(async (db) => setDoc(doc(db, path), { minVersionCode: 0 }));
+    await assertFails(updateDoc(doc(parentDb(), path), { minVersionCode: 99 }));
     await assertFails(deleteDoc(doc(parentDb(), path)));
   });
 });

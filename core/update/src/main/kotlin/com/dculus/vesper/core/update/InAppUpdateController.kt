@@ -44,6 +44,10 @@ class InAppUpdateController(
     // Kept while a fresh info is loading (or a check fails), so the required screen does not flicker away.
     private var snapshot: UpdateSnapshot? = null
     private var minimumVersion: Long? = null
+
+    // A tap on "Update" that is waiting for a fresh info.
+    private var startWhenChecked = false
+    private val installedFromPlay = activity.isInstalledFromPlay()
     private val minimumSource = MinimumVersionSource(activity.applicationContext)
     private val installedVersion =
         PackageInfoCompat.getLongVersionCode(activity.packageManager.getPackageInfo(activity.packageName, 0))
@@ -119,11 +123,18 @@ class InAppUpdateController(
                 val next = updateUi(current, declinedVersion)
                 // A check that started before the download finished must not hide the restart prompt.
                 if (!(_ui.value == UpdateUi.DOWNLOADED && next != UpdateUi.DOWNLOADED)) _ui.value = next
-            }.addOnFailureListener { Timber.d(it, "In-app update check failed") }
+                if (startWhenChecked) {
+                    startWhenChecked = false
+                    if (_required.value) startRequiredUpdate()
+                }
+            }.addOnFailureListener {
+                startWhenChecked = false
+                Timber.d(it, "In-app update check failed")
+            }
     }
 
     private fun refreshRequired() {
-        _required.value = updateRequired(installedVersion, minimumVersion, snapshot)
+        _required.value = installedFromPlay && updateRequired(installedVersion, minimumVersion, snapshot)
     }
 
     /** The used info cannot start another flow: drop it and offer again only once Play returns a fresh one. */
@@ -154,7 +165,12 @@ class InAppUpdateController(
             completeUpdate()
             return
         }
-        val latest = info ?: return check()
+        val latest = info
+        if (latest == null) {
+            startWhenChecked = true
+            check()
+            return
+        }
         runCatching {
             manager.startUpdateFlowForResult(
                 latest,
