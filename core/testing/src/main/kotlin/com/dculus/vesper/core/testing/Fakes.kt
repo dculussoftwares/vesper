@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.testing
 
+import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.data.repository.AccountProfileRepository
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.BreakRepository
@@ -19,6 +20,7 @@ import com.dculus.vesper.core.model.EmergencyRequest
 import com.dculus.vesper.core.model.FocusSession
 import com.dculus.vesper.core.model.LinkedDevice
 import com.dculus.vesper.core.model.LockedApp
+import com.dculus.vesper.core.model.Permissions
 import com.dculus.vesper.core.model.Strictness
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,6 +31,28 @@ import kotlinx.coroutines.flow.update
 import java.time.Clock
 import java.time.Instant
 import java.time.temporal.ChronoUnit
+
+/** Permissions a test sets through [state]; everything is granted unless it says otherwise. */
+class FakePermissionsRepository(
+    initial: Permissions = Permissions(usage = true, accessibility = true, overlay = true, notifications = true),
+) : PermissionsRepository {
+    val state = MutableStateFlow(initial)
+
+    /** Takes away everything, so nothing can block. */
+    fun revokeAll() {
+        state.value = Permissions(usage = false, accessibility = false, overlay = false, notifications = false)
+    }
+
+    fun grantAll() {
+        state.value = Permissions(usage = true, accessibility = true, overlay = true, notifications = true)
+    }
+
+    override fun observe(): Flow<Permissions> = state
+
+    override fun current(): Permissions = state.value
+
+    override fun needsRestrictedSettingsGuidance() = false
+}
 
 /** The category apps a test sets through [apps]. */
 class FakeCategoryApps(

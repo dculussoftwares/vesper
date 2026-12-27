@@ -6,9 +6,11 @@ import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DaysOfWeek
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.sync.FakeDeviceBlocksRepository
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
+import com.dculus.vesper.core.testing.FakePermissionsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.MainDispatcherRule
 import com.dculus.vesper.core.testing.TestClock
@@ -53,6 +55,7 @@ class WizardViewModelTest {
     private val blocks = FakeBlockRepository()
     private val deviceRepo = FakeDeviceBlocksRepository()
     private val clock = TestClock()
+    private val permissions = FakePermissionsRepository()
 
     private fun viewModel(
         target: String? = null,
@@ -69,6 +72,7 @@ class WizardViewModelTest {
             noDeviceBlocks(deviceRepo),
             clock,
             testStrictGate(),
+            permissions,
         )
     }
 
@@ -111,6 +115,36 @@ class WizardViewModelTest {
         assertEquals(10, s.draft.use)
         assertEquals(30, s.draft.rest)
         assertEquals(setOf(pkg("instagram"), pkg("youtube"), pkg("reddit")), s.draft.apps)
+    }
+
+    @Test
+    fun examModeOpensTheRulesStepWithItsCategoriesAndStrictness() {
+        val s = viewModel(prefill = "exam_mode").state.value
+        assertEquals(WIZARD_STEP_RULES, s.step)
+        assertEquals(setOf(AppCategory.SOCIAL, AppCategory.GAMES), s.draft.categories)
+        assertEquals(Strictness.WAIT, s.draft.strictness)
+        assertTrue(s.hasSelection)
+    }
+
+    @Test
+    fun examModeIsNotPrefilledForAChildPhone() {
+        val s = viewModel(target = "d1", prefill = "exam_mode").state.value
+        assertEquals(WIZARD_STEP_TYPE, s.step)
+        assertTrue(s.draft.categories.isEmpty())
+        assertEquals(Strictness.OFF, s.draft.strictness)
+    }
+
+    @Test
+    fun examModeGetsItsCategoriesBackOnThisPhone() {
+        devices.devices.value = listOf(device())
+        val vm = viewModel(prefill = "exam_mode")
+        vm.selectTarget(BlockTarget.Device("d1"))
+        assertTrue(
+            vm.state.value.draft.categories
+                .isEmpty(),
+        )
+        vm.selectTarget(BlockTarget.ThisPhone)
+        assertEquals(setOf(AppCategory.SOCIAL, AppCategory.GAMES), vm.state.value.draft.categories)
     }
 
     @Test
@@ -370,6 +404,7 @@ class WizardViewModelTest {
                 noDeviceBlocks(deviceRepo),
                 clock,
                 testStrictGate(),
+                FakePermissionsRepository(),
             )
         assertFalse(vm.state.value.ready)
         vm.next()
@@ -394,6 +429,7 @@ class WizardViewModelTest {
                 noDeviceBlocks(deviceRepo),
                 clock,
                 testStrictGate(),
+                FakePermissionsRepository(),
             )
         assertEquals(WIZARD_STEP_APPS, vm.state.value.step)
         vm.pickType(BlockType.NOW)
@@ -404,4 +440,86 @@ class WizardViewModelTest {
         assertEquals(setOf(pkg("instagram"), pkg("reddit"), pkg("x")), vm.state.value.draft.apps)
         assertEquals(BlockTarget.ThisPhone, vm.state.value.draft.target)
     }
+
+    /** Saves the default block (or the one being edited) and returns the event. */
+    private suspend fun saved(vm: WizardViewModel): WizardEvent.Saved {
+        var saved: WizardEvent.Saved? = null
+        vm.events.test {
+            while (vm.state.value.step < WIZARD_STEP_RULES) vm.next()
+            vm.next()
+            saved = awaitItem() as WizardEvent.Saved
+        }
+        return checkNotNull(saved)
+    }
+
+    @Test
+    fun aBlockThatCanBeEnforcedNeedsNoSetup() =
+        kotlinx.coroutines.test.runTest {
+            assertFalse(saved(viewModel()).needsSetup)
+        }
+
+    @Test
+    fun aBlockNothingCanEnforceIsStillSavedAndAsksForSetup() =
+        kotlinx.coroutines.test.runTest {
+            permissions.revokeAll()
+            val event = saved(viewModel())
+            assertTrue(event.needsSetup)
+            assertTrue(
+                blocks
+                    .observeByTarget(BlockTarget.ThisPhone)
+                    .first()
+                    .single()
+                    .enabled,
+            )
+        }
+
+    @Test
+    fun aChildPhonesBlockNeedsNoSetupOnThisOne() =
+        kotlinx.coroutines.test.runTest {
+            permissions.revokeAll()
+            devices.devices.value = listOf(device())
+            assertFalse(saved(viewModel(target = "d1")).needsSetup)
+        }
+
+    @Test
+    fun editingABlockNothingCanEnforceAsksForSetup() =
+        kotlinx.coroutines.test.runTest {
+            permissions.revokeAll()
+            blocks.upsert(limitBlock())
+            val handle = SavedStateHandle(mapOf("blockId" to "b2"))
+            val vm =
+                WizardViewModel(
+                    handle,
+                    apps,
+                    devices,
+                    blocks,
+                    noDeviceBlocks(deviceRepo),
+                    clock,
+                    testStrictGate(),
+                    permissions,
+                )
+            val event = saved(vm)
+            assertTrue(event.edited)
+            assertTrue(event.needsSetup)
+        }
+
+    @Test
+    fun editingABlockThatIsOffAsksForNothing() =
+        kotlinx.coroutines.test.runTest {
+            permissions.revokeAll()
+            blocks.upsert(limitBlock(enabled = false))
+            val handle = SavedStateHandle(mapOf("blockId" to "b2"))
+            val vm =
+                WizardViewModel(
+                    handle,
+                    apps,
+                    devices,
+                    blocks,
+                    noDeviceBlocks(deviceRepo),
+                    clock,
+                    testStrictGate(),
+                    permissions,
+                )
+            assertFalse(saved(vm).needsSetup)
+        }
 }

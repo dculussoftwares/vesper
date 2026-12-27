@@ -21,8 +21,10 @@ import com.dculus.vesper.core.model.AppInfo
 import com.dculus.vesper.core.model.BlockDraft
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.testing.FakeBlockRepository
+import com.dculus.vesper.core.testing.FakeBreakRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeLockedAppsRepository
+import com.dculus.vesper.core.testing.FakePermissionsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.TestClock
 import com.dculus.vesper.core.testing.testStrictGate
@@ -60,6 +62,7 @@ class CreateBlockFlowTest {
                 noDeviceBlocks(),
                 TestClock(),
                 testStrictGate(),
+                FakePermissionsRepository(),
             )
         val installed =
             object : InstalledAppsRepository {
@@ -77,6 +80,9 @@ class CreateBlockFlowTest {
                 noDeviceBlocks(),
                 noChildPhone(),
                 testStrictGate(),
+                FakePermissionsRepository(),
+                FakeBreakRepository(),
+                TestClock(),
             )
         composeRule.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {

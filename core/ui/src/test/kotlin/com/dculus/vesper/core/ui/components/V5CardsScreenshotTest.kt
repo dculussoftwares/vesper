@@ -30,6 +30,10 @@ class V5CardsScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w390dp-h240dp-xhdpi")
+    fun blockingOffCard() = capture("BlockingOffCard") { BlockingOffCardPreview() }
+
+    @Test
     @Config(qualifiers = "w390dp-h640dp-xhdpi")
     fun cardsOnWhite() = capture("V5Cards") { V5CardPreview() }
 

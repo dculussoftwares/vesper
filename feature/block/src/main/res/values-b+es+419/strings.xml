@@ -53,6 +53,8 @@
 
     <string name="block_empty_title">Aún no hay bloqueos</string>
 
+    <string name="block_template_exam_name">Modo examen</string>
+    <string name="block_template_exam_desc">Redes sociales y juegos bloqueados, %1$s.</string>
     <string name="block_template_mindful_name">Scroll consciente</string>
     <string name="block_template_mindful_desc">10 min cada vez y luego 30 de bloqueo.</string>
     <string name="block_template_study_name">Hora de estudiar</string>

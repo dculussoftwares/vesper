@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.dculus.vesper.core.analytics.Analytics
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.analytics.NoAnalytics
+import com.dculus.vesper.core.blocking.engine.canBlockNow
 import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.data.repository.AccountProfileRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
@@ -122,6 +123,9 @@ class PermissionsViewModel
                 AnalyticsEvents.ONBOARDING_COMPLETED,
                 mapOf(AnalyticsEvents.Props.GRANTED_COUNT to grantedCount),
             )
+
+        /** Whether Vesper can block right now (the phone app's rule). */
+        internal fun canBlock(): Boolean = canBlockNow(repository.current())
 
         /** Android 13+ sideloaded installs must allow restricted settings before Accessibility can be turned on. */
         internal fun needsRestrictedSettingsGuidance(): Boolean = repository.needsRestrictedSettingsGuidance()

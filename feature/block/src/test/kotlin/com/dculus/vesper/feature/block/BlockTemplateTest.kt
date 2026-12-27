@@ -1,18 +1,43 @@
 package com.dculus.vesper.feature.block
 
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.KnownApps
 import com.dculus.vesper.core.model.LimitPeriod
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.TimeRange
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BlockTemplateTest {
     private val allKnown = KnownApps.packages.values.toSet()
 
     private fun pkgs(vararg ids: String) = ids.map { KnownApps.packages.getValue(it) }.toSet()
+
+    @Test
+    fun examModeIsSocialAndGamesNineToNineEveryDayWithAWait() {
+        val p = BlockTemplate.EXAM_MODE.prefill(BlockTarget.ThisPhone, allKnown)
+        assertEquals(BlockTemplate.EXAM_MODE, BlockTemplate.entries.first())
+        assertEquals("exam_mode", BlockTemplate.EXAM_MODE.id)
+        assertEquals(BlockType.SCHEDULE, p.draft.type)
+        assertEquals(setOf(AppCategory.SOCIAL, AppCategory.GAMES), p.draft.categories)
+        assertEquals(emptySet<String>(), p.draft.apps)
+        assertEquals(TimeRange.parse("09:00–21:00"), p.draft.range)
+        assertEquals(DaysOfWeek.ALL, p.draft.days)
+        assertEquals(Strictness.WAIT, p.draft.strictness)
+        assertEquals(WIZARD_STEP_RULES, p.startStep)
+    }
+
+    @Test
+    fun examModeIsForThisPhoneOnly() {
+        assertTrue(BlockTemplate.EXAM_MODE.isFor(BlockTarget.ThisPhone))
+        assertFalse(BlockTemplate.EXAM_MODE.isFor(BlockTarget.Device("d1")))
+        assertTrue(BlockTemplate.BEDTIME.isFor(BlockTarget.Device("d1")))
+    }
 
     @Test
     fun mindfulScrollingIsTenOnThirtyOffEveryDay() {

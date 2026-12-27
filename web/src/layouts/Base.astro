@@ -11,6 +11,9 @@ interface Props {
   description: string;
   current?: "home" | "kids" | "privacy" | "delete-account";
   noindex?: boolean;
+  lang?: "en" | "hi";
+  /** The same page in each language, this one included, as paths. Adds hreflang links; English is x-default. */
+  alternates?: { en: string; hi: string };
   /** Structured data (schema.org) for this page. */
   jsonLd?: Record<string, unknown>;
   /** Credit for a found photograph shown on the page. */
@@ -20,6 +23,7 @@ interface Props {
 }
 
 const { title, description, current, noindex = false, jsonLd, credit, appIcons = false } = Astro.props;
+const { lang = "en", alternates } = Astro.props;
 // Pages build as files (privacy.html) but are served at clean URLs (/privacy, see astro.config.mjs).
 const path = Astro.url.pathname.replace(/(index)?\.html$/, "");
 const canonical = new URL(path, Astro.site);
@@ -51,13 +55,19 @@ const structuredData = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {
+      alternates &&
+        [...Object.entries(alternates), ["x-default", alternates.en]].map(([hreflang, href]) => (
+          <link rel="alternate" hreflang={hreflang} href={new URL(href, Astro.site)} />
+        ))
+    }
     {/* Bing Webmaster Tools ownership (public by design). Removing it unverifies the site. */}
     <meta name="msvalidate.01" content="98A792EB3C46F1331539333919C368E5" />
     {noindex && <meta name="robots" content="noindex" />}

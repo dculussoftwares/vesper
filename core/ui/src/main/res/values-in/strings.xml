@@ -230,4 +230,8 @@
         <item quantity="other">Jeda %2$d dtk muncul setiap kali kamu membuka %1$s, %3$s.</item>
     </plurals>
     <string name="sf_unit_hours">j</string>
+    <string name="sf_blocking_off_title">Pemblokiran mati</string>
+    <string name="sf_blocking_off_body">Vesper perlu izin sebelum bisa memblokir aplikasi.</string>
+    <string name="sf_blocking_off_button">Selesaikan penyiapan</string>
+    <string name="sf_blocking_still_off">Pemblokiran masih mati</string>
 </resources>

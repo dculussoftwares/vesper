@@ -5,9 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.dculus.vesper.core.analytics.Analytics
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.analytics.NoAnalytics
+import com.dculus.vesper.core.blocking.engine.canBlockNow
+import com.dculus.vesper.core.blocking.engine.observeBlockingOff
+import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.blocking.strict.StrictChallengeController
 import com.dculus.vesper.core.blocking.strict.StrictGate
 import com.dculus.vesper.core.data.repository.BlockRepository
+import com.dculus.vesper.core.data.repository.BreakRepository
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
 import com.dculus.vesper.core.data.repository.LockedAppsRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
@@ -38,6 +42,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -46,6 +51,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
 import java.text.Collator
+import java.time.Clock
 import javax.inject.Inject
 
 enum class BlockTab { BLOCKS, ALL_APPS }
@@ -86,6 +92,8 @@ data class BlockUiState(
     val installedPackages: Set<String> = emptySet(),
     /** True until the blocks and apps have been read once. */
     val loading: Boolean = false,
+    /** This phone is selected, has something to enforce and nothing can: show the warning card. */
+    val blockingOff: Boolean = false,
 ) {
     val selectedTarget: TargetUi get() = targets.first { it.target == selected }
 }
@@ -174,6 +182,9 @@ class BlockViewModel
         private val deviceBlocks: ParentDeviceBlocks,
         private val child: ChildPhone,
         strictGate: StrictGate,
+        private val permissions: PermissionsRepository,
+        breaks: BreakRepository,
+        clock: Clock,
         private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val gate = strictGate
@@ -247,26 +258,35 @@ class BlockViewModel
                     }
                 }
 
+        private val blockingOff: Flow<Boolean> =
+            observeBlockingOff(permissions, blocks, lockedApps, breaks, clock).onStart { emit(false) }
+
         val state: StateFlow<BlockUiState> =
-            combine(remote, local, childView) { r, l, c -> r.toState(l, c) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BlockUiState(loading = true))
+            combine(remote, local, childView, blockingOff) { r, l, c, off ->
+                val state = r.toState(l, c)
+                state.copy(blockingOff = off && state.selected == BlockTarget.ThisPhone)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BlockUiState(loading = true))
 
         fun selectTarget(target: BlockTarget) = local.update { it.copy(selected = target) }
 
         fun selectTab(tab: BlockTab) = local.update { it.copy(tab = tab) }
 
-        /** [onAllowed] runs once nothing stands in the way of the switch (at once unless the block is strict). */
+        /**
+         * [onAllowed] runs once nothing stands in the way of the switch (at once unless the block is strict). Its
+         * argument says that a block of this phone was switched on although nothing can enforce it.
+         */
         fun setBlockEnabled(
             id: String,
             enabled: Boolean,
-            onAllowed: () -> Unit = {},
+            onAllowed: (blockingOff: Boolean) -> Unit = {},
         ) {
             viewModelScope.launch {
                 try {
                     strict.guard(
                         check = { blocks.get(id)?.let { gate.forBlock(it, it.copy(enabled = enabled)) } },
                         action = {
-                            onAllowed()
+                            val here = state.value.selected == BlockTarget.ThisPhone
+                            onAllowed(enabled && here && !canBlockNow(permissions.current()))
                             switchBlock(id, enabled)
                         },
                     )

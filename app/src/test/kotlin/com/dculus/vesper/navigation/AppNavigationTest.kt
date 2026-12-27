@@ -25,7 +25,6 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import com.dculus.vesper.core.blocking.engine.EngineHealthMonitor
-import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.model.AppInfo
 import com.dculus.vesper.core.model.AppSettings
 import com.dculus.vesper.core.model.BlockDraft
@@ -39,6 +38,7 @@ import com.dculus.vesper.core.navigation.Insights
 import com.dculus.vesper.core.navigation.LinkAdd
 import com.dculus.vesper.core.navigation.LinkConfirm
 import com.dculus.vesper.core.navigation.LinkScan
+import com.dculus.vesper.core.navigation.PermissionSetup
 import com.dculus.vesper.core.navigation.Permissions
 import com.dculus.vesper.core.navigation.RemoteDevice
 import com.dculus.vesper.core.navigation.SignIn
@@ -59,9 +59,12 @@ import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeBreakRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeLockedAppsRepository
+import com.dculus.vesper.core.testing.FakePermissionsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.TestClock
 import com.dculus.vesper.core.testing.testStrictGate
+import com.dculus.vesper.core.ui.components.BLOCKING_OFF_BUTTON_TAG
+import com.dculus.vesper.core.ui.components.BLOCKING_OFF_CARD_TAG
 import com.dculus.vesper.core.ui.components.NavPlaceholderScreen
 import com.dculus.vesper.core.ui.components.SF_PLACEHOLDER_LIST_TAG
 import com.dculus.vesper.core.ui.components.V5_TAB_BAR_TAG
@@ -125,9 +128,16 @@ class AppNavigationTest {
             override suspend fun backfill() = Unit
         }
 
+    private val blocks = FakeBlockRepository()
+
+    /** Nothing granted: a fresh install. */
+    private val fakePermissions =
+        FakePermissionsRepository(
+            CorePermissions(usage = false, accessibility = false, overlay = false, notifications = false),
+        )
     private val blockViewModel =
         BlockViewModel(
-            FakeBlockRepository(),
+            blocks,
             FakeLinkedDevicesRepository(),
             object : InstalledAppsRepository {
                 override fun observeLaunchableApps() = flowOf(emptyList<AppInfo>())
@@ -144,10 +154,12 @@ class AppNavigationTest {
                 TestClock(),
             ),
             testStrictGate(),
+            fakePermissions,
+            FakeBreakRepository(),
+            TestClock(),
         )
 
     private val signInViewModel = SignInViewModel(FakeAuthRepository(), FakeSettingsRepository())
-    private val fakePermissions = FakePermissionsRepository()
     private val permissionsViewModel =
         PermissionsViewModel(
             fakePermissions,
@@ -194,9 +206,10 @@ class AppNavigationTest {
             FakeSettingsRepository(),
             Clock.systemUTC(),
         )
+    private val homeBreaks = FakeBreakRepository(Clock.systemUTC())
     private val homeViewModel =
         HomeViewModel(
-            FakeBreakRepository(),
+            homeBreaks,
             Clock.systemUTC(),
             idleUsage,
             object : UsageAccess {
@@ -204,7 +217,7 @@ class AppNavigationTest {
 
                 override fun settingsIntent() = Intent()
             },
-            FakeBlockRepository(),
+            blocks,
             object : InstalledAppsRepository {
                 override fun observeLaunchableApps() = flowOf(emptyList<AppInfo>())
             },
@@ -212,18 +225,22 @@ class AppNavigationTest {
             FakeAccountProfileRepository(),
             FakeSettingsRepository(),
             testStrictGate(),
+            FakeLockedAppsRepository(),
+            fakePermissions,
         )
     private val wizardViewModel =
         WizardViewModel(
             SavedStateHandle(),
             object : TargetAppsProvider {
-                override fun apps(target: BlockTarget) = flowOf(emptyList<TargetApp>())
+                override fun apps(target: BlockTarget) =
+                    flowOf(listOf(TargetApp("com.instagram.android", "Instagram", 0)))
             },
             FakeLinkedDevicesRepository(),
-            FakeBlockRepository(),
+            blocks,
             ParentDeviceBlocks(FakeAuthRepository(), FakeDeviceBlocksRepository()),
             Clock.systemUTC(),
             testStrictGate(),
+            fakePermissions,
         )
 
     private fun launch(startGraph: StartGraph = StartGraph.MAIN) {
@@ -454,7 +471,7 @@ class AppNavigationTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText("0 of 3 allowed").assertIsDisplayed()
         // The user comes back from Settings with everything granted.
-        fakePermissions.grant(usage = true, accessibility = true, overlay = true, notifications = true)
+        fakePermissions.grantAll()
         composeRule.waitUntil(5_000) {
             composeRule.onAllNodesWithText("Start using Vesper").fetchSemanticsNodes().isNotEmpty()
         }
@@ -464,24 +481,74 @@ class AppNavigationTest {
         composeRule.onNodeWithText("All set").assertIsDisplayed()
         composeRule.onAllNodesWithText("Blocking needs all 3. Finish in Account.").assertCountEquals(0)
     }
-}
 
-private class FakePermissionsRepository : PermissionsRepository {
-    private val state =
-        MutableStateFlow(CorePermissions(usage = false, accessibility = false, overlay = false, notifications = false))
-
-    fun grant(
-        usage: Boolean,
-        accessibility: Boolean,
-        overlay: Boolean,
-        notifications: Boolean,
-    ) {
-        state.value = CorePermissions(usage, accessibility, overlay, notifications)
+    /** From Home through the wizard to "Turn on block". */
+    private fun turnOnABlock() {
+        launch()
+        composeRule.onNodeWithTag("home_new_block").performScrollTo().performClick()
+        composeRule.waitForIdle()
+        composeRule.runOnUiThread {
+            wizardViewModel.next()
+            wizardViewModel.next()
+            wizardViewModel.next()
+        }
+        composeRule.waitForIdle()
     }
 
-    override fun observe() = state
+    private fun assertBackOnBlocks() {
+        assertTrue(currentIs(Block::class))
+        assertTrue(tabBarVisible())
+        assertEquals(
+            null,
+            navController.currentBackStack.value.firstOrNull { it.destination.hasRoute(BlockWizard::class) },
+        )
+    }
 
-    override fun current() = state.value
+    @Test
+    fun aBlockThatCannotBeEnforcedOpensThePermissionsScreenAndBackReturnsToBlocks() {
+        turnOnABlock()
+        composeRule.waitUntil(5_000) { currentIs(PermissionSetup::class) }
+        assertTrue(!tabBarVisible())
+        composeRule.onAllNodesWithText("Block is on").assertCountEquals(0)
 
-    override fun needsRestrictedSettingsGuidance() = false
+        pressBack()
+
+        assertBackOnBlocks()
+        composeRule.onNodeWithText("Blocking is still off").assertIsDisplayed()
+        composeRule.onNodeWithTag(BLOCKING_OFF_CARD_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun grantingOnThePermissionsScreenReturnsToBlocksWithTheBlockOn() {
+        turnOnABlock()
+        composeRule.waitUntil(5_000) { currentIs(PermissionSetup::class) }
+
+        fakePermissions.grantAll()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Done").performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        assertBackOnBlocks()
+        composeRule.onNodeWithText("Block is on").assertIsDisplayed()
+        composeRule.onNodeWithTag(BLOCKING_OFF_CARD_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun aBlockThatCanBeEnforcedGoesStraightToBlocks() {
+        fakePermissions.grantAll()
+        turnOnABlock()
+        assertBackOnBlocks()
+        composeRule.onNodeWithText("Block is on").assertIsDisplayed()
+    }
+
+    @Test
+    fun theWarningCardOnHomeOpensThePermissionsScreen() {
+        kotlinx.coroutines.runBlocking { homeBreaks.start(30) }
+        launch()
+        composeRule.onNodeWithTag(BLOCKING_OFF_BUTTON_TAG).performClick()
+        composeRule.waitForIdle()
+        assertTrue(currentIs(PermissionSetup::class))
+        pressBack()
+        assertTrue(currentIs(Home::class))
+    }
 }

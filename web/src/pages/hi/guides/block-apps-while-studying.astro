@@ -1,0 +1,106 @@
+---
+// Machine-written Hindi, a translation of /guides/block-apps-while-studying. A native Hindi reader still has to
+// check it. App labels stay in English because the released app is English only.
+import GuidePage from "../../../components/GuidePage.astro";
+import { STUDY_GUIDE } from "../../../lib/guides";
+---
+
+<GuidePage
+  lang="hi"
+  path={STUDY_GUIDE.hi}
+  alternates={STUDY_GUIDE}
+  title="पढ़ाई के समय ध्यान भटकाने वाले ऐप कैसे ब्लॉक करें - Vesper"
+  description="परीक्षा की तैयारी के समय Android पर ध्यान भटकाने वाले ऐप बंद रखें: Digital Wellbeing या Vesper से आसान कदम, और ऐप ब्लॉकर क्या नहीं कर सकता।"
+  heading="पढ़ाई के समय ध्यान भटकाने वाले ऐप ब्लॉक करें"
+  lede="पढ़ने बैठने से पहले ही ध्यान खींचने वाले ऐप बंद हों, तो पढ़ाई आसान हो जाती है। Android पर यह कैसे करें, फ़ोन में पहले से मौजूद सुविधाओं से या Vesper से।"
+  updated="2026-12-27"
+  sections={[
+    { id: "decide", label: "तय करें क्या ब्लॉक करना है" },
+    { id: "built-in", label: "Digital Wellbeing से" },
+    { id: "with-vesper", label: "Vesper से" },
+    { id: "cannot", label: "ब्लॉकर क्या नहीं कर सकता" },
+    { id: "habits", label: "छोटी बातें जो मदद करती हैं" },
+    { id: "questions", label: "सवाल" },
+  ]}
+>
+  <h2 id="decide">तय करें क्या ब्लॉक करना है</h2>
+  <p>कुछ भी सेट करने से पहले दो मिनट सोच लें।</p>
+  <ul>
+    <li><strong>ध्यान भटकाने वाले ऐप पहचानें।</strong> फ़ोन का स्क्रीन टाइम पेज बताता है कि घंटे कहाँ गए।</li>
+    <li><strong>पढ़ाई वाले ऐप खुले रखें।</strong> नोट्स, PDF रीडर, डिक्शनरी, कैलकुलेटर या क्लास का ऐप बंद न करें।</li>
+    <li><strong>ज़रूरी लोगों का ध्यान रखें।</strong> अगर स्टडी ग्रुप या घरवाले किसी मैसेजिंग ऐप पर संदेश भेजते हैं, तो तय करें कि उसे कब देखेंगे।</li>
+    <li><strong>पढ़ाई का समय तय करें।</strong> टाइम-टेबल के हिसाब से लगाया ब्लॉक, दिन भर चलने वाले ब्लॉक से ज़्यादा आसानी से निभता है।</li>
+  </ul>
+
+  <h2 id="built-in">Digital Wellbeing से</h2>
+  <p>ज़्यादातर Android फ़ोन में Digital Wellbeing पहले से होता है। अलग-अलग कंपनियों के फ़ोन में मेन्यू के नाम थोड़े अलग हो सकते हैं।</p>
+  <h3>पढ़ाई के घंटों के लिए Focus mode</h3>
+  <ol>
+    <li>Settings खोलें, फिर Digital Wellbeing &amp; parental controls, फिर Focus mode।</li>
+    <li>वे ऐप चुनें जिन्हें रोकना है।</li>
+    <li><strong>Turn on now</strong> दबाएँ, या पढ़ाई के समय और दिनों के लिए <strong>Set a schedule</strong> चुनें।</li>
+  </ol>
+  <p>Focus mode चालू रहने पर रोके गए ऐप के नोटिफ़िकेशन नहीं आते।</p>
+  <h3>रोज़ की सीमा के लिए App timers</h3>
+  <p>
+    Digital Wellbeing में ऐप की सूची खोलें और किसी ऐप के आगे टाइमर लगाएँ। समय पूरा होने पर ऐप बंद हो जाता है और
+    आधी रात तक उसका आइकन धुंधला रहता है। टाइमर हटाने पर ऐप फिर खुल जाता है।
+  </p>
+
+  <h2 id="with-vesper">Vesper से</h2>
+  <p>
+    <a href="/" hreflang="en">Vesper</a> एक मुफ़्त, ओपन-सोर्स ऐप ब्लॉकर है। ऐप अंग्रेज़ी में है, इसलिए नीचे बटनों के
+    नाम अंग्रेज़ी में ही लिखे हैं। इंस्टॉल करके Usage access, Display over other apps और notifications की अनुमति दें।
+    Accessibility वैकल्पिक है; उसे चालू करने पर ब्लॉक किया गया ऐप खुलते ही ढक जाता है
+    (<a href="/guides/accessibility-permission" hreflang="en">इससे Vesper क्या देख सकता है, अंग्रेज़ी में</a>)।
+  </p>
+  <h3>पढ़ाई के समय ऐप बंद रखें</h3>
+  <ol>
+    <li><strong>Blocks</strong> टैब खोलें और <strong>New block</strong> दबाएँ।</li>
+    <li><strong>Block during hours</strong> चुनें।</li>
+    <li>ऐप चुनें, फिर समय और दिन तय करें।</li>
+    <li>ब्लॉक चालू करें।</li>
+  </ol>
+  <p>
+    Blocks टैब पर <strong>Study time</strong> नाम का एक तैयार टेम्पलेट भी है। इसमें पहले से Instagram, YouTube और
+    Reddit (अगर फ़ोन में हों), सोमवार से शुक्रवार, शाम 4 से 8 बजे तक चुने होते हैं। ऐप और समय अपने टाइम-टेबल के हिसाब से
+    बदल लें।
+  </p>
+  <h3>ब्लॉक करने के दूसरे तरीके</h3>
+  <table>
+    <thead>
+      <tr><th scope="col">आप क्या चाहते हैं</th><th scope="col">क्या चुनें</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>अध्यायों के बीच ऐप थोड़ी देर देखना</td><td><strong>Use, then lock</strong>, जैसे 10 मिनट खुला, फिर 30 मिनट बंद</td></tr>
+      <tr><td>किसी ऐप का रोज़ का समय तय करना</td><td><strong>Time limit</strong></td></tr>
+      <tr><td>अभी तुरंत शुरू करना</td><td><strong>Block now</strong>, जितनी देर आप तय करें</td></tr>
+      <tr><td>कोई ऐप तब तक बंद रखना जब तक आप न खोलें</td><td>Blocks टैब में All apps के अंदर उस ऐप के आगे <strong>LOCK</strong></td></tr>
+      <tr><td>पूरा फ़ोन किनारे रखना</td><td>Home टैब पर <strong>Take a break</strong></td></tr>
+    </tbody>
+  </table>
+  <p>
+    ब्रेक का दायरा ब्लॉक से बड़ा होता है। इसमें आपके ऐप लॉक हो जाते हैं, नोट्स, कैलकुलेटर और WhatsApp जैसे मैसेजिंग
+    ऐप भी। फ़ोन की कॉल और SMS चलते रहते हैं। अगर आप फ़ोन पर ही पढ़ते हैं, तो ब्रेक की जगह चुने हुए ऐप ब्लॉक करें।
+  </p>
+
+  <h2 id="cannot">ब्लॉकर क्या नहीं कर सकता</h2>
+  <ul>
+    <li><strong>अगर आपने ठान ही लिया है, तो यह नहीं रोकेगा।</strong> Vesper में आप ब्लॉक को रोक या हटा सकते हैं, और ब्रेक जल्दी ख़त्म कर सकते हैं। यह आपके और ऐप के बीच एक कदम जोड़ता है।</li>
+    <li><strong>Vesper वेबसाइट ब्लॉक नहीं करता।</strong> ब्लॉक किए गए ऐप की वेबसाइट ब्राउज़र में खुल सकती है।</li>
+    <li><strong>यह आपकी दूसरी स्क्रीनों तक नहीं पहुँचता।</strong> लैपटॉप, टीवी या दूसरे फ़ोन के लिए अलग से सोचना होगा।</li>
+  </ul>
+
+  <h2 id="habits">छोटी बातें जो मदद करती हैं</h2>
+  <ul>
+    <li>अगर इस बार पढ़ने में फ़ोन की ज़रूरत नहीं है, तो उसे दूसरे कमरे में रखें।</li>
+    <li>Do Not Disturb लगाएँ, और जिनका फ़ोन आना ज़रूरी है उनकी कॉल चालू रखें।</li>
+    <li>बाद में खोजने वाली बातें काग़ज़ पर लिख लें, ताकि "बस एक चीज़" के लिए फ़ोन न उठाना पड़े।</li>
+    <li>ब्रेक पहले से तय करें। उठें, पानी पिएँ, और तय समय पर लौट आएँ।</li>
+  </ul>
+
+  <h2 id="questions">सवाल</h2>
+  <p><strong>क्या घरवाले मुझे कॉल कर पाएँगे?</strong> हाँ। Vesper के ब्रेक में कॉल चलती रहती है, और ब्लॉक सिर्फ़ आपके चुने ऐप पर लगता है।</p>
+  <p><strong>क्या खाता बनाना ज़रूरी है?</strong> नहीं। Vesper बिना खाते के चलता है।</p>
+  <p><strong>क्या यह iPhone पर चलता है?</strong> नहीं। Vesper Android 8.0 और उससे नए फ़ोन के लिए है।</p>
+</GuidePage>

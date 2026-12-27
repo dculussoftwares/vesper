@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.dculus.vesper.core.analytics.Analytics
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.analytics.NoAnalytics
+import com.dculus.vesper.core.blocking.engine.canBlockNow
+import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.blocking.strict.StrictChallenge
 import com.dculus.vesper.core.blocking.strict.StrictChallengeController
 import com.dculus.vesper.core.blocking.strict.StrictGate
@@ -141,13 +143,15 @@ sealed interface WizardEvent {
 
     /**
      * The block was saved and turned on: go to the Block tab with [deviceId] (null = this phone) selected and toast
-     * "[name] is on · [targetName]"; [targetName] null means "This phone".
+     * "[name] is on · [targetName]"; [targetName] null means "This phone". With [needsSetup] the block is on for this
+     * phone but nothing can enforce it yet: no toast, open the permissions screen over the Block tab instead.
      */
     data class Saved(
         val deviceId: String?,
         val name: String,
         val targetName: String?,
         val edited: Boolean = false,
+        val needsSetup: Boolean = false,
     ) : WizardEvent
 
     /** Saving an edit failed; the wizard stays open. */
@@ -179,6 +183,7 @@ class WizardViewModel
         private val deviceBlocks: ParentDeviceBlocks,
         private val clock: Clock,
         strictGate: StrictGate,
+        private val permissions: PermissionsRepository,
         private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val gate = strictGate
@@ -264,7 +269,7 @@ class WizardViewModel
             apps: List<TargetApp>,
         ): WizardUiState {
             val installed = apps.mapTo(hashSetOf()) { it.pkg }
-            val prefill = template?.takeIf { it.type.isFor(initialTarget) }?.prefill(initialTarget, installed)
+            val prefill = template?.takeIf { it.isFor(initialTarget) }?.prefill(initialTarget, installed)
             if (prefill != null) {
                 return current.copy(ready = true, apps = apps, draft = prefill.draft, step = prefill.startStep)
             }
@@ -284,11 +289,8 @@ class WizardViewModel
                     val apps =
                         template?.prefill(newTarget, installed)?.draft?.apps
                             ?: BlockDraft().apps.filterTo(linkedSetOf()) { it in installed }
-                    // A child's phone knows nothing of categories.
-                    val categories =
-                        s.draft.categories
-                            .takeIf { newTarget == BlockTarget.ThisPhone }
-                            .orEmpty()
+                    // A child's phone knows nothing of categories; coming back, the template's are chosen again.
+                    val categories = template?.takeIf { it.isFor(newTarget) }?.categories.orEmpty()
                     val draft = s.draft.copy(target = newTarget, apps = apps, categories = categories)
                     if (draft.type.isFor(newTarget)) {
                         s.copy(draft = draft)
@@ -468,6 +470,7 @@ class WizardViewModel
                         block.name,
                         if (deviceId == null) null else device?.name ?: deviceId,
                         edited = old != null,
+                        needsSetup = deviceId == null && block.enabled && !canBlockNow(permissions.current()),
                     ),
                 )
             }

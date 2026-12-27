@@ -62,6 +62,7 @@ import com.dculus.vesper.core.model.daysText
 import com.dculus.vesper.core.model.isFor
 import com.dculus.vesper.core.ui.charts.TickProgress
 import com.dculus.vesper.core.ui.components.AppIconStack
+import com.dculus.vesper.core.ui.components.BlockingOffCard
 import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.PillButton
@@ -97,6 +98,7 @@ data class BlockActions(
     val onEdit: (id: String) -> Unit = {},
     val onTemplate: (BlockTemplate) -> Unit = {},
     val onToggleAppLock: (pkg: String) -> Unit = {},
+    val onFinishSetup: () -> Unit = {},
 )
 
 internal const val BLOCK_LOADING_TAG = "block_loading"
@@ -160,6 +162,9 @@ fun BlockScreen(
                     onSelect = { actions.onSelectTarget(state.targets[it].target) },
                 )
             }
+            if (state.blockingOff) {
+                item(key = "blocking_off") { BlockingOffCard(actions.onFinishSetup) }
+            }
             item { NewBlockCard(targetName, actions.onNewBlock) }
             item {
                 SegmentedPill(
@@ -209,7 +214,7 @@ fun BlockScreen(
                 }
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        val templates = BlockTemplate.entries.filter { it.type.isFor(state.selected) }
+                        val templates = BlockTemplate.entries.filter { it.isFor(state.selected) }
                         items(templates, key = { it.id }) { t -> TemplateCard(t) { actions.onTemplate(t) } }
                     }
                 }
@@ -491,6 +496,11 @@ private fun TemplateCard(
     val c = VesperTheme.colors
     val (name, desc) =
         when (template) {
+            BlockTemplate.EXAM_MODE -> {
+                stringResource(R.string.block_template_exam_name) to
+                    templateRangeDesc(R.string.block_template_exam_desc, EXAM_MODE_RANGE)
+            }
+
             BlockTemplate.MINDFUL_SCROLLING -> {
                 stringResource(R.string.block_template_mindful_name) to
                     stringResource(R.string.block_template_mindful_desc)

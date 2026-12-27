@@ -14,6 +14,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
+import com.dculus.vesper.core.testing.FakePermissionsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.TestClock
 import com.dculus.vesper.core.testing.testStrictGate
@@ -41,6 +42,7 @@ class WizardScreenTest {
                 noDeviceBlocks(),
                 TestClock(),
                 testStrictGate(),
+                FakePermissionsRepository(),
             )
         composeRule.setContent {
             CompositionLocalProvider(LocalInspectionMode provides true) {

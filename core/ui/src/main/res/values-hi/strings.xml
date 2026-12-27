@@ -239,4 +239,8 @@
         <item quantity="other">%1$s को खोलने पर हर बार %2$d सेकंड का पॉज़ दिखेगा, %3$s।</item>
     </plurals>
     <string name="sf_unit_hours">घं</string>
+    <string name="sf_blocking_off_title">ब्लॉक करना बंद है</string>
+    <string name="sf_blocking_off_body">ऐप ब्लॉक करने से पहले Vesper को एक अनुमति चाहिए।</string>
+    <string name="sf_blocking_off_button">सेटअप पूरा करें</string>
+    <string name="sf_blocking_still_off">ब्लॉक करना अब भी बंद है</string>
 </resources>

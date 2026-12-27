@@ -259,4 +259,8 @@
     </plurals>
     <!-- Hours, short, beside a big number: "1:30 h". -->
     <string name="sf_unit_hours">h</string>
+    <string name="sf_blocking_off_title">Blocking is off</string>
+    <string name="sf_blocking_off_body">Vesper needs a permission before it can block apps.</string>
+    <string name="sf_blocking_off_button">Finish setup</string>
+    <string name="sf_blocking_still_off">Blocking is still off</string>
 </resources>

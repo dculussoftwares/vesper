@@ -5,7 +5,7 @@ import { GUIDES } from "../../lib/guides";
 
 <Base
   title="Guides: blocking apps on Android, permissions and comparisons - Vesper"
-  description="How to block apps on Android, what the Accessibility permission lets a blocker see, and how Vesper compares with Digital Wellbeing, Google Family Link and Opal."
+  description="Blocking apps on Android, studying without distractions, agreeing phone limits with a teen, and how Vesper compares with other tools."
 >
   <section class="wrap guides" aria-labelledby="guides-title">
     <h1 id="guides-title">Guides</h1>
@@ -13,7 +13,7 @@ import { GUIDES } from "../../lib/guides";
     <ul class="list">
       {
         GUIDES.map((g) => (
-          <li>
+          <li lang={g.lang}>
             <a href={g.href}>{g.title}</a>
             <p>{g.summary}</p>
           </li>

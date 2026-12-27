@@ -22,6 +22,8 @@ import com.dculus.vesper.core.testing.FakeAccountProfileRepository
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeBreakRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
+import com.dculus.vesper.core.testing.FakeLockedAppsRepository
+import com.dculus.vesper.core.testing.FakePermissionsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.testStrictGate
 import com.dculus.vesper.core.usage.DayUsageStats
@@ -29,8 +31,10 @@ import com.dculus.vesper.core.usage.UsageAverages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -70,6 +74,8 @@ class HomeViewModelTest {
         val devices: FakeLinkedDevicesRepository = FakeLinkedDevicesRepository(),
         val profile: FakeAccountProfileRepository = FakeAccountProfileRepository(),
         val settings: FakeSettingsRepository = FakeSettingsRepository(),
+        val locked: FakeLockedAppsRepository = FakeLockedAppsRepository(),
+        val permissions: FakePermissionsRepository = FakePermissionsRepository(),
     )
 
     /** Lets the pending flow work run, then returns the newest state the turbine received. */
@@ -97,6 +103,8 @@ class HomeViewModelTest {
         env.profile,
         settings,
         gate,
+        env.locked,
+        env.permissions,
         analytics,
     )
 
@@ -204,6 +212,60 @@ class HomeViewModelTest {
                 assertEquals(true, env.blocks.get(block.id)?.enabled)
                 expectNoEvents()
             }
+        }
+
+    /** Collects the dashboard for one test and returns a reader of the warning flag. */
+    private fun TestScope.warning(vm: HomeViewModel): () -> Boolean {
+        backgroundScope.launch { vm.state.collect {} }
+        return {
+            testScheduler.runCurrent()
+            vm.state.value.blockingOff
+        }
+    }
+
+    @Test fun theWarningShowsForAnEnabledBlockNothingCanEnforceAndGoesOnceGranted() =
+        runTest {
+            val env = Env()
+            env.permissions.revokeAll()
+            val off = warning(viewModel(VirtualClock(testScheduler), env))
+            assertEquals(false, off())
+
+            env.blocks.upsert(strictBlock().copy(enabled = false))
+            assertEquals(false, off())
+
+            env.blocks.setEnabled("strict", true)
+            assertEquals(true, off())
+
+            env.permissions.grantAll()
+            assertEquals(false, off())
+        }
+
+    @Test fun theWarningShowsForALockedAppOfThisPhoneOnly() =
+        runTest {
+            val env = Env()
+            env.permissions.revokeAll()
+            val off = warning(viewModel(VirtualClock(testScheduler), env))
+
+            env.locked.lock("a", BlockTarget.Device("d1"))
+            assertEquals(false, off())
+
+            env.locked.lock("a", BlockTarget.ThisPhone)
+            assertEquals(true, off())
+        }
+
+    @Test fun theWarningShowsForABreakUntilItEnds() =
+        runTest {
+            val env = Env()
+            env.permissions.revokeAll()
+            val clock = VirtualClock(testScheduler)
+            val breaks = FakeBreakRepository(clock)
+            val off = warning(viewModel(clock, env, breaks = breaks))
+
+            breaks.start(5)
+            assertEquals(true, off())
+
+            testScheduler.advanceTimeBy(5 * 60_000L)
+            assertEquals(false, off())
         }
 
     private fun strictBlock() =

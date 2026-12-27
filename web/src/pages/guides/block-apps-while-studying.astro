@@ -1,0 +1,101 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+import { STUDY_GUIDE } from "../../lib/guides";
+---
+
+<GuidePage
+  path={STUDY_GUIDE.en}
+  alternates={STUDY_GUIDE}
+  title="How to block distracting apps while studying for exams - Vesper"
+  description="Keep distracting apps closed during exam preparation on Android: practical steps with Digital Wellbeing or with Vesper, and what an app blocker can't do."
+  heading="Block distracting apps while you study"
+  lede="It is easier to study when the apps that pull you in are shut before you sit down. Here is how to do that on Android, with what is already on your phone or with Vesper."
+  updated="2026-12-27"
+  sections={[
+    { id: "decide", label: "Decide what to block" },
+    { id: "built-in", label: "With Digital Wellbeing" },
+    { id: "with-vesper", label: "With Vesper" },
+    { id: "cannot", label: "What a blocker can't do" },
+    { id: "habits", label: "Small things that help" },
+    { id: "questions", label: "Questions" },
+  ]}
+>
+  <h2 id="decide">Decide what to block</h2>
+  <p>Take two minutes before you set anything up.</p>
+  <ul>
+    <li><strong>Name the apps that pull you away.</strong> Your phone's screen time page shows where the hours went.</li>
+    <li><strong>Keep what you study with.</strong> Your notes, PDF reader, dictionary, calculator or class app should stay open.</li>
+    <li><strong>Keep the people you need.</strong> If a study group or your family reaches you on a messaging app, decide when you will check it.</li>
+    <li><strong>Pick your study hours.</strong> A block that matches your timetable is easier to keep than one that lasts all day.</li>
+  </ul>
+
+  <h2 id="built-in">With Digital Wellbeing</h2>
+  <p>Most Android phones include Digital Wellbeing. Menu names differ a little between phone makers.</p>
+  <h3>Focus mode, for study hours</h3>
+  <ol>
+    <li>Open Settings, then Digital Wellbeing and parental controls, then Focus mode.</li>
+    <li>Choose the apps to pause.</li>
+    <li>Tap <strong>Turn on now</strong>, or <strong>Set a schedule</strong> for your study hours and days.</li>
+  </ol>
+  <p>Paused apps don't send you notifications while Focus mode is on.</p>
+  <h3>App timers, for a daily allowance</h3>
+  <p>
+    In Digital Wellbeing, open the list of apps and set a timer next to one. When the time is up, the app closes and
+    its icon turns grey until midnight. Deleting the timer opens it again.
+  </p>
+
+  <h2 id="with-vesper">With Vesper</h2>
+  <p>
+    <a href="/">Vesper</a> is a free, open-source app blocker. Install it and allow Usage access, Display over other
+    apps and notifications. Accessibility is optional and covers a blocked app the moment it opens
+    (<a href="/guides/accessibility-permission">what it lets Vesper see</a>).
+  </p>
+  <h3>Close apps during study hours</h3>
+  <ol>
+    <li>Open the <strong>Blocks</strong> tab and tap <strong>New block</strong>.</li>
+    <li>Choose <strong>Block during hours</strong>.</li>
+    <li>Pick the apps, then set the hours and the days.</li>
+    <li>Turn on the block.</li>
+  </ol>
+  <p>
+    There is also a <strong>Study time</strong> template on the Blocks tab. It starts with Instagram, YouTube and Reddit,
+    if you have them, from 4:00 PM to 8:00 PM, Monday to Friday. Change the apps and hours to fit your timetable.
+  </p>
+  <h3>Other ways to block</h3>
+  <table>
+    <thead>
+      <tr><th scope="col">If you want to</th><th scope="col">Use</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Check an app briefly between chapters</td><td><strong>Use, then lock</strong>, for example 10 minutes open, then 30 locked</td></tr>
+      <tr><td>Cap an app for the day</td><td><strong>Time limit</strong></td></tr>
+      <tr><td>Start right now</td><td><strong>Block now</strong>, for as long as you set</td></tr>
+      <tr><td>Keep one app shut until you say</td><td><strong>LOCK</strong> next to it, under All apps on the Blocks tab</td></tr>
+      <tr><td>Put the whole phone away</td><td><strong>Take a break</strong> on the Home tab</td></tr>
+    </tbody>
+  </table>
+  <p>
+    A break is wider than a block. It locks your apps, including notes, calculator and messaging apps such as
+    WhatsApp. Your phone's calls and SMS still work. If you study on your phone, block chosen apps instead.
+  </p>
+
+  <h2 id="cannot">What a blocker can't do</h2>
+  <ul>
+    <li><strong>It won't stop you if you are set on it.</strong> In Vesper you can pause or delete a block, or end a break early. It puts a step between you and the app.</li>
+    <li><strong>Vesper doesn't block websites.</strong> A blocked app's website still opens in your browser.</li>
+    <li><strong>It doesn't reach your other screens.</strong> A laptop, TV or second phone needs its own plan.</li>
+  </ul>
+
+  <h2 id="habits">Small things that help</h2>
+  <ul>
+    <li>Put the phone in another room if you don't need it for this session.</li>
+    <li>Use Do Not Disturb, and allow calls from the people who must reach you.</li>
+    <li>Keep a paper list of things to look up later, so you don't open the phone "just for one".</li>
+    <li>Plan your breaks. Stand up, drink water, and come back at a set time.</li>
+  </ul>
+
+  <h2 id="questions">Questions</h2>
+  <p><strong>Can my family still call me?</strong> Yes. Calls keep working during a Vesper break, and a block covers only the apps you choose.</p>
+  <p><strong>Do I need an account?</strong> No. Vesper works without one.</p>
+  <p><strong>Is there an iPhone version?</strong> No. Vesper is for Android 8.0 and newer.</p>
+</GuidePage>

@@ -23,8 +23,10 @@ import com.dculus.vesper.core.sync.RemoteDeviceRepository
 import com.dculus.vesper.core.sync.UsageAppEntry
 import com.dculus.vesper.core.sync.UsageSummary
 import com.dculus.vesper.core.testing.FakeBlockRepository
+import com.dculus.vesper.core.testing.FakeBreakRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
 import com.dculus.vesper.core.testing.FakeLockedAppsRepository
+import com.dculus.vesper.core.testing.FakePermissionsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.MainDispatcherRule
 import com.dculus.vesper.core.testing.TestClock
@@ -145,6 +147,8 @@ class BlockViewModelTest {
     private val settings = FakeSettingsRepository()
     private val locked = FakeLockedAppsRepository()
     private val usage = FakeUsageRepository()
+    private val permissions = FakePermissionsRepository()
+    private val breaks = FakeBreakRepository()
     private val installed =
         FakeInstalledApps(
             listOf(
@@ -169,6 +173,9 @@ class BlockViewModelTest {
                 noDeviceBlocks(),
                 noChildPhone(),
                 testStrictGate(),
+                permissions,
+                breaks,
+                TestClock(),
             )
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
         return vm
@@ -423,6 +430,9 @@ class BlockViewModelTest {
                     ParentDeviceBlocks(auth, pushes),
                     ChildPhone(auth, phones, CommandSender(sends), devices, clock),
                     testStrictGate(),
+                    FakePermissionsRepository(),
+                    FakeBreakRepository(),
+                    TestClock(),
                 )
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
             vm.selectTarget(BlockTarget.Device("d1"))
@@ -744,5 +754,68 @@ class BlockViewModelTest {
                 vm.toggleAppLock(pkg("instagram"))
                 assertEquals(BlockEvent.LockFailed, awaitItem())
             }
+        }
+
+    @Test
+    fun theWarningShowsForAnEnabledBlockNothingCanEnforceAndGoesOnceGranted() =
+        runTest {
+            permissions.revokeAll()
+            val vm = viewModel()
+            assertFalse(vm.state.value.blockingOff)
+
+            blocks.upsert(cycleBlock())
+            assertTrue(vm.state.value.blockingOff)
+
+            permissions.grantAll()
+            assertFalse(vm.state.value.blockingOff)
+
+            permissions.revokeAll()
+            assertTrue(vm.state.value.blockingOff)
+        }
+
+    @Test
+    fun theWarningIsOnlyShownWhileThisPhoneIsSelected() =
+        runTest {
+            permissions.revokeAll()
+            devices.devices.value = listOf(device())
+            blocks.upsert(cycleBlock())
+            val vm = viewModel()
+
+            vm.selectTarget(BlockTarget.Device("d1"))
+            assertFalse(vm.state.value.blockingOff)
+
+            vm.selectTarget(BlockTarget.ThisPhone)
+            assertTrue(vm.state.value.blockingOff)
+        }
+
+    @Test
+    fun switchingABlockOnSaysWhenNothingCanEnforceIt() =
+        runTest {
+            blocks.upsert(scheduleBlock(enabled = false))
+            val vm = viewModel()
+            val told = mutableListOf<Boolean>()
+
+            permissions.revokeAll()
+            vm.setBlockEnabled("b3", true) { told += it }
+            vm.setBlockEnabled("b3", false) { told += it }
+            permissions.grantAll()
+            vm.setBlockEnabled("b3", true) { told += it }
+
+            assertEquals(listOf(true, false, false), told)
+        }
+
+    @Test
+    fun switchingAChildPhonesBlockOnDoesNotDependOnThisPhone() =
+        runTest {
+            permissions.revokeAll()
+            devices.devices.value = listOf(device())
+            blocks.upsert(limitBlock(id = "k1", target = BlockTarget.Device("d1"), enabled = false))
+            val vm = viewModel()
+            vm.selectTarget(BlockTarget.Device("d1"))
+            val told = mutableListOf<Boolean>()
+
+            vm.setBlockEnabled("k1", true) { told += it }
+
+            assertEquals(listOf(false), told)
         }
 }

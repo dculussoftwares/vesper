@@ -32,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.blocking.strict.StrictChallengeSheet
 import com.dculus.vesper.core.model.RulerScales
 import com.dculus.vesper.core.model.Strictness
+import com.dculus.vesper.core.ui.components.BlockingOffCard
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.SectionHeader
 import com.dculus.vesper.core.ui.components.ToastController
@@ -58,6 +59,8 @@ class HomeDestinations(
     val onOpenDevice: (deviceId: String) -> Unit,
     /** "Link a child's phone": the link flow (its sign-in gate applies). */
     val onLinkPhone: () -> Unit,
+    /** The "Blocking is off" card's button: the permissions screen. */
+    val onFinishSetup: () -> Unit = {},
 )
 
 /** Everything the dashboard can do, bound to the ViewModel in [HomeRoute]. */
@@ -199,6 +202,9 @@ internal fun HomeScreen(
                     onAvatar = destinations.onOpenAccount,
                     onBell = { attention?.let { destinations.onOpenDevice(it.id) } ?: destinations.onOpenDevices() },
                 )
+            }
+            if (state.blockingOff) {
+                item(key = "blocking_off") { BlockingOffCard(destinations.onFinishSetup) }
             }
             item(key = "hero") {
                 HomeHero(
