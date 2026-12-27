@@ -47,6 +47,7 @@ class InAppUpdateController(
 
     // A tap on "Update" that is waiting for a fresh info.
     private var startWhenChecked = false
+    private var checking = false
     private val installedFromPlay = activity.isInstalledFromPlay()
     private val minimumSource = MinimumVersionSource(activity.applicationContext)
     private val installedVersion =
@@ -113,9 +114,13 @@ class InAppUpdateController(
 
     /** Asks Play again; every retry needs a fresh [AppUpdateInfo], an used one is rejected. */
     private fun check() {
+        // One at a time: the running check serves a pending tap, and no other can drop it.
+        if (checking) return
+        checking = true
         manager
             .appUpdateInfo
             .addOnSuccessListener { latest ->
+                checking = false
                 info = latest
                 val current = latest.toSnapshot()
                 snapshot = current
@@ -128,6 +133,7 @@ class InAppUpdateController(
                     if (_required.value) startRequiredUpdate()
                 }
             }.addOnFailureListener {
+                checking = false
                 startWhenChecked = false
                 Timber.d(it, "In-app update check failed")
             }
