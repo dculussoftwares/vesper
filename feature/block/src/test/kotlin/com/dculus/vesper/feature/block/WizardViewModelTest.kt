@@ -9,6 +9,7 @@ import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.sync.FakeDeviceBlocksRepository
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
+import com.dculus.vesper.core.testing.FakePermissionsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.MainDispatcherRule
 import com.dculus.vesper.core.testing.TestClock
@@ -53,6 +54,7 @@ class WizardViewModelTest {
     private val blocks = FakeBlockRepository()
     private val deviceRepo = FakeDeviceBlocksRepository()
     private val clock = TestClock()
+    private val permissions = FakePermissionsRepository()
 
     private fun viewModel(
         target: String? = null,
@@ -69,6 +71,7 @@ class WizardViewModelTest {
             noDeviceBlocks(deviceRepo),
             clock,
             testStrictGate(),
+            permissions,
         )
     }
 
@@ -370,6 +373,7 @@ class WizardViewModelTest {
                 noDeviceBlocks(deviceRepo),
                 clock,
                 testStrictGate(),
+                FakePermissionsRepository(),
             )
         assertFalse(vm.state.value.ready)
         vm.next()
@@ -394,6 +398,7 @@ class WizardViewModelTest {
                 noDeviceBlocks(deviceRepo),
                 clock,
                 testStrictGate(),
+                FakePermissionsRepository(),
             )
         assertEquals(WIZARD_STEP_APPS, vm.state.value.step)
         vm.pickType(BlockType.NOW)
@@ -404,4 +409,86 @@ class WizardViewModelTest {
         assertEquals(setOf(pkg("instagram"), pkg("reddit"), pkg("x")), vm.state.value.draft.apps)
         assertEquals(BlockTarget.ThisPhone, vm.state.value.draft.target)
     }
+
+    /** Saves the default block (or the one being edited) and returns the event. */
+    private suspend fun saved(vm: WizardViewModel): WizardEvent.Saved {
+        var saved: WizardEvent.Saved? = null
+        vm.events.test {
+            while (vm.state.value.step < WIZARD_STEP_RULES) vm.next()
+            vm.next()
+            saved = awaitItem() as WizardEvent.Saved
+        }
+        return checkNotNull(saved)
+    }
+
+    @Test
+    fun aBlockThatCanBeEnforcedNeedsNoSetup() =
+        kotlinx.coroutines.test.runTest {
+            assertFalse(saved(viewModel()).needsSetup)
+        }
+
+    @Test
+    fun aBlockNothingCanEnforceIsStillSavedAndAsksForSetup() =
+        kotlinx.coroutines.test.runTest {
+            permissions.revokeAll()
+            val event = saved(viewModel())
+            assertTrue(event.needsSetup)
+            assertTrue(
+                blocks
+                    .observeByTarget(BlockTarget.ThisPhone)
+                    .first()
+                    .single()
+                    .enabled,
+            )
+        }
+
+    @Test
+    fun aChildPhonesBlockNeedsNoSetupOnThisOne() =
+        kotlinx.coroutines.test.runTest {
+            permissions.revokeAll()
+            devices.devices.value = listOf(device())
+            assertFalse(saved(viewModel(target = "d1")).needsSetup)
+        }
+
+    @Test
+    fun editingABlockNothingCanEnforceAsksForSetup() =
+        kotlinx.coroutines.test.runTest {
+            permissions.revokeAll()
+            blocks.upsert(limitBlock())
+            val handle = SavedStateHandle(mapOf("blockId" to "b2"))
+            val vm =
+                WizardViewModel(
+                    handle,
+                    apps,
+                    devices,
+                    blocks,
+                    noDeviceBlocks(deviceRepo),
+                    clock,
+                    testStrictGate(),
+                    permissions,
+                )
+            val event = saved(vm)
+            assertTrue(event.edited)
+            assertTrue(event.needsSetup)
+        }
+
+    @Test
+    fun editingABlockThatIsOffAsksForNothing() =
+        kotlinx.coroutines.test.runTest {
+            permissions.revokeAll()
+            blocks.upsert(limitBlock(enabled = false))
+            val handle = SavedStateHandle(mapOf("blockId" to "b2"))
+            val vm =
+                WizardViewModel(
+                    handle,
+                    apps,
+                    devices,
+                    blocks,
+                    noDeviceBlocks(deviceRepo),
+                    clock,
+                    testStrictGate(),
+                    permissions,
+                )
+            assertFalse(saved(vm).needsSetup)
+        }
 }

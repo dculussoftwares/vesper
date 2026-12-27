@@ -7,12 +7,15 @@ import com.dculus.vesper.core.analytics.Analytics
 import com.dculus.vesper.core.analytics.AnalyticsBuckets
 import com.dculus.vesper.core.analytics.AnalyticsEvents
 import com.dculus.vesper.core.analytics.NoAnalytics
+import com.dculus.vesper.core.blocking.engine.observeBlockingOff
+import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.blocking.strict.StrictChallengeController
 import com.dculus.vesper.core.blocking.strict.StrictGate
 import com.dculus.vesper.core.data.repository.AccountProfileRepository
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.BreakRepository
 import com.dculus.vesper.core.data.repository.LinkedDevicesRepository
+import com.dculus.vesper.core.data.repository.LockedAppsRepository
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.DEFAULT_SCREEN_TIME_GOAL_MINS
@@ -85,6 +88,8 @@ class HomeViewModel
         profile: AccountProfileRepository,
         private val settings: SettingsRepository,
         strictGate: StrictGate,
+        lockedApps: LockedAppsRepository,
+        permissions: PermissionsRepository,
         private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val gate = strictGate
@@ -183,6 +188,7 @@ class HomeViewModel
                 gauge,
                 blockRows,
                 linkedDevices.observeAll(),
+                observeBlockingOff(permissions, blocks, lockedApps, breaks, clock),
                 ::HomeUiState,
             ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), initialState())
 

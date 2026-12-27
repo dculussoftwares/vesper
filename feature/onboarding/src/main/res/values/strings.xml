@@ -66,4 +66,6 @@
     <string name="perms_continue_now">Continue for now</string>
     <string name="perms_toast_incomplete">Blocking needs all 3. Finish in Account.</string>
 
+    <string name="perms_done">Done</string>
+    <string name="perms_not_now">Not now</string>
 </resources>

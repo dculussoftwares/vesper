@@ -7,6 +7,7 @@ import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
+import com.dculus.vesper.core.testing.FakePermissionsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.MainDispatcherRule
 import com.dculus.vesper.core.testing.TestClock
@@ -40,6 +41,7 @@ class EditBlockTest {
             noDeviceBlocks(),
             TestClock(),
             testStrictGate(),
+            FakePermissionsRepository(),
         )
     }
 
@@ -111,6 +113,7 @@ class EditBlockTest {
                     noDeviceBlocks(),
                     TestClock(),
                     testStrictGate(),
+                    FakePermissionsRepository(),
                 )
             vm.events.test {
                 vm.deleteBlock()

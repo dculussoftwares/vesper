@@ -62,6 +62,7 @@ import com.dculus.vesper.core.model.daysText
 import com.dculus.vesper.core.model.isFor
 import com.dculus.vesper.core.ui.charts.TickProgress
 import com.dculus.vesper.core.ui.components.AppIconStack
+import com.dculus.vesper.core.ui.components.BlockingOffCard
 import com.dculus.vesper.core.ui.components.LoadingSpinner
 import com.dculus.vesper.core.ui.components.LocalTabBarPadding
 import com.dculus.vesper.core.ui.components.PillButton
@@ -97,6 +98,7 @@ data class BlockActions(
     val onEdit: (id: String) -> Unit = {},
     val onTemplate: (BlockTemplate) -> Unit = {},
     val onToggleAppLock: (pkg: String) -> Unit = {},
+    val onFinishSetup: () -> Unit = {},
 )
 
 internal const val BLOCK_LOADING_TAG = "block_loading"
@@ -159,6 +161,9 @@ fun BlockScreen(
                     selectedIndex = state.targets.indexOfFirst { it.target == state.selected }.coerceAtLeast(0),
                     onSelect = { actions.onSelectTarget(state.targets[it].target) },
                 )
+            }
+            if (state.blockingOff) {
+                item(key = "blocking_off") { BlockingOffCard(actions.onFinishSetup) }
             }
             item { NewBlockCard(targetName, actions.onNewBlock) }
             item {

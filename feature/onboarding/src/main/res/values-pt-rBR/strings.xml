@@ -57,4 +57,6 @@
     <string name="perms_toast_all_set_anonymous">Tudo pronto</string>
     <string name="perms_continue_now">Continuar por enquanto</string>
     <string name="perms_toast_incomplete">O bloqueio precisa das 3. Conclua em Conta.</string>
+    <string name="perms_done">Concluir</string>
+    <string name="perms_not_now">Agora não</string>
 </resources>

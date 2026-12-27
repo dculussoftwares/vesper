@@ -24,6 +24,10 @@ data class SignIn(
 @Serializable
 data object Permissions
 
+/** The permissions screen on top of the main graph, for someone who is past onboarding and cannot block yet. */
+@Serializable
+data object PermissionSetup
+
 /** Nested graph: the four tabs and every sub-screen. */
 @Serializable
 data object MainGraph

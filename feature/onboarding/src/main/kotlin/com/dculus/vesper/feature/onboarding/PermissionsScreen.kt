@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.dculus.vesper.core.blocking.engine.canBlockNow
 import com.dculus.vesper.core.blocking.permissions.DisclosureWords
 import com.dculus.vesper.core.blocking.permissions.PRIVACY_URL
 import com.dculus.vesper.core.blocking.permissions.PermissionIntents
@@ -106,7 +107,8 @@ internal fun PermissionsCopy.whyOf(row: PermissionRow): Int =
  * The system check. [onFinish] gets the toast the host shows on the next screen ("All set, {first name}" with all
  * the required ones on, "Blocking needs all 3" when leaving with fewer) and whether they are all on. [copy] swaps the
  * body, Accessibility and disclosure words; [footer] is extra content under the cards
- * (the Kids app puts battery guidance there).
+ * (the Kids app puts battery guidance there). [setup] is the phone app's screen after onboarding: its buttons say
+ * "Done" and "Not now", "Done" is enough with anything that can block, and nothing counts as finishing onboarding.
  */
 @Composable
 fun PermissionsRoute(
@@ -114,6 +116,7 @@ fun PermissionsRoute(
     modifier: Modifier = Modifier,
     copy: PermissionsCopy = PermissionsCopy(),
     footer: (@Composable () -> Unit)? = null,
+    setup: Boolean = false,
     viewModel: PermissionsViewModel = hiltViewModel(),
 ) {
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
@@ -136,6 +139,7 @@ fun PermissionsRoute(
         modifier = modifier,
         copy = copy,
         footer = footer,
+        setup = setup,
         onAllow = { row ->
             when (row) {
                 PermissionRow.Usage -> {
@@ -168,7 +172,7 @@ fun PermissionsRoute(
         onContinue = {
             val granted = permissions.grantedCount()
             val all = granted == requiredCount
-            viewModel.trackFinished(granted)
+            if (!setup) viewModel.trackFinished(granted)
             onFinish(if (all) allSet else incomplete, all)
         },
     )
@@ -231,11 +235,14 @@ internal fun PermissionsScreen(
     modifier: Modifier = Modifier,
     copy: PermissionsCopy = PermissionsCopy(),
     footer: (@Composable () -> Unit)? = null,
+    setup: Boolean = false,
 ) {
     val colors = VesperTheme.colors
     val type = VesperTheme.type
     val granted = permissions.grantedCount()
     val all = granted == requiredCount
+    // Accessibility alone can block, so the setup screen is done then too.
+    val done = all || (setup && canBlockNow(permissions))
     V5Screen(darkContent = false, modifier = modifier) {
         // Fills the screen when it fits; scrolls on short screens or at large font scales.
         BoxWithConstraints(Modifier.matchParentSize()) {
@@ -285,18 +292,18 @@ internal fun PermissionsScreen(
                 Box(Modifier.weight(1f))
                 PillButton(
                     text =
-                        if (all) {
-                            stringResource(R.string.perms_start)
+                        if (done) {
+                            stringResource(if (setup) R.string.perms_done else R.string.perms_start)
                         } else {
                             pluralStringResource(R.plurals.perms_count_button, granted, granted)
                         },
                     onClick = onContinue,
-                    enabled = all,
+                    enabled = done,
                     modifier = Modifier.testTag(PERMS_CONTINUE_TAG),
                 )
-                if (!all) {
+                if (!done) {
                     PillButton(
-                        text = stringResource(R.string.perms_continue_now),
+                        text = stringResource(if (setup) R.string.perms_not_now else R.string.perms_continue_now),
                         onClick = onContinue,
                         variant = PillButtonVariant.Text,
                         size = PillButtonSize.Medium,
