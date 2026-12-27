@@ -5,6 +5,7 @@ import android.app.Activity
 import androidx.activity.ComponentActivity
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.pm.PackageInfoCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.android.play.core.appupdate.AppUpdateInfo
@@ -21,7 +22,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import timber.log.Timber
 
 /**
- * Flexible Google Play in-app update for one activity. Create it before `super.onCreate` finishes (it registers an
+ * Google Play in-app updates for one activity: a flexible offer normally, and an immediate update when this version is
+ * below the minimum ([UpdateGate]). Create it before `super.onCreate` finishes (it registers an
  * activity-result launcher), then show [UpdatePrompt] from the content. It checks on every resume, so it also picks
  * up an update that finished downloading while the app was in the background.
  *
@@ -34,7 +36,17 @@ class InAppUpdateController(
     private val _ui = MutableStateFlow(UpdateUi.NONE)
     val ui: StateFlow<UpdateUi> = _ui.asStateFlow()
 
+    private val _required = MutableStateFlow(false)
+    val required: StateFlow<Boolean> = _required.asStateFlow()
+
     private var info: AppUpdateInfo? = null
+
+    // Kept while a fresh info is loading (or a check fails), so the required screen does not flicker away.
+    private var snapshot: UpdateSnapshot? = null
+    private var minimumVersion: Long? = null
+    private val minimumSource = MinimumVersionSource(activity.applicationContext)
+    private val installedVersion =
+        PackageInfoCompat.getLongVersionCode(activity.packageManager.getPackageInfo(activity.packageName, 0))
 
     // Both apps use a plain ComponentActivity (no fragments), so lint's Fragment-version check does not apply.
     @SuppressLint("InvalidFragmentVersionForActivityResult")
@@ -82,10 +94,15 @@ class InAppUpdateController(
 
     override fun onStart(owner: LifecycleOwner) {
         manager.registerListener(listener)
+        minimumSource.start {
+            minimumVersion = it
+            refreshRequired()
+        }
     }
 
     override fun onStop(owner: LifecycleOwner) {
         manager.unregisterListener(listener)
+        minimumSource.stop()
     }
 
     override fun onResume(owner: LifecycleOwner) = check()
@@ -96,10 +113,17 @@ class InAppUpdateController(
             .appUpdateInfo
             .addOnSuccessListener { latest ->
                 info = latest
-                val next = updateUi(latest.toSnapshot(), declinedVersion)
+                val current = latest.toSnapshot()
+                snapshot = current
+                refreshRequired()
+                val next = updateUi(current, declinedVersion)
                 // A check that started before the download finished must not hide the restart prompt.
                 if (!(_ui.value == UpdateUi.DOWNLOADED && next != UpdateUi.DOWNLOADED)) _ui.value = next
             }.addOnFailureListener { Timber.d(it, "In-app update check failed") }
+    }
+
+    private fun refreshRequired() {
+        _required.value = updateRequired(installedVersion, minimumVersion, snapshot)
     }
 
     /** The used info cannot start another flow: drop it and offer again only once Play returns a fresh one. */
@@ -124,6 +148,24 @@ class InAppUpdateController(
         if (started) _ui.value = UpdateUi.NONE else retry()
     }
 
+    /** Play's full-screen update; it downloads, installs and restarts the app. */
+    fun startRequiredUpdate() {
+        if (snapshot?.downloaded == true) {
+            completeUpdate()
+            return
+        }
+        val latest = info ?: return check()
+        runCatching {
+            manager.startUpdateFlowForResult(
+                latest,
+                launcher,
+                AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build(),
+            )
+        }.onFailure { Timber.w(it, "Could not start the required update") }
+        // The info is used up either way.
+        retry()
+    }
+
     /** Installs the downloaded update and restarts the app. */
     fun completeUpdate() {
         manager.completeUpdate()
@@ -144,6 +186,11 @@ class InAppUpdateController(
             downloading = installStatus() == InstallStatus.DOWNLOADING || installStatus() == InstallStatus.PENDING,
             downloaded = installStatus() == InstallStatus.DOWNLOADED,
             availableVersionCode = availableVersionCode(),
+            immediateAllowed = isUpdateTypeAllowed(AppUpdateType.IMMEDIATE),
+            // A flexible download reports "in progress" too; only one that is not downloading is an immediate one.
+            immediateInProgress =
+                updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS &&
+                    installStatus() != InstallStatus.DOWNLOADING,
         )
 }
 

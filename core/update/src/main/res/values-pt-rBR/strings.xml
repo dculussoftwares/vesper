@@ -7,4 +7,6 @@
     <string name="update_downloaded_title">Atualização baixada</string>
     <string name="update_downloaded_body">Reinicie para concluir a instalação. É rapidinho.</string>
     <string name="update_restart">Reiniciar</string>
+    <string name="update_required_title">Atualização necessária</string>
+    <string name="update_required_body">Esta versão do app não tem mais suporte. Atualize para continuar usando.</string>
 </resources>

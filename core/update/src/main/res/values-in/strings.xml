@@ -7,4 +7,6 @@
     <string name="update_downloaded_title">Pembaruan diunduh</string>
     <string name="update_downloaded_body">Mulai ulang untuk menyelesaikan penginstalan. Hanya sebentar.</string>
     <string name="update_restart">Mulai ulang</string>
+    <string name="update_required_title">Perlu diperbarui</string>
+    <string name="update_required_body">Versi aplikasi ini sudah tidak didukung. Perbarui untuk terus menggunakannya.</string>
 </resources>

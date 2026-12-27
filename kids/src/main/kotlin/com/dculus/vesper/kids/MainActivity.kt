@@ -12,6 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import com.dculus.vesper.core.navigation.KidsHome
 import com.dculus.vesper.core.ui.theme.VesperTheme
 import com.dculus.vesper.core.update.InAppUpdateController
+import com.dculus.vesper.core.update.UpdateGate
 import com.dculus.vesper.core.update.UpdatePrompt
 import com.dculus.vesper.kids.monitoring.MonitoringLauncher
 import dagger.hilt.android.AndroidEntryPoint
@@ -40,25 +41,27 @@ class MainActivity : ComponentActivity() {
         updates = InAppUpdateController(this)
         setContent {
             VesperTheme {
-                start.startRoute
-                    .collectAsState()
-                    .value
-                    ?.let {
-                        val navController = rememberNavController()
-                        KidsNavigation(
-                            startRoute = it,
-                            onSetupComplete = start::completeSetup,
-                            navController = navController,
-                        )
-                        // Not over first-run setup (permissions, link, consent): only while Home is showing.
-                        val onHome =
-                            navController
-                                .currentBackStackEntryAsState()
-                                .value
-                                ?.destination
-                                ?.hasRoute<KidsHome>()
-                        if (onHome == true) UpdatePrompt(updates)
-                    }
+                UpdateGate(updates) {
+                    start.startRoute
+                        .collectAsState()
+                        .value
+                        ?.let {
+                            val navController = rememberNavController()
+                            KidsNavigation(
+                                startRoute = it,
+                                onSetupComplete = start::completeSetup,
+                                navController = navController,
+                            )
+                            // Not over first-run setup (permissions, link, consent): only while Home is showing.
+                            val onHome =
+                                navController
+                                    .currentBackStackEntryAsState()
+                                    .value
+                                    ?.destination
+                                    ?.hasRoute<KidsHome>()
+                            if (onHome == true) UpdatePrompt(updates)
+                        }
+                }
             }
         }
     }

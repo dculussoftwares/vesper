@@ -76,6 +76,20 @@ describe('default deny', () => {
   });
 });
 
+describe('app config', () => {
+  const path = 'appConfig/com.dculus.vesper';
+  it('anyone reads one app document, signed in or not', async () => {
+    await seed(async (db) => setDoc(doc(db, path), { minVersionCode: 0 }));
+    await assertSucceeds(getDoc(doc(anonDb(), path)));
+    await assertSucceeds(getDoc(doc(childDb(), path)));
+  });
+  it('nobody lists or writes it', async () => {
+    await assertFails(getDocs(collection(anonDb(), 'appConfig')));
+    await assertFails(setDoc(doc(parentDb(), path), { minVersionCode: 99 }));
+    await assertFails(deleteDoc(doc(parentDb(), path)));
+  });
+});
+
 describe('parent profile', () => {
   const profile = () => ({ displayName: 'Pat', email: 'pat@example.com', createdAt: serverTimestamp() });
   it('creates its own profile', async () => {

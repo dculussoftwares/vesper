@@ -49,6 +49,18 @@ workflow also refuses tags that do not point at a commit on `main`. There is no 
 After a rejected review, Play refuses uploads that send changes for review automatically. The upload jobs then retry with
 `changesNotSentForReview`: the build is on the internal track, and its changes must be sent from Publishing overview.
 
+## Forcing an update
+
+`min_version_codes` in `infra/gcp/terraform.tfvars` is the oldest versionCode each app may still be used with (see
+"Version scheme"; `v1.2.3` is `1020399`). Installs below it see "Update required" instead of the app's screens and update
+through Play. Blocking and the block screen keep working.
+
+1. Release the fixed version and roll it out on Play to **everyone**.
+2. Raise the number in a PR; Terraform applies it on merge. Open apps pick it up without a restart.
+
+Nothing is forced unless Play offers the install a version at or above the minimum, so Dev and sideloaded builds are
+never gated. Only builds that contain this feature can be forced. Set it back to 0 to stop.
+
 ## Local release build
 
 Without the `VESPER_KEYSTORE_*` environment variables `./gradlew :app:bundleRelease :kids:bundleRelease` builds an

@@ -7,4 +7,6 @@
     <string name="update_downloaded_title">अपडेट डाउनलोड हो गया</string>
     <string name="update_downloaded_body">इंस्टॉल पूरा करने के लिए रीस्टार्ट करें। बस एक पल लगेगा।</string>
     <string name="update_restart">रीस्टार्ट करें</string>
+    <string name="update_required_title">अपडेट ज़रूरी है</string>
+    <string name="update_required_body">ऐप का यह वर्शन अब काम नहीं करेगा। इसे इस्तेमाल करते रहने के लिए अपडेट करें।</string>
 </resources>

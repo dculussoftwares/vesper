@@ -7,4 +7,6 @@
     <string name="update_downloaded_title">Update downloaded</string>
     <string name="update_downloaded_body">Restart to finish installing it. It only takes a moment.</string>
     <string name="update_restart">Restart</string>
+    <string name="update_required_title">Update required</string>
+    <string name="update_required_body">This version of the app is no longer supported. Update to keep using it.</string>
 </resources>
