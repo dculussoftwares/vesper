@@ -21,12 +21,21 @@ Common to both apps
 
 ## Vesper (parent / main app)
 
-**Owner action before the next release:** in Play Console → App content → Data safety (Vesper), add **App info and
-performance → Crash logs** and **Diagnostics** as in the table below. The release with crash reports must not go out
-before the form says so. The Vesper Kids form does not change.
+**Form status:** Crash logs and Diagnostics were added to the Vesper form and saved on 2026-12-27; the next release
+upload sends them for review. The release with crash reports must not reach production before that review passes.
 
-Collection is optional: with no account and stats off, nothing leaves the device (except one anonymous "said no"
-count when the person declines stats).
+Collection is optional. With no account and stats off, no usage data leaves the device, only:
+- one anonymous "said no" count when the person declines stats;
+- the minimum-version check (both apps): a Firestore read of `appConfig/{applicationId}` with an App Check token (Play
+  Integrity). It carries no user data; Google sees what any request carries, such as the IP address and the Firebase
+  user agent (device model, OS and SDK versions).
+
+Push registration is off until a parent signs in (`firebase_messaging_auto_init_enabled` is `false` in both apps).
+
+QR scanner (Vesper only, when a parent scans a link code): Google's ML Kit reads the code on the phone, and images are
+not sent. The library sends Google device and app information, device or per-installation identifiers, and performance
+and usage data ([disclosure](https://developers.google.com/ml-kit/android-data-disclosure)), encrypted and not passed
+to third parties. The Diagnostics and Device or other IDs rows cover it.
 
 | Play category | Data type | Collected | Shared | Optional | Purpose |
 |---|---|---|---|---|---|
@@ -37,9 +46,9 @@ count when the person declines stats).
 | App activity | Other actions (blocks, limits, schedules set while signed in and linked) | Yes | No | Yes | App functionality |
 | App activity | App interactions (opt-in stats: screens and features used, daily screen time and unlocks, rounded) | Yes | No | Yes (asked on first start) | Analytics |
 | App activity | Installed apps (opt-in stats: packages of apps put in a block, top 5 used / blocked apps per day; to our own server only, never to Google) | Yes | No | Yes | Analytics |
-| Device or other IDs | Random install ID and Google Analytics app instance ID for opt-in stats (not the account or advertising ID) | Yes | No | Yes | Analytics |
+| Device or other IDs | Random install ID and Google Analytics app instance ID for opt-in stats (not the account or advertising ID); ML Kit identifiers when the QR scanner is used | Yes | No | Yes | Analytics |
 | App info and performance | Crash logs (opt-in: exception class names and our own stack frames, no messages; to our own server only) | Yes | No | Yes | Analytics |
-| App info and performance | Diagnostics (opt-in: ANRs and low-memory kills; to our own server only) | Yes | No | Yes | Analytics |
+| App info and performance | Diagnostics (opt-in: ANRs and low-memory kills, to our own server only; ML Kit performance and usage data when the QR scanner is used) | Yes | No | Yes | Analytics |
 | Location | Approximate location (country and city estimated from the IP address by our self-hosted OpenPanel and Google Analytics; the IP is not stored) | Yes | No | Yes | Analytics |
 
 Not collected: precise location, contacts, messages, photos/videos, audio, files, calendar, health, financial info, web
