@@ -13,7 +13,7 @@
     <string name="account_app_timer_hint">Muestra el tiempo que queda al abrir una app con límite.</string>
     <string name="account_always_allowed">Apps siempre permitidas</string>
     <string name="account_always_allowed_hint">Siguen abiertas durante los descansos.</string>
-    <string name="account_always_allowed_body">Siguen abiertas durante los descansos, las sesiones de concentración y cuando todas las apps están bloqueadas. El bloqueo de una app sigue vigente. Las llamadas, los mensajes de texto, las alarmas y Configuración siempre están disponibles.</string>
+    <string name="account_always_allowed_body">Siguen abiertas durante los descansos, las sesiones de concentración y cuando todas las apps están bloqueadas. El bloqueo de una app sigue vigente. Las llamadas, los mensajes de texto, el reloj del sistema y Configuración siempre están disponibles.</string>
     <string name="account_always_allowed_search">Buscar apps</string>
     <string name="account_always_allowed_no_match">Ninguna app coincide con \"%1$s\".</string>
     <string name="account_always_allowed_done">Listo</string>

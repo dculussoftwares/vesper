@@ -13,7 +13,7 @@
     <string name="account_app_timer_hint">लिमिट वाला ऐप खोलने पर बचा हुआ समय दिखाएँ।</string>
     <string name="account_always_allowed">हमेशा चालू रहने वाले ऐप</string>
     <string name="account_always_allowed_hint">ये ब्रेक के दौरान खुले रहते हैं।</string>
-    <string name="account_always_allowed_body">ये ब्रेक और फ़ोकस सेशन के दौरान, और सभी ऐप लॉक होने पर भी खुले रहते हैं। किसी ऐप पर लगा ब्लॉक या लॉक तब भी लागू रहता है। कॉल, मैसेज, अलार्म और सेटिंग हमेशा खुले रहते हैं।</string>
+    <string name="account_always_allowed_body">ये ब्रेक और फ़ोकस सेशन के दौरान, और सभी ऐप लॉक होने पर भी खुले रहते हैं। किसी ऐप पर लगा ब्लॉक या लॉक तब भी लागू रहता है। कॉल, मैसेज, फ़ोन की अपनी घड़ी और सेटिंग हमेशा खुले रहते हैं।</string>
     <string name="account_always_allowed_search">ऐप खोजें</string>
     <string name="account_always_allowed_no_match">\"%1$s\" से मिलता कोई ऐप नहीं।</string>
     <string name="account_always_allowed_done">हो गया</string>

@@ -141,7 +141,7 @@
     <string name="remote_toast_unlink_failed">Couldn\'t unlink %1$s. Check your connection and try again.</string>
     <!-- Daily limit, bedtime and extra time for a child's phone. -->
     <string name="family_title">Daily limit and bedtime</string>
-    <string name="family_sub">For the whole phone. Calls, texts and alarms still work.</string>
+    <string name="family_sub">For the whole phone. Calls, texts and the built-in clock still work.</string>
     <string name="family_give">Give more time</string>
     <string name="family_update">Update Vesper Kids on %1$s to use this.</string>
     <string name="family_loading">Connect to the internet to see these settings.</string>
@@ -155,7 +155,7 @@
     <string name="family_daily_used_up">%1$s a day · used up for today</string>
     <string name="family_daily_bonus">%1$s extra given today</string>
     <string name="family_bedtime_title">Bedtime</string>
-    <string name="family_bedtime_body">Every app locks in this window except calls, texts, alarms and Settings. The days are the ones bedtime starts on.</string>
+    <string name="family_bedtime_body">Every app locks in this window except calls, texts, the built-in clock and Settings. The days are the ones bedtime starts on.</string>
     <!-- Two times of day: "9:00 PM to 7:00 AM". -->
     <string name="family_range">%1$s to %2$s</string>
     <string name="family_save">Save</string>

@@ -80,7 +80,7 @@
 
     <!-- Take a break sheet -->
     <string name="break_sheet_title">Fazer um intervalo</string>
-    <string name="break_sheet_subtitle">Todos os apps são bloqueados, menos ligações, mensagens de texto, alarmes e seus apps sempre permitidos.</string>
+    <string name="break_sheet_subtitle">Todos os apps são bloqueados, menos ligações, mensagens de texto, o relógio nativo e seus apps sempre permitidos.</string>
     <string name="break_sheet_strict">Intervalo rigoroso</string>
     <string name="break_sheet_ruler">Duração do intervalo</string>
     <string name="break_sheet_start">Começar intervalo de %1$s</string>

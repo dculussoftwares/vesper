@@ -13,7 +13,7 @@
     <string name="account_app_timer_hint">Tampilkan sisa waktu saat kamu membuka aplikasi yang dibatasi.</string>
     <string name="account_always_allowed">Aplikasi yang selalu diizinkan</string>
     <string name="account_always_allowed_hint">Tetap bisa dibuka saat istirahat.</string>
-    <string name="account_always_allowed_body">Aplikasi ini tetap bisa dibuka saat istirahat, sesi fokus, dan saat semua aplikasi dikunci. Blokir atau kunci pada suatu aplikasi tetap berlaku. Telepon, SMS, alarm, dan Setelan selalu bisa dibuka.</string>
+    <string name="account_always_allowed_body">Aplikasi ini tetap bisa dibuka saat istirahat, sesi fokus, dan saat semua aplikasi dikunci. Blokir atau kunci pada suatu aplikasi tetap berlaku. Telepon, SMS, jam bawaan, dan Setelan selalu bisa dibuka.</string>
     <string name="account_always_allowed_search">Cari aplikasi</string>
     <string name="account_always_allowed_no_match">Tidak ada aplikasi yang cocok dengan \"%1$s\".</string>
     <string name="account_always_allowed_done">Selesai</string>

@@ -126,7 +126,7 @@
     <string name="remote_toast_unlink_failed">Tidak bisa memutus tautan %1$s. Periksa koneksimu dan coba lagi.</string>
     <!-- Daily limit, bedtime and extra time -->
     <string name="family_title">Batas harian dan waktu tidur</string>
-    <string name="family_sub">Untuk seluruh ponsel. Telepon, SMS, dan alarm tetap bisa.</string>
+    <string name="family_sub">Untuk seluruh ponsel. Telepon, SMS, dan jam bawaan tetap bisa.</string>
     <string name="family_give">Beri waktu tambahan</string>
     <string name="family_update">Perbarui Vesper Kids di %1$s untuk memakai ini.</string>
     <string name="family_loading">Hubungkan ke internet untuk melihat setelan ini.</string>
@@ -140,7 +140,7 @@
     <string name="family_daily_used_up">%1$s sehari · habis untuk hari ini</string>
     <string name="family_daily_bonus">Tambahan %1$s diberikan hari ini</string>
     <string name="family_bedtime_title">Waktu tidur</string>
-    <string name="family_bedtime_body">Semua aplikasi terkunci dalam rentang ini kecuali telepon, SMS, alarm, dan Setelan. Hari yang dipilih adalah hari waktu tidur dimulai.</string>
+    <string name="family_bedtime_body">Semua aplikasi terkunci dalam rentang ini kecuali telepon, SMS, jam bawaan, dan Setelan. Hari yang dipilih adalah hari waktu tidur dimulai.</string>
     <string name="family_range">%1$s sampai %2$s</string>
     <string name="family_save">Simpan</string>
     <string name="family_turn_off">Nonaktifkan</string>

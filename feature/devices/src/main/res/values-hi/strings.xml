@@ -130,7 +130,7 @@
     <string name="remote_toast_unlink_failed">%1$s अनलिंक नहीं हो सका। अपना कनेक्शन देखें और फिर से कोशिश करें।</string>
     <!-- Daily limit, bedtime and extra time -->
     <string name="family_title">रोज़ की लिमिट और सोने का समय</string>
-    <string name="family_sub">पूरे फ़ोन के लिए। कॉल, मैसेज और अलार्म फिर भी चलेंगे।</string>
+    <string name="family_sub">पूरे फ़ोन के लिए। कॉल, मैसेज और फ़ोन की अपनी घड़ी फिर भी चलेंगे।</string>
     <string name="family_give">और समय दें</string>
     <string name="family_update">इसे इस्तेमाल करने के लिए %1$s पर Vesper Kids अपडेट करें।</string>
     <string name="family_loading">ये सेटिंग देखने के लिए इंटरनेट से कनेक्ट करें।</string>
@@ -144,7 +144,7 @@
     <string name="family_daily_used_up">रोज़ %1$s · आज का समय खत्म</string>
     <string name="family_daily_bonus">आज %1$s एक्स्ट्रा दिया गया</string>
     <string name="family_bedtime_title">सोने का समय</string>
-    <string name="family_bedtime_body">इस समय में कॉल, मैसेज, अलार्म और सेटिंग को छोड़कर हर ऐप लॉक रहता है। चुने हुए दिन वे हैं जिन दिनों सोने का समय शुरू होता है।</string>
+    <string name="family_bedtime_body">इस समय में कॉल, मैसेज, फ़ोन की अपनी घड़ी और सेटिंग को छोड़कर हर ऐप लॉक रहता है। चुने हुए दिन वे हैं जिन दिनों सोने का समय शुरू होता है।</string>
     <string name="family_range">%1$s से %2$s</string>
     <string name="family_save">सेव करें</string>
     <string name="family_turn_off">बंद करें</string>

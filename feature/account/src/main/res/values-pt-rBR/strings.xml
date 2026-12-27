@@ -13,7 +13,7 @@
     <string name="account_app_timer_hint">Mostra o tempo restante quando você abre um app com limite.</string>
     <string name="account_always_allowed">Apps sempre permitidos</string>
     <string name="account_always_allowed_hint">Eles continuam liberados nos intervalos.</string>
-    <string name="account_always_allowed_body">Eles continuam liberados nos intervalos, nas sessões de foco e quando todos os apps estão bloqueados. Um bloqueio feito no próprio app continua valendo. Ligações, mensagens de texto, alarmes e Configurações estão sempre liberados.</string>
+    <string name="account_always_allowed_body">Eles continuam liberados nos intervalos, nas sessões de foco e quando todos os apps estão bloqueados. Um bloqueio feito no próprio app continua valendo. Ligações, mensagens de texto, o relógio nativo e Configurações estão sempre liberados.</string>
     <string name="account_always_allowed_search">Buscar apps</string>
     <string name="account_always_allowed_no_match">Nenhum app corresponde a \"%1$s\".</string>
     <string name="account_always_allowed_done">Concluir</string>

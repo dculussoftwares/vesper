@@ -71,7 +71,7 @@
 
     <!-- Take a break sheet -->
     <string name="break_sheet_title">Istirahat dulu</string>
-    <string name="break_sheet_subtitle">Semua aplikasi terkunci kecuali telepon, SMS, alarm, dan aplikasi yang selalu diizinkan.</string>
+    <string name="break_sheet_subtitle">Semua aplikasi terkunci kecuali telepon, SMS, jam bawaan, dan aplikasi yang selalu diizinkan.</string>
     <string name="break_sheet_strict">Istirahat ketat</string>
     <string name="break_sheet_ruler">Lama istirahat</string>
     <string name="break_sheet_start">Mulai istirahat %1$s</string>
