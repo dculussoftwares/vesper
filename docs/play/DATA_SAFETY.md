@@ -46,9 +46,9 @@ to third parties. The Diagnostics and Device or other IDs rows cover it.
 | App activity | Other actions (blocks, limits, schedules set while signed in and linked) | Yes | No | Yes | App functionality |
 | App activity | App interactions (opt-in stats: screens and features used, daily screen time and unlocks, rounded) | Yes | No | Yes (asked on first start) | Analytics |
 | App activity | Installed apps (opt-in stats: packages of apps put in a block, top 5 used / blocked apps per day; to our own server only, never to Google) | Yes | No | Yes | Analytics |
-| Device or other IDs | Random install ID and Google Analytics app instance ID for opt-in stats (not the account or advertising ID); ML Kit identifiers when the QR scanner is used | Yes | No | Yes | Analytics |
+| Device or other IDs | Random install ID and Google Analytics app instance ID for opt-in stats (not the account or advertising ID). Separately, whatever the stats choice: ML Kit identifiers when a parent uses the QR scanner | Yes | No | Yes | Analytics |
 | App info and performance | Crash logs (opt-in: exception class names and our own stack frames, no messages; to our own server only) | Yes | No | Yes | Analytics |
-| App info and performance | Diagnostics (opt-in: ANRs and low-memory kills, to our own server only; ML Kit performance and usage data when the QR scanner is used) | Yes | No | Yes | Analytics |
+| App info and performance | Diagnostics: ANRs and low-memory kills (stats opt-in, to our own server only). Separately, whatever the stats choice: ML Kit performance and usage data when a parent uses the QR scanner | Yes | No | Yes | Analytics |
 | Location | Approximate location (country and city estimated from the IP address by our self-hosted OpenPanel and Google Analytics; the IP is not stored) | Yes | No | Yes | Analytics |
 
 Not collected: precise location, contacts, messages, photos/videos, audio, files, calendar, health, financial info, web
