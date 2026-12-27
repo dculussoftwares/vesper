@@ -90,7 +90,7 @@
 
     <!-- Take a break sheet (v5) -->
     <string name="break_sheet_title">Take a break</string>
-    <string name="break_sheet_subtitle">Every app locks except calls, texts, alarms and your always-allowed apps.</string>
+    <string name="break_sheet_subtitle">Every app locks except calls, texts, the built-in clock and your always-allowed apps.</string>
     <string name="break_sheet_strict">Strict break</string>
     <string name="break_sheet_ruler">Break length</string>
     <!-- %1$s is a duration: "Start 30 min break". -->

@@ -137,7 +137,7 @@
 
     <!-- Daily limit, bedtime, extra time -->
     <string name="family_title">Limite diário e hora de dormir</string>
-    <string name="family_sub">Para o celular todo. Ligações, mensagens de texto e alarmes continuam funcionando.</string>
+    <string name="family_sub">Para o celular todo. Ligações, mensagens de texto e o relógio nativo continuam funcionando.</string>
     <string name="family_give">Dar mais tempo</string>
     <string name="family_update">Atualize o Vesper Kids em %1$s para usar isto.</string>
     <string name="family_loading">Conecte-se à internet para ver essas configurações.</string>
@@ -151,7 +151,7 @@
     <string name="family_daily_used_up">%1$s por dia · esgotado por hoje</string>
     <string name="family_daily_bonus">%1$s a mais hoje</string>
     <string name="family_bedtime_title">Hora de dormir</string>
-    <string name="family_bedtime_body">Nesse período, todos os apps ficam bloqueados, menos ligações, mensagens de texto, alarmes e Configurações. Os dias são aqueles em que a hora de dormir começa.</string>
+    <string name="family_bedtime_body">Nesse período, todos os apps ficam bloqueados, menos ligações, mensagens de texto, o relógio nativo e Configurações. Os dias são aqueles em que a hora de dormir começa.</string>
     <string name="family_range">%1$s às %2$s</string>
     <string name="family_save">Salvar</string>
     <string name="family_turn_off">Desativar</string>

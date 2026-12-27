@@ -79,7 +79,7 @@
 
     <!-- Take a break sheet -->
     <string name="break_sheet_title">Tomar un descanso</string>
-    <string name="break_sheet_subtitle">Se bloquean todas las apps, menos llamadas, mensajes de texto, alarmas y tus apps siempre permitidas.</string>
+    <string name="break_sheet_subtitle">Se bloquean todas las apps, menos llamadas, mensajes de texto, el reloj del sistema y tus apps siempre permitidas.</string>
     <string name="break_sheet_strict">Descanso estricto</string>
     <string name="break_sheet_ruler">Duración del descanso</string>
     <string name="break_sheet_start">Iniciar descanso de %1$s</string>

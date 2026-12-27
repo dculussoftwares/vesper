@@ -132,7 +132,7 @@
     <string name="remote_toast_unlink_failed">No se pudo desvincular %1$s. Revisa tu conexión e inténtalo de nuevo.</string>
     <!-- Daily limit, bedtime and extra time -->
     <string name="family_title">Límite diario y hora de dormir</string>
-    <string name="family_sub">Para todo el teléfono. Las llamadas, los mensajes de texto y las alarmas siguen funcionando.</string>
+    <string name="family_sub">Para todo el teléfono. Las llamadas, los mensajes de texto y el reloj del sistema siguen funcionando.</string>
     <string name="family_give">Dar más tiempo</string>
     <string name="family_update">Actualiza Vesper Kids en %1$s para usar esto.</string>
     <string name="family_loading">Conéctate a internet para ver esta configuración.</string>
@@ -146,7 +146,7 @@
     <string name="family_daily_used_up">%1$s al día · agotado por hoy</string>
     <string name="family_daily_bonus">%1$s extra dados hoy</string>
     <string name="family_bedtime_title">Hora de dormir</string>
-    <string name="family_bedtime_body">En este horario se bloquean todas las apps, menos llamadas, mensajes de texto, alarmas y Configuración. Los días son aquellos en los que empieza la hora de dormir.</string>
+    <string name="family_bedtime_body">En este horario se bloquean todas las apps, menos llamadas, mensajes de texto, el reloj del sistema y Configuración. Los días son aquellos en los que empieza la hora de dormir.</string>
     <string name="family_range">%1$s a %2$s</string>
     <string name="family_save">Guardar</string>
     <string name="family_turn_off">Desactivar</string>

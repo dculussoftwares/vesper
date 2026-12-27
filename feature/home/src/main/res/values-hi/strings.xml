@@ -77,7 +77,7 @@
 
     <!-- Take a break sheet -->
     <string name="break_sheet_title">ब्रेक लें</string>
-    <string name="break_sheet_subtitle">कॉल, मैसेज, अलार्म और हमेशा चालू रहने वाले ऐप को छोड़कर हर ऐप लॉक हो जाता है।</string>
+    <string name="break_sheet_subtitle">कॉल, मैसेज, फ़ोन की अपनी घड़ी और हमेशा चालू रहने वाले ऐप को छोड़कर हर ऐप लॉक हो जाता है।</string>
     <string name="break_sheet_strict">सख्त ब्रेक</string>
     <string name="break_sheet_ruler">ब्रेक की अवधि</string>
     <string name="break_sheet_start">%1$s का ब्रेक शुरू करें</string>
