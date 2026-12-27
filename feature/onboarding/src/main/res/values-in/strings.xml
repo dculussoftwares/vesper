@@ -55,4 +55,6 @@
     <string name="perms_toast_all_set_anonymous">Semua siap</string>
     <string name="perms_continue_now">Lanjutkan dulu</string>
     <string name="perms_toast_incomplete">Pemblokiran perlu ketiganya. Selesaikan di Akun.</string>
+    <string name="perms_done">Selesai</string>
+    <string name="perms_not_now">Nanti saja</string>
 </resources>

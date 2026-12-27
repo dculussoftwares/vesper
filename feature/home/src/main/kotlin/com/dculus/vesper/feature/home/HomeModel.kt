@@ -101,6 +101,8 @@ internal data class HomeUiState(
     val gauge: GaugeUi,
     val blocks: List<HomeBlockUi>,
     val devices: List<LinkedDevice>,
+    /** This phone has something to enforce and nothing can: show the warning card. */
+    val blockingOff: Boolean = false,
 ) {
     /** Blocks of this phone that are switched on (the "{n} on this phone" line). */
     val activeBlockCount: Int get() = blocks.count { it.block.enabled }

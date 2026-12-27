@@ -72,11 +72,16 @@ import com.dculus.vesper.feature.home.openBreakSheet
 import com.dculus.vesper.feature.insights.insightsScreen
 import com.dculus.vesper.feature.onboarding.PermissionsViewModel
 import com.dculus.vesper.feature.onboarding.SignInViewModel
+import com.dculus.vesper.feature.onboarding.closePermissionSetup
+import com.dculus.vesper.feature.onboarding.navigateToPermissionSetup
 import com.dculus.vesper.feature.onboarding.navigateToSignIn
 import com.dculus.vesper.feature.onboarding.onboardingGraph
+import com.dculus.vesper.feature.onboarding.permissionSetupScreen
 import com.dculus.vesper.widget.rememberPinWidgetAction
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import com.dculus.vesper.core.ui.R as UiR
+import com.dculus.vesper.feature.block.R as BlockR
 
 /** The whole app UI: the nav host plus the floating tab bar on the destinations that show it. */
 @Composable
@@ -211,6 +216,8 @@ private fun AppNavHost(
     val addWidget = rememberPinWidgetAction()
     val enter = remember(density) { v5ScreenEnter(density) }
     val exit = remember { v5ScreenExit() }
+    val blockOn = stringResource(BlockR.string.block_toast_on)
+    val blockingStillOff = stringResource(UiR.string.sf_blocking_still_off)
     NavHost(
         navController = navController,
         startDestination = startGraph.route,
@@ -243,18 +250,30 @@ private fun AppNavHost(
                             navController.openRemoteDevice(it)
                         },
                         onLinkPhone = { navController.navigateToLinkAdd() },
+                        onFinishSetup = { navController.navigateToPermissionSetup() },
                     ),
                 viewModelProvider = homeViewModel,
             )
             blockScreen(
                 onOpenWizard = { target, prefill -> navController.navigateToBlockWizard(target, prefill) },
                 onEditBlock = { id, target -> navController.navigateToBlockEditor(id, target) },
+                onFinishSetup = { navController.navigateToPermissionSetup() },
                 viewModelProvider = blockViewModel,
             )
             blockWizardScreen(
                 onClose = { navController.closeBlockWizard() },
                 onFinish = { deviceId, message -> navController.finishBlockWizard(deviceId, message) },
+                onNeedsSetup = {
+                    // The Block tab first, so finishing the permissions screen or Back lands there.
+                    if (navController.finishBlockWizard(null, null)) navController.navigateToPermissionSetup()
+                },
                 viewModelProvider = wizardViewModel,
+            )
+            permissionSetupScreen(
+                onDone = { canBlock ->
+                    if (navController.closePermissionSetup()) showToast(if (canBlock) blockOn else blockingStillOff)
+                },
+                viewModelProvider = permissionsViewModel,
             )
             devicesScreen(
                 onLinkPhone = { navController.navigateToLinkAdd() },

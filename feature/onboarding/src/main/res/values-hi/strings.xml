@@ -56,4 +56,6 @@
     <string name="perms_toast_all_set_anonymous">सब तैयार है</string>
     <string name="perms_continue_now">अभी ऐसे ही जारी रखें</string>
     <string name="perms_toast_incomplete">ब्लॉक करने के लिए तीनों ज़रूरी हैं। अकाउंट में पूरा करें।</string>
+    <string name="perms_done">हो गया</string>
+    <string name="perms_not_now">अभी नहीं</string>
 </resources>

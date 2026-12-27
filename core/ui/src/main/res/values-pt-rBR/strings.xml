@@ -258,4 +258,8 @@
         <item quantity="other">Uma pausa de %2$d s aparece sempre que você abre %1$s, %3$s.</item>
     </plurals>
     <string name="sf_unit_hours">h</string>
+    <string name="sf_blocking_off_title">O bloqueio está desativado</string>
+    <string name="sf_blocking_off_body">O Vesper precisa de uma permissão para bloquear apps.</string>
+    <string name="sf_blocking_off_button">Concluir configuração</string>
+    <string name="sf_blocking_still_off">O bloqueio continua desativado</string>
 </resources>

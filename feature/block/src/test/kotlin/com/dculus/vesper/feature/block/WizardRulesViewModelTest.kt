@@ -17,6 +17,7 @@ import com.dculus.vesper.core.model.TimeRange
 import com.dculus.vesper.core.sync.FakeDeviceBlocksRepository
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
+import com.dculus.vesper.core.testing.FakePermissionsRepository
 import com.dculus.vesper.core.testing.FakeSettingsRepository
 import com.dculus.vesper.core.testing.MainDispatcherRule
 import com.dculus.vesper.core.testing.TestClock
@@ -61,6 +62,7 @@ class WizardRulesViewModelTest {
         noDeviceBlocks(deviceRepo),
         clock,
         testStrictGate(),
+        FakePermissionsRepository(),
     )
 
     private val two = SummaryApps(listOf("Instagram", "YouTube"))

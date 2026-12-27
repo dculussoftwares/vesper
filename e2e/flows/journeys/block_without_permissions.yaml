@@ -1,0 +1,52 @@
+# A block saved while nothing can enforce it: onboarding skipped with no permissions -> "Block now" -> the permissions
+# screen instead of "Block is on" -> Back -> Blocks warns that blocking is off.
+appId: com.dculus.vesper
+tags:
+  - journey
+---
+# launchApp grants every permission unless told otherwise, which the other flows rely on; this one starts with none.
+- launchApp:
+    clearState: true
+    permissions:
+      all: deny
+# First start asks about anonymous stats; answer it so the flow reaches onboarding.
+- tapOn: "No thanks"
+- tapOn: "Get started"
+- tapOn: "Continue without an account"
+- assertVisible: "0 of 3 allowed"
+- tapOn: "Continue for now"
+- tapOn: "Blocks"
+- tapOn: "New block"
+- assertVisible: "What should it do?"
+- tapOn: "Block now"
+- tapOn: "Continue"
+- assertVisible: "Which apps?"
+# Any launcher app of the emulator image that is not always allowed; the first one listed gets ticked.
+- tapOn:
+    text: "Chrome|Clock|Camera|Contacts|Calendar|Files"
+- tapOn: "Continue.*"
+- assertVisible: "Set the rule"
+# "Turn on block" is below the fold on the CI emulator. Swipe up from the bottom edge, not from the middle of the screen
+# where the "Drag to set" ruler is (see new_block_wizard.yaml).
+- swipe:
+    start: 50%, 90%
+    end: 50%, 35%
+- swipe:
+    start: 50%, 90%
+    end: 50%, 35%
+- tapOn: "Turn on block"
+- assertVisible: "Three switches.*"
+- assertNotVisible: "Block is on"
+- back
+- assertVisible: "Blocking is off"
+- assertVisible: "Finish setup"
+# The card opens the same screen. Come back to the running app with everything granted, as from Settings.
+- tapOn: "Finish setup"
+- assertVisible: "Three switches.*"
+- launchApp:
+    stopApp: false
+    permissions:
+      all: allow
+- tapOn: "Done"
+- assertVisible: "Block is on"
+- assertNotVisible: "Blocking is off"

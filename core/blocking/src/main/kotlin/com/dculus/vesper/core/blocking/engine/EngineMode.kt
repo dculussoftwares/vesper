@@ -3,6 +3,7 @@ package com.dculus.vesper.core.blocking.engine
 import com.dculus.vesper.core.blocking.BlockingLog
 import com.dculus.vesper.core.blocking.permissions.PermissionsRepository
 import com.dculus.vesper.core.blocking.standard.StandardSupport
+import com.dculus.vesper.core.model.Permissions
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +53,13 @@ fun standbyPossible(
     overlay: Boolean,
     standardAvailable: Boolean = true,
 ): Boolean = standardAvailable && usage && overlay
+
+/**
+ * Whether anything on this phone can block right now: the Accessibility service is running, or the standard engine
+ * can run ([resolveEngineMode]). Notifications are not needed to block. For the phone app, which hosts both engines.
+ */
+fun canBlockNow(permissions: Permissions): Boolean =
+    resolveEngineMode(permissions.accessibilityWorking, permissions.usage, permissions.overlay) != EngineMode.OFF
 
 /** How far a usage event may be ahead of the accessibility service's last sign of life before it counts as frozen. */
 const val ACCESSIBILITY_STALE_AFTER_MS = 15_000L

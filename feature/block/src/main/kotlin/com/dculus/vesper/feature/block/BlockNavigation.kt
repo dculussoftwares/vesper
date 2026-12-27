@@ -32,6 +32,7 @@ import com.dculus.vesper.core.ui.components.V5ToastHost
 import com.dculus.vesper.core.ui.components.categoryName
 import com.dculus.vesper.core.ui.text.blockDisplayName
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.dculus.vesper.core.ui.R as UiR
 
 fun NavController.navigateToBlock(navOptions: NavOptions? = null) = navigate(Block, navOptions)
 
@@ -54,6 +55,8 @@ fun NavGraphBuilder.blockScreen(
     onOpenWizard: (target: String?, prefill: String?) -> Unit,
     /** Opens the wizard in edit mode for a block id on a target (child device id, null = this phone). */
     onEditBlock: (blockId: String, target: String?) -> Unit = { _, _ -> },
+    /** The "Blocking is off" card's button: the permissions screen. */
+    onFinishSetup: () -> Unit = {},
     /** Supplies the ViewModel; null uses Hilt. Lets navigation tests run without a Hilt application. */
     viewModelProvider: (@Composable () -> BlockViewModel)? = null,
 ) {
@@ -63,6 +66,7 @@ fun NavGraphBuilder.blockScreen(
             viewModelProvider?.invoke() ?: hiltViewModel(),
             entry.savedStateHandle,
             onEditBlock,
+            onFinishSetup,
         )
     }
 }
@@ -79,30 +83,34 @@ internal const val SELECT_TARGET_KEY = "block_select_target"
 internal const val SAVED_TOAST_KEY = "block_saved_toast"
 
 /**
- * Leaves the wizard for the Block tab with [deviceId] (null = this phone) selected, and shows [message] there.
- * Ignored once the wizard is gone.
+ * Leaves the wizard for the Block tab with [deviceId] (null = this phone) selected, and shows [message] there, if
+ * any. Returns false, doing nothing, once the wizard is gone.
  */
 fun NavController.finishBlockWizard(
     deviceId: String?,
-    message: String,
-) {
-    if (!onWizard()) return
-    if (!popBackStack<Block>(inclusive = false)) navigate(Block)
+    message: String?,
+): Boolean {
+    if (!onWizard()) return false
+    // Opened from another tab there is no Block entry to pop to: replace the wizard, so Back does not reopen it.
+    if (!popBackStack<Block>(inclusive = false)) navigate(Block) { popUpTo<BlockWizard> { inclusive = true } }
     runCatching { getBackStackEntry<Block>() }.getOrNull()?.savedStateHandle?.let {
         it[SELECT_TARGET_KEY] = deviceId.orEmpty()
         it[SAVED_TOAST_KEY] = message
     }
+    return true
 }
 
 /** The 3-step block wizard, a sub-screen without a tab bar. */
 fun NavGraphBuilder.blockWizardScreen(
     onClose: () -> Unit,
     onFinish: (deviceId: String?, message: String) -> Unit,
+    /** A block of this phone was saved but nothing can enforce it yet. */
+    onNeedsSetup: () -> Unit = {},
     /** Supplies the ViewModel; null uses Hilt. Lets navigation tests run without a Hilt application. */
     viewModelProvider: (@Composable () -> WizardViewModel)? = null,
 ) {
     composable<BlockWizard> {
-        BlockWizardRoute(onClose, onFinish, viewModelProvider?.invoke() ?: hiltViewModel())
+        BlockWizardRoute(onClose, onFinish, viewModelProvider?.invoke() ?: hiltViewModel(), onNeedsSetup)
     }
 }
 
@@ -112,6 +120,7 @@ internal fun BlockRoute(
     viewModel: BlockViewModel,
     savedStateHandle: SavedStateHandle? = null,
     onEditBlock: (blockId: String, target: String?) -> Unit = { _, _ -> },
+    onFinishSetup: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val savedTarget by (
@@ -135,6 +144,8 @@ internal fun BlockRoute(
     }
     val paused = stringResource(R.string.block_toast_paused)
     val turnedOn = stringResource(R.string.block_toast_on)
+    val stillOff = stringResource(UiR.string.sf_blocking_off_title)
+    val currentFinishSetup by rememberUpdatedState(onFinishSetup)
     val currentOpenWizard by rememberUpdatedState(onOpenWizard)
     val currentEditBlock by rememberUpdatedState(onEditBlock)
     val resources = LocalResources.current
@@ -178,8 +189,17 @@ internal fun BlockRoute(
                 onNewBlock = viewModel::newBlock,
                 onSelectTab = viewModel::selectTab,
                 onSetEnabled = { id, enabled ->
-                    viewModel.setBlockEnabled(id, enabled) { toast.show(if (enabled) turnedOn else paused) }
+                    viewModel.setBlockEnabled(id, enabled) { blockingOff ->
+                        toast.show(
+                            when {
+                                blockingOff -> stillOff
+                                enabled -> turnedOn
+                                else -> paused
+                            },
+                        )
+                    }
                 },
+                onFinishSetup = { currentFinishSetup() },
                 onEdit = viewModel::editBlock,
                 onTemplate = viewModel::useTemplate,
                 onToggleAppLock = viewModel::toggleAppLock,
@@ -197,10 +217,12 @@ internal fun BlockWizardRoute(
     onClose: () -> Unit,
     onFinish: (deviceId: String?, message: String) -> Unit,
     viewModel: WizardViewModel,
+    onNeedsSetup: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentClose by rememberUpdatedState(onClose)
     val currentSaved by rememberUpdatedState(onFinish)
+    val currentNeedsSetup by rememberUpdatedState(onNeedsSetup)
     val toast = rememberToastController()
     val pickOneApp = stringResource(R.string.block_wizard_pick_one_app)
     val linkFirst = stringResource(R.string.block_wizard_link_first)
@@ -256,7 +278,7 @@ internal fun BlockWizardRoute(
                                 resources.getString(R.string.block_wizard_sent, event.targetName)
                             }
                         }
-                    currentSaved(event.deviceId, message)
+                    if (event.needsSetup) currentNeedsSetup() else currentSaved(event.deviceId, message)
                 }
 
                 WizardEvent.UpdateFailed -> {
