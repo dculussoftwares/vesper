@@ -165,9 +165,11 @@ Orang tua: perbarui juga Vesper di ponselmu.
    - **Session 3, only if other makers' phones are at hand:** the battery steps and setting names in "Translations",
      and "App categories" on a second maker.
    - The "Update required" screen cannot be tried until two releases are on a track. Leave `min_version_codes` at 0.
-4. **Native readers (still open)** for es-419, pt-BR, hi-IN and id: consent, permission, strict mode and Kids linking screens
-   first, then the "Blocking is off" card and Exam mode, these release notes and the proposed listing text.
-   Announce a language only after its reader.
+4. **Native readers (still open)** for es-419, pt-BR, hi-IN and id: consent, permission, strict mode and Kids linking
+   screens first, then the "Blocking is off" card and Exam mode, these release notes and the new listing text.
+   The rule was to announce a language only after its reader. This release breaks it: the notes and listing text in
+   review already announce all four. If a reader finds a serious mistake before approval, use "Remove changes" in
+   Publishing overview; after approval, fix it in the next release. Hold other announcements until the reader is done.
 5. **Listing review (still open):** tick the checklist in `listing/README.md` for the new text of both apps.
 6. **Store listing: sent.** The full descriptions in all five languages went with this release. The screenshots are
    still English.
