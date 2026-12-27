@@ -205,9 +205,9 @@ Aplikasi ini dalam bahasa Inggris.
 
 Gratis dan open source di bawah GPL-3.0. Baca kodenya, laporkan masalah, atau berkontribusi di github.com/dculussoftwares/vesper. Situs web: vesper.dculus.com
 
-## Proposed for the next release
+## In review (sent 2026-12-27)
 
-Not live. Paste into Play Console when the release that follows `v0.1.0-rc21` rolls out, then move this text into the
+Sent for review on 2026-12-27 with `v0.1.0-rc22` (versionCode 10022). When Play approves it, move this text into the
 sections above. It describes only what is on `main`. The translations are machine written and need a native reader.
 Titles and short descriptions are unchanged.
 

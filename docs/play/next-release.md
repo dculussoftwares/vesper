@@ -1,9 +1,10 @@
-# Next Play release (after v0.1.0-rc21)
+# Play release v0.1.0-rc22
 
-Compared with the live build, `v0.1.0-rc20` (versionCode 10020), so the notes cover everything since rc20.
+Status on 2026-12-27: tagged at `72b0bdf1` (versionCode 10022) and sent for production review for both apps, full
+rollout, with the notes and listing text below. Managed publishing is off, so each app goes live when Play approves it.
 
-The `v0.1.0-rc21` tag (versionCode 10021, at `b182eebc`) released successfully, but it does not have the setup warning
-(#540), Exam mode (#541) or the Play rating prompt (#542). Tag the next release once #542 is merged.
+Before it, production had `v0.1.0-rc20` for Vesper and `v0.1.0-rc15` for Vesper Kids. **Not checked on a real phone, and
+no native reader has seen the translations.**
 
 ## Release notes ("What's new")
 
@@ -126,11 +127,10 @@ Orang tua: perbarui juga Vesper di ponselmu.
 ## Only the owner can do
 
 1. **Publishing overview first.** Pushing any `v*` tag uploads from CI and also **sends saved, unsent Play Console
-   changes for review**, so open Publishing overview before every tag. Vesper's submission history showed no new
-   submission from the `v0.1.0-rc21` push; Vesper Kids was not checked.
-2. **Data safety form, Vesper: saved, not yet sent.** On 2026-12-27 **Crash logs** and **Diagnostics** (under App info
-   and performance) were added and saved in Publishing overview, not sent for review. The next `v*` tag upload sends
-   them; check the review passed before rollout. The record of the answers:
+   changes for review**, so open Publishing overview before every tag. The `v0.1.0-rc22`
+   push sent the Data safety change below this way.
+2. **Data safety form, Vesper: sent.** On 2026-12-27 **Crash logs** and **Diagnostics** (under App info and
+   performance) were added and sent for review with this release. The record of the answers:
 
    | Question | Crash logs | Diagnostics |
    |---|---|---|
@@ -142,7 +142,7 @@ Orang tua: perbarui juga Vesper di ponselmu.
 
    No other form row changes for this release (the rating prompt adds none, see `DATA_SAFETY.md`).
    **Vesper Kids: no change.**
-3. **Phone checks** on the release build from the internal track (details in `docs/qa/pending-manual-checks.md`).
+3. **Phone checks (still open)** on the release build (details in `docs/qa/pending-manual-checks.md`).
    - **Session 1, one phone** (vivo, Samsung or Xiaomi), updated over rc20 with a few blocks already saved:
      - old blocks are still there, and someone who had said yes to stats is asked again;
      - "Standard engine", with Accessibility off and then on;
@@ -165,13 +165,11 @@ Orang tua: perbarui juga Vesper di ponselmu.
    - **Session 3, only if other makers' phones are at hand:** the battery steps and setting names in "Translations",
      and "App categories" on a second maker.
    - The "Update required" screen cannot be tried until two releases are on a track. Leave `min_version_codes` at 0.
-4. **Native readers** for es-419, pt-BR, hi-IN and id: consent, permission, strict mode and Kids linking screens
+4. **Native readers (still open)** for es-419, pt-BR, hi-IN and id: consent, permission, strict mode and Kids linking screens
    first, then the "Blocking is off" card and Exam mode, these release notes and the proposed listing text.
    Announce a language only after its reader.
-5. **Listing review:** tick the checklist in `listing/README.md` for the proposed text of both apps. Do this before
-   pasting anything.
-6. **Store listing:** paste the "Proposed for the next release" sections of both listing files at rollout (the live
-   text says the apps are English only, which stops being true). The screenshots are still English.
-7. **What's new:** before rolling out, paste the notes above into each app's release, one block per language (Vesper
-   and Vesper Kids). CI does not upload them.
-8. **Roll out**, then move the proposed text into the live sections of the listing files.
+5. **Listing review (still open):** tick the checklist in `listing/README.md` for the new text of both apps.
+6. **Store listing: sent.** The full descriptions in all five languages went with this release. The screenshots are
+   still English.
+7. **What's new: sent**, in all five languages for both apps. CI does not upload release notes; paste them by hand.
+8. **When Play approves it**, move the text under "In review" into the live sections of the listing files.
