@@ -16,7 +16,7 @@ const shown = only ? GUIDES.filter((g) => only.includes(g.href)) : GUIDES;
   <ul>
     {
       shown.map((g) => (
-        <li>
+        <li lang={g.lang}>
           <a href={g.href}>{g.title}</a>
           <p>{g.summary}</p>
         </li>

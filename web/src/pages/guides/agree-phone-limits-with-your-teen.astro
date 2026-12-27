@@ -1,0 +1,84 @@
+---
+import GuidePage from "../../components/GuidePage.astro";
+import PlayIcon from "../../components/PlayIcon.astro";
+import { PLAY_KIDS, playLink } from "../../lib/site";
+
+const ncpcr = "https://ncpcr.gov.in/suggestion/index.php";
+const report = "https://www.medianama.com/2026/12/223-ncpcr-social-media-guidelines-children/";
+---
+
+<GuidePage
+  path="/guides/agree-phone-limits-with-your-teen"
+  title="How to agree on phone limits with your teenager - Vesper"
+  description="How to agree on phone limits with a teenager: what to talk about first, a short agreement to copy, when to review it, and what Vesper Kids shows both of you."
+  heading="How to agree on phone limits with your teenager"
+  lede="A limit your teen helped choose is easier to live with than one that appears on their phone. Talk first, set it up second."
+  updated="2026-12-27"
+  sections={[
+    { id: "start", label: "Start with the reason" },
+    { id: "decide", label: "Decide together" },
+    { id: "agreement", label: "A short agreement" },
+    { id: "review", label: "Look at it again" },
+    { id: "tool", label: "If you use an app" },
+    { id: "india", label: "Draft guidelines in India" },
+  ]}
+>
+  <h2 id="start">Start with the reason</h2>
+  <p>
+    Say what worries you, in plain words: late nights, homework that drags on, meals with the phone on the table.
+    "You are always on that thing" starts an argument. "I want you to get to sleep on school nights" starts a
+    conversation.
+  </p>
+  <p>Then ask what they use the phone for, and listen. Friends, class groups, music and games are not all the same.</p>
+
+  <h2 id="decide">Decide together</h2>
+  <ul>
+    <li><strong>When the phone rests.</strong> For example at night, during study time and at meals.</li>
+    <li><strong>Which apps have a limit.</strong> Start with the one or two that cause the most trouble.</li>
+    <li><strong>What stays open.</strong> Calls home, maps, class apps.</li>
+    <li><strong>How to ask for an exception.</strong> A project deadline or a friend's birthday will come up.</li>
+    <li><strong>What you will do too.</strong> A rule about phones at dinner works better when it covers everyone.</li>
+  </ul>
+
+  <h2 id="agreement">A short agreement</h2>
+  <p>Write it down, so nobody has to remember it differently. Change these to suit your home.</p>
+  <ul>
+    <li>Phones charge outside the bedroom from 22:00 on school nights.</li>
+    <li>Social apps stay closed during study hours.</li>
+    <li>Games have 45 minutes a day, and more at weekends.</li>
+    <li>You can ask for more time, and you will get an answer.</li>
+    <li>No phones at dinner, for any of us.</li>
+    <li>We look at these rules again in two weeks.</li>
+  </ul>
+
+  <h2 id="review">Look at it again</h2>
+  <p>
+    Pick a date. Ask what worked, what was annoying and what was missed. Loosen a limit that is no longer needed. As
+    your teen gets older, more of these choices should become theirs.
+  </p>
+
+  <h2 id="tool">If you use an app</h2>
+  <p>
+    A tool can keep the hours so you don't have to nag. Say what it does before you install it.
+    With <a href="/kids">Vesper Kids</a> on your teen's Android phone, linked to Vesper on yours:
+  </p>
+  <ul>
+    <li>Your teen approves the link on their own phone. A notice stays there while it is managed.</li>
+    <li>They see the rules you set, and can ask for more time.</li>
+    <li>You see their screen time, the apps installed and used, the app open now, battery level and whether the phone is online. Tell them this.</li>
+    <li>They can unlink from the app while the phone is online, and you are told.</li>
+  </ul>
+  <p><a class="button" href={playLink(PLAY_KIDS, "guide-teen-limits")} data-track="play_cta_clicked" data-app="kids" data-position="guide-teen-limits"><PlayIcon />Get Vesper Kids</a></p>
+  <p>For the steps, see <a href="/guides/app-limits-on-childs-phone">how to set app limits on your child's phone</a>.</p>
+
+  <h2 id="india">Draft guidelines in India</h2>
+  <p>
+    On 18 December 2026, India's National Commission for Protection of Child Rights (NCPCR) published draft guidelines
+    on children's use of social media and gaming platforms. Comments are open until 20 January 2027
+    on the <a href={ncpcr}>NCPCR consultation page</a>.
+  </p>
+  <p>
+    It is a draft, not law, and it is addressed to platforms, not to parents.{" "}
+    <a href={report}>MediaNama's report</a> sums up what it proposes.
+  </p>
+</GuidePage>

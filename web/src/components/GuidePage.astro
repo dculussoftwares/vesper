@@ -16,17 +16,44 @@ interface Props {
   /** ISO date the facts on the page were last checked. */
   updated: string;
   sections: { id: string; label: string }[];
+  lang?: "en" | "hi";
+  /** The same guide in each language, for hreflang and the language link. */
+  alternates?: { en: string; hi: string };
 }
 
-const { path, title, description, heading, lede, updated, sections } = Astro.props;
+const { path, title, description, heading, lede, updated, sections, lang = "en", alternates } = Astro.props;
+// The page's own words. Everything else comes in through the props and the slot.
+const text = {
+  en: {
+    crumb: "Guides",
+    checked: (date: string) => `Checked ${date}.`,
+    sections: "Sections",
+    get: "Get Vesper",
+    try: "Try Vesper",
+    pitch: `Free, open source, no ads and no account needed. ${MIN_ANDROID} or newer.`,
+    button: "Get it on Google Play",
+    related: "Related",
+  },
+  hi: {
+    crumb: "गाइड",
+    checked: (date: string) => `${date} को जाँचा गया।`,
+    sections: "इस पेज के हिस्से",
+    get: "Vesper पाएँ",
+    try: "Vesper आज़माएँ",
+    pitch: `मुफ़्त, ओपन सोर्स, कोई विज्ञापन नहीं और खाते की ज़रूरत नहीं। ${MIN_ANDROID} या उससे नया। ऐप अंग्रेज़ी में है।`,
+    button: "Google Play से इंस्टॉल करें",
+    related: "और पढ़ें",
+  },
+}[lang];
+const other = alternates && (lang === "hi" ? { lang: "en", href: alternates.en, label: "Read this in English" } : { lang: "hi", href: alternates.hi, label: "हिंदी में पढ़ें" });
 const related = GUIDES.filter((g) => g.href !== path);
-const updatedLabel = new Date(`${updated}T00:00:00Z`).toLocaleDateString("en-GB", {
+const updatedLabel = new Date(`${updated}T00:00:00Z`).toLocaleDateString(lang === "hi" ? "hi-IN" : "en-GB", {
   day: "numeric",
   month: "long",
   year: "numeric",
   timeZone: "UTC",
 });
-const position = `guide-${path.split("/").pop()}`;
+const position = `guide-${path.split("/").pop()}${lang === "en" ? "" : `-${lang}`}`;
 
 const jsonLd = {
   "@type": "Article",
@@ -34,7 +61,7 @@ const jsonLd = {
   headline: heading,
   description,
   dateModified: updated,
-  inLanguage: "en",
+  inLanguage: lang,
   url: `${SITE}${path}`,
   author: { "@id": `${SITE}/#organization` },
   publisher: { "@id": `${SITE}/#organization` },
@@ -43,16 +70,17 @@ const jsonLd = {
 };
 ---
 
-<Base title={title} description={description} jsonLd={jsonLd}>
+<Base title={title} description={description} jsonLd={jsonLd} lang={lang} alternates={alternates}>
   <section class="wrap guide-head" aria-labelledby="guide-title">
-    <p class="crumb"><a href="/guides">Guides</a></p>
+    <p class="crumb"><a href="/guides">{text.crumb}</a></p>
     <h1 id="guide-title">{heading}</h1>
     <p class="lede">{lede}</p>
-    <p class="muted">Checked {updatedLabel}.</p>
+    <p class="muted">{text.checked(updatedLabel)}</p>
+    {other && <p class="crumb"><a href={other.href} lang={other.lang} hreflang={other.lang}>{other.label}</a></p>}
   </section>
 
   <div class="doc">
-    <nav class="doc-toc" aria-label="Sections">
+    <nav class="doc-toc" aria-label={text.sections}>
       <ol>
         {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
       </ol>
@@ -60,15 +88,15 @@ const jsonLd = {
     <article class="doc-body">
       <slot />
 
-      <aside class="get" aria-label="Get Vesper">
-        <p class="get-title">Try Vesper</p>
-        <p>Free, open source, no ads and no account needed. {MIN_ANDROID} or newer.</p>
-        <a class="button" href={playLink(PLAY_VESPER, position)} data-track="play_cta_clicked" data-app="vesper" data-position={position}><PlayIcon />Get it on Google Play</a>
+      <aside class="get" aria-label={text.get}>
+        <p class="get-title">{text.try}</p>
+        <p>{text.pitch}</p>
+        <a class="button" href={playLink(PLAY_VESPER, position)} data-track="play_cta_clicked" data-app="vesper" data-position={position}><PlayIcon />{text.button}</a>
       </aside>
 
-      <h2 id="related">Related</h2>
+      <h2 id="related">{text.related}</h2>
       <ul>
-        {related.map((g) => <li><a href={g.href}>{g.title}</a></li>)}
+        {related.map((g) => <li><a href={g.href} lang={g.lang ?? "en"}>{g.title}</a></li>)}
       </ul>
     </article>
   </div>
@@ -110,6 +138,10 @@ const jsonLd = {
   .get-title {
     font-weight: 700;
     font-size: var(--t-statement);
+  }
+
+  .doc-body :global(h3) {
+    margin: 32px 0 12px;
   }
 
   .doc-body :global(table) {
