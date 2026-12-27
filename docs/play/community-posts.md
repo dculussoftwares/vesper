@@ -1,7 +1,7 @@
 # Community posts (drafts)
 
 Drafts only: nothing here has been posted. Post as the developer. Add no numbers, quotes or reviews. Facts below are
-for `main` at `b182eebc`, so post after that release is live on Play.
+for `main` with the Play rating prompt (#542), so post after that release is live on Play.
 
 ## What the app includes
 
@@ -14,36 +14,22 @@ From the Gradle build files (`core/*`, `feature/*`, `app`, `kids`); the built AP
 | Firebase App Check with Play Integrity (release builds) | Yes | Yes |
 | Google sign-in (`credentials-play-services-auth`, `googleid`) | Yes | Yes |
 | Play in-app update (`app-update-ktx`) | Yes | Yes |
+| Play in-app review (`com.google.android.play:review`) | Yes | No |
 | Google ML Kit barcode scanning (`play-services-mlkit-barcode-scanning`) | Yes | No |
 
 Vesper also has its own opt-in stats and crash reports, sent to a self-hosted OpenPanel server.
 
 ## F-Droid and IzzyOnDroid: does Vesper qualify today?
 
-**No, neither.** Checked on 2026-12-27.
+**No, neither** (checked 2026-12-27).
 
-**F-Droid** ([inclusion policy](https://f-droid.org/en/docs/Inclusion_Policy/),
-[anti-features](https://f-droid.org/en/docs/Anti-Features/)):
-
-- Google Play services, Firebase and proprietary analytics are "strictly forbidden". Needed: a build flavour with
-  none of the libraries above. That means no account, no family linking and no push in that flavour, so only a
-  standalone Vesper is realistic; Vesper Kids cannot work without them.
-- "Actively developed for at least 6 months in public", unless it has proven users (or another listed exception).
-  The repository dates from 2026-10-06, so 6 months is about 2027-04-06.
-- The opt-in stats would probably be labelled "Tracking" (it applies "even when it can be turned off"), unless the
-  flavour leaves them out.
-- F-Droid builds from source: the flavour needs tagged releases that build with free tools only. Fastlane metadata in
-  the repository is the usual way to supply the description
-  ([quick start](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/)).
-
-**IzzyOnDroid** ([inclusion policy](https://izzyondroid.org/docs/general/AppInclusionPolicy/)):
-
-- **AI policy: "Vibe-coded apps will be rejected"**, and the code "should be free of" LLM output. Most commits on
-  `main` carry an AI co-author trailer (274 of 295 at `b182eebc`). This rules Vesper out whatever else changes. Do
-  not send a request that leaves this out.
-- No trackers (analytics or ads); apps aimed at children must have no tracking services at all.
-- Signed release APKs attached to tagged releases (ours attach AABs only), about 30 MB at most.
-- Fastlane metadata in the repository: descriptions, icon, screenshots (there is none).
+- **F-Droid** ([inclusion policy](https://f-droid.org/en/docs/Inclusion_Policy/)): forbids Google Play services,
+  Firebase and proprietary analytics, so it needs a build flavour without them (standalone Vesper only: no account or
+  family linking). It also asks for 6 months of public development unless the app has proven users; the repository
+  dates from 2026-10-06.
+- **IzzyOnDroid** ([inclusion policy](https://izzyondroid.org/docs/general/AppInclusionPolicy/)): rejects
+  "vibe-coded" apps, and much of this code is written with AI coding assistants, so no code change makes Vesper
+  eligible. It also rejects trackers and needs signed APKs on releases and Fastlane metadata.
 
 ## IzzyOnDroid request for packaging
 
@@ -116,7 +102,7 @@ self-promotion and AI-assisted projects first (not checked), and use its develop
 > Things you should know before installing:
 > - It is on Google Play, not on F-Droid. It does not qualify today.
 > - It includes proprietary parts: Firebase (accounts, family linking, push, and analytics in the main app), Google
->   Play services, Play in-app update and ML Kit for QR scanning.
+>   Play services, Play in-app update and review, and ML Kit for QR scanning.
 > - Stats and crash reports are off unless you say yes. No ads.
 > - Much of the code is written with AI coding assistants.
 >

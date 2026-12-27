@@ -1,10 +1,9 @@
-# Next Play release (after v0.1.0-rc20)
+# Next Play release (after v0.1.0-rc21)
 
-Covers `v0.1.0-rc20..b182eebc`. Live build: `v0.1.0-rc20` (versionCode 10020).
+Compared with the live build, `v0.1.0-rc20` (versionCode 10020), so the notes cover everything since rc20.
 
-**State on 2026-12-27:** the tag `v0.1.0-rc21` (versionCode 10021) already points at `b182eebc` and was pushed that
-day. Its release workflow was still running when this was written. Check that it finished, and do the Publishing
-overview check below. If any of the three features in "Only if merged first" is merged, release a later tag instead.
+The `v0.1.0-rc21` tag (versionCode 10021, at `b182eebc`) released successfully, but it does not have the setup warning
+(#540), Exam mode (#541) or the Play rating prompt (#542). Tag the next release once #542 is merged.
 
 ## Release notes ("What's new")
 
@@ -16,11 +15,11 @@ Each block is at most 500 characters. **The translations are machine written and
 ```text
 • Now also in Spanish, Portuguese, Hindi and Indonesian
 • New: Pause before opening
+• New: Exam mode (social and games off, 9:00–21:00)
 • Block Social, Games or Video together
 • Strict mode makes a block harder to undo
 • Calls and alarms are never blocked
-• Home screen widget and Quick Settings tile
-• Weekly report and your own daily goal
+• A clear warning and setup help when blocking is off
 • Child phones: daily limit, bedtime and extra time (update Vesper Kids too)
 • Stats now include crash reports, so we ask again if you said yes
 ```
@@ -29,11 +28,11 @@ Each block is at most 500 characters. **The translations are machine written and
 ```text
 • Ahora también en español, portugués, hindi e indonesio
 • Nuevo: Pausa antes de abrir
+• Nuevo: Modo examen (sin redes ni juegos, 9–21 h)
 • Bloquea juntos Redes sociales, Juegos o Video
 • Modo estricto: cuesta más deshacer un bloqueo
 • Las llamadas y alarmas nunca se bloquean
-• Widget y mosaico de Ajustes rápidos
-• Informe semanal y tu propia meta diaria
+• Aviso y ayuda si el bloqueo está desactivado
 • Teléfonos de hijos: límite diario, hora de dormir y tiempo extra (actualiza Vesper Kids)
 • Las estadísticas incluyen informes de fallas: si aceptaste, preguntamos de nuevo
 ```
@@ -42,11 +41,11 @@ Each block is at most 500 characters. **The translations are machine written and
 ```text
 • Agora também em português, espanhol, hindi e indonésio
 • Novo: Pausa antes de abrir
+• Novo: Modo prova (sem redes e jogos, 9h–21h)
 • Bloqueie juntos Redes sociais, Jogos ou Vídeo
 • Modo rigoroso: fica mais difícil desfazer um bloqueio
 • Ligações e alarmes nunca são bloqueados
-• Widget e botão nas Configurações rápidas
-• Relatório semanal e sua própria meta diária
+• Aviso e ajuda com o bloqueio desativado
 • Celulares dos filhos: limite diário, hora de dormir e tempo extra (atualize o Vesper Kids)
 • As estatísticas incluem relatórios de falhas: se você aceitou, perguntamos de novo
 ```
@@ -55,11 +54,11 @@ Each block is at most 500 characters. **The translations are machine written and
 ```text
 • अब हिन्दी, स्पैनिश, पुर्तगाली और इंडोनेशियाई में भी
 • नया: खोलने से पहले पॉज़
+• नया: परीक्षा मोड (9:00–21:00 सोशल और गेम बंद)
 • सोशल, गेम या वीडियो को एक साथ ब्लॉक करें
 • सख्त मोड: ब्लॉक हटाना मुश्किल बनाएँ
 • कॉल और अलार्म कभी ब्लॉक नहीं होते
-• होम स्क्रीन विजेट और क्विक सेटिंग टाइल
-• हफ़्ते की रिपोर्ट और आपका अपना रोज़ का लक्ष्य
+• ब्लॉक करना बंद हो तो चेतावनी और सेटअप में मदद
 • बच्चे का फ़ोन: रोज़ की लिमिट, सोने का समय और अतिरिक्त समय (Vesper Kids भी अपडेट करें)
 • आँकड़ों में अब क्रैश रिपोर्ट भी: आपने हाँ कहा था तो हम फिर पूछेंगे
 ```
@@ -68,11 +67,11 @@ Each block is at most 500 characters. **The translations are machine written and
 ```text
 • Kini juga dalam bahasa Indonesia, Spanyol, Portugis, dan Hindi
 • Baru: Jeda sebelum membuka
+• Baru: Mode ujian (sosial dan game terkunci, 9.00–21.00)
 • Blokir Sosial, Game, atau Video sekaligus
 • Mode ketat: blokir lebih sulit dibatalkan
 • Telepon dan alarm tidak pernah diblokir
-• Widget layar utama dan ubin Setelan Cepat
-• Laporan mingguan dan target harianmu sendiri
+• Peringatan dan bantuan jika pemblokiran mati
 • Ponsel anak: batas harian, waktu tidur, dan waktu tambahan (perbarui juga Vesper Kids)
 • Statistik kini memuat laporan error: kalau dulu setuju, kami tanya lagi
 ```
@@ -124,29 +123,10 @@ Pais: atualizem também o Vesper no celular de vocês.
 Orang tua: perbarui juga Vesper di ponselmu.
 ```
 
-## Only if merged first (not in the notes above)
-
-None of these was on `main` at `b182eebc`. The lines are written from the feature names only: check each against the
-merged code. The notes are nearly full, so first delete the widget line and the weekly report line (the sixth and
-seventh); then any one line below fits under 500 characters in every language, and so do the first two together.
-Count again before adding all three. The setup warning may also belong in Vesper Kids (check what was built).
-
-| Language | Setup warning | Exam mode | Play rating prompt (suggest leaving it out) |
-|---|---|---|---|
-| en-US | `• A warning when setup means blocking can't work` | `• New: Exam mode` | `• You can now rate Vesper from inside the app` |
-| es-419 | `• Aviso si la configuración impide bloquear` | `• Nuevo: Modo examen` | `• Ya puedes calificar Vesper desde la app` |
-| pt-BR | `• Aviso quando a configuração impede o bloqueio` | `• Novo: Modo prova` | `• Agora dá para avaliar o Vesper pelo app` |
-| hi-IN | `• सेटअप की कमी से ब्लॉकिंग न हो पाए तो चेतावनी` | `• नया: परीक्षा मोड` | `• अब ऐप से ही Vesper को रेटिंग दें` |
-| id | `• Peringatan jika pengaturan membuat blokir tidak jalan` | `• Baru: Mode ujian` | `• Kini bisa menilai Vesper dari dalam aplikasi` |
-
-Also for these, if merged: add them to the proposed listing text (`listing/vesper.md`), use the app's own translated
-feature names, add their manual checks to the phone sessions, and for the rating prompt add the Play review library to
-the lists in `community-posts.md`.
-
 ## Only the owner can do
 
 1. **Publishing overview first.** Pushing any `v*` tag uploads from CI and also **sends saved, unsent Play Console
-   changes for review**. Open Publishing overview before every tag, and now to see what the `v0.1.0-rc21` push sent.
+   changes for review**. Open Publishing overview before every tag, and check what the `v0.1.0-rc21` push sent.
 2. **Data safety form, Vesper** (Play Console > App content > Data safety), before any build after rc20 rolls out.
    Under **App info and performance** add:
 
@@ -158,7 +138,8 @@ the lists in `community-posts.md`.
    | Required, or can users choose | Users can choose | Users can choose |
    | Why collected | Analytics | Analytics |
 
-   No other answer changes because of rc20..b182eebc in `DATA_SAFETY.md`. **Vesper Kids: no change.**
+   No other form row changes for this release (the rating prompt adds none, see `DATA_SAFETY.md`).
+   **Vesper Kids: no change.**
 3. **Phone checks** on the release build from the internal track (details in `docs/qa/pending-manual-checks.md`).
    - **Session 1, one phone** (vivo, Samsung or Xiaomi), updated over rc20 with a few blocks already saved:
      - old blocks are still there, and someone who had said yes to stats is asked again;
@@ -167,8 +148,14 @@ the lists in `community-posts.md`.
      - "Calls and alarms during a break" (needs a second phone only to place the call);
      - "Translations": language picker, fit at large font, the strict mode sentence can be typed;
      - no pending entry exists for these, so just try them: each strict level and the emergency unlock, the widget,
-       the Quick Settings tile, the daily goal and the week view in Insights.
+       the Quick Settings tile, the daily goal and the week view in Insights;
+     - Exam mode (no pending entry): the template is first on the Blocks tab, blocks Social and Games from 9:00 to
+       21:00 every day and starts on "Wait 30 seconds";
+     - rating card (no pending entry): it only shows on a Play install, not a Dev or sideloaded build. It also needs
+       an install at least a week old with blocks on three of the last seven days, so it may not appear in this session;
+     - last, after clearing the app's storage: "Blocking with no permissions" (the setup warning).
    - **Session 2, two phones** (parent plus Kids, both on the new build):
+     - Exam mode is not offered when the block is for the child's phone;
      - "Family controls: daily limit, bedtime, bonus time" (step 7 needs an rc20 Kids build, so do it first);
      - "Calls and alarms during a break", the lock all pass on the Kids phone;
      - "Translations" step 5: parent and child phone in different languages;
@@ -177,7 +164,8 @@ the lists in `community-posts.md`.
      and "App categories" on a second maker.
    - The "Update required" screen cannot be tried until two releases are on a track. Leave `min_version_codes` at 0.
 4. **Native readers** for es-419, pt-BR, hi-IN and id: consent, permission, strict mode and Kids linking screens
-   first, then these release notes and the proposed listing text. Announce a language only after its reader.
+   first, then the "Blocking is off" card and Exam mode, these release notes and the proposed listing text.
+   Announce a language only after its reader.
 5. **Store listing:** paste the "Proposed for the next release" sections of both listing files at rollout (the live
    text says the apps are English only, which stops being true), and tick the checklist in `listing/README.md`. The
    screenshots are still English.

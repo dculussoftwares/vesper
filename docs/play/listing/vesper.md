@@ -207,7 +207,7 @@ Gratis dan open source di bawah GPL-3.0. Baca kodenya, laporkan masalah, atau be
 
 ## Proposed for the next release
 
-Not live. Paste into Play Console when the release that follows `v0.1.0-rc20` rolls out, then move this text into the
+Not live. Paste into Play Console when the release that follows `v0.1.0-rc21` rolls out, then move this text into the
 sections above. It describes only what is on `main`. The translations are machine written and need a native reader.
 Titles and short descriptions are unchanged.
 
@@ -240,6 +240,7 @@ See where your time goes
 Screen time today with an hourly chart, a weekly report with up to 90 days of history, your own daily goal, and how many times you opened apps, unlocked your phone and hit a block. A Monday summary notification is there if you want it.
 
 Make it fit you
+• Exam mode: a ready-made block that keeps social apps and games closed from 9:00 to 21:00 every day. It starts with a 30 second wait before you can loosen it.
 • Categories: block Social, Games or Video as one group, including apps you install later.
 • Strict mode: make a block or a break harder to undo. Wait 30 seconds, type a sentence, or lock it until it ends. There is always an emergency unlock.
 • Home screen widget and Quick Settings tile: take a break from your home screen or the quick settings.
@@ -290,6 +291,7 @@ Mira a dónde se va tu tiempo
 El tiempo de pantalla de hoy por hora, un informe semanal con hasta 90 días de historial, tu propia meta diaria y cuántas veces abriste apps, desbloqueaste el teléfono y te topaste con un bloqueo. Si quieres, un resumen te llega cada lunes.
 
 Ajústalo a ti
+• Modo examen: un bloqueo listo que mantiene cerradas las redes sociales y los juegos de 9:00 a 21:00 todos los días. Empieza con una espera de 30 segundos antes de poder aflojarlo.
 • Categorías: bloquea Redes sociales, Juegos o Video como un grupo, incluidas las apps que instales después.
 • Modo estricto: haz que un bloqueo o un descanso sea más difícil de deshacer. Espera 30 segundos, escribe una frase o déjalo bloqueado hasta que termine. Siempre hay un desbloqueo de emergencia.
 • Widget de pantalla de inicio y mosaico de Ajustes rápidos: empieza un descanso desde ahí.
@@ -340,6 +342,7 @@ Veja para onde vai o seu tempo
 O tempo de tela de hoje por hora, um relatório semanal com até 90 dias de histórico, sua própria meta diária e quantas vezes você abriu apps, desbloqueou o celular e deu de cara com um bloqueio. Se quiser, um resumo chega toda segunda-feira.
 
 Deixe do seu jeito
+• Modo prova: um bloqueio pronto que mantém redes sociais e jogos fechados das 9:00 às 21:00 todos os dias. Começa com uma espera de 30 segundos antes de poder afrouxar.
 • Categorias: bloqueie Redes sociais, Jogos ou Vídeo como um grupo, incluindo apps que você instalar depois.
 • Modo rigoroso: deixe um bloqueio ou um intervalo mais difícil de desfazer. Espere 30 segundos, digite uma frase ou trave até terminar. Sempre há um desbloqueio de emergência.
 • Widget na tela inicial e botão nas Configurações rápidas: comece um intervalo por ali.
@@ -390,6 +393,7 @@ Vesper: ऐप ब्लॉकर और फ़ोकस
 आज का स्क्रीन टाइम घंटे के हिसाब से, 90 दिन तक के इतिहास के साथ हफ़्ते की रिपोर्ट, आपका अपना रोज़ का लक्ष्य, और आपने कितनी बार ऐप खोले, फ़ोन अनलॉक किया और ब्लॉक से टकराए। चाहें तो हर सोमवार सार की सूचना भी पाएँ।
 
 अपने हिसाब से ढालें
+• परीक्षा मोड: एक तैयार ब्लॉक, जो रोज़ 9:00 से 21:00 तक सोशल ऐप और गेम बंद रखता है। इसे ढीला करने से पहले 30 सेकंड रुकना पड़ता है, जिसे आप बदल सकते हैं।
 • श्रेणियाँ: सोशल, गेम या वीडियो को एक साथ ब्लॉक करें, बाद में इंस्टॉल किए ऐप भी।
 • सख्त मोड: ब्लॉक या ब्रेक को हटाना मुश्किल बनाएँ। 30 सेकंड रुकें, एक वाक्य टाइप करें, या खत्म होने तक लॉक रखें। आपातकालीन अनलॉक हमेशा रहता है।
 • होम स्क्रीन विजेट और क्विक सेटिंग टाइल: वहीं से ब्रेक शुरू करें।
@@ -440,6 +444,7 @@ Lihat ke mana waktumu pergi
 Waktu layar hari ini per jam, laporan mingguan dengan riwayat hingga 90 hari, target harianmu sendiri, dan berapa kali kamu membuka aplikasi, membuka kunci ponsel, dan terkena blokir. Kalau mau, ada notifikasi ringkasan setiap Senin.
 
 Sesuaikan denganmu
+• Mode ujian: blokir siap pakai yang menutup aplikasi sosial dan game dari pukul 9.00 sampai 21.00 setiap hari. Awalnya ada jeda tunggu 30 detik sebelum bisa dilonggarkan.
 • Kategori: blokir Sosial, Game, atau Video sekaligus, termasuk aplikasi yang kamu pasang nanti.
 • Mode ketat: buat blokir atau istirahat lebih sulit dibatalkan. Tunggu 30 detik, ketik kalimat, atau kunci sampai selesai. Selalu ada buka kunci darurat.
 • Widget layar utama dan ubin Setelan Cepat: mulai istirahat dari sana.
