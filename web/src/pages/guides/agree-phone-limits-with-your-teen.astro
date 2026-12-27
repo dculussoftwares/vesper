@@ -4,6 +4,7 @@ import PlayIcon from "../../components/PlayIcon.astro";
 import { PLAY_KIDS, playLink } from "../../lib/site";
 
 const ncpcr = "https://ncpcr.gov.in/suggestion/index.php";
+const draft = "https://ncpcr.gov.in/suggestion/view.php?file=draft-guidelines-social-media-gaming.pdf";
 const report = "https://www.medianama.com/2026/12/223-ncpcr-social-media-guidelines-children/";
 ---
 
@@ -78,7 +79,11 @@ const report = "https://www.medianama.com/2026/12/223-ncpcr-social-media-guideli
     on the <a href={ncpcr}>NCPCR consultation page</a>.
   </p>
   <p>
-    It is a draft, not law, and it is addressed to platforms, not to parents.{" "}
-    <a href={report}>MediaNama's report</a> sums up what it proposes.
+    It is a draft, not law. Most of it is about what platforms should do. It also has a short section of suggestions
+    for parents and guardians, including talking openly with children about what they do online, and family rules on
+    screen time, device-free meals and no devices in bedrooms at night.
+  </p>
+  <p>
+    Read the <a href={draft}>draft itself</a> (PDF), or <a href={report}>MediaNama's report</a> on what it proposes.
   </p>
 </GuidePage>
