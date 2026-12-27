@@ -10,7 +10,7 @@ const { current } = Astro.props;
 const here = (id: string) => (current === id ? "page" : undefined);
 ---
 
-<header class="site-header">
+<header class="site-header" lang="en">
   <a class="wordmark" href="/" aria-current={here("home")}>
     <img src="/favicon.svg" alt="" width="34" height="34" />
     Vesper

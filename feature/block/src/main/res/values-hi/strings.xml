@@ -51,6 +51,8 @@
 
     <string name="block_empty_title">अभी कोई ब्लॉक नहीं</string>
 
+    <string name="block_template_exam_name">परीक्षा मोड</string>
+    <string name="block_template_exam_desc">%1$s सोशल और गेम ऐप्स लॉक।</string>
     <string name="block_template_mindful_name">सोच-समझकर स्क्रोलिंग</string>
     <string name="block_template_mindful_desc">हर बार 10 मिनट, फिर 30 मिनट लॉक।</string>
     <string name="block_template_study_name">पढ़ाई का समय</string>

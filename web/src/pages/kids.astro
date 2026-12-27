@@ -21,6 +21,13 @@ const childSees = [
   "An Unlink button. They can use it anytime, and you get a notification.",
 ];
 
+const agree = [
+  "Which apps get in the way of sleep or study.",
+  "How much time is fair, and at what hours.",
+  "What you will be able to see on your phone.",
+  "When you will look at the rules again.",
+];
+
 const linking = [
   { name: "kids-code" as const, alt: "Vesper Kids: Show this to your parent, with a QR code.", phone: "Their phone", text: "Open Vesper Kids. It shows a code that works for five minutes." },
   { name: "link-confirm" as const, alt: "Vesper: Do the codes match? 482 913, and a field to name the phone.", phone: "Your phone", text: "Scan it from Vesper's Family tab and give the phone a name." },
@@ -73,16 +80,16 @@ const jsonLd = {
 ---
 
 <Base
-  title="Vesper Kids: open-source parental controls your child can see"
-  description="Free, open-source parental controls for Android. Link your child's phone to Vesper, set app limits and focus sessions. Your child approves it and can unlink."
+  title="Vesper Kids: parental controls with limits your teen agrees to"
+  description="Free, open-source parental controls for Android. Agree app limits with your teen, then set them from your phone. Your teen approves the link and can unlink."
   current="kids"
   jsonLd={jsonLd}
 >
   <section class="kids-hero wrap" aria-labelledby="kids-hero-title">
     <div class="kh-copy">
-      <h1 id="kids-hero-title">Limits your child can see.</h1>
+      <h1 id="kids-hero-title">Limits your teen agrees to.</h1>
       <p class="lede">
-        Vesper Kids links your child's Android phone to Vesper on yours. They see it, approve it and can unlink it.
+        Talk about the rules, then set them. Vesper Kids links your teen's Android phone to Vesper on yours. They approve the link, see the rules, can ask for more time and can unlink.
       </p>
       <div class="kh-get">
         <div>
@@ -127,11 +134,23 @@ const jsonLd = {
     </div>
     <div class="sees-copy">
       <h2 id="sees-title" data-rise>On their phone</h2>
-      <p class="lede" data-rise style="--i:1">Nothing is managed until your child allows it on their own phone.</p>
+      <p class="lede" data-rise style="--i:1">Nothing is managed until your teen allows it on their own phone.</p>
       <ul>
         {childSees.map((line, i) => <li data-rise style={`--i:${i + 2}`}>{line}</li>)}
       </ul>
     </div>
+  </section>
+
+  <section class="section shared" aria-labelledby="agree-title">
+    <div class="shared-head">
+      <h2 id="agree-title" data-rise>Agree first, then set the limits</h2>
+      <p data-rise style="--i:1">
+        Your teen approves the link, not each rule, so the agreeing happens between the two of you. <a href="/guides/agree-phone-limits-with-your-teen">How to agree on phone limits</a>.
+      </p>
+    </div>
+    <ul>
+      {agree.map((line, i) => <li data-rise style={`--i:${i}`}>{line}</li>)}
+    </ul>
   </section>
 
   <section class="section linking" aria-labelledby="linking-title">
@@ -176,7 +195,7 @@ const jsonLd = {
     <FaqIndex id="kids-faq" title="Questions from parents" items={faq} />
   </section>
 
-  <GuideLinks only={["/guides/app-limits-on-childs-phone", "/compare/family-link"]} />
+  <GuideLinks only={["/guides/agree-phone-limits-with-your-teen", "/guides/app-limits-on-childs-phone", "/compare/family-link"]} />
 
   <section class="close kids-close" aria-labelledby="kids-close">
     <div>

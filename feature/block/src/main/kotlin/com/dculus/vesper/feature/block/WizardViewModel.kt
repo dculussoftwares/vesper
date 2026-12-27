@@ -264,7 +264,7 @@ class WizardViewModel
             apps: List<TargetApp>,
         ): WizardUiState {
             val installed = apps.mapTo(hashSetOf()) { it.pkg }
-            val prefill = template?.takeIf { it.type.isFor(initialTarget) }?.prefill(initialTarget, installed)
+            val prefill = template?.takeIf { it.isFor(initialTarget) }?.prefill(initialTarget, installed)
             if (prefill != null) {
                 return current.copy(ready = true, apps = apps, draft = prefill.draft, step = prefill.startStep)
             }
@@ -284,11 +284,8 @@ class WizardViewModel
                     val apps =
                         template?.prefill(newTarget, installed)?.draft?.apps
                             ?: BlockDraft().apps.filterTo(linkedSetOf()) { it in installed }
-                    // A child's phone knows nothing of categories.
-                    val categories =
-                        s.draft.categories
-                            .takeIf { newTarget == BlockTarget.ThisPhone }
-                            .orEmpty()
+                    // A child's phone knows nothing of categories; coming back, the template's are chosen again.
+                    val categories = template?.takeIf { it.isFor(newTarget) }?.categories.orEmpty()
                     val draft = s.draft.copy(target = newTarget, apps = apps, categories = categories)
                     if (draft.type.isFor(newTarget)) {
                         s.copy(draft = draft)

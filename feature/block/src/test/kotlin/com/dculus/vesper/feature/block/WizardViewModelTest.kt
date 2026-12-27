@@ -6,6 +6,7 @@ import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.BlockTarget
 import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DaysOfWeek
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.sync.FakeDeviceBlocksRepository
 import com.dculus.vesper.core.testing.FakeBlockRepository
 import com.dculus.vesper.core.testing.FakeLinkedDevicesRepository
@@ -111,6 +112,36 @@ class WizardViewModelTest {
         assertEquals(10, s.draft.use)
         assertEquals(30, s.draft.rest)
         assertEquals(setOf(pkg("instagram"), pkg("youtube"), pkg("reddit")), s.draft.apps)
+    }
+
+    @Test
+    fun examModeOpensTheRulesStepWithItsCategoriesAndStrictness() {
+        val s = viewModel(prefill = "exam_mode").state.value
+        assertEquals(WIZARD_STEP_RULES, s.step)
+        assertEquals(setOf(AppCategory.SOCIAL, AppCategory.GAMES), s.draft.categories)
+        assertEquals(Strictness.WAIT, s.draft.strictness)
+        assertTrue(s.hasSelection)
+    }
+
+    @Test
+    fun examModeIsNotPrefilledForAChildPhone() {
+        val s = viewModel(target = "d1", prefill = "exam_mode").state.value
+        assertEquals(WIZARD_STEP_TYPE, s.step)
+        assertTrue(s.draft.categories.isEmpty())
+        assertEquals(Strictness.OFF, s.draft.strictness)
+    }
+
+    @Test
+    fun examModeGetsItsCategoriesBackOnThisPhone() {
+        devices.devices.value = listOf(device())
+        val vm = viewModel(prefill = "exam_mode")
+        vm.selectTarget(BlockTarget.Device("d1"))
+        assertTrue(
+            vm.state.value.draft.categories
+                .isEmpty(),
+        )
+        vm.selectTarget(BlockTarget.ThisPhone)
+        assertEquals(setOf(AppCategory.SOCIAL, AppCategory.GAMES), vm.state.value.draft.categories)
     }
 
     @Test

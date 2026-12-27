@@ -46,6 +46,8 @@
 
     <string name="block_empty_title">Belum ada blokir</string>
 
+    <string name="block_template_exam_name">Mode ujian</string>
+    <string name="block_template_exam_desc">Aplikasi sosial dan game terkunci %1$s.</string>
     <string name="block_template_mindful_name">Scroll dengan sadar</string>
     <string name="block_template_mindful_desc">10 mnt setiap kali, lalu terkunci 30 mnt.</string>
     <string name="block_template_study_name">Waktu belajar</string>

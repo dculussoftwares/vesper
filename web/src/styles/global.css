@@ -37,6 +37,17 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Hindi pages: Plus Jakarta Sans has no Devanagari, so those letters come from the system's font. */
+:root:lang(hi) {
+  --font: "Plus Jakarta Sans", "Noto Sans Devanagari", "Kohinoor Devanagari", "Nirmala UI", system-ui, sans-serif;
+}
+
+/* Devanagari needs room for its marks, and tight tracking breaks its headline stroke. */
+html:lang(hi) body :is(h1, h2, h3, .lede) {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
 *,
 *::before,
 *::after {
