@@ -2,6 +2,7 @@ package com.dculus.vesper.feature.block
 
 import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
+import com.dculus.vesper.core.model.AppCategory
 import com.dculus.vesper.core.model.BlockDraft
 import com.dculus.vesper.core.model.BlockSentence
 import com.dculus.vesper.core.model.BlockSource
@@ -10,6 +11,7 @@ import com.dculus.vesper.core.model.BlockType
 import com.dculus.vesper.core.model.DaysOfWeek
 import com.dculus.vesper.core.model.DaysText
 import com.dculus.vesper.core.model.LimitPeriod
+import com.dculus.vesper.core.model.Strictness
 import com.dculus.vesper.core.model.SummaryApps
 import com.dculus.vesper.core.model.TimeRange
 import com.dculus.vesper.core.sync.FakeDeviceBlocksRepository
@@ -243,6 +245,21 @@ class WizardRulesViewModelTest {
                     .single()
                     .source,
             )
+        }
+
+    @Test
+    fun anExamModeBlockIsSavedWithItsCategoriesScheduleAndStrictness() =
+        runTest {
+            val vm = viewModel(SavedStateHandle(mapOf("prefill" to "exam_mode")))
+            vm.next()
+            val b = blocks.observeByTarget(BlockTarget.ThisPhone).first().single()
+            assertEquals(BlockType.SCHEDULE, b.type)
+            assertEquals(setOf(AppCategory.SOCIAL, AppCategory.GAMES), b.categories)
+            assertEquals(Strictness.WAIT, b.strictness)
+            assertEquals(TimeRange.parse("09:00–21:00"), b.range)
+            assertEquals(DaysOfWeek.ALL, b.days)
+            assertEquals(BlockSource.TEMPLATE, b.source)
+            assertTrue(b.enabled)
         }
 
     @Test

@@ -54,6 +54,8 @@
     <string name="block_empty_title">Nenhum bloqueio ainda</string>
 
     <!-- Templates -->
+    <string name="block_template_exam_name">Modo prova</string>
+    <string name="block_template_exam_desc">Redes sociais e jogos bloqueados, %1$s.</string>
     <string name="block_template_mindful_name">Rolagem consciente</string>
     <string name="block_template_mindful_desc">10 min por vez e depois 30 de bloqueio.</string>
     <string name="block_template_study_name">Hora de estudar</string>

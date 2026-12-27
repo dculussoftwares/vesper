@@ -67,6 +67,8 @@
 
     <string name="block_empty_title">No blocks yet</string>
 
+    <string name="block_template_exam_name">Exam mode</string>
+    <string name="block_template_exam_desc">Social and games off, %1$s.</string>
     <string name="block_template_mindful_name">Mindful scrolling</string>
     <string name="block_template_mindful_desc">10 min each time, then locked for 30.</string>
     <string name="block_template_study_name">Study time</string>

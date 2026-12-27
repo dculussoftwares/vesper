@@ -209,7 +209,7 @@ fun BlockScreen(
                 }
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        val templates = BlockTemplate.entries.filter { it.type.isFor(state.selected) }
+                        val templates = BlockTemplate.entries.filter { it.isFor(state.selected) }
                         items(templates, key = { it.id }) { t -> TemplateCard(t) { actions.onTemplate(t) } }
                     }
                 }
@@ -491,6 +491,11 @@ private fun TemplateCard(
     val c = VesperTheme.colors
     val (name, desc) =
         when (template) {
+            BlockTemplate.EXAM_MODE -> {
+                stringResource(R.string.block_template_exam_name) to
+                    templateRangeDesc(R.string.block_template_exam_desc, EXAM_MODE_RANGE)
+            }
+
             BlockTemplate.MINDFUL_SCROLLING -> {
                 stringResource(R.string.block_template_mindful_name) to
                     stringResource(R.string.block_template_mindful_desc)
