@@ -68,6 +68,12 @@ The child app only works linked to a parent. The data below goes to the linked p
 Blocking log: same as the phone app. Vesper Kids keeps the local log in every build and never transmits it (not even
 to the linked parent); it only leaves the phone through a user-initiated share (Home, Share blocking log). Not declared.
 
+Play In-App Review (Vesper only, not Vesper Kids): Vesper sometimes asks Google Play to show its own rating card.
+Google's [data disclosure for the library](https://developer.android.com/guide/playcore/in-app-review#data-safety)
+lists the rating and review text the person types. They type it into Play's card, choose to submit it, and it goes to
+Google Play, not to Vesper: the app cannot read it, or even tell whether the card was shown. No form row is added for
+it. The time and number of requests are stored on the phone only.
+
 Neither app has an AI feature or SDK (`verifyManifests` fails if the Firebase AI SDK gets in).
 
 Notes
