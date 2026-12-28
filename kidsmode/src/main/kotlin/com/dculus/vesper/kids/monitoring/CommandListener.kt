@@ -1,6 +1,7 @@
 package com.dculus.vesper.kids.monitoring
 
 import android.content.Context
+import androidx.core.content.edit
 import com.dculus.vesper.core.sync.CommandProcessor
 import com.dculus.vesper.core.sync.CommandRepository
 import com.dculus.vesper.core.sync.CommandStatus
@@ -87,7 +88,7 @@ internal class SharedPreferencesProcessedCommands
             val kept = (load().filter { it.first != id } + (id to status)).takeLast(MAX_KEPT)
             val json = JSONArray()
             kept.forEach { json.put(JSONArray().put(it.first).put(it.second.wire)) }
-            prefs.edit().putString(KEY, json.toString()).apply()
+            prefs.edit { putString(KEY, json.toString()) }
         }
 
         private fun load(): List<Pair<String, CommandStatus>> =

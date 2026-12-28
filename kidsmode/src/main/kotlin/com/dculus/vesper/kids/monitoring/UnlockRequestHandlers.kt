@@ -1,6 +1,7 @@
 package com.dculus.vesper.kids.monitoring
 
 import android.content.Context
+import androidx.core.content.edit
 import com.dculus.vesper.core.blocking.engine.TemporaryAllowances
 import com.dculus.vesper.core.sync.CommandHandler
 import com.dculus.vesper.core.sync.CommandType
@@ -64,7 +65,7 @@ internal class SharedPreferencesPendingRequestStore
         private fun save(entries: List<Pair<String, String>>) {
             val json = JSONArray()
             entries.forEach { json.put(JSONArray().put(it.first).put(it.second)) }
-            prefs.edit().putString(KEY, json.toString()).apply()
+            prefs.edit { putString(KEY, json.toString()) }
         }
 
         private fun load(): List<Pair<String, String>> =

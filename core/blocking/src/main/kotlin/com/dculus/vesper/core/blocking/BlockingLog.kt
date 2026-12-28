@@ -10,8 +10,7 @@ import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
- * Blocking diagnostics. Appends one line per event to `<external files dir>/logs/blocking.log` (on a phone:
- * `Android/data/<applicationId>/files/logs/blocking.log`), falling back to the app's private files dir.
+ * Blocking diagnostics. Appends one line per event to `logs/blocking.log` in the app's private files dir.
  *
  * It records which apps were opened, so it stays on the phone: nothing is ever sent. Both apps keep it in every
  * build (they pass `inRelease`), and the person can share it themselves (phone app: Profile; Vesper Kids: Home,
@@ -46,6 +45,7 @@ object BlockingLog {
         if (appContext != null) return
         if (inRelease) this.inRelease = true
         val app = context.applicationContext
+        writer.execute { deleteExternalLog(app) }
         appContext = app.takeIf(::isEnabled)
         if (appContext == null) {
             writer.execute { runCatching { resolve(app).delete() } } // a leftover from an earlier debug build
@@ -92,9 +92,18 @@ object BlockingLog {
         target.writeText(lines.drop(lines.size / 2).joinToString("\n", postfix = "\n"))
     }
 
+    /** Earlier versions wrote the log to the external files dir; it lists opened apps, so it is removed. */
+    internal fun deleteExternalLog(app: Context) {
+        runCatching {
+            val dir = File(app.getExternalFilesDir(null) ?: return, "logs")
+            File(dir, "blocking.log").delete()
+            dir.delete() // only succeeds when empty
+        }
+    }
+
     @Synchronized
     private fun resolve(app: Context): File =
-        logFile ?: File(File(app.getExternalFilesDir(null) ?: app.filesDir, "logs").apply { mkdirs() }, "blocking.log")
+        logFile ?: File(File(app.filesDir, "logs").apply { mkdirs() }, "blocking.log")
             .also { logFile = it }
 
     private fun stamp(): String = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US).format(Date())

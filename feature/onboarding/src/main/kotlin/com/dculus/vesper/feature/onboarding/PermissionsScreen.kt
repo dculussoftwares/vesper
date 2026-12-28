@@ -5,7 +5,6 @@ package com.dculus.vesper.feature.onboarding
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -50,6 +49,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.blocking.engine.canBlockNow
@@ -203,7 +203,7 @@ fun PermissionsRoute(
             if (disclosureVisible) viewModel.trackDisclosure(agreed = false)
             disclosureVisible = false
         },
-        onPrivacyPolicy = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) },
+        onPrivacyPolicy = { context.open(Intent(Intent.ACTION_VIEW, PRIVACY_URL.toUri())) },
     )
     RestrictedSettingsSheet(
         visible = restrictedVisible,

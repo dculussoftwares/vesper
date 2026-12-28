@@ -1,9 +1,9 @@
 package com.dculus.vesper.core.blocking.permissions
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.core.net.toUri
 
 /** Intents (and the one runtime request) that take the user to each permission's system screen. */
 object PermissionIntents {
@@ -22,7 +22,7 @@ object PermissionIntents {
      * system ignores it and shows the list of apps, so the UI must tell the user to pick Vesper there.
      */
     fun overlay(packageName: String): Intent =
-        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")).newTask()
+        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:$packageName".toUri()).newTask()
 
     /** Fallback when the runtime request can no longer be shown (denied twice, or below Android 13). */
     fun notificationSettings(packageName: String): Intent =
@@ -38,7 +38,7 @@ object PermissionIntents {
 
     /** App info screen, where "Allow restricted settings" lives in the overflow menu. */
     fun appInfo(packageName: String): Intent =
-        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")).newTask()
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()).newTask()
 
     private fun Intent.newTask(): Intent = addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 }

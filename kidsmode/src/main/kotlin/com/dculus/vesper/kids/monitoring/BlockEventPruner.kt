@@ -1,6 +1,7 @@
 package com.dculus.vesper.kids.monitoring
 
 import android.content.Context
+import androidx.core.content.edit
 import com.dculus.vesper.core.data.db.BlockEventDao
 import com.dculus.vesper.core.usage.UsageRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -29,6 +30,6 @@ class BlockEventPruner
             val oldest = today.minusDays(UsageRepository.HISTORY_DAYS.toLong())
             blockEvents.deleteBefore(oldest.atStartOfDay(clock.zone).toInstant())
             // Written after the delete, so a failed one is tried again at the next check.
-            prefs.edit().putLong(KEY_PRUNED_ON, today.toEpochDay()).apply()
+            prefs.edit { putLong(KEY_PRUNED_ON, today.toEpochDay()) }
         }
     }

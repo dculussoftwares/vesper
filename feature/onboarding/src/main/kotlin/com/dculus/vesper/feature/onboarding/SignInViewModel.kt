@@ -75,7 +75,7 @@ class SignInViewModel
         private val auth: AuthRepository,
         private val settings: SettingsRepository,
         // Holds the SignIn route arguments: `createAccount` picks the starting mode, also after process death.
-        savedState: SavedStateHandle = SavedStateHandle(),
+        savedState: SavedStateHandle,
         private val analytics: Analytics = NoAnalytics,
     ) : ViewModel() {
         private val mutableState =

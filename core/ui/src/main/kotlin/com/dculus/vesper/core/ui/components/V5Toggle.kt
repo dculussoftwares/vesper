@@ -30,6 +30,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.dculus.vesper.core.ui.R
 import com.dculus.vesper.core.ui.theme.VesperTheme
@@ -95,7 +96,7 @@ fun V5Toggle(
             Box(
                 Modifier
                     .align(Alignment.CenterStart)
-                    .offset(x = knobX)
+                    .offset { IntOffset(knobX.roundToPx(), 0) }
                     .shadow(
                         3.dp,
                         CircleShape,

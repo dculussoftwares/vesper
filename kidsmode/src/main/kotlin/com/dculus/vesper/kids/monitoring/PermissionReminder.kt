@@ -10,13 +10,13 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.dculus.vesper.core.sync.AlertPermission
 import com.dculus.vesper.core.sync.CommandHandler
 import com.dculus.vesper.core.sync.CommandType
@@ -114,7 +114,6 @@ internal class AndroidPermissionReminder
                 )
 
         private fun ensureChannel() {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
@@ -170,7 +169,7 @@ internal fun settingsIntent(
         }
 
         AlertPermission.OVERLAY -> {
-            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+            Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:$packageName".toUri())
         }
 
         AlertPermission.NOTIFICATIONS -> {
@@ -183,7 +182,7 @@ internal fun settingsIntent(
 
         // An unknown name: this app's own settings page, never an unrelated screen.
         else -> {
-            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri())
         }
     }
 

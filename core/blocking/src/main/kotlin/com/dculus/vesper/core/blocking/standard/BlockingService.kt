@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.IBinder
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
@@ -108,7 +107,6 @@ class BlockingService : Service() {
         const val NOTIFICATION_ID = 1002
 
         internal fun ensureChannel(context: Context) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val channel =
                 NotificationChannel(
                     CHANNEL_ID,

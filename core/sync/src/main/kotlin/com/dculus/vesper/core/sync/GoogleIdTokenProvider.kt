@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.sync
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
@@ -63,6 +64,7 @@ internal class CredentialManagerTokenProvider : GoogleIdTokenProvider {
     }
 
     /** `default_web_client_id` is generated into the app module from `google-services.json`; look it up by name. */
+    @SuppressLint("DiscouragedApi") // By name: the resource only exists with google-services.json.
     private fun webClientId(context: Context): String? {
         val id = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
         return id.takeIf { it != 0 }?.let(context::getString)?.takeIf { it.isNotBlank() }

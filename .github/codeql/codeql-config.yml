@@ -1,3 +1,4 @@
-# CodeQL configuration (codeql.yml). The design handoff is an HTML prototype for reference only, not shipped code.
+# CodeQL configuration (codeql.yml). The design folders are HTML prototypes for reference only, not shipped code.
 paths-ignore:
+  - design
   - design_handoff_stay_focused_phase1

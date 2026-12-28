@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- One letter per weekday, Monday first, on the round day buttons. -->
     <!-- sf_day_*: one weekday, Monday to Sunday, as one or two characters. Shown in a small circle. -->
     <string name="sf_day_mon">M</string>
@@ -137,7 +137,8 @@
     <string name="sf_block_detail_limit_hourly">%1$s an hour · %2$s</string>
     <string name="sf_block_detail_schedule">%1$s · %2$s · %3$s</string>
     <string name="sf_block_detail_now">%1$s · %2$s</string>
-    <string name="sf_block_detail_pause">%1$d sec pause · %2$s</string>
+    <!-- "sec" is an abbreviation that does not change with the number. -->
+    <string name="sf_block_detail_pause" tools:ignore="PluralsCandidate">%1$d sec pause · %2$s</string>
     <plurals name="sf_block_detail_apps_many">
         <item quantity="one">%1$d app</item>
         <item quantity="other">%1$d apps</item>

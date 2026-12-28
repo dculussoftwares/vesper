@@ -5,7 +5,6 @@ package com.dculus.vesper.feature.account
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -50,6 +49,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dculus.vesper.core.blocking.BlockingLog
@@ -233,7 +233,7 @@ internal fun AccountRoute(
                 }
             }
         },
-        onOpenUrl = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(it))) },
+        onOpenUrl = { context.open(Intent(Intent.ACTION_VIEW, it.toUri())) },
         onLicences = { licencesVisible = true },
         onSignOut = viewModel::signOut,
         onDeleteAccount = viewModel::startDelete,
@@ -281,7 +281,7 @@ internal fun AccountRoute(
             agreeJob?.cancel()
             disclosureVisible = false
         },
-        onPrivacyPolicy = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL))) },
+        onPrivacyPolicy = { context.open(Intent(Intent.ACTION_VIEW, PRIVACY_URL.toUri())) },
     )
     RestrictedSettingsSheet(
         visible = restrictedVisible,
@@ -299,7 +299,7 @@ internal fun AccountRoute(
         visible = batteryVisible,
         onDismiss = { batteryVisible = false },
         onOpenBatterySettings = { context.open(PermissionIntents.batteryOptimizationSettings()) },
-        onOpenGuide = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(it))) },
+        onOpenGuide = { context.open(Intent(Intent.ACTION_VIEW, it.toUri())) },
     )
     LicencesSheet(visible = licencesVisible, onDismiss = { licencesVisible = false })
     if (alwaysAllowedOpened) {

@@ -3,7 +3,6 @@ package com.dculus.vesper.kids
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +23,7 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -191,7 +191,7 @@ private fun KidsPermissionsRoute(
                 visible = batteryVisible,
                 onDismiss = { batteryVisible = false },
                 onOpenBatterySettings = { context.openSafely(PermissionIntents.batteryOptimizationSettings()) },
-                onOpenGuide = { url -> context.openSafely(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
+                onOpenGuide = { url -> context.openSafely(Intent(Intent.ACTION_VIEW, url.toUri())) },
                 appName = appName,
             )
         }

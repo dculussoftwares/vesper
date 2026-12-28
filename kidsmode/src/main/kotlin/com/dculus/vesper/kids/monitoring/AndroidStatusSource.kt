@@ -8,6 +8,7 @@ import android.content.SharedPreferences
 import android.os.BatteryManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import com.dculus.vesper.core.blocking.ForegroundAppTracker
 import com.dculus.vesper.core.sync.ChildStatus
 import com.dculus.vesper.core.sync.DeviceTarget
@@ -49,17 +50,15 @@ internal class SharedPreferencesReportTargetStore
                 return if (parent != null && device != null) DeviceTarget(parent, device) else null
             }
             set(value) {
-                prefs
-                    .edit()
-                    .apply {
-                        if (value == null) {
-                            remove(KEY_PARENT_UID)
-                            remove(KEY_DEVICE_ID)
-                        } else {
-                            putString(KEY_PARENT_UID, value.parentUid)
-                            putString(KEY_DEVICE_ID, value.deviceId)
-                        }
-                    }.apply()
+                prefs.edit {
+                    if (value == null) {
+                        remove(KEY_PARENT_UID)
+                        remove(KEY_DEVICE_ID)
+                    } else {
+                        putString(KEY_PARENT_UID, value.parentUid)
+                        putString(KEY_DEVICE_ID, value.deviceId)
+                    }
+                }
             }
 
         private companion object {

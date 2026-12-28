@@ -1,6 +1,7 @@
 package com.dculus.vesper.kids.monitoring
 
 import android.content.Context
+import androidx.core.content.edit
 import com.dculus.vesper.core.sync.ApproveOutcome
 import com.dculus.vesper.core.sync.DeviceAuth
 import com.dculus.vesper.core.sync.LinkFailure
@@ -44,7 +45,7 @@ internal class SharedPreferencesPendingLinkStore
             get() = prefs.getString(KEY, null)?.takeIf { it.isNotBlank() }
             // commit(): this must be on disk before the answer leaves, the process may die right after.
             set(value) {
-                prefs.edit().apply { if (value.isNullOrBlank()) remove(KEY) else putString(KEY, value) }.commit()
+                prefs.edit(commit = true) { if (value.isNullOrBlank()) remove(KEY) else putString(KEY, value) }
             }
 
         override var session: SavedLinkSession?

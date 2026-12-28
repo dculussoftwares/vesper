@@ -3,6 +3,7 @@ package com.dculus.vesper.core.blocking.engine
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.core.content.edit
 import com.dculus.vesper.core.model.TemporaryAllowance
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -92,7 +93,8 @@ class SharedPreferencesTemporaryAllowances internal constructor(
     private fun save(allowances: List<TemporaryAllowance>) {
         val json = JSONArray()
         allowances.forEach { json.put(JSONArray().put(it.pkg).put(it.until.toEpochMilli())) }
-        prefs.edit().putString(KEY, json.toString()).commit()
+        // commit: must be on disk before the command is acknowledged.
+        prefs.edit(commit = true) { putString(KEY, json.toString()) }
     }
 
     private companion object {
