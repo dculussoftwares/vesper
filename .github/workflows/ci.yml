@@ -485,7 +485,7 @@ jobs:
           # The Gradle pre-push hook is covered by the static-analysis and unit-tests jobs.
           pre-commit run --all-files --show-diff-on-failure
 
-  # Cloud Functions (M7-02): lint, type check, build, and Jest against the Firestore emulator (needs Java 21+).
+  # Cloud Functions (M7-02): lint, type check, build, and Jest against the Firestore emulator (needs Java 25+).
   functions-tests:
     name: functions-tests
     runs-on: ubuntu-latest

@@ -2,6 +2,7 @@ package com.dculus.vesper.kids.monitoring
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -49,7 +50,7 @@ internal class SharedPreferencesParentLinkStore
             key: String,
             value: String?,
         ) {
-            prefs.edit().apply { if (value.isNullOrBlank()) remove(key) else putString(key, value) }.apply()
+            prefs.edit { if (value.isNullOrBlank()) remove(key) else putString(key, value) }
         }
 
         private companion object {

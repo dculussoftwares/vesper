@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Header (v5) -->
     <string name="home_greeting">Hi</string>
@@ -63,7 +63,8 @@
     <string name="home_child_using_now">Using now</string>
     <string name="home_child_battery">Battery</string>
     <string name="home_child_none" translatable="false">–</string>
-    <string name="home_child_request">Wants %1$d more min on %2$s</string>
+    <!-- "min" is an abbreviation that does not change with the number. -->
+    <string name="home_child_request" tools:ignore="PluralsCandidate">Wants %1$d more min on %2$s</string>
     <string name="home_child_review">Review</string>
     <string name="home_child_battery_value" translatable="false">%1$d%%</string>
     <string name="home_link_child">Link a child\'s phone</string>

@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.usage
 
+import android.annotation.SuppressLint
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
@@ -111,6 +112,8 @@ class AndroidUsageStatsDataSource
 
         override fun excludedFromTotals(): Set<String> = excludedPackages()
 
+        // The <queries> intents are declared in this module's manifest.
+        @SuppressLint("QueryPermissionsNeeded")
         private fun excludedPackages(): Set<String> {
             val pm = context.packageManager
             val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)

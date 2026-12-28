@@ -1,6 +1,7 @@
 package com.dculus.vesper.feature.onboarding
 
 import android.content.Context
+import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import com.dculus.vesper.core.data.repository.SettingsRepository
 import com.dculus.vesper.core.sync.AuthFailure
@@ -76,7 +77,7 @@ class SignInViewModelTest {
 
     @After fun tearDown() = Dispatchers.resetMain()
 
-    private fun vm() = SignInViewModel(auth, settings)
+    private fun vm() = SignInViewModel(auth, settings, SavedStateHandle())
 
     private fun SignInViewModel.fill(
         email: String,
@@ -91,7 +92,7 @@ class SignInViewModelTest {
     }
 
     @Test fun createAccountArgumentStartsInCreateMode() {
-        val handle = androidx.lifecycle.SavedStateHandle(mapOf(CREATE_ACCOUNT_ARG to true))
+        val handle = SavedStateHandle(mapOf(CREATE_ACCOUNT_ARG to true))
         assertEquals(AuthMode.CreateAccount, SignInViewModel(auth, settings, handle).state.value.mode)
     }
 
@@ -223,7 +224,7 @@ class SignInViewModelTest {
                 object : SettingsRepository by settings {
                     override suspend fun setAccountSkipped(skipped: Boolean) = throw IOException("disk full")
                 }
-            val vm = SignInViewModel(auth, failing)
+            val vm = SignInViewModel(auth, failing, SavedStateHandle())
             vm.continueWithGoogle(context)
             vm.events.test {
                 advanceUntilIdle()
@@ -239,7 +240,7 @@ class SignInViewModelTest {
                 object : SettingsRepository by settings {
                     override suspend fun setAccountSkipped(skipped: Boolean) = throw IOException("disk full")
                 }
-            val vm = SignInViewModel(auth, failing)
+            val vm = SignInViewModel(auth, failing, SavedStateHandle())
             vm.skip()
             advanceUntilIdle()
             assertEquals(AuthError.Other, vm.state.value.error)

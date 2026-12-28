@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.blocking.screen
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.PixelFormat
 import android.util.Log
@@ -122,6 +123,7 @@ internal class BlockOverlayWindow(
 }
 
 /** Window root that turns the back key into [onBack] (a window without an activity has no back dispatcher). */
+@SuppressLint("ViewConstructor") // Only built in code with its back callback, never inflated.
 private class BackAwareFrame(
     context: Context,
     private val onBack: () -> Unit,

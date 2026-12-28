@@ -145,7 +145,7 @@ class MonitoringService : Service() {
         internal fun noticeVisible(context: Context): Boolean {
             val manager = NotificationManagerCompat.from(context)
             var visible = manager.areNotificationsEnabled()
-            if (visible && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (visible) {
                 ensureChannel(context)
                 visible = manager.getNotificationChannel(CHANNEL_ID)?.importance != NotificationManager.IMPORTANCE_NONE
             }
@@ -153,7 +153,6 @@ class MonitoringService : Service() {
         }
 
         internal fun ensureChannel(context: Context) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val channel =
                 NotificationChannel(
                     CHANNEL_ID,

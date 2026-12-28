@@ -159,7 +159,7 @@ class AppNavigationTest {
             TestClock(),
         )
 
-    private val signInViewModel = SignInViewModel(FakeAuthRepository(), FakeSettingsRepository())
+    private val signInViewModel = SignInViewModel(FakeAuthRepository(), FakeSettingsRepository(), SavedStateHandle())
     private val permissionsViewModel =
         PermissionsViewModel(
             fakePermissions,

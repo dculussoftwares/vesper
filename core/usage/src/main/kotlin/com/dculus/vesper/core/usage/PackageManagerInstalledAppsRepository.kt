@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.usage
 
+import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -60,6 +61,8 @@ class PackageManagerInstalledAppsRepository
                 .map { queryLaunchableApps() }
                 .flowOn(Dispatchers.IO)
 
+        // The <queries> intents are declared in this module's manifest.
+        @SuppressLint("QueryPermissionsNeeded")
         private fun queryLaunchableApps(): List<AppInfo> {
             val pm = context.packageManager
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)

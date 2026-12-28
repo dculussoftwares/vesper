@@ -54,7 +54,6 @@ class AndroidBreakNotifier
                 PackageManager.PERMISSION_GRANTED
 
         private fun ensureChannel() {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val manager = context.getSystemService(NotificationManager::class.java) ?: return
             manager.createNotificationChannel(
                 NotificationChannel(

@@ -1,6 +1,7 @@
 package com.dculus.vesper.kids.monitoring
 
 import android.content.Context
+import androidx.core.content.edit
 import com.dculus.vesper.core.blocking.engine.TemporaryAllowances
 import com.dculus.vesper.core.data.repository.BlockRepository
 import com.dculus.vesper.core.data.repository.LockedAppsRepository
@@ -170,7 +171,8 @@ class ParentRulesCleaner
 
         /** Marks the clean-up as owed (surviving a process death) and runs it. */
         override fun clear() {
-            prefs.edit().putBoolean(KEY_OWED, true).commit()
+            // commit: the owed clean-up must be on disk before anything else happens.
+            prefs.edit(commit = true) { putBoolean(KEY_OWED, true) }
             run()
         }
 
@@ -190,7 +192,7 @@ class ParentRulesCleaner
                         requests.clear()
                         family.clear()
                     }
-                    prefs.edit().putBoolean(KEY_OWED, false).apply()
+                    prefs.edit { putBoolean(KEY_OWED, false) }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

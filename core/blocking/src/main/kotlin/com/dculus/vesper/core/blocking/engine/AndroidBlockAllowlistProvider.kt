@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.blocking.engine
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -37,6 +38,8 @@ class AndroidBlockAllowlistProvider
                 defaultSms()?.let(::add)
             }
 
+        // The <queries> intents are declared in this module's manifest.
+        @SuppressLint("QueryPermissionsNeeded")
         private fun launchers(): Set<String> {
             val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
             val pm = context.packageManager
@@ -52,6 +55,7 @@ class AndroidBlockAllowlistProvider
          * The phone's own clock, whatever its maker calls it. Preinstalled apps only: any installed app can claim
          * the alarm intents, and that must not be a way to stay unblocked.
          */
+        @SuppressLint("QueryPermissionsNeeded") // The <queries> intents are in this module's manifest.
         private fun systemClocks(): Set<String> =
             listOf(AlarmClock.ACTION_SHOW_ALARMS, AlarmClock.ACTION_SET_ALARM)
                 .flatMap { context.packageManager.queryIntentActivities(Intent(it), 0) }

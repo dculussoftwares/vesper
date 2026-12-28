@@ -1,6 +1,7 @@
 package com.dculus.vesper.kids.monitoring
 
 import android.content.Context
+import androidx.core.content.edit
 import com.dculus.vesper.core.blocking.engine.EngineHealthMonitor
 import com.dculus.vesper.core.blocking.permissions.PermissionChecks
 import com.dculus.vesper.core.model.Permissions
@@ -58,7 +59,7 @@ internal class SharedPreferencesPermissionHistory
         @Synchronized
         override fun markGranted(permissions: Collection<String>) {
             val known = everGranted()
-            if (!known.containsAll(permissions)) prefs.edit().putStringSet(KEY, known + permissions).apply()
+            if (!known.containsAll(permissions)) prefs.edit { putStringSet(KEY, known + permissions) }
         }
 
         private companion object {

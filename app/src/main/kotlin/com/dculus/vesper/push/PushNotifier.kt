@@ -173,7 +173,6 @@ internal class PushNotifier
                 PackageManager.PERMISSION_GRANTED
 
         private fun ensureChannels() {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val manager = context.getSystemService(NotificationManager::class.java) ?: return
             listOf(
                 CHANNEL_ID to R.string.push_channel_name,

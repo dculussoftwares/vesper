@@ -4,8 +4,8 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
-import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.content.edit
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -71,7 +71,7 @@ class SharedPreferencesWatchdogStore
         override var lastPostedAtMillis: Long?
             get() = if (prefs.contains(KEY)) prefs.getLong(KEY, 0L) else null
             set(value) {
-                prefs.edit().apply { if (value == null) remove(KEY) else putLong(KEY, value) }.apply()
+                prefs.edit { if (value == null) remove(KEY) else putLong(KEY, value) }
             }
 
         private companion object {
@@ -117,7 +117,6 @@ class AndroidWatchdogNotifier
         override fun clear() = manager.cancel(NOTIFICATION_ID)
 
         private fun ensureChannel() {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             manager.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
