@@ -8,10 +8,33 @@ import kotlin.test.assertTrue
 
 class LinkTokensTest {
     @Test
-    fun tokenIs128BitsOfBase64urlWithoutPadding() {
-        val token = LinkTokens.newToken()
-        assertEquals(22, token.length)
-        assertTrue(token.all { it.isLetterOrDigit() || it == '-' || it == '_' }, token)
+    fun tokenIsAnEightCharacterLinkCode() {
+        repeat(200) {
+            val token = LinkTokens.newToken()
+            assertTrue(Regex("^[0-9A-HJKMNP-TV-Z]{8}$").matches(token), token)
+        }
+    }
+
+    @Test
+    fun typedCodesAreNormalized() {
+        assertEquals("K7QM2XPD", LinkTokens.normalizeLinkCode(" k7qm-2xpd "))
+        assertEquals("K7QM2011", LinkTokens.normalizeLinkCode("K7QM 2oIl"))
+        assertNull(LinkTokens.normalizeLinkCode("K7QM2XP"))
+        assertNull(LinkTokens.normalizeLinkCode("K7QM2XPU"))
+    }
+
+    @Test
+    fun webLinkRoundTrips() {
+        assertEquals("https://vesper.dculus.com/l#K7QM2XPD", LinkTokens.webLink("K7QM2XPD"))
+        assertEquals("K7QM2XPD", LinkTokens.tokenFromWebLink(LinkTokens.webLink("K7QM2XPD")))
+        assertNull(LinkTokens.tokenFromWebLink("https://example.com/l#K7QM2XPD"))
+        assertEquals("K7QM-2XPD", LinkTokens.formatLinkCode("K7QM2XPD"))
+    }
+
+    @Test
+    fun olderTokensStillScan() {
+        val old = "abcdefghijklmnopqrstuv"
+        assertEquals(old, LinkTokens.tokenFrom(LinkTokens.uri(old)))
     }
 
     @Test
@@ -42,7 +65,7 @@ class LinkTokensTest {
 
     @Test
     fun countdownFormatsMinutesAndSeconds() {
-        assertEquals("5:00", LinkTokens.formatRemaining(LinkTokens.TTL_MILLIS))
+        assertEquals("15:00", LinkTokens.formatRemaining(LinkTokens.TTL_MILLIS))
         assertEquals("4:52", LinkTokens.formatRemaining(291_200))
         assertEquals("0:01", LinkTokens.formatRemaining(1))
         assertEquals("0:00", LinkTokens.formatRemaining(-5))
