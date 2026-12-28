@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -167,6 +168,12 @@ private fun CodeCard(
                 contentDescription = code.toList().joinToString(" "),
                 fontSize = 45.sp,
                 color = colors.ink,
+            )
+            Text(
+                stringResource(R.string.kids_consent_call),
+                style = VesperTheme.type.label.copy(fontWeight = FontWeight.Normal),
+                color = colors.textSecondary,
+                textAlign = TextAlign.Center,
             )
         }
     }

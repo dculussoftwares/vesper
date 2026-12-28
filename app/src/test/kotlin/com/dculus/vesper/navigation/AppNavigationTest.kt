@@ -85,6 +85,7 @@ import com.dculus.vesper.feature.devices.DevicesViewModel
 import com.dculus.vesper.feature.devices.FamilyLimitsViewModel
 import com.dculus.vesper.feature.devices.LinkAddViewModel
 import com.dculus.vesper.feature.devices.LinkConfirmViewModel
+import com.dculus.vesper.feature.devices.LinkRequest
 import com.dculus.vesper.feature.devices.RemoteDeviceViewModel
 import com.dculus.vesper.feature.home.HomeViewModel
 import com.dculus.vesper.feature.onboarding.PermissionsViewModel
@@ -243,7 +244,10 @@ class AppNavigationTest {
             fakePermissions,
         )
 
-    private fun launch(startGraph: StartGraph = StartGraph.MAIN) {
+    private fun launch(
+        startGraph: StartGraph = StartGraph.MAIN,
+        takeLink: () -> String? = { null },
+    ) {
         composeRule.setContent {
             navController = rememberNavController()
             VesperTheme {
@@ -262,6 +266,7 @@ class AppNavigationTest {
                     devicesViewModel = { devicesViewModel },
                     remoteDeviceViewModel = { remoteDeviceViewModel },
                     familyLimitsViewModel = { familyLimitsViewModel },
+                    takeLink = takeLink,
                 )
             }
         }
@@ -410,6 +415,22 @@ class AppNavigationTest {
         composeRule.onNodeWithTag("home_link_phone").performScrollTo().performClick()
         composeRule.waitForIdle()
         assertTrue(currentIs(LinkAdd::class), "the empty linked-phones state leads to the link flow")
+    }
+
+    @Test
+    fun anOpenedLinkAsksFirstAndSurvivesOnboarding() {
+        launch(StartGraph.ONBOARDING, takeLink = { "K7QM2XPD" })
+        composeRule.onNodeWithText("Get started").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Continue without an account").performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { currentIs(Permissions::class) }
+        composeRule.onNodeWithTag("perms_skip").performScrollTo().performClick()
+        composeRule.waitUntil(5_000) { currentIs(LinkRequest::class) }
+        // No account yet: the sign-in gate, nothing claimed. "Not now" leaves it.
+        composeRule.onNodeWithTag("link_request_sign_in").assertIsDisplayed()
+        composeRule.onNodeWithTag("link_request_dismiss").performClick()
+        composeRule.waitForIdle()
+        assertTrue(currentIs(Devices::class))
     }
 
     @Test

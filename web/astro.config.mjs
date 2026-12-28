@@ -9,5 +9,6 @@ export default defineConfig({
   site: "https://vesper.dculus.com",
   trailingSlash: "never",
   build: { format: "file" },
-  integrations: [react(), sitemap()],
+  // /l only shows the code in a shared link; it is noindex and stays out of the sitemap.
+  integrations: [react(), sitemap({ filter: (page) => !/\/l\/?$/.test(page) })],
 });

@@ -37,6 +37,26 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!--
+              A link code sent by a child's phone (https://vesper.dculus.com/l#CODE; assetlinks.json on the site
+              verifies it). The activity only asks "Link this phone?"; nothing is claimed without that tap.
+            -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="vesper.dculus.com" />
+                <data android:path="/l" />
+            </intent-filter>
+            <!-- The same code as the QR shows it, for the web page's "Open in Vesper". -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="vesper" />
+                <data android:host="link" />
+            </intent-filter>
         </activity>
 
         <!-- Foreground-app detection. Minimum capabilities only (Play policy); the :kids declaration comes in M8-03. -->

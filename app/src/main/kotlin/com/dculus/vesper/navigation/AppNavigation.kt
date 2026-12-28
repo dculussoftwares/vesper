@@ -55,13 +55,18 @@ import com.dculus.vesper.feature.devices.DevicesViewModel
 import com.dculus.vesper.feature.devices.FamilyLimitsViewModel
 import com.dculus.vesper.feature.devices.LinkAddViewModel
 import com.dculus.vesper.feature.devices.LinkConfirmViewModel
+import com.dculus.vesper.feature.devices.LinkRequest
 import com.dculus.vesper.feature.devices.RemoteDeviceViewModel
 import com.dculus.vesper.feature.devices.devicesScreen
 import com.dculus.vesper.feature.devices.linkAddScreen
 import com.dculus.vesper.feature.devices.linkConfirmScreen
+import com.dculus.vesper.feature.devices.linkEnterScreen
+import com.dculus.vesper.feature.devices.linkRequestScreen
 import com.dculus.vesper.feature.devices.linkScanScreen
 import com.dculus.vesper.feature.devices.navigateToLinkAdd
 import com.dculus.vesper.feature.devices.navigateToLinkConfirm
+import com.dculus.vesper.feature.devices.navigateToLinkEnter
+import com.dculus.vesper.feature.devices.navigateToLinkRequest
 import com.dculus.vesper.feature.devices.navigateToLinkScan
 import com.dculus.vesper.feature.devices.navigateToRemoteDevice
 import com.dculus.vesper.feature.devices.remoteDeviceScreen
@@ -103,6 +108,8 @@ fun VesperNavigation(
     remoteDeviceViewModel: (@Composable () -> RemoteDeviceViewModel)? = null,
     familyLimitsViewModel: (@Composable () -> FamilyLimitsViewModel)? = null,
     onScreen: (String) -> Unit = {},
+    takeLink: () -> String? = { null },
+    onLinkAnswer: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val currentOnScreen by rememberUpdatedState(onScreen)
@@ -149,6 +156,8 @@ fun VesperNavigation(
                     remoteDeviceViewModel,
                     familyLimitsViewModel,
                     toast::show,
+                    takeLink,
+                    onLinkAnswer,
                 )
             }
         }
@@ -174,6 +183,13 @@ internal fun NavController.openRemoteDevice(deviceId: String) {
     // A restored Devices stack may still hold an earlier phone: start from its root.
     popBackStack(Devices, inclusive = false)
     navigateToRemoteDevice(deviceId)
+}
+
+/** "Link this phone?" for an opened link, over the Devices tab. A newer link replaces what was there. */
+internal fun NavController.openLinkRequest(token: String) {
+    navigateToTab(MainTab.DEVICES)
+    popBackStack(Devices, inclusive = false)
+    navigateToLinkRequest(token)
 }
 
 /** Home, from a widget or tile tap, with the "Take a break" sheet when [sheet]. */
@@ -211,6 +227,8 @@ private fun AppNavHost(
     remoteDeviceViewModel: (@Composable () -> RemoteDeviceViewModel)?,
     familyLimitsViewModel: (@Composable () -> FamilyLimitsViewModel)?,
     showToast: (String) -> Unit,
+    takeLink: () -> String?,
+    onLinkAnswer: () -> Unit,
 ) {
     val density = LocalDensity.current
     val addWidget = rememberPinWidgetAction()
@@ -235,6 +253,8 @@ private fun AppNavHost(
                 showToast(toast)
                 // Clears everything, so signing in from Account does not leave the old Account underneath the new Home.
                 navController.navigate(MainGraph) { popUpTo(navController.graph.id) { inclusive = true } }
+                // A pairing link that was opened before (or that asked for) this sign-in.
+                takeLink()?.let(navController::openLinkRequest)
             },
         )
         navigation<MainGraph>(startDestination = Home) {
@@ -295,6 +315,27 @@ private fun AppNavHost(
             linkAddScreen(
                 onBack = { navController.popBackStack() },
                 onScan = { navController.navigateToLinkScan() },
+                onSignIn = { navController.navigateToSignIn() },
+                viewModelProvider = linkAddViewModel,
+                onEnterCode = { navController.navigateToLinkEnter() },
+            )
+            linkEnterScreen(
+                onBack = { navController.popBackStack() },
+                // The code stays underneath, so Back from a failed link can correct it.
+                onCode = { navController.navigateToLinkConfirm(it, navOptions { launchSingleTop = true }) },
+            )
+            linkRequestScreen(
+                onDismiss = {
+                    onLinkAnswer()
+                    navController.popBackStack()
+                },
+                onContinue = {
+                    onLinkAnswer()
+                    navController.navigateToLinkConfirm(
+                        it,
+                        navOptions { popUpTo<LinkRequest> { inclusive = true } },
+                    )
+                },
                 onSignIn = { navController.navigateToSignIn() },
                 viewModelProvider = linkAddViewModel,
             )

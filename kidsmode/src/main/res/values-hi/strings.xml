@@ -8,14 +8,18 @@
     <string name="kids_battery_strong">इस फ़ोन पर ज़रूर करें: इसके बिना Android बैकग्राउंड में ब्लॉक करना रोक सकता है।</string>
     <string name="foreground_service_description">Vesper Kids देखता है कि आपकी स्क्रीन पर कौन-सा ऐप है, ताकि आपके माता-पिता के चुने हुए ऐप ब्लॉक कर सके। यह मैसेज, पासवर्ड या टाइपिंग कभी नहीं पढ़ता। कुछ भी बेचा नहीं जाता, और यह सिर्फ़ आपके लिंक किए हुए माता-पिता के साथ शेयर होता है।</string>
     <!-- Link (show code) and consent -->
-    <string name="kids_link_title">यह अपने\nमाता-पिता को दिखाएँ</string>
-    <string name="kids_link_subtitle">वे इसे अपने फ़ोन से स्कैन करेंगे।</string>
+    <string name="kids_link_title">अपने माता-पिता से\nलिंक करें</string>
+    <string name="kids_link_subtitle">वे इसे स्कैन करें, या आप उन्हें भेजें।</string>
+    <string name="kids_link_code_label">लिंक कोड</string>
+    <string name="kids_link_send">माता-पिता को भेजें</string>
+    <string name="kids_link_share_text">Vesper में मेरा फ़ोन लिंक करें। इसे अपने फ़ोन पर खोलें: %1$s\nया कोड %2$s डालें। यह 15 मिनट तक काम करता है।</string>
     <string name="kids_link_expires">कोड %1$s में खत्म होगा</string>
     <string name="kids_link_qr_description">माता-पिता के स्कैन करने के लिए QR कोड</string>
     <string name="kids_link_failed">कोड नहीं मिल सका। कनेक्शन देखें और फिर से कोशिश करें।</string>
     <string name="kids_link_retry">फिर से कोशिश करें</string>
     <string name="kids_consent_heading">%1$s को यह फ़ोन\nमैनेज करने दें?</string>
     <string name="kids_consent_match">देखें कि %1$s के फ़ोन पर यही दिख रहा है</string>
+    <string name="kids_consent_call">साथ नहीं हैं? कॉल पर पूछें।</string>
     <string name="kids_consent_can_do">%1$s को इन कामों की अनुमति मिलेगी</string>
     <string-array name="kids_consent_list">
         <item>स्क्रीन टाइम और कौन-सा ऐप खुला है, यह देखना</item>
@@ -24,7 +28,7 @@
         <item>पढ़ाई के समय फ़ोन लॉक करना</item>
         <item>और समय माँगने के आपके अनुरोधों का जवाब देना</item>
     </string-array>
-    <string name="kids_consent_note">आप इस ऐप से कभी भी अनलिंक कर सकते हैं। ऐसा करने पर %1$s को सूचना मिलेगी।</string>
+    <string name="kids_consent_note">%1$s को जानते हों तभी अनुमति दें। आप इस ऐप से कभी भी अनलिंक कर सकते हैं। ऐसा करने पर %1$s को सूचना मिलेगी।</string>
     <string name="kids_consent_allow">अनुमति दें और लिंक करें</string>
     <string name="kids_consent_cancel">अभी नहीं</string>
     <string name="kids_linked_toast">%1$s से लिंक हो गया</string>
@@ -34,7 +38,7 @@
     <string name="kids_ask_how_much">और कितना?</string>
     <string name="kids_ask_sent">%1$s को अनुरोध भेजा गया</string>
     <string name="kids_ask_sent_hint">जवाब आने पर आपको सूचना मिलेगी।</string>
-    <string name="kids_consent_expired">इस कोड का समय खत्म हो गया है या यह पहले ही इस्तेमाल हो चुका है। अपने माता-पिता को नया QR कोड दिखाएँ।</string>
+    <string name="kids_consent_expired">इस कोड का समय खत्म हो गया है या यह पहले ही इस्तेमाल हो चुका है। अपने माता-पिता को नया कोड दिखाएँ।</string>
     <string name="kids_consent_new_code">नया कोड दिखाएँ</string>
     <string name="kids_consent_network">सर्वर तक नहीं पहुँच सके। कनेक्शन देखें और फिर से कोशिश करें।</string>
     <string name="kids_consent_failed">कुछ गड़बड़ हो गई। फिर से कोशिश करें।</string>

@@ -38,7 +38,7 @@ class KidsV5ScreenshotTest {
     @Test
     fun showCode() =
         shot("KidsShowCode") {
-            KidsLinkScreen(KidsLinkState.Waiting("vesper://link?t=0123456789abcdef0123456789abcdef", "4:52"), {})
+            KidsLinkScreen(KidsLinkState.Waiting("K7QM2XPD", "14:52"), {})
         }
 
     @Test

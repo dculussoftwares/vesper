@@ -1,6 +1,7 @@
 plugins {
     id("vesper.android.feature")
     alias(libs.plugins.roborazzi)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {

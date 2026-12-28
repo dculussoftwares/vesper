@@ -1,0 +1,29 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.dculus.vesper",
+      "sha256_cert_fingerprints": [
+        "CF:3F:B7:CD:B3:EE:51:DD:31:B5:74:4C:21:0D:40:C8:4A:D8:76:1A:18:BA:07:AD:CB:9B:A8:93:9A:E3:64:BE",
+        "C2:C2:2B:D3:7D:CB:31:54:A8:4C:66:FA:85:3A:4A:53:92:8F:3F:95:86:46:16:9F:65:5D:C1:EA:B7:CB:40:B1",
+        "6A:86:99:78:DA:74:79:EE:4C:F0:34:35:FC:A6:7A:46:15:49:87:CA:07:B4:BF:D8:86:E4:77:8D:F0:3F:F5:08",
+        "E1:BD:90:84:BF:C8:FE:A6:38:BF:6E:B6:38:07:3E:7B:83:84:D3:D8:A0:D3:3C:04:03:8F:2F:2E:0A:18:0B:7A"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.dculus.vesper.dev",
+      "sha256_cert_fingerprints": [
+        "7D:B9:68:AD:DE:40:43:5A:1E:77:D5:21:52:DA:D7:30:DC:A7:43:21:57:32:B5:DC:5B:E0:0F:70:D6:14:EE:08"
+      ]
+    }
+  }
+]

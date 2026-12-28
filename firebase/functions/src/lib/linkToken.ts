@@ -4,8 +4,11 @@ import { z } from "zod";
 
 export const LINK_TOKENS = "linkTokens";
 
-/** The token as the Kids app mints it: 22 base64url characters; the rules accept 16..128. */
-export const tokenSchema = z.string().regex(/^[A-Za-z0-9_-]{16,128}$/);
+/**
+ * The token as the Kids app mints it: an 8-character link code (Crockford base32: no I, L, O or U). Older Kids apps
+ * mint 22 base64url characters; the rules accept 16..128 of those. The apps normalise what people type.
+ */
+export const tokenSchema = z.string().regex(/^(?:[0-9A-HJKMNP-TV-Z]{8}|[A-Za-z0-9_-]{16,128})$/);
 
 /** Why a handshake step was refused; the apps map this to their own copy. */
 export type LinkFailureReason = "invalid" | "expired" | "used" | "not_claimed";

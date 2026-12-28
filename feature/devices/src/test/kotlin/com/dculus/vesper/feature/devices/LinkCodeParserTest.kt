@@ -39,6 +39,17 @@ class LinkCodeParserTest {
     }
 
     @Test
+    fun parsesAnEightCharacterLinkCode() =
+        assertEquals("K7QM2XPD", LinkCodeParser.parseToken("vesper://link?t=K7QM2XPD"))
+
+    @Test
+    fun rejectsShortTextsThatAreNotLinkCodes() {
+        assertNull(LinkCodeParser.parseToken("vesper://link?t=k7qm2xpd"))
+        assertNull(LinkCodeParser.parseToken("vesper://link?t=K7QM2XPU"))
+        assertNull(LinkCodeParser.parseToken("vesper://link?t=K7QM2XPD9"))
+    }
+
+    @Test
     fun rejectsGarbage() {
         assertNull(LinkCodeParser.parseToken(""))
         assertNull(LinkCodeParser.parseToken("not a url at all"))

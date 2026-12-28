@@ -11,8 +11,11 @@
     <string name="foreground_service_description">Vesper Kids sees which app is on your screen so it can block the apps your parent chose. It never reads messages, passwords or typing. Nothing is sold, and it is shared only with the parent you link.</string>
     <!-- Placeholder screens until the Link (QR), Consent and Home stories land. -->
     <!-- Heading on two lines. -->
-    <string name="kids_link_title">Show this to\nyour parent</string>
-    <string name="kids_link_subtitle">They scan it from their phone.</string>
+    <string name="kids_link_title">Link to\nyour parent</string>
+    <string name="kids_link_subtitle">They scan it, or you send it to them.</string>
+    <string name="kids_link_code_label">Link code</string>
+    <string name="kids_link_send">Send to my parent</string>
+    <string name="kids_link_share_text">Link my phone in Vesper. Open this on your phone: %1$s\nOr enter the code %2$s. It works for 15 minutes.</string>
     <string name="kids_link_expires">Code expires in %1$s</string>
     <string name="kids_link_qr_description">QR code for the parent to scan</string>
     <string name="kids_link_failed">Could not get a code. Check the connection and try again.</string>
@@ -21,6 +24,7 @@
     <!-- %1$s is the parent's name (all kids_ strings with a name). Two lines. -->
     <string name="kids_consent_heading">Let %1$s manage\nthis phone?</string>
     <string name="kids_consent_match">Check that %1$s\'s phone shows</string>
+    <string name="kids_consent_call">Not together? Ask them on a call.</string>
     <string name="kids_consent_can_do">%1$s will be able to</string>
     <string-array name="kids_consent_list">
         <item>See screen time and which app is open</item>
@@ -29,7 +33,7 @@
         <item>Lock the phone for study time</item>
         <item>Answer your requests for more time</item>
     </string-array>
-    <string name="kids_consent_note">You can unlink anytime from this app. %1$s gets a notification if you do.</string>
+    <string name="kids_consent_note">Only allow this if you know %1$s. You can unlink anytime from this app. %1$s gets a notification if you do.</string>
     <string name="kids_consent_allow">Allow and link</string>
     <string name="kids_consent_cancel">Not now</string>
     <string name="kids_linked_toast">Linked to %1$s</string>
@@ -41,7 +45,7 @@
     <string name="kids_ask_how_much">HOW MUCH MORE?</string>
     <string name="kids_ask_sent">Request sent to %1$s</string>
     <string name="kids_ask_sent_hint">You\'ll get a notification when they answer.</string>
-    <string name="kids_consent_expired">This code ran out or was already used. Show a new QR code to your parent.</string>
+    <string name="kids_consent_expired">This code ran out or was already used. Show a new code to your parent.</string>
     <string name="kids_consent_new_code">Show a new code</string>
     <string name="kids_consent_network">Could not reach the server. Check the connection and try again.</string>
     <string name="kids_consent_failed">Something went wrong. Try again.</string>

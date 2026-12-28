@@ -39,15 +39,16 @@ fun NavGraphBuilder.devicesScreen(
     }
 }
 
-/** "Link a child's phone": [onScan] opens the camera; [onSignIn] when the parent has no account yet. */
+/** "Link a child's phone": [onScan] opens the camera, [onEnterCode] the code field, [onSignIn] without an account. */
 fun NavGraphBuilder.linkAddScreen(
     onBack: () -> Unit,
     onScan: () -> Unit,
     onSignIn: () -> Unit,
     viewModelProvider: (@Composable () -> LinkAddViewModel)? = null,
+    onEnterCode: () -> Unit = {},
 ) {
     composable<LinkAdd> {
-        LinkAddRoute(onBack, onScan, onSignIn, viewModelProvider?.invoke() ?: hiltViewModel())
+        LinkAddRoute(onBack, onScan, onEnterCode, onSignIn, viewModelProvider?.invoke() ?: hiltViewModel())
     }
 }
 

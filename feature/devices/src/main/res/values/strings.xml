@@ -5,13 +5,25 @@
     <string name="link_back">Back</string>
     <!-- Heading on two lines. -->
     <string name="link_add_heading">Link a\nchild\'s phone</string>
-    <string name="link_add_body">Install Vesper Kids on their phone first. Then scan the QR code it shows.</string>
+    <string name="link_add_body">Install Vesper Kids on their phone first. Then use the code it shows.</string>
     <string name="link_get_kids">Get Vesper Kids on Google Play</string>
     <string name="link_add_scan_title">Scan their code</string>
-    <string name="link_add_scan_subtitle">Their phone shows a QR code</string>
+    <string name="link_add_scan_subtitle">You\'re together</string>
+    <string name="link_add_enter_title">Enter their code</string>
+    <string name="link_add_enter_subtitle">They send it to you</string>
+    <string name="link_enter_title">Enter their\ncode</string>
+    <string name="link_enter_body">Vesper Kids shows it under the QR code.</string>
+    <string name="link_enter_label">Link code</string>
+    <string name="link_enter_cta">Continue</string>
+    <string name="link_enter_error">That isn\'t a link code. It has 8 letters and numbers.</string>
+    <string name="link_request_title">Link this\nphone?</string>
+    <string name="link_request_body">Only continue if your child sent you this code.</string>
+    <string name="link_request_continue">Continue</string>
+    <string name="link_request_dismiss">Not now</string>
+    <string name="link_request_signin_body">Linked phones belong to your account. Sign in to continue.</string>
     <!-- Heading on two lines. -->
     <string name="link_signin_title">Sign in to\nlink a phone</string>
-    <string name="link_signin_body">Linked phones belong to your account. Sign in, then come back to scan their code.</string>
+    <string name="link_signin_body">Linked phones belong to your account. Sign in, then come back to use their code.</string>
     <string name="link_signin_cta">Sign in</string>
     <string name="link_scan_title">Scan their code</string>
     <string name="link_scan_body">Open Vesper Kids on your child\'s phone and point your camera at the code.</string>
@@ -28,7 +40,7 @@
     <string name="link_camera_settings">Open Settings</string>
     <!-- Heading on two lines. -->
     <string name="link_confirm_title">Do the codes\nmatch?</string>
-    <string name="link_confirm_subtitle">Your child\'s phone shows the same six digits.</string>
+    <string name="link_confirm_subtitle">Your child\'s phone shows the same six digits. Not together? Call them and compare.</string>
     <string name="link_confirm_cta">Codes match, link it</string>
     <string name="link_confirm_name_label">Name this phone</string>
     <string name="link_confirm_note">Your child sees that you manage this phone and can unlink anytime. You get notified if they do.</string>
@@ -38,13 +50,15 @@
     <string name="link_confirm_declined_title">Not linked</string>
     <string name="link_confirm_declined_body">Your child chose not to link this phone. Nothing was changed.</string>
     <string name="link_confirm_expired_title">That code ran out</string>
-    <string name="link_confirm_expired_body">Ask your child to show a new QR code on their phone, then scan it again.</string>
+    <string name="link_confirm_expired_body">Ask your child to show a new code, then try again.</string>
     <string name="link_confirm_used_title">That code was already used</string>
-    <string name="link_confirm_used_body">Ask your child to show a new QR code on their phone, then scan it again.</string>
+    <string name="link_confirm_used_body">Ask your child to show a new code, then try again.</string>
+    <string name="link_confirm_invalid_title">That code didn\'t work</string>
+    <string name="link_confirm_invalid_body">Check the code, or ask your child to show a new one, then try again.</string>
     <string name="link_confirm_network_title">No connection</string>
     <string name="link_confirm_network_body">Vesper could not reach the server. Check your connection and try again.</string>
     <string name="link_confirm_other_title">Could not link</string>
-    <string name="link_confirm_other_body">Something went wrong. Try again, or ask your child to show a new QR code.</string>
+    <string name="link_confirm_other_body">Something went wrong. Try again, or ask your child to show a new code.</string>
     <string name="link_confirm_retry">Try again</string>
     <!-- Battery level of the child's phone. -->
     <string name="remote_battery">%1$d%% battery</string>
@@ -187,7 +201,7 @@
     <string name="devices_stat_using">Using now</string>
     <!-- Tile title on two lines. -->
     <string name="devices_link_title">Link a\nchild\'s phone</string>
-    <string name="devices_link_helper">Install Vesper Kids on their phone. It shows a code, and you scan it from here.</string>
+    <string name="devices_link_helper">Install Vesper Kids on their phone. It shows a code. Scan it or enter it here.</string>
     <string name="devices_model_android">%1$s · Android %2$s</string>
     <string name="devices_android">Android %1$s</string>
     <string name="devices_protection_off">Protection is off</string>

@@ -5,12 +5,24 @@
     <string name="link_back">Voltar</string>
     <!-- Linking -->
     <string name="link_add_heading">Vincule o celular\nde uma criança</string>
-    <string name="link_add_body">Primeiro instale o Vesper Kids no celular dela. Depois escaneie o QR code que aparecer.</string>
+    <string name="link_add_body">Primeiro instale o Vesper Kids no celular dela. Depois use o código que aparecer.</string>
     <string name="link_get_kids">Baixar o Vesper Kids no Google Play</string>
     <string name="link_add_scan_title">Escanear o código</string>
-    <string name="link_add_scan_subtitle">O celular da criança mostra um QR code</string>
+    <string name="link_add_scan_subtitle">Vocês estão juntos</string>
+    <string name="link_add_enter_title">Digitar o código</string>
+    <string name="link_add_enter_subtitle">A criança envia para você</string>
+    <string name="link_enter_title">Digite o\ncódigo</string>
+    <string name="link_enter_body">O Vesper Kids mostra o código abaixo do QR code.</string>
+    <string name="link_enter_label">Código de vínculo</string>
+    <string name="link_enter_cta">Continuar</string>
+    <string name="link_enter_error">Isso não é um código de vínculo. Ele tem 8 letras e números.</string>
+    <string name="link_request_title">Vincular este\ncelular?</string>
+    <string name="link_request_body">Continue só se a criança enviou este código para você.</string>
+    <string name="link_request_continue">Continuar</string>
+    <string name="link_request_dismiss">Agora não</string>
+    <string name="link_request_signin_body">Os celulares vinculados pertencem à sua conta. Entre para continuar.</string>
     <string name="link_signin_title">Entre para\nvincular um celular</string>
-    <string name="link_signin_body">Os celulares vinculados pertencem à sua conta. Entre e depois volte para escanear o código.</string>
+    <string name="link_signin_body">Os celulares vinculados pertencem à sua conta. Entre e depois volte para usar o código.</string>
     <string name="link_signin_cta">Entrar</string>
     <string name="link_scan_title">Escaneie o código</string>
     <string name="link_scan_body">Abra o Vesper Kids no celular da criança e aponte a câmera para o código.</string>
@@ -26,7 +38,7 @@
     <string name="link_camera_unavailable_body">O Vesper não consegue abrir a câmera. Feche outros apps que a usam e depois volte.</string>
     <string name="link_camera_settings">Abrir Configurações</string>
     <string name="link_confirm_title">Os códigos\nsão iguais?</string>
-    <string name="link_confirm_subtitle">O celular da criança mostra os mesmos seis dígitos.</string>
+    <string name="link_confirm_subtitle">O celular da criança mostra os mesmos seis dígitos. Não estão juntos? Ligue e comparem.</string>
     <string name="link_confirm_cta">São iguais, vincular</string>
     <string name="link_confirm_name_label">Dê um nome a este celular</string>
     <string name="link_confirm_note">A criança vê que você gerencia este celular e pode desvincular quando quiser. Você recebe uma notificação se isso acontecer.</string>
@@ -36,13 +48,15 @@
     <string name="link_confirm_declined_title">Não vinculado</string>
     <string name="link_confirm_declined_body">A criança escolheu não vincular este celular. Nada foi alterado.</string>
     <string name="link_confirm_expired_title">O código expirou</string>
-    <string name="link_confirm_expired_body">Peça à criança para mostrar um novo QR code no celular dela e escaneie de novo.</string>
+    <string name="link_confirm_expired_body">Peça à criança para mostrar um novo código e tente de novo.</string>
     <string name="link_confirm_used_title">Esse código já foi usado</string>
-    <string name="link_confirm_used_body">Peça à criança para mostrar um novo QR code no celular dela e escaneie de novo.</string>
+    <string name="link_confirm_used_body">Peça à criança para mostrar um novo código e tente de novo.</string>
+    <string name="link_confirm_invalid_title">Esse código não funcionou</string>
+    <string name="link_confirm_invalid_body">Confira o código ou peça à criança para mostrar um novo e tente de novo.</string>
     <string name="link_confirm_network_title">Sem conexão</string>
     <string name="link_confirm_network_body">O Vesper não conseguiu acessar o servidor. Verifique sua conexão e tente de novo.</string>
     <string name="link_confirm_other_title">Não foi possível vincular</string>
-    <string name="link_confirm_other_body">Algo deu errado. Tente de novo ou peça à criança para mostrar um novo QR code.</string>
+    <string name="link_confirm_other_body">Algo deu errado. Tente de novo ou peça à criança para mostrar um novo código.</string>
     <string name="link_confirm_retry">Tentar de novo</string>
 
     <!-- Remote -->
@@ -182,7 +196,7 @@
     <string name="devices_stat_battery">Bateria</string>
     <string name="devices_stat_using">Em uso</string>
     <string name="devices_link_title">Vincular celular\nde criança</string>
-    <string name="devices_link_helper">Instale o Vesper Kids no celular da criança. Ele mostra um código, e você escaneia por aqui.</string>
+    <string name="devices_link_helper">Instale o Vesper Kids no celular da criança. Ele mostra um código. Escaneie ou digite aqui.</string>
     <string name="devices_model_android">%1$s · Android %2$s</string>
     <string name="devices_android">Android %1$s</string>
     <string name="devices_protection_off">A proteção está desativada</string>

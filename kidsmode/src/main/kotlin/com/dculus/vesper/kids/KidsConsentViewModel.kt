@@ -147,12 +147,14 @@ class KidsConsentViewModel
                         linkStore.deviceId = result.deviceId
                         linkStore.parentName = result.parentName.ifBlank { fallbackName }
                         pendingLink.clear()
+                        pendingLink.forgetSession()
                         launcher.sync()
                         _state.update { it.copy(working = false, outcome = ConsentOutcome.Linked) }
                     }
 
                     ApproveOutcome.Declined -> {
                         pendingLink.clear()
+                        pendingLink.forgetSession()
                         _state.update { it.copy(working = false, outcome = ConsentOutcome.ShowNewCode) }
                     }
 
@@ -193,6 +195,7 @@ class KidsConsentViewModel
                     return@launch
                 }
                 val error = (result as? ApproveOutcome.Failed)?.reason?.toConsentError()?.afterDeadline()
+                if (error == null || error == ConsentError.Expired) pendingLink.forgetSession()
                 _state.update {
                     when (error) {
                         null, ConsentError.Expired -> it.copy(working = false, outcome = ConsentOutcome.ShowNewCode)
@@ -209,6 +212,7 @@ class KidsConsentViewModel
 
         /** The code is no good: leave for a new QR code. */
         fun showNewCode() {
+            pendingLink.forgetSession()
             _state.update { it.copy(outcome = ConsentOutcome.ShowNewCode) }
         }
     }

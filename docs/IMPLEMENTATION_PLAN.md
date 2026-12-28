@@ -225,7 +225,8 @@ users/{uid}/devices/{id}/alerts/{alertId}     { kind: permission_lost|unlinked|o
 users/{uid}/devices/{id}/usage/{yyyy-MM-dd}   { totalMins, apps: [{pkg, label, mins, opens}], hourly?: [24 × minutes 0..120, 120 for a repeated DST fall-back hour] }
 users/{uid}/devices/{id}/apps/{pkg}           { label }               child's launchable apps
 rateLimits/{uid_action}              Functions only, no client access
-linkTokens/{token}                   { childUid, model, createdAt, expiresAt (<= now + 5 min), code (6 digits), status: open, claimedBy? }
+linkTokens/{token}                   { childUid, model, createdAt, expiresAt (<= now + 15 min), code (6 digits), status: open, claimedBy? }
+                                     token = the 8-character link code (Crockford base32); older Kids apps: 16..128 base64url, <= 5 min
                                      claimedBy, code (server-chosen), deviceId, deviceName, parentName and later statuses (claimed|used|declined) are set by Functions only
 ```
 
@@ -254,8 +255,16 @@ Deny by default. Parent = non-anonymous user with `auth.uid == uid`. Child = use
 | `alerts` | read; update only `dismissed` | read; create (`kind` from the list, `dismissed: false`) |
 | `usage/{date}` | read | read; write (`yyyy-MM-dd` id, `totalMins` 0..1440, <= 300 apps, optional `hourly`: exactly 24 whole numbers 0..120; older Kids builds omit it) |
 | `apps/{pkg}` | read | read; write `label` (<= 100), delete |
-| `linkTokens/{token}` | none | create with `childUid == auth.uid`, `expiresAt` in (now, now + 5 min], no `claimedBy`; read own (the child) or claimed (the parent); no update/delete |
+| `linkTokens/{token}` | none | create with `childUid == auth.uid`, `expiresAt` in (now, now + 15 min] for an 8-character link code (`^[0-9A-HJKMNP-TV-Z]{8}$`) or (now, now + 5 min] for a 16..128 character token, no `claimedBy`; read own (the child) or claimed (the parent); no update/delete |
 | `rateLimits/**`, anything else | none | none |
+
+**Linking phones that are apart.** The Kids phone shows the link code as a QR code and as text (`K7QM-2XPD`), and can
+send it to the parent with `https://vesper.dculus.com/l#<code>`. The code is in the URL fragment, so it never reaches
+the web server; the `/l` page loads no analytics. `web/public/.well-known/assetlinks.json` lets the parent app open the
+link itself (fingerprints as in `infra/gcp/terraform.tfvars`; update both together). The parent can also type the code.
+A link never claims by itself: the parent confirms first. Then both phones compare the 6-digit match code and the child
+taps Allow, as for a scan. 40 random bits are enough because guessing needs `claimLinkToken` (App Check, 30 calls per
+account per hour, failed ones included). An older parent app cannot read a new Kids app's QR code, so ship both together.
 
 Every client timestamp (`createdAt`, `decidedAt`, `ackAt`, `lastSeen`) must equal the server time (Block `createdAt`/`startedAt` and `focusEndsAt` are plain timestamps). The list contents of `usage.apps` and
 `blocks.apps` are only bounded by size (rules cannot iterate lists); readers must parse defensively.

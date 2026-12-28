@@ -6,6 +6,7 @@ import com.dculus.vesper.core.sync.FakeLinkTokenRepository
 import com.dculus.vesper.core.sync.LinkTokenRepository
 import com.dculus.vesper.core.sync.LinkTokenStatus
 import com.dculus.vesper.core.sync.LinkTokens
+import com.dculus.vesper.kids.monitoring.SavedLinkSession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
@@ -67,7 +68,8 @@ class KidsLinkViewModelTest {
     private fun TestScope.viewModel(
         repository: FakeLinkTokenRepository,
         auth: DeviceAuth = FakeAuth(),
-    ) = KidsLinkViewModel(repository, auth, clock())
+        store: MemoryPendingStore = MemoryPendingStore(),
+    ) = KidsLinkViewModel(repository, auth, clock(), store)
 
     @Test
     fun showsTheQrAndCountsDown() =
@@ -77,9 +79,9 @@ class KidsLinkViewModelTest {
             runCurrent()
             val waiting = assertIs<KidsLinkState.Waiting>(vm.state.value)
             assertEquals(LinkTokens.uri(repository.created.single().token), waiting.uri)
-            assertEquals("4:55", waiting.remaining)
+            assertEquals("14:55", waiting.remaining)
             advanceTimeBy(3_001)
-            assertEquals("4:52", assertIs<KidsLinkState.Waiting>(vm.state.value).remaining)
+            assertEquals("14:52", assertIs<KidsLinkState.Waiting>(vm.state.value).remaining)
             vm.stop()
         }
 
@@ -164,7 +166,7 @@ class KidsLinkViewModelTest {
                         }
                     }
                 }
-            val vm = KidsLinkViewModel(repository, FakeAuth(), clock())
+            val vm = KidsLinkViewModel(repository, FakeAuth(), clock(), MemoryPendingStore())
             advanceTimeBy(LinkTokens.TTL_MILLIS + 1_000)
             runCurrent()
             assertEquals(KidsLinkState.Claimed(backing.created.single().token), vm.state.value)
@@ -177,10 +179,61 @@ class KidsLinkViewModelTest {
     fun aFailedListenerOffersARetry() =
         runTest(dispatcher) {
             val repository = ShapedRepository(FakeLinkTokenRepository(clock())) { flow { error("permission denied") } }
-            val vm = KidsLinkViewModel(repository, FakeAuth(), clock())
+            val vm = KidsLinkViewModel(repository, FakeAuth(), clock(), MemoryPendingStore())
             runCurrent()
             assertEquals(KidsLinkState.Failed, vm.state.value)
             vm.stop()
+        }
+
+    @Test
+    fun aRestartShowsTheSameCode() =
+        runTest(dispatcher) {
+            val repository = FakeLinkTokenRepository(clock())
+            val store = MemoryPendingStore()
+            val before = viewModel(repository, store = store)
+            runCurrent()
+            val token = repository.created.single().token
+            before.stop()
+
+            val after = viewModel(repository, store = store)
+            runCurrent()
+            assertEquals(token, assertIs<KidsLinkState.Waiting>(after.state.value).token)
+            assertEquals(1, repository.created.size)
+            after.stop()
+        }
+
+    @Test
+    fun aClaimMadeWhileTheAppWasGoneIsNoticed() =
+        runTest(dispatcher) {
+            val repository = FakeLinkTokenRepository(clock())
+            val store = MemoryPendingStore()
+            val before = viewModel(repository, store = store)
+            runCurrent()
+            val token = repository.created.single().token
+            before.stop()
+            repository.claim(token)
+
+            val after = viewModel(repository, store = store)
+            runCurrent()
+            assertEquals(KidsLinkState.Claimed(token), after.state.value)
+            after.stop()
+        }
+
+    @Test
+    fun anExpiredOrForeignSavedCodeIsReplaced() =
+        runTest(dispatcher) {
+            val repository = FakeLinkTokenRepository(clock())
+            listOf(
+                SavedLinkSession("K7QM2XPD", START - 1, "child-uid"),
+                SavedLinkSession("K7QM2XPD", START + LinkTokens.TTL_MILLIS, "another-uid"),
+            ).forEach { saved ->
+                val store = MemoryPendingStore(session = saved)
+                val vm = viewModel(repository, store = store)
+                runCurrent()
+                assertNotEquals(saved.token, assertIs<KidsLinkState.Waiting>(vm.state.value).token)
+                assertEquals(repository.created.last().token, store.session?.token)
+                vm.stop()
+            }
         }
 
     private companion object {

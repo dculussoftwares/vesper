@@ -304,6 +304,31 @@ describe("pairing handshake", () => {
     });
   });
 
+  describe("link codes", () => {
+    it("claims an 8-character code", async () => {
+      const { parent, token } = await scene();
+      const short = "K7QM2XPD";
+      await db.collection("linkTokens").doc(short).set(await tokenDoc(token));
+      expect(await claim(asParent(parent, { token: short }))).toMatchObject({ model: "Pixel 7" });
+    });
+
+    it("rejects lower case and letters outside the alphabet (the apps normalise what is typed)", async () => {
+      const { parent } = await scene();
+      for (const bad of ["k7qm2xpd", "K7QM2XPO", "K7QM2XP", "K7QM-2XPD"]) {
+        expect(await code(claim(asParent(parent, { token: bad })))).toBe("invalid-argument");
+      }
+    });
+
+    it("counts wrong guesses against the rate limit", async () => {
+      const { parent, token } = await scene();
+      const { max } = claimLinkTokenConfig.rateLimit;
+      for (let i = 0; i < max; i++) {
+        expect(await code(claim(asParent(parent, { token: `ZZZZZZ${String(i).padStart(2, "0")}` })))).toBe("not-found");
+      }
+      expect(await code(claim(asParent(parent, { token })))).toBe("resource-exhausted");
+    });
+  });
+
   describe("input", () => {
     it("rejects unknown fields and malformed tokens", async () => {
       const { parent, token } = await scene();

@@ -235,7 +235,7 @@ private fun Failure(
     }
 }
 
-/** Only a failed connection or an unexpected error can work the second time; a dead code needs a new QR code. */
+/** Only a failed connection or an unexpected error can work the second time; a dead code needs a new one. */
 private fun LinkFailure.canRetry(): Boolean = this == LinkFailure.Network || this == LinkFailure.Other
 
 private fun LinkFailure.copy(): Pair<Int, Int> =
@@ -244,7 +244,11 @@ private fun LinkFailure.copy(): Pair<Int, Int> =
             R.string.link_confirm_expired_title to R.string.link_confirm_expired_body
         }
 
-        LinkFailure.Used, LinkFailure.Invalid, LinkFailure.NotClaimed -> {
+        LinkFailure.Invalid -> {
+            R.string.link_confirm_invalid_title to R.string.link_confirm_invalid_body
+        }
+
+        LinkFailure.Used, LinkFailure.NotClaimed -> {
             R.string.link_confirm_used_title to
                 R.string.link_confirm_used_body
         }
