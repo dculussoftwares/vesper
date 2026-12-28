@@ -9,14 +9,18 @@
     <string name="foreground_service_description">O Vesper Kids vê qual app está na sua tela para poder bloquear os apps que seu responsável escolheu. Ele nunca lê mensagens, senhas ou o que você digita. Nada é vendido, e é compartilhado só com o responsável que você vincular.</string>
 
     <!-- Link and consent -->
-    <string name="kids_link_title">Mostre isto a\nseu responsável</string>
-    <string name="kids_link_subtitle">É só escanear com o celular do responsável.</string>
+    <string name="kids_link_title">Vincule a\nseu responsável</string>
+    <string name="kids_link_subtitle">O responsável pode escanear, ou você envia o código.</string>
+    <string name="kids_link_code_label">Código de vínculo</string>
+    <string name="kids_link_send">Enviar ao responsável</string>
+    <string name="kids_link_share_text">Vincule meu celular no Vesper. Abra isto no seu celular: %1$s\nOu digite o código %2$s. Ele vale por 15 minutos.</string>
     <string name="kids_link_expires">O código expira em %1$s</string>
     <string name="kids_link_qr_description">QR code para o responsável escanear</string>
     <string name="kids_link_failed">Não foi possível gerar um código. Verifique a conexão e tente de novo.</string>
     <string name="kids_link_retry">Tentar de novo</string>
     <string name="kids_consent_heading">Deixar %1$s gerenciar\neste celular?</string>
     <string name="kids_consent_match">Confira se o celular de %1$s mostra</string>
+    <string name="kids_consent_call">Não estão juntos? Pergunte por uma ligação.</string>
     <string name="kids_consent_can_do">%1$s poderá</string>
     <string-array name="kids_consent_list">
         <item>Ver o tempo de tela e qual app está aberto</item>
@@ -25,7 +29,7 @@
         <item>Bloquear o celular na hora de estudar</item>
         <item>Responder aos seus pedidos de mais tempo</item>
     </string-array>
-    <string name="kids_consent_note">Você pode desvincular quando quiser por este app. %1$s recebe uma notificação se você fizer isso.</string>
+    <string name="kids_consent_note">Só permita se você conhece %1$s. Você pode desvincular quando quiser por este app. %1$s recebe uma notificação se você fizer isso.</string>
     <string name="kids_consent_allow">Permitir e vincular</string>
     <string name="kids_consent_cancel">Agora não</string>
     <string name="kids_linked_toast">Vínculo feito com %1$s</string>
@@ -34,7 +38,7 @@
     <string name="kids_ask_how_much">QUANTO TEMPO A MAIS?</string>
     <string name="kids_ask_sent">Pedido enviado para %1$s</string>
     <string name="kids_ask_sent_hint">Você recebe uma notificação quando chegar a resposta.</string>
-    <string name="kids_consent_expired">Este código expirou ou já foi usado. Mostre um novo QR code a seu responsável.</string>
+    <string name="kids_consent_expired">Este código expirou ou já foi usado. Mostre um novo código a seu responsável.</string>
     <string name="kids_consent_new_code">Mostrar um novo código</string>
     <string name="kids_consent_network">Não foi possível acessar o servidor. Verifique a conexão e tente de novo.</string>
     <string name="kids_consent_failed">Algo deu errado. Tente de novo.</string>

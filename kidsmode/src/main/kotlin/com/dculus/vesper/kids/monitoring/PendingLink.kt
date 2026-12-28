@@ -16,9 +16,20 @@ import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The token this phone is answering "Allow" for. Plain preferences so it survives the process dying mid-answer. */
+/** The link code this phone is showing, kept so a restart shows the same one. [uid] is the identity that made it. */
+data class SavedLinkSession(
+    val token: String,
+    val expiresAtMillis: Long,
+    val uid: String,
+)
+
+/** Linking state that must survive the process dying. Plain preferences for a synchronous write. */
 interface PendingLinkStore {
+    /** The token this phone is answering "Allow" for. */
     var token: String?
+
+    /** The unanswered link code, so leaving for a chat app to send it does not replace it. */
+    var session: SavedLinkSession?
 }
 
 @Singleton
@@ -36,8 +47,30 @@ internal class SharedPreferencesPendingLinkStore
                 prefs.edit().apply { if (value.isNullOrBlank()) remove(KEY) else putString(KEY, value) }.commit()
             }
 
+        override var session: SavedLinkSession?
+            get() {
+                val saved = prefs.getString(KEY_SESSION, null)?.takeIf { it.isNotBlank() } ?: return null
+                val uid = prefs.getString(KEY_SESSION_UID, null) ?: return null
+                return SavedLinkSession(saved, prefs.getLong(KEY_SESSION_EXPIRES, 0), uid)
+            }
+            set(value) {
+                val edit = prefs.edit()
+                if (value == null) {
+                    edit.remove(KEY_SESSION).remove(KEY_SESSION_UID).remove(KEY_SESSION_EXPIRES)
+                } else {
+                    edit
+                        .putString(KEY_SESSION, value.token)
+                        .putString(KEY_SESSION_UID, value.uid)
+                        .putLong(KEY_SESSION_EXPIRES, value.expiresAtMillis)
+                }
+                edit.commit()
+            }
+
         private companion object {
             const val KEY = "pending_token"
+            const val KEY_SESSION = "session_token"
+            const val KEY_SESSION_UID = "session_uid"
+            const val KEY_SESSION_EXPIRES = "session_expires"
         }
     }
 
@@ -75,6 +108,11 @@ class PendingLink
             store.token = null
         }
 
+        /** The link code has been answered or given up: the next Link screen makes a new one. */
+        fun forgetSession() {
+            store.session = null
+        }
+
         /** True when an interrupted link was finished: this phone is linked now. */
         @Suppress("TooGenericExceptionCaught")
         suspend fun recover(): Boolean {
@@ -93,12 +131,14 @@ class PendingLink
                             linkStore.deviceId = result.deviceId
                             linkStore.parentName = result.parentName.ifBlank { null } ?: DEFAULT_PARENT
                             clear()
+                            forgetSession()
                             monitoring.sync()
                             true
                         }
 
                         ApproveOutcome.Declined -> {
                             clear()
+                            forgetSession()
                             false
                         }
 

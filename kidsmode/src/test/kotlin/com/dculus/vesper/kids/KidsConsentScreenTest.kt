@@ -42,9 +42,12 @@ class KidsConsentScreenTest {
         composeRule.onNodeWithText("Asha will be able to").assertIsDisplayed()
         composeRule.onNodeWithText("Lock the phone for study time").assertIsDisplayed()
         composeRule.onNodeWithText("Answer your requests for more time").assertIsDisplayed()
+        composeRule.onNodeWithText("Not together? Ask them on a call.").assertIsDisplayed()
         composeRule
-            .onNodeWithText("You can unlink anytime from this app. Asha gets a notification if you do.")
-            .assertIsDisplayed()
+            .onNodeWithText(
+                "Only allow this if you know Asha. You can unlink anytime from this app. " +
+                    "Asha gets a notification if you do.",
+            ).assertIsDisplayed()
     }
 
     @Test

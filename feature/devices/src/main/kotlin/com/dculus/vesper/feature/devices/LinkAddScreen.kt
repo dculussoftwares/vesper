@@ -33,6 +33,7 @@ import com.dculus.vesper.core.ui.theme.v5NavigationBarPadding
 import com.dculus.vesper.core.ui.theme.v5StatusBarPadding
 
 internal const val LINK_ADD_SCAN_TAG = "link_add_scan"
+internal const val LINK_ADD_ENTER_TAG = "link_add_enter"
 internal const val LINK_ADD_SIGN_IN_TAG = "link_add_sign_in"
 internal const val LINK_ADD_GET_KIDS_TAG = "link_add_get_kids"
 internal const val LINK_BACK_TAG = "link_back"
@@ -41,6 +42,7 @@ internal const val LINK_BACK_TAG = "link_back"
 internal fun LinkAddRoute(
     onBack: () -> Unit,
     onScan: () -> Unit,
+    onEnterCode: () -> Unit,
     onSignIn: () -> Unit,
     viewModel: LinkAddViewModel,
 ) {
@@ -50,6 +52,7 @@ internal fun LinkAddRoute(
         state = state,
         onBack = onBack,
         onScan = onScan,
+        onEnterCode = onEnterCode,
         onSignIn = onSignIn,
         onGetKids = { openKidsListing(context) },
     )
@@ -62,6 +65,7 @@ internal fun LinkAddScreen(
     onScan: () -> Unit,
     onSignIn: () -> Unit,
     onGetKids: () -> Unit = {},
+    onEnterCode: () -> Unit = {},
 ) {
     V5Screen(darkContent = false) {
         val colors = VesperTheme.colors
@@ -85,8 +89,8 @@ internal fun LinkAddScreen(
                 }
 
                 LinkAddState.SignedOut -> {
-                    Title(stringResource(R.string.link_signin_title))
-                    Body(stringResource(R.string.link_signin_body))
+                    LinkTitle(stringResource(R.string.link_signin_title))
+                    LinkBody(stringResource(R.string.link_signin_body))
                     PillButton(
                         text = stringResource(R.string.link_signin_cta),
                         onClick = onSignIn,
@@ -95,32 +99,20 @@ internal fun LinkAddScreen(
                 }
 
                 LinkAddState.SignedIn -> {
-                    Title(stringResource(R.string.link_add_heading))
-                    Body(stringResource(R.string.link_add_body))
-                    V5Card(
-                        modifier = Modifier.fillMaxWidth().testTag(LINK_ADD_SCAN_TAG),
+                    LinkTitle(stringResource(R.string.link_add_heading))
+                    LinkBody(stringResource(R.string.link_add_body))
+                    Option(
+                        title = stringResource(R.string.link_add_scan_title),
+                        subtitle = stringResource(R.string.link_add_scan_subtitle),
                         onClick = onScan,
-                        onClickLabel = stringResource(R.string.link_add_scan_title),
-                    ) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(
-                                    stringResource(R.string.link_add_scan_title),
-                                    style = VesperTheme.type.body.copy(fontSize = 17.sp),
-                                    color = colors.ink,
-                                )
-                                Text(
-                                    stringResource(R.string.link_add_scan_subtitle),
-                                    style = VesperTheme.type.body.copy(fontSize = 13.sp),
-                                    color = colors.textSecondary,
-                                )
-                            }
-                            Icon(V5Icons.arrow, contentDescription = null, tint = colors.ink)
-                        }
-                    }
+                        modifier = Modifier.testTag(LINK_ADD_SCAN_TAG),
+                    )
+                    Option(
+                        title = stringResource(R.string.link_add_enter_title),
+                        subtitle = stringResource(R.string.link_add_enter_subtitle),
+                        onClick = onEnterCode,
+                        modifier = Modifier.testTag(LINK_ADD_ENTER_TAG),
+                    )
                     PillButton(
                         text = stringResource(R.string.link_get_kids),
                         onClick = onGetKids,
@@ -135,7 +127,29 @@ internal fun LinkAddScreen(
 }
 
 @Composable
-private fun Title(text: String) {
+private fun Option(
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = VesperTheme.colors
+    V5Card(modifier = modifier.fillMaxWidth(), onClick = onClick, onClickLabel = title) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, style = VesperTheme.type.body.copy(fontSize = 17.sp), color = colors.ink)
+                Text(subtitle, style = VesperTheme.type.body.copy(fontSize = 13.sp), color = colors.textSecondary)
+            }
+            Icon(V5Icons.arrow, contentDescription = null, tint = colors.ink)
+        }
+    }
+}
+
+@Composable
+internal fun LinkTitle(text: String) {
     Text(
         text,
         style = VesperTheme.type.headline.copy(fontSize = 34.sp),
@@ -145,6 +159,6 @@ private fun Title(text: String) {
 }
 
 @Composable
-private fun Body(text: String) {
+internal fun LinkBody(text: String) {
     Text(text, style = VesperTheme.type.body.copy(fontSize = 15.sp), color = VesperTheme.colors.textSecondary)
 }

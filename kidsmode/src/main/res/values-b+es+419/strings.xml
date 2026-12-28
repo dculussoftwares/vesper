@@ -7,8 +7,11 @@
     <string name="kids_perms_disclosure_title">Vesper Kids usa el servicio de Accesibilidad</string>
     <string name="kids_battery_strong">Muy recomendado en este teléfono: sin esto, Android puede detener el bloqueo en segundo plano.</string>
     <string name="foreground_service_description">Vesper Kids ve qué app está en tu pantalla para poder bloquear las apps que eligió tu papá o mamá. Nunca lee mensajes, contraseñas ni lo que escribes. No se vende nada, y solo se comparte con el papá o la mamá que vincules.</string>
-    <string name="kids_link_title">Muéstrale esto a\ntu papá o mamá</string>
-    <string name="kids_link_subtitle">Se escanea desde su teléfono.</string>
+    <string name="kids_link_title">Vincúlalo con\ntu papá o mamá</string>
+    <string name="kids_link_subtitle">Se puede escanear, o puedes enviar el código.</string>
+    <string name="kids_link_code_label">Código de vínculo</string>
+    <string name="kids_link_send">Enviar a mi papá o mamá</string>
+    <string name="kids_link_share_text">Vincula mi teléfono en Vesper. Abre esto en tu teléfono: %1$s\nO ingresa el código %2$s. Funciona durante 15 minutos.</string>
     <string name="kids_link_expires">El código vence en %1$s</string>
     <string name="kids_link_qr_description">Código QR para que lo escanee tu papá o mamá</string>
     <string name="kids_link_failed">No se pudo obtener un código. Revisa la conexión e inténtalo de nuevo.</string>
@@ -16,6 +19,7 @@
     <!-- Consent -->
     <string name="kids_consent_heading">¿Dejar que %1$s\nadministre este teléfono?</string>
     <string name="kids_consent_match">Revisa que el teléfono de %1$s muestre</string>
+    <string name="kids_consent_call">¿No están juntos? Pregunta en una llamada.</string>
     <string name="kids_consent_can_do">Con esto, %1$s podrá</string>
     <string-array name="kids_consent_list">
         <item>Ver el tiempo de pantalla y qué app está abierta</item>
@@ -24,7 +28,7 @@
         <item>Bloquear el teléfono para estudiar</item>
         <item>Responder tus solicitudes de más tiempo</item>
     </string-array>
-    <string name="kids_consent_note">Puedes desvincular cuando quieras desde esta app. Si lo haces, %1$s recibe una notificación.</string>
+    <string name="kids_consent_note">Permítelo solo si conoces a %1$s. Puedes desvincular cuando quieras desde esta app. Si lo haces, %1$s recibe una notificación.</string>
     <string name="kids_consent_allow">Permitir y vincular</string>
     <string name="kids_consent_cancel">Ahora no</string>
     <string name="kids_linked_toast">Se vinculó con %1$s</string>
@@ -34,7 +38,7 @@
     <string name="kids_ask_how_much">¿CUÁNTO MÁS?</string>
     <string name="kids_ask_sent">Solicitud enviada a %1$s</string>
     <string name="kids_ask_sent_hint">Recibirás una notificación cuando respondan.</string>
-    <string name="kids_consent_expired">Este código venció o ya se usó. Muéstrale un código QR nuevo a tu papá o mamá.</string>
+    <string name="kids_consent_expired">Este código venció o ya se usó. Muéstrale un código nuevo a tu papá o mamá.</string>
     <string name="kids_consent_new_code">Mostrar un código nuevo</string>
     <string name="kids_consent_network">No se pudo conectar con el servidor. Revisa la conexión e inténtalo de nuevo.</string>
     <string name="kids_consent_failed">Algo salió mal. Inténtalo de nuevo.</string>

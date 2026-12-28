@@ -667,6 +667,19 @@ describe('linkTokens', () => {
   it('rejects expiry more than 5 minutes ahead', async () => {
     await assertFails(setDoc(doc(childDb(), path), tokenDoc({ expiresAt: inMinutes(10) })));
   });
+  it('an 8-character link code may live 15 minutes, not longer', async () => {
+    await assertFails(setDoc(doc(childDb(), 'linkTokens/K7QM2XPD'), tokenDoc({ expiresAt: inMinutes(16) })));
+    await assertSucceeds(setDoc(doc(childDb(), 'linkTokens/K7QM2XPD'), tokenDoc({ expiresAt: inMinutes(14) })));
+  });
+  it('rejects link codes with other lengths or letters', async () => {
+    for (const id of ['K7QM2XP', 'K7QM2XPDA', 'k7qm2xpd', 'K7QM2XPI', 'K7QM2XPL', 'K7QM2XPO', 'K7QM2XPU']) {
+      await assertFails(setDoc(doc(childDb(), `linkTokens/${id}`), tokenDoc()));
+    }
+  });
+  it('a child cannot overwrite a link code that exists', async () => {
+    await assertSucceeds(setDoc(doc(childDb(), 'linkTokens/K7QM2XPD'), tokenDoc()));
+    await assertFails(setDoc(doc(childDb(OTHER_CHILD), 'linkTokens/K7QM2XPD'), tokenDoc({ childUid: OTHER_CHILD })));
+  });
   it('rejects an already expired token', async () => {
     await assertFails(setDoc(doc(childDb(), path), tokenDoc({ expiresAt: inMinutes(-1) })));
   });

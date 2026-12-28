@@ -37,7 +37,9 @@ class LinkConfirmScreenTest {
     fun waitingShowsTheCodeInGroupsTheNameFieldAndTheNote() {
         show(LinkConfirmState.Waiting("482913"))
         composeRule.onNodeWithText("Do the codes\nmatch?").assertIsDisplayed()
-        composeRule.onNodeWithText("Your child's phone shows the same six digits.").assertIsDisplayed()
+        composeRule
+            .onNodeWithText("Your child's phone shows the same six digits. Not together? Call them and compare.")
+            .assertIsDisplayed()
         composeRule.onNodeWithContentDescription("4 8 2 9 1 3").assertIsDisplayed()
         composeRule.onNodeWithText("Name this phone").assertIsDisplayed()
         composeRule.onNodeWithTag(LINK_CONFIRM_NAME_TAG).assertIsDisplayed()
@@ -76,6 +78,13 @@ class LinkConfirmScreenTest {
     fun anExpiredCodeSaysSoAndOffersNoRetry() {
         show(LinkConfirmState.Failed(LinkFailure.Expired))
         composeRule.onNodeWithText("That code ran out").assertIsDisplayed()
+        composeRule.onNodeWithTag(LINK_CONFIRM_RETRY_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun aMistypedCodeAsksToCheckIt() {
+        show(LinkConfirmState.Failed(LinkFailure.Invalid))
+        composeRule.onNodeWithText("That code didn't work").assertIsDisplayed()
         composeRule.onNodeWithTag(LINK_CONFIRM_RETRY_TAG).assertDoesNotExist()
     }
 

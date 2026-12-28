@@ -7,6 +7,8 @@ import com.dculus.vesper.core.sync.LinkSession
 import com.dculus.vesper.core.sync.LinkTokenRepository
 import com.dculus.vesper.core.sync.LinkTokenStatus
 import com.dculus.vesper.core.sync.LinkTokens
+import com.dculus.vesper.kids.monitoring.PendingLinkStore
+import com.dculus.vesper.kids.monitoring.SavedLinkSession
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -32,11 +34,14 @@ sealed interface KidsLinkState {
     /** Publishing the first token. */
     data object Loading : KidsLinkState
 
-    /** The QR holds [uri]; [remaining] is the countdown text (`4:52`). */
+    /** The link code is [token]; [remaining] is the countdown text (`14:52`). */
     data class Waiting(
-        val uri: String,
+        val token: String,
         val remaining: String,
-    ) : KidsLinkState
+    ) : KidsLinkState {
+        /** What the QR code holds. */
+        val uri: String get() = LinkTokens.uri(token)
+    }
 
     /** No token could be published (offline); the screen offers a retry. */
     data object Failed : KidsLinkState
@@ -53,11 +58,14 @@ private sealed interface Outcome {
     ) : Outcome
 
     data object Claimed : Outcome
+
+    data object Closed : Outcome
 }
 
 /**
- * Keeps a fresh one-time token on screen: publishes it, counts down, replaces it when it expires and
- * reports [KidsLinkState.Claimed] as soon as the token doc is claimed.
+ * Keeps a one-time link code on screen: publishes it, counts down, replaces it when it expires and reports
+ * [KidsLinkState.Claimed] as soon as the token doc is claimed. The code is saved, so the same one comes back if the
+ * process dies while the child is sending it from another app.
  */
 @HiltViewModel
 class KidsLinkViewModel
@@ -66,6 +74,7 @@ class KidsLinkViewModel
         private val tokens: LinkTokenRepository,
         private val deviceAuth: DeviceAuth,
         private val clock: Clock,
+        private val store: PendingLinkStore,
     ) : ViewModel() {
         private val _state = MutableStateFlow<KidsLinkState>(KidsLinkState.Loading)
         val state: StateFlow<KidsLinkState> = _state.asStateFlow()
@@ -109,15 +118,24 @@ class KidsLinkViewModel
             ) {
                 // The token listener failed (denied, lost): the claim cannot be seen, so offer a retry.
                 Timber.w(e, "Watching the link token failed")
+                // A saved code that can no longer be read would fail again: the retry makes a new one.
+                store.session = null
                 false
             }
 
         private suspend fun publish(): LinkSession? {
             val uid = deviceAuth.ensureSignedIn() ?: return null
-            return tokens.create(uid)
+            // A saved code is still watched, so a claim made while this app was gone is noticed.
+            val saved = store.session?.takeIf { it.uid == uid && it.expiresAtMillis > clock.millis() }
+            return saved?.let { LinkSession(it.token, code = "", it.expiresAtMillis) } ?: create(uid)
         }
 
-        /** True when [session] was claimed, false when it ran out. */
+        private suspend fun create(uid: String): LinkSession? {
+            store.session = null
+            return tokens.create(uid)?.also { store.session = SavedLinkSession(it.token, it.expiresAtMillis, uid) }
+        }
+
+        /** True when [session] was claimed, false when it ran out or was already answered. */
         private suspend fun watch(session: LinkSession): Boolean {
             val ticks: Flow<Outcome> =
                 flow {
@@ -131,23 +149,24 @@ class KidsLinkViewModel
             val claims: Flow<Outcome> =
                 tokens
                     .observe(session.token)
-                    .filter { it == LinkTokenStatus.CLAIMED }
-                    .map { Outcome.Claimed }
+                    .filter { it != LinkTokenStatus.OPEN }
+                    .map { if (it == LinkTokenStatus.CLAIMED) Outcome.Claimed else Outcome.Closed }
             val last =
                 merge(ticks, claims)
                     .onEach { outcome ->
                         if (outcome is Outcome.Tick) {
                             _state.value =
                                 KidsLinkState.Waiting(
-                                    LinkTokens.uri(session.token),
+                                    session.token,
                                     LinkTokens.formatRemaining(outcome.millisLeft),
                                 )
                         }
-                    }.first { (it is Outcome.Tick && it.millisLeft <= 0) || it is Outcome.Claimed }
+                    }.first { (it is Outcome.Tick && it.millisLeft <= 0) || it !is Outcome.Tick }
             // A phone that slept past the deadline may wake with the expiry tick before the claim snapshot: the parent
             // can only claim in time (the function checks), so a claim that shows up shortly after is still valid.
-            val claimed = last is Outcome.Claimed || wasClaimedJustAfterExpiry(session)
-            if (claimed) _state.value = KidsLinkState.Claimed(session.token)
+            val claimed =
+                last is Outcome.Claimed || (last is Outcome.Tick && wasClaimedJustAfterExpiry(session))
+            if (claimed) _state.value = KidsLinkState.Claimed(session.token) else store.session = null
             return claimed
         }
 

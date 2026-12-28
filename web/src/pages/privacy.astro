@@ -10,7 +10,7 @@ import { CONTACT_EMAIL } from "../lib/site";
 >
   <section class="wrap policy-head" aria-labelledby="policy-title">
     <h1 id="policy-title">Privacy policy</h1>
-    <p class="muted">Vesper and Vesper Kids. Last updated: 27 December 2026.</p>
+    <p class="muted">Vesper and Vesper Kids. Last updated: 28 December 2026.</p>
     <ul class="short" aria-label="The short version">
       <li>No ads, no advertising ID, never sold. The app shares anonymous stats only if you say yes; this website uses
         Google Analytics, with no advertising features.</li>
@@ -66,7 +66,7 @@ import { CONTACT_EMAIL } from "../lib/site";
       <li><strong>Notification token:</strong> a push token for each parent phone, used to deliver notifications
         (Firebase Cloud Messaging).</li>
       <li><strong>Link codes:</strong> a short-lived code and the child phone's model, used once to link the phones.
-        They are valid for five minutes and are then deleted automatically; deletion can take up to a day after expiry.</li>
+        They are valid for at most 15 minutes and are then deleted automatically; deletion can take up to a day after expiry. If you send a link code to your parent, it goes through the messaging app you choose.</li>
       <li><strong>QR scanner:</strong> when you scan a link code, Google's ML Kit reads it on your phone. Camera images
         are not sent anywhere. ML Kit sends Google technical data about the scanner, such as the phone's model, the app
         version, device or installation identifiers, and how well it performed.</li>
@@ -143,7 +143,7 @@ import { CONTACT_EMAIL } from "../lib/site";
     <h2 id="how-long-we-keep-it">How long we keep it</h2>
     <p>Anonymous stats cannot be linked to you or your account, so they are not removed with an account; turning
       stats off stops them and resets the random IDs on your phone. Account and device data is kept until you delete it: unlinking a phone deletes that phone's data, and deleting
-      your account deletes everything stored with it. Link codes stop working after five minutes and are deleted automatically, which can take up to a day. Firebase
+      your account deletes everything stored with it. Link codes stop working after at most 15 minutes and are deleted automatically, which can take up to a day. Firebase
       may keep short-lived technical logs and backups for a limited period before they are overwritten.</p>
 
     <h2 id="deleting-your-data">Deleting your data</h2>

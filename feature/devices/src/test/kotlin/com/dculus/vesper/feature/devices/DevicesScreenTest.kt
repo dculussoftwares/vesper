@@ -73,7 +73,7 @@ class DevicesScreenTest {
         composeRule.onNodeWithText("THIS PHONE · PIXEL 8 · PARENT · 1 LINKED").assertIsDisplayed()
         composeRule
             .onNodeWithText(
-                "Install Vesper Kids on their phone. It shows a code, and you scan it from here.",
+                "Install Vesper Kids on their phone. It shows a code. Scan it or enter it here.",
             ).assertExists()
         composeRule.onRoot().captureRoboImage("src/test/screenshots/DevicesOnline.png")
     }

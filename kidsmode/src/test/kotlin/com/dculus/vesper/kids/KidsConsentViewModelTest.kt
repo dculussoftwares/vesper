@@ -7,6 +7,7 @@ import com.dculus.vesper.core.sync.FakeLinkHandshakeRepository
 import com.dculus.vesper.core.sync.LinkFailure
 import com.dculus.vesper.kids.monitoring.MonitoringControl
 import com.dculus.vesper.kids.monitoring.ParentLinkStore
+import com.dculus.vesper.kids.monitoring.SavedLinkSession
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -140,6 +141,7 @@ class KidsConsentViewModelTest {
         runTest(dispatcher) {
             handshake.pushConsent(ConsentInfo("482913", "Asha"))
             handshake.answerResult = ApproveOutcome.Declined
+            pending.session = SavedLinkSession(TOKEN, 0, "anon-uid")
             val vm = viewModel()
             runCurrent()
 
@@ -149,6 +151,7 @@ class KidsConsentViewModelTest {
             assertEquals(listOf(TOKEN to false), handshake.answers)
             assertEquals(ConsentOutcome.ShowNewCode, vm.state.value.outcome)
             assertNull(store.parentName)
+            assertNull(pending.session)
             assertEquals(0, control.syncs)
         }
 
