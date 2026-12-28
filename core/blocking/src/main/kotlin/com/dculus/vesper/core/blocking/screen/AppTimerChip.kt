@@ -584,9 +584,7 @@ internal class AppTimerChip(
                 gravity = Gravity.TOP or Gravity.LEFT
                 x = 0
                 y = dockY ?: (statusBarHeight() + (screenHeight() * TOP_SHARE).toInt())
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                }
+                drawIntoCutout()
             }
 
     private fun screenWidth(): Int =

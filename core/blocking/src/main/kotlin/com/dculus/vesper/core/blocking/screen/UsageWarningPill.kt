@@ -124,9 +124,7 @@ internal class UsageWarningPill(
                     WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT,
             ).apply {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-                }
+                drawIntoCutout()
                 // From Android 12 touches only pass through an app overlay at most this opaque; an accessibility
                 // overlay is trusted and needs no cap.
                 if (surface.windowType == WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY &&
