@@ -55,4 +55,11 @@ class LinkCodeParserTest {
         assertNull(LinkCodeParser.parseToken("not a url at all"))
         assertNull(LinkCodeParser.parseToken("vesper://link?t=$linkId#frag with space"))
     }
+
+    @Test
+    fun aPastedMessageYieldsTheCode() {
+        val message = "Open this: https://vesper.dculus.com/l#K7QM2XPD\nOr enter the code K7QM-2XPD."
+        assertEquals("K7QM2XPD", LinkCodeParser.codeFromInput(message))
+        assertNull(LinkCodeParser.codeFromInput("hello there"))
+    }
 }

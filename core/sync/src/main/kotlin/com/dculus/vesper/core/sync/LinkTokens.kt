@@ -1,5 +1,6 @@
 package com.dculus.vesper.core.sync
 
+import java.net.URI
 import java.security.SecureRandom
 import java.util.Locale
 
@@ -18,7 +19,9 @@ object LinkTokens {
     private const val ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
     const val LINK_CODE_LENGTH = 8
     private const val LINK_CODE_GROUP = 4
-    private const val WEB_PREFIX = "https://vesper.dculus.com/l#"
+    private const val WEB_HOST = "vesper.dculus.com"
+    private const val WEB_PATH = "/l"
+    private const val WEB_PREFIX = "https://$WEB_HOST$WEB_PATH#"
     private const val CODE_DIGITS = 6
     private const val CODE_BOUND = 1_000_000
     private const val SCHEME_PREFIX = "vesper://link?t="
@@ -65,13 +68,15 @@ object LinkTokens {
     /** The web link the Kids phone sends. The code is in the fragment, so it never reaches the web server. */
     fun webLink(token: String): String = "$WEB_PREFIX$token"
 
-    /** The token inside a [webLink], or null for anything else. */
-    fun tokenFromWebLink(link: String): String? =
-        link
-            .trim()
-            .takeIf { it.startsWith(WEB_PREFIX) }
-            ?.removePrefix(WEB_PREFIX)
-            ?.let(::normalizeLinkCode)
+    /**
+     * The token inside a [webLink], or null for anything else. A query string is ignored: some apps add tracking
+     * parameters to the links they pass on.
+     */
+    fun tokenFromWebLink(link: String): String? {
+        val uri = runCatching { URI(link.trim()) }.getOrNull() ?: return null
+        val ours = uri.scheme == "https" && uri.rawAuthority == WEB_HOST && uri.rawPath == WEB_PATH
+        return if (ours) uri.rawFragment?.let(::normalizeLinkCode) else null
+    }
 
     /**
      * A typed or pasted link code in its stored form, or null when it cannot be one. Case, spaces and hyphens are

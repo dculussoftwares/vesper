@@ -83,7 +83,12 @@ internal fun LinkEnterScreen(
                 V5TextField(
                     value = input,
                     onValueChange = {
-                        input = it.take(MAX_INPUT_LENGTH)
+                        // A pasted link or message becomes its code before the length limit could cut it off.
+                        input =
+                            LinkCodeParser
+                                .codeFromInput(it)
+                                ?.takeIf { _ -> it.length > MAX_INPUT_LENGTH }
+                                ?.let(LinkTokens::formatLinkCode) ?: it.take(MAX_INPUT_LENGTH)
                         invalid = false
                     },
                     placeholder = stringResource(R.string.link_enter_label),

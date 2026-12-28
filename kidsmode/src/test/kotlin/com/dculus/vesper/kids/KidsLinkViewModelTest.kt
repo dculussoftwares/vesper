@@ -117,6 +117,20 @@ class KidsLinkViewModelTest {
         }
 
     @Test
+    fun aCodeAnsweredElsewhereIsReplaced() =
+        runTest(dispatcher) {
+            val repository = FakeLinkTokenRepository(clock())
+            val vm = viewModel(repository)
+            runCurrent()
+            val first = repository.created.single().token
+            repository.close(first)
+            runCurrent()
+            assertNotEquals(first, repository.created.last().token)
+            assertIs<KidsLinkState.Waiting>(vm.state.value)
+            vm.stop()
+        }
+
+    @Test
     fun failureOffersARetryThatWorks() =
         runTest(dispatcher) {
             val repository = FakeLinkTokenRepository(clock()).apply { failCreate = true }

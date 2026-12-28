@@ -58,6 +58,8 @@ private sealed interface Outcome {
     ) : Outcome
 
     data object Claimed : Outcome
+
+    data object Closed : Outcome
 }
 
 /**
@@ -133,7 +135,7 @@ class KidsLinkViewModel
             return tokens.create(uid)?.also { store.session = SavedLinkSession(it.token, it.expiresAtMillis, uid) }
         }
 
-        /** True when [session] was claimed, false when it ran out. */
+        /** True when [session] was claimed, false when it ran out or was already answered. */
         private suspend fun watch(session: LinkSession): Boolean {
             val ticks: Flow<Outcome> =
                 flow {
@@ -147,8 +149,8 @@ class KidsLinkViewModel
             val claims: Flow<Outcome> =
                 tokens
                     .observe(session.token)
-                    .filter { it == LinkTokenStatus.CLAIMED }
-                    .map { Outcome.Claimed }
+                    .filter { it != LinkTokenStatus.OPEN }
+                    .map { if (it == LinkTokenStatus.CLAIMED) Outcome.Claimed else Outcome.Closed }
             val last =
                 merge(ticks, claims)
                     .onEach { outcome ->
@@ -159,10 +161,11 @@ class KidsLinkViewModel
                                     LinkTokens.formatRemaining(outcome.millisLeft),
                                 )
                         }
-                    }.first { (it is Outcome.Tick && it.millisLeft <= 0) || it is Outcome.Claimed }
+                    }.first { (it is Outcome.Tick && it.millisLeft <= 0) || it !is Outcome.Tick }
             // A phone that slept past the deadline may wake with the expiry tick before the claim snapshot: the parent
             // can only claim in time (the function checks), so a claim that shows up shortly after is still valid.
-            val claimed = last is Outcome.Claimed || wasClaimedJustAfterExpiry(session)
+            val claimed =
+                last is Outcome.Claimed || (last is Outcome.Tick && wasClaimedJustAfterExpiry(session))
             if (claimed) _state.value = KidsLinkState.Claimed(session.token) else store.session = null
             return claimed
         }

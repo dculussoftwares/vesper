@@ -32,6 +32,13 @@ class LinkTokensTest {
     }
 
     @Test
+    fun webLinkWithAQueryStringStillReads() {
+        assertEquals("K7QM2XPD", LinkTokens.tokenFromWebLink("https://vesper.dculus.com/l?fbclid=abc#K7QM-2XPD"))
+        assertNull(LinkTokens.tokenFromWebLink("https://vesper.dculus.com/other#K7QM2XPD"))
+        assertNull(LinkTokens.tokenFromWebLink("https://evil@vesper.dculus.com/l#K7QM2XPD"))
+    }
+
+    @Test
     fun olderTokensStillScan() {
         val old = "abcdefghijklmnopqrstuv"
         assertEquals(old, LinkTokens.tokenFrom(LinkTokens.uri(old)))

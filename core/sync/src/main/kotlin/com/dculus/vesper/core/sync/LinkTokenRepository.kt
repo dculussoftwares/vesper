@@ -25,7 +25,13 @@ data class LinkSession(
 )
 
 /** Where a token is in its life, as far as the Kids phone can see. */
-enum class LinkTokenStatus { OPEN, CLAIMED }
+enum class LinkTokenStatus {
+    OPEN,
+    CLAIMED,
+
+    /** Already answered (linked, declined or withdrawn by the parent): this code cannot be used again. */
+    CLOSED,
+}
 
 /** The Kids side of pairing: publish a one-time token and watch for the parent claiming it. */
 interface LinkTokenRepository {
@@ -94,7 +100,11 @@ internal class FirebaseLinkTokenRepository(
 
     private fun DocumentSnapshot.toStatus(): LinkTokenStatus {
         val open = !exists() || (getString("status") == "open" && get("claimedBy") == null)
-        return if (open) LinkTokenStatus.OPEN else LinkTokenStatus.CLAIMED
+        return when {
+            open -> LinkTokenStatus.OPEN
+            getString("status") == "claimed" -> LinkTokenStatus.CLAIMED
+            else -> LinkTokenStatus.CLOSED
+        }
     }
 
     private companion object {
@@ -142,6 +152,11 @@ class FakeLinkTokenRepository(
     /** Simulates the parent claiming [token]. */
     fun claim(token: String) {
         flowFor(token).value = LinkTokenStatus.CLAIMED
+    }
+
+    /** Simulates [token] having been answered: linked, declined or withdrawn. */
+    fun close(token: String) {
+        flowFor(token).value = LinkTokenStatus.CLOSED
     }
 
     private fun flowFor(token: String) = statuses.getOrPut(token) { MutableStateFlow(LinkTokenStatus.OPEN) }

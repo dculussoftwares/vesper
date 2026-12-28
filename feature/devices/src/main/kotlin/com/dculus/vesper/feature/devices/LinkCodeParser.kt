@@ -25,4 +25,9 @@ internal object LinkCodeParser {
         // An 8-character link code is taken as written; anything longer is an older token.
         return token?.takeIf { LinkTokens.normalizeLinkCode(it) == it || TOKEN.matches(it) }
     }
+
+    /** What was typed or pasted as a link code: the code itself, the web link, or the whole shared message. */
+    fun codeFromInput(input: String): String? =
+        LinkTokens.normalizeLinkCode(input)
+            ?: input.split(Regex("\\s+")).firstNotNullOfOrNull(LinkTokens::tokenFromWebLink)
 }
