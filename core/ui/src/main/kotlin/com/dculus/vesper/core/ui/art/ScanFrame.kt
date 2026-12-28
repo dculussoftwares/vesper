@@ -3,6 +3,9 @@
 package com.dculus.vesper.core.ui.art
 
 import android.graphics.BlurMaskFilter
+import android.graphics.Paint.ANTI_ALIAS_FLAG
+import android.graphics.Paint.DITHER_FLAG
+import android.graphics.Paint.FILTER_BITMAP_FLAG
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -18,12 +21,12 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
@@ -113,15 +116,13 @@ private fun DrawScope.drawScanLine(
     val width = size.width - 2 * left
     val top = fraction * size.height
     drawIntoCanvas { canvas ->
+        // The flags Compose's own Paint() starts with, so the glow renders as before.
         val paint =
-            Paint().apply {
-                asFrameworkPaint().apply {
-                    isAntiAlias = true
-                    color = glow.toArgb()
-                    maskFilter = BlurMaskFilter(GLOW_BLUR * dp, BlurMaskFilter.Blur.NORMAL)
-                }
+            android.graphics.Paint(ANTI_ALIAS_FLAG or DITHER_FLAG or FILTER_BITMAP_FLAG).apply {
+                color = glow.toArgb()
+                maskFilter = BlurMaskFilter(GLOW_BLUR * dp, BlurMaskFilter.Blur.NORMAL)
             }
-        canvas.drawRect(left, top, left + width, top + LINE_HEIGHT * dp, paint)
+        canvas.nativeCanvas.drawRect(left, top, left + width, top + LINE_HEIGHT * dp, paint)
     }
     drawRect(
         brush =
