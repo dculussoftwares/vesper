@@ -60,6 +60,7 @@ class LinkCodeParserTest {
     fun aPastedMessageYieldsTheCode() {
         val message = "Open this: https://vesper.dculus.com/l#K7QM2XPD\nOr enter the code K7QM-2XPD."
         assertEquals("K7QM2XPD", LinkCodeParser.codeFromInput(message))
+        assertEquals("K7QM2XPD", LinkCodeParser.codeFromInput("Or enter the code K7QM-2XPD."))
         assertNull(LinkCodeParser.codeFromInput("hello there"))
     }
 }

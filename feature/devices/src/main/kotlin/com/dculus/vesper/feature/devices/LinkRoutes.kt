@@ -35,15 +35,16 @@ fun NavGraphBuilder.linkEnterScreen(
  * when there is no account yet.
  */
 fun NavGraphBuilder.linkRequestScreen(
-    onDismiss: () -> Unit,
+    onDismiss: (token: String) -> Unit,
     onContinue: (token: String) -> Unit,
     onSignIn: () -> Unit,
     viewModelProvider: (@Composable () -> LinkAddViewModel)? = null,
 ) {
     composable<LinkRequest> { entry ->
+        val token = entry.toRoute<LinkRequest>().token
         LinkRequestRoute(
-            entry.toRoute<LinkRequest>().token,
-            onDismiss,
+            token,
+            { onDismiss(token) },
             onContinue,
             onSignIn,
             viewModelProvider?.invoke() ?: hiltViewModel(),

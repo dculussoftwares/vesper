@@ -61,7 +61,8 @@ internal class PairingLinks {
         return pending
     }
 
-    fun answered() {
-        pending = null
+    /** [token] was continued or dismissed. A newer link that arrived meanwhile stays. */
+    fun answered(token: String) {
+        if (pending == token) pending = null
     }
 }

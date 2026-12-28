@@ -5,6 +5,10 @@ import java.net.URI
 
 /** Reads the pairing token out of the QR code the Kids app shows (`vesper://link?t={token}`). */
 internal object LinkCodeParser {
+    private val WHITESPACE = Regex("\\s+")
+
+    // Only the hyphenated form is picked out of a sentence: an ordinary eight-letter word is not a code.
+    private val HYPHENATED = Regex("\\b[0-9A-Za-z]{4}-[0-9A-Za-z]{4}\\b")
     private const val SCHEME = "vesper"
     private const val HOST = "link"
     private const val PARAM = "t"
@@ -29,5 +33,6 @@ internal object LinkCodeParser {
     /** What was typed or pasted as a link code: the code itself, the web link, or the whole shared message. */
     fun codeFromInput(input: String): String? =
         LinkTokens.normalizeLinkCode(input)
-            ?: input.split(Regex("\\s+")).firstNotNullOfOrNull(LinkTokens::tokenFromWebLink)
+            ?: input.split(WHITESPACE).firstNotNullOfOrNull(LinkTokens::tokenFromWebLink)
+            ?: HYPHENATED.find(input)?.let { LinkTokens.normalizeLinkCode(it.value) }
 }

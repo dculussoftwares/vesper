@@ -109,7 +109,7 @@ fun VesperNavigation(
     familyLimitsViewModel: (@Composable () -> FamilyLimitsViewModel)? = null,
     onScreen: (String) -> Unit = {},
     takeLink: () -> String? = { null },
-    onLinkAnswer: () -> Unit = {},
+    onLinkAnswer: (token: String) -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     val currentOnScreen by rememberUpdatedState(onScreen)
@@ -228,7 +228,7 @@ private fun AppNavHost(
     familyLimitsViewModel: (@Composable () -> FamilyLimitsViewModel)?,
     showToast: (String) -> Unit,
     takeLink: () -> String?,
-    onLinkAnswer: () -> Unit,
+    onLinkAnswer: (token: String) -> Unit,
 ) {
     val density = LocalDensity.current
     val addWidget = rememberPinWidgetAction()
@@ -326,11 +326,11 @@ private fun AppNavHost(
             )
             linkRequestScreen(
                 onDismiss = {
-                    onLinkAnswer()
+                    onLinkAnswer(it)
                     navController.popBackStack()
                 },
                 onContinue = {
-                    onLinkAnswer()
+                    onLinkAnswer(it)
                     navController.navigateToLinkConfirm(
                         it,
                         navOptions { popUpTo<LinkRequest> { inclusive = true } },
