@@ -1,7 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import PlayIcon from "../components/PlayIcon.astro";
-import { CONTACT_EMAIL, ISSUES, MAKER, MIN_ANDROID, PLAY_VESPER, SITE, SOURCE, playLink } from "../lib/site";
+import { CONTACT_EMAIL, ISSUES, LUMEN, MAKER, MIN_ANDROID, PLAY_VESPER, SITE, SOURCE, TEPAL, playLink } from "../lib/site";
 
 const jsonLd = {
   "@type": "AboutPage",
@@ -41,6 +41,7 @@ const jsonLd = {
     <h2>Get in touch</h2>
     <p>
       Email <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>, or <a href={ISSUES}>report a problem on GitHub</a>.
+      We also make <a href={TEPAL}>Tepal, a private photo gallery</a>, and <a href={LUMEN}>Lumen, a status saver</a>.
     </p>
 
     <p><a class="button" href={playLink(PLAY_VESPER, "about")} data-track="play_cta_clicked" data-app="vesper" data-position="about"><PlayIcon />Get Vesper on Google Play</a></p>
