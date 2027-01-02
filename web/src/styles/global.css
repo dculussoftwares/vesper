@@ -330,7 +330,7 @@ a:hover {
   text-align: right;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1400px) {
   .site-footer {
     grid-template-columns: 1fr;
     gap: 8px;

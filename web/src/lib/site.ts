@@ -13,6 +13,9 @@ export function playLink(store: string, position: string): string {
 
 export const SOURCE = "https://github.com/dculussoftwares/vesper";
 export const SITE = "https://vesper.dculus.com";
+// Our other open-source Android apps.
+export const TEPAL = "https://tepal.dculus.com";
+export const LUMEN = "https://lumen.dculus.com";
 // Who makes Vesper: the publisher in structured data and the footer. Matches the GitHub org's display name.
 export const MAKER = { name: "Dculus", url: "https://dculus.com", github: "https://github.com/dculussoftwares" };
 export const CONTACT_EMAIL = "support@dculus.com";
